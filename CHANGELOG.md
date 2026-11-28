@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.8.0
+
+### Minor Changes
+
+- Show the networth and magical power breakdowns as bar charts instead of lists, with each category's share of the total. Networth sorts its categories by value, and magical power colors each rarity's bar. The Dungeons section gets a Floor Completions chart comparing normal and Master Mode runs per floor, and missing accessories now list the cheapest magical power first. _[`#397`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/397) [`2a71199`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/2a711993ae9b506b7578cdfb9dd364147d89b250) [@DarthGigi](https://github.com/DarthGigi)_
+- Add leaderboards. `/leaderboards` lists every board by category with search, each board has its own ranked page with game mode filters, and a new Leaderboards section on the stats page shows every board a profile is in the top of, linking to its row on the board. The card builder gets a Leaderboards preset that shows a profile's best ranks. _[`#397`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/397) [`9cd2ba4`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/9cd2ba4f37c2bad0afb6aaa7662c714e54363b70) [@DarthGigi](https://github.com/DarthGigi)_
+
+### Patch Changes
+
+- Show the real message, such as "This player has no SkyBlock profile by that name.", instead of "An unknown error has occurred." when a profile fails to load, and stop the 3D skin viewer from throwing in Safari after the browser drops its WebGL context. _[`#397`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/397) [`70f481b`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/70f481b56f07eb6c9d198385305c0590e910ba67) [@DarthGigi](https://github.com/DarthGigi)_
+- Show the Magic Find each slayer grants against its own bosses, count applied and missing accessory enrichments instead of listing them by stat, and drop the separate Rift Prism Magical Power line, following SkyBlock 0.27.3. _[`#397`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/397) [`5894333`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/5894333510004385916d0ad8a2324e3542271b4a) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.8.0-beta.0
 
 ### Minor Changes
