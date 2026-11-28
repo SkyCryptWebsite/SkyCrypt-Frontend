@@ -12,6 +12,7 @@
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import InfoIcon from "@lucide/svelte/icons/info";
   import SearchIcon from "@lucide/svelte/icons/search";
+  import TrophyIcon from "@lucide/svelte/icons/trophy";
   import { SvglDiscordLogo, SvglPatreonLogo, type SvglLogo } from "@selemondev/svgl-svelte";
 
   type ListItemProps = {
@@ -69,7 +70,7 @@
       collisionPadding={12}>
       <a
         href={resolve("/newsroom")}
-        class="row-span-3 flex h-full flex-col items-stretch gap-3 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50"
+        class="row-span-2 flex h-full flex-col items-stretch gap-3 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50"
         onclick={() => (popoverOpen = false)}>
         <img
           src="/img/newsroom.avif?v=20261028"
@@ -79,6 +80,14 @@
           Latest announcements and updates from the SkyCrypt team.
         </p>
       </a>
+      {@render ListItem({
+        href: resolve("/leaderboards"),
+        title: "Leaderboards",
+        content: "The best players and profiles in every skill, slayer, dungeon and collection",
+        icon: TrophyIcon,
+        class: "[&_svg]:text-primary"
+      })}
+
       {@render ListItem({
         href: PUBLIC_DISCORD_INVITE,
         title: "Discord",

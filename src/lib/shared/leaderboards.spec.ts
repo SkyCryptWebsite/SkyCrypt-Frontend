@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { entryAnchor, formatLeaderboardValue, pageForPosition, parseMode, parsePage } from "./leaderboards";
+
+describe("parseMode", () => {
+  it("falls back to all for missing or unknown modes", () => {
+    expect(parseMode(null)).toBe("all");
+    expect(parseMode("hardcore")).toBe("all");
+    expect(parseMode("ironman")).toBe("ironman");
+  });
+});
+
+describe("parsePage", () => {
+  it("clamps to the pages the backend accepts", () => {
+    expect(parsePage(null)).toBe(1);
+    expect(parsePage("-3")).toBe(1);
+    expect(parsePage("abc")).toBe(1);
+    expect(parsePage("7")).toBe(7);
+    expect(parsePage("99999")).toBe(1000);
+  });
+});
+
+describe("pageForPosition", () => {
+  it("finds the page a position lands on", () => {
+    expect(pageForPosition(1)).toBe(1);
+    expect(pageForPosition(50)).toBe(1);
+    expect(pageForPosition(51)).toBe(2);
+    expect(pageForPosition(1000)).toBe(20);
+  });
+});
+
+describe("entryAnchor", () => {
+  it("leaves the player out on profile boards", () => {
+    expect(entryAnchor("p1", "u1")).toBe("entry-p1-u1");
+    expect(entryAnchor("p1", "u1", true)).toBe("entry-p1");
+    expect(entryAnchor("p1")).toBe("entry-p1");
+  });
+});
+
+describe("formatLeaderboardValue", () => {
+  it("shows levels with their XP and times as run times", () => {
+    expect(formatLeaderboardValue("level", 620.45, 62045)).toEqual({ value: "620.45", detail: "62,045 XP" });
+    expect(formatLeaderboardValue("time", 323_000).value).toMatch(/05:23$/);
+    expect(formatLeaderboardValue("amount", 1234567)).toEqual({ value: "1,234,567" });
+  });
+});
