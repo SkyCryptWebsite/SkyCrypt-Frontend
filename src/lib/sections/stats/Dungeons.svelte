@@ -30,6 +30,11 @@
       master: dungeons?.master_catacombs?.find((f) => f.name === floor)?.stats?.tier_completions ?? 0
     })).filter((d) => d.normal > 0 || d.master > 0)
   );
+  const completionsSeries = $derived(
+    (["normal", "master"] as const)
+      .filter((key) => completions.some((d) => d[key] > 0))
+      .map((key) => ({ key, ...completionsConfig[key] }))
+  );
 </script>
 
 <Section id="Dungeons" {order}>
@@ -119,14 +124,11 @@
               <BarChart
                 data={completions}
                 x="floor"
-                series={[
-                  { key: "normal", label: completionsConfig.normal.label, color: completionsConfig.normal.color },
-                  { key: "master", label: completionsConfig.master.label, color: completionsConfig.master.color }
-                ]}
+                series={completionsSeries}
                 seriesLayout="group"
                 groupPadding={0.1}
                 bandPadding={0.25}
-                legend
+                legend={completionsSeries.length > 1}
                 rule={false}
                 props={{
                   bars: { stroke: "none", rounded: "all", radius: 4 },
