@@ -78,7 +78,7 @@
                 <span class="truncate text-foreground"
                   >{board.group ? `${board.group} ${board.name}` : board.name}</span>
               </div>
-              <span class="text-base font-semibold text-foreground/70">{detail(rank)}</span>
+              <span class="truncate text-base font-semibold text-foreground/70">{detail(rank)}</span>
             </div>
           {/each}
         </div>
