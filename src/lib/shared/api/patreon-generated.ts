@@ -10,7 +10,9 @@ export interface Address {
    * @nullable
    */
   addressee?: string | null;
+  /** City. */
   city?: string;
+  /** Country. */
   country?: string;
   /** Datetime address was first created */
   created_at?: string;
@@ -140,8 +142,14 @@ export interface Campaign {
   image_url?: string;
   /** Profile image URL for the campaign */
   image_small_url?: string;
-  /** Whether the campaign charges upfront */
-  is_charged_immediately?: boolean;
+  /**
+   * Whether the campaign charges upfront
+   *
+   * @nullable
+   */
+  is_charged_immediately?: boolean | null;
+  /** Whether the campaign is eligible for live. */
+  is_eligable_for_live?: boolean;
   /** Whether the campaign charges per month */
   is_monthly?: boolean;
   /** Whether the creator has marked the campaign as containing nsfw content */
@@ -387,7 +395,9 @@ export interface Media {
   owner_relationship?: string;
   /** Type of the resource that owns the file */
   owner_type?: string;
+  /** Size of file in bytes. */
   size_bytes?: number;
+  /** The state of the file. */
   state?: string;
   /** When the upload URL expires */
   upload_expires_at?: string;
@@ -397,61 +407,45 @@ export interface Media {
   upload_url?: string;
 }
 
-/**
- * The result of the last attempted charge. The only successful status is `'Paid'`. `null` if never charged
- *
- * Note: this will likely be either `'Paid'` or `'Pending'`
- *
- * @nullable
- */
-export type MemberLastChargeStatus = (typeof MemberLastChargeStatus)[keyof typeof MemberLastChargeStatus] | null;
-
-export const MemberLastChargeStatus = {
-  Paid: "Paid",
-  Declined: "Declined",
-  Deleted: "Deleted",
-  Pending: "Pending",
-  Refunded: "Refunded",
-  Refunded_by_Patreon: "Refunded by Patreon",
-  Partially_Refunded: "Partially Refunded",
-  Fraud: "Fraud",
-  Free_Trial: "Free Trial",
-  Other: "Other"
-} as const;
-
-/**
- * A `null` value indicates the member has never pledged
- *
- * @nullable
- */
-export type MemberPatronStatus = (typeof MemberPatronStatus)[keyof typeof MemberPatronStatus] | null;
-
-export const MemberPatronStatus = {
-  active_patron: "active_patron",
-  declined_patron: "declined_patron",
-  former_patron: "former_patron"
-} as const;
-
 /** The record of a user's membership to a campaign. Remains consistent across months of pledging. */
 export interface Member {
-  /** The total amount that the member has ever paid to the campaign in the campaign's currency. 0 if never paid */
-  campaign_lifetime_support_cents?: number;
+  /**
+   * The total amount that the member has ever paid to the campaign in the campaign's currency. 0 if never paid
+   *
+   * @nullable
+   */
+  campaign_lifetime_support_cents?: number | null;
   /**
    * The amount in cents that the member is entitled to. This includes a current pledge, or payment that covers the
    * current payment period
    */
   currently_entitled_amount_cents?: number;
-  /** The member's email address. Requires the campaigns.members[email] scope */
-  email?: string;
-  /** Full name of the member user */
-  full_name?: string;
+  /**
+   * The member's email address. Requires the campaigns.members[email] scope. Members may restrict the sharing of their
+   * email address.
+   *
+   * @nullable
+   */
+  email?: string | null;
+  /**
+   * Full name of the member user. Can be empty if the user has opted to hide their identity for this membership.
+   *
+   * @nullable
+   */
+  full_name?: string | null;
   /**
    * The user is not a pledging patron but has subscribed to updates about public posts. This will always be false,
    * following has been replaced by free membership.
+   *
+   * @nullable
    */
-  is_follower?: boolean;
-  /** The user is in a free trial period. */
-  is_free_trial?: boolean;
+  is_follower?: boolean | null;
+  /**
+   * The user is in a free trial period.
+   *
+   * @nullable
+   */
+  is_free_trial?: boolean | null;
   /** The user's membership is from a free gift */
   is_gifted?: boolean;
   /**
@@ -461,19 +455,19 @@ export interface Member {
    */
   last_charge_date?: string | null;
   /**
-   * The result of the last attempted charge. The only successful status is `'Paid'`. `null` if never charged
-   *
-   * Note: this will likely be either `'Paid'` or `'Pending'`
+   * Note: The result of the last attempted charge. The only successful status is `'Paid'`.
    *
    * @nullable
    */
-  last_charge_status?: MemberLastChargeStatus;
+  last_charge_status?: string | null;
   /**
    * The total amount that the member has ever paid to the campaign in the campaign's currency. 0 if never paid.
    *
    * Use {@link campaign_lifetime_support_cents}.
+   *
+   * @nullable
    */
-  lifetime_support_cents?: number;
+  lifetime_support_cents?: number | null;
   /**
    * Datetime of next charge. `null` if annual pledge downgrade
    *
@@ -483,21 +477,21 @@ export interface Member {
   /** The creator's notes on the member */
   note?: string;
   /**
-   * A `null` value indicates the member has never pledged
+   * Note: A `null` value indicates the member has never pledged
    *
    * @nullable
    */
-  patron_status?: MemberPatronStatus;
+  patron_status?: string | null;
   /**
    * Number of months between charges
    *
-   * Note: this will be `1` if Campaign.is_monthly is `true`
+   * Note: this will be `1` if Campaign.is_monthly is `true` Note: this used to be documented as an integer.
    *
    * @nullable
    */
-  pledge_cadence?: number | null;
+  pledge_cadence?: string | null;
   /**
-   * Datetime of beginning of most recent pledge chainfrom this member to the campaign. Pledge updates do not change
+   * Datetime of beginning of most recent pledge chain from this member to the campaign. Pledge updates do not change
    * this value
    *
    * @nullable
@@ -669,8 +663,12 @@ export interface Tier {
   image_url?: string | null;
   /** Number of patrons currently registered for this tier */
   patron_count?: number;
-  /** Number of posts published to this tier */
-  post_count?: number;
+  /**
+   * Number of posts published to this tier
+   *
+   * @nullable
+   */
+  post_count?: number | null;
   /** Whether the tier is currently published */
   published?: boolean;
   /**
@@ -739,30 +737,44 @@ export interface User {
   can_see_nsfw?: boolean | null;
   /** Datetime of this user's account creation */
   created?: string;
-  /** The user's email address. Requires certain scopes to access. See the scopes section of the documentation */
-  email?: string;
   /**
-   * First name.
+   * The user's email address. Users may restrict the sharing of their email address. Requires certain scopes to access.
+   * See the scopes section of the documentation
+   *
+   * @nullable
+   */
+  email?: string | null;
+  /**
+   * First name. Can be empty if the user has opted to hide their identity for their membership.
    *
    * @nullable
    */
   first_name?: string | null;
-  /** Combined first and last name */
-  full_name?: string;
+  /**
+   * Combined first and last name. Can be empty if the user has opted to hide their identity for their membership.
+   *
+   * @nullable
+   */
+  full_name?: string | null;
   /**
    * Whether the user has chosen to keep private which creators they pledge to
    *
    * @nullable
    */
   hide_pledges?: boolean | null;
-  /** The user's profile picture URL, scaled to width 400px */
-  image_url?: string;
+  /**
+   * The user's profile picture URL, scaled to width 400px. Can be empty if the user has opted to hide their identity
+   * for their membership.
+   *
+   * @nullable
+   */
+  image_url?: string | null;
   /** Whether this user has an active campaign. */
   is_creator?: boolean;
   /** Whether the user has confirmed their email */
   is_email_verified?: boolean;
   /**
-   * Last name.
+   * Last name. Can be empty if the user has opted to hide their identity for their membership.
    *
    * @nullable
    */
@@ -786,13 +798,18 @@ export interface User {
    * ```
    */
   social_connections?: UserSocialConnections;
-  /** The user's profile picture URL, scaled to a square of size 100x100px */
-  thumb_url?: string;
+  /**
+   * The user's profile picture URL, scaled to a square of size 100x100px. Can be empty if the user has opted to hide
+   * their identity for their membership.
+   *
+   * @nullable
+   */
+  thumb_url?: string | null;
   /** URL of this user's creator or patron profile */
   url?: string;
   /**
    * The public "username" of the user. patreon.com/ goes to this user's creator page. Non-creator users might not have
-   * a vanity.
+   * a vanity. Can be empty if the user has opted to hide their identity for their membership.
    *
    * @nullable
    */
@@ -2278,6 +2295,33 @@ export type CreateWebhookBody = {
   data: CreateWebhookBodyData;
 };
 
+const getHeaders = (
+  ...sources: (
+    | RequestInit["headers"]
+    | Record<string, string | number | boolean | bigint | readonly string[] | undefined>
+  )[]
+) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries =
+      source instanceof Headers
+        ? source.entries()
+        : Symbol.iterator in source
+          ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+          : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase()))
+        layer.push([name, typeof value === "object" ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
+};
+
 export type getIdentityResponse200 = {
   data: UserResponseResponse;
   status: 200;
@@ -3446,24 +3490,10 @@ export const editLive = async (
   editLiveBody: EditLiveBody,
   options?: RequestInit
 ): Promise<editLiveResponse> => {
-  const getHeaders = (h?: NonNullable<RequestInit["headers"]>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   const res = await fetch(getEditLiveUrl(id), {
     ...options,
     method: "PATCH",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(editLiveBody)
   });
 
@@ -3557,24 +3587,10 @@ export const createLive = async (
   createLiveBody: CreateLiveBody,
   options?: RequestInit
 ): Promise<createLiveResponse> => {
-  const getHeaders = (h?: NonNullable<RequestInit["headers"]>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   const res = await fetch(getCreateLiveUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(createLiveBody)
   });
 
@@ -3669,24 +3685,10 @@ export const editWebhook = async (
   editWebhookBody: EditWebhookBody,
   options?: RequestInit
 ): Promise<editWebhookResponse> => {
-  const getHeaders = (h?: NonNullable<RequestInit["headers"]>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   const res = await fetch(getEditWebhookUrl(id), {
     ...options,
     method: "PATCH",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(editWebhookBody)
   });
 
@@ -3992,24 +3994,10 @@ export const createWebhook = async (
   createWebhookBody: CreateWebhookBody,
   options?: RequestInit
 ): Promise<createWebhookResponse> => {
-  const getHeaders = (h?: NonNullable<RequestInit["headers"]>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   const res = await fetch(getCreateWebhookUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(createWebhookBody)
   });
 

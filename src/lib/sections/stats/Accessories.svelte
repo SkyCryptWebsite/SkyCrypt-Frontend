@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getAllStatsContext, getCombinedContext } from "$ctx";
+  import { getCombinedContext } from "$ctx";
   import CollapsibleCustomTrigger from "$src/lib/components/CollapsibleCustomTrigger.svelte";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
@@ -17,7 +17,6 @@
   let { order }: { order: number } = $props();
 
   const accessories = $derived(getCombinedContext().current?.accessories);
-  const allStats = $derived(getAllStatsContext().current);
 
   // MP awarded per accessory of each rarity, in display order. Colors come from RARITY_COLORS.
   const MP_PER_RARITY = [
@@ -96,15 +95,6 @@
                         <span class="text-minecraft-6!"> +{accessories.magicalPower.abiphone} MP</span>
                       </li>
                     {/if}
-                    {#if accessories.magicalPower.riftPrism != null && accessories.magicalPower.riftPrism > 0}
-                      <li>
-                        <span class="text-(--rarityColor)!" style="--rarityColor: var(--§{RARITY_COLORS['rare']})"
-                          >Rift Prism:
-                        </span>
-                        =
-                        <span class="text-minecraft-6!"> +{accessories.magicalPower.riftPrism} MP</span>
-                      </li>
-                    {/if}
                     {#if accessories.magicalPower.hegemony}
                       {#if accessories.magicalPower.hegemony.amount != null && accessories.magicalPower.hegemony.amount > 0 && accessories.magicalPower.hegemony.rarity}
                         <li>
@@ -136,23 +126,12 @@
           <div class="rounded-xl border p-4">
             <SectionSubtitle>Active Accessories</SectionSubtitle>
 
-            {#if accessories.enrichments != null}
-              <p class="space-x-0.5 leading-6 font-bold text-muted-foreground capitalize">
+            {#if accessories.enrichments && (accessories.enrichments.applied || accessories.enrichments.missing)}
+              <p class="space-x-0.5 leading-6 font-bold text-muted-foreground">
                 <span>Enrichments: </span>
-                {#each Object.entries(accessories.enrichments) as [key, value], index (index)}
-                  {const statData = allStats.find((stat) => stat.id === key.toLowerCase())}
-                  {#if key !== "missing" && statData}
-                    <span class="text-minecraft-{statData.color}">
-                      {value}×
-                      {statData.name}
-                    </span>
-                    {#if Object.entries(accessories.enrichments).length - 1 !== index || (Object.entries(accessories.enrichments).length - 1 === index && accessories.enrichments.missing > 0)}
-                      //
-                    {/if}
-                  {/if}
-                {/each}
-                {#if accessories.enrichments.missing > 0}
-                  <span class="text-foreground">{accessories.enrichments.missing}× Missing Enrichment! </span>
+                <span class="text-foreground">{accessories.enrichments.applied ?? 0}× Applied</span>
+                {#if accessories.enrichments.missing}
+                  // <span class="text-foreground">{accessories.enrichments.missing}× Missing Enrichment!</span>
                 {/if}
               </p>
             {/if}
