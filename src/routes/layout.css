@@ -38,6 +38,17 @@
   /* Animations */
   --animate-spin-slow: spin 3s linear infinite;
   --animate-chroma: chroma-bg 40000s linear infinite;
+  --animate-progress: progress 4s linear forwards;
+
+  @keyframes progress {
+    from {
+      width: 0;
+    }
+
+    to {
+      width: 100%;
+    }
+  }
 
   @keyframes chroma-bg {
     from {
