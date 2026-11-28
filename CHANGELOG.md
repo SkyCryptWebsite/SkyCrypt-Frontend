@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.8.1
+
+### Patch Changes
+
+- Rotate the homepage leaderboards through nine boards, including networth and skills, with a progress indicator and a pause button. _[`#399`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/399) [`322f8ba`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/322f8ba28f0f70a9cf290dc8a352debb60bb816b) [@DarthGigi](https://github.com/DarthGigi)_
+- Mark leaderboard values that a player has since hidden from the API with a warning icon that says when the value last updated. _[`#399`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/399) [`85e1b11`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/85e1b11474f067db6090f8179ba7cf295d477afa) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.8.1-beta.0
 
 ### Patch Changes
