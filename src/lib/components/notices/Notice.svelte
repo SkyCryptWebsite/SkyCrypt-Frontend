@@ -1,10 +1,20 @@
+<script lang="ts" module>
+  import { isHttpError } from "@sveltejs/kit";
+
+  export function isAppError(error: unknown): error is App.Error {
+    if (typeof error !== "object" || error === null || isHttpError(error)) return false;
+    const { status, message } = error as Partial<App.Error>;
+    return typeof status === "number" && typeof message === "string";
+  }
+</script>
+
 <script lang="ts">
   import { PUBLIC_DISCORD_INVITE } from "$app/env/public";
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import CircleX from "@lucide/svelte/icons/circle-x";
   import Info from "@lucide/svelte/icons/info";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
-  import { isHttpError, type HttpError } from "@sveltejs/kit";
+  import type { HttpError } from "@sveltejs/kit";
   import { Button } from "bits-ui";
   import { log } from "evlog/client";
   import type { Snippet } from "svelte";
@@ -22,10 +32,15 @@
 
   let { title, children, text, type, class: className, error: fullError, retry }: Props = $props();
 
+  const appError = $derived(isAppError(fullError) ? fullError : undefined);
+  const httpError = $derived(
+    isHttpError(fullError) ? { status: fullError.status, message: fullError.body.message } : appError
+  );
+
   $effect(() => {
     if (!fullError) return;
     // Expected 4xx (unknown player or profile) stay in the dev console; the rest reach HyperDX.
-    if (isHttpError(fullError) && fullError.status < 500) {
+    if (appError || (httpError && httpError.status < 500)) {
       log.debug({ action: "client.notice_error", title, error: fullError });
     } else {
       log.warn({ action: "client.notice_error", title, error: fullError });
@@ -60,10 +75,10 @@
   {/if}
 
   {#if type === "error"}
-    {#if isHttpError(fullError)}
+    {#if httpError}
       <p class="text-center">
-        {fullError.status}
-        {fullError.body.message}
+        {httpError.status}
+        {httpError.message}
       </p>
     {:else if fullError instanceof Error}
       <p class="text-center">

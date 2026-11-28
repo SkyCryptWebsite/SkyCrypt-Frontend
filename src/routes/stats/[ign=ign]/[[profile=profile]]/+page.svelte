@@ -5,7 +5,7 @@
   import { page } from "$app/state";
   import { getInternalState, getPreferences } from "$ctx";
   import { SEO } from "#lib/components/misc";
-  import { Notice } from "#lib/components/notices";
+  import { isAppError, Notice } from "#lib/components/notices";
   import Main from "#lib/layouts/stats/Main.svelte";
   import SkinColumn from "#lib/layouts/stats/SkinColumn.svelte";
   import StatsSkeleton from "#lib/layouts/stats/StatsSkeleton.svelte";
@@ -138,7 +138,13 @@
 
       {#snippet failed(err, reset)}
         <div class="flex h-dvh items-center justify-center">
-          <Notice title="An unexpected error has occurred" type="error" error={err} retry={reset} />
+          <Notice
+            title={isAppError(err) && err.status === 404
+              ? "Player or profile not found"
+              : "An unexpected error has occurred"}
+            type="error"
+            error={err}
+            retry={reset} />
         </div>
       {/snippet}
     </svelte:boundary>

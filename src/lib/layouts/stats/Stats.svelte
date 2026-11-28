@@ -29,10 +29,7 @@
         {#snippet child({ props, open })}
           {#if open}
             {#if statsQuery?.error}
-              <Notice
-                title="An unexpected error has occurred"
-                type="error"
-                error={statsQuery.error instanceof Error ? statsQuery.error.message : String(statsQuery.error)} />
+              <Notice title="An unexpected error has occurred" type="error" error={statsQuery.error} />
             {/if}
             {#if statsQuery?.current?.stats}
               <div {...props} transition:slide|global={{ duration: 300, easing: cubicOut, axis: "y" }}>

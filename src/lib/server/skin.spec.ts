@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSkinTexturesCache, fetchSkinTextures, type SkinTextures } from "./skin";
+import { createSkinTexturesCache, fetchSkinTextures, isMojangRateLimit, type SkinTextures } from "./skin";
 
 const textures = (uuid: string): SkinTextures => ({ skinUrl: `https://textures/${uuid}`, capeUrl: undefined });
 
@@ -77,5 +77,24 @@ describe("fetchSkinTextures", () => {
     time = 60_000;
     await expect(fetchSkinTextures("c", () => time)).rejects.toThrow("429");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks both a 429 and the cooldown as rate limits, but not other failures", async () => {
+    let time = 120_000;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 429 }))
+    );
+    const errorOf = (uuid: string) => fetchSkinTextures(uuid, () => time).catch((error: unknown) => error);
+
+    expect(isMojangRateLimit(await errorOf("a"))).toBe(true);
+    expect(isMojangRateLimit(await errorOf("b"))).toBe(true);
+
+    time = 200_000;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 500 }))
+    );
+    expect(isMojangRateLimit(await errorOf("c"))).toBe(false);
   });
 });
