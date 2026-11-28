@@ -92,8 +92,8 @@
                     <PlayerFace uuid={entry.uuid ?? entry.members?.[0]?.uuid} class="size-6 rounded-md" />
                     <span class="truncate">{username}</span>
                     <span class="tabular-nums"
-                      >{formatLeaderboardValue(info.unit, entry.value, entry.raw)
-                        .value}{#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}</span>
+                      >{formatLeaderboardValue(info, entry.value, entry.raw).value}{#if entry.outdated}<OutdatedMark
+                          updatedAt={entry.updated_at} />{/if}</span>
                   </a>
                 </li>
               {/each}

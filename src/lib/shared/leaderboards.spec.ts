@@ -38,8 +38,15 @@ describe("entryAnchor", () => {
 
 describe("formatLeaderboardValue", () => {
   it("shows levels with their XP and times as run times", () => {
-    expect(formatLeaderboardValue("level", 620.45, 62045)).toEqual({ value: "620.45", detail: "62,045 XP" });
-    expect(formatLeaderboardValue("time", 323_000).value).toMatch(/05:23$/);
-    expect(formatLeaderboardValue("amount", 1234567)).toEqual({ value: "1,234,567" });
+    expect(formatLeaderboardValue({ id: "skyblock_level", unit: "level" }, 620.45, 62045)).toEqual({
+      value: "620.45",
+      detail: "62,045 XP"
+    });
+    expect(formatLeaderboardValue({ id: "skill:farming", unit: "level" }, 60, 111672425)).toEqual({
+      value: "111,672,425 XP",
+      detail: "Level 60"
+    });
+    expect(formatLeaderboardValue({ unit: "time" }, 323_000).value).toMatch(/05:23$/);
+    expect(formatLeaderboardValue({ unit: "amount" }, 1234567)).toEqual({ value: "1,234,567" });
   });
 });

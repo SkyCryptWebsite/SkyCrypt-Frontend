@@ -9,7 +9,7 @@
   let { rank, uuid, profileId }: Props = $props();
 
   const board = $derived(rank.leaderboard ?? {});
-  const formatted = $derived(formatLeaderboardValue(board.unit, rank.value, rank.raw));
+  const formatted = $derived(formatLeaderboardValue(board, rank.value, rank.raw));
   const pageNumber = $derived(pageForPosition(rank.position));
   const location = $derived(
     `${pageNumber > 1 ? `?page=${pageNumber}` : ""}#${entryAnchor(profileId, uuid, board.profile)}`

@@ -37,12 +37,16 @@ export function parsePage(value: string | null): number {
 
 /** The value as shown, plus the raw amount behind it when that says something the value doesn't. */
 export function formatLeaderboardValue(
-  unit: LeaderboardInfo["unit"],
+  board: LeaderboardInfo = {},
   value = 0,
   raw = 0
 ): { value: string; detail?: string } {
-  switch (unit) {
+  switch (board.unit) {
     case "level":
+      // Capped levels tie at the top, so their XP is what ranks them.
+      if (board.id !== "skyblock_level") {
+        return { value: `${integer.format(raw)} XP`, detail: `Level ${level.format(value)}` };
+      }
       return { value: level.format(value), detail: `${integer.format(raw)} XP` };
     case "xp":
       return { value: `${integer.format(value)} XP` };

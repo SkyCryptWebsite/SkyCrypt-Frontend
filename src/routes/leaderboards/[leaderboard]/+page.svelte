@@ -88,7 +88,7 @@
         ? "https://schema.org/ItemListOrderAscending"
         : "https://schema.org/ItemListOrderDescending",
       itemListElement: entries.map((entry) => {
-        const formatted = formatLeaderboardValue(info.unit, entry.value, entry.raw);
+        const formatted = formatLeaderboardValue(info, entry.value, entry.raw);
         const username = info.profile ? entry.members?.[0]?.username : entry.username;
         const name = info.profile
           ? (entry.members ?? []).map((member) => member.username).join(", ")
@@ -248,7 +248,7 @@
           </Table.Header>
           <Table.Body class="px-0">
             {#each entries as entry (entryAnchor(entry.profile_id, entry.uuid, info.profile))}
-              {const formatted = $derived(formatLeaderboardValue(info.unit, entry.value, entry.raw))}
+              {const formatted = $derived(formatLeaderboardValue(info, entry.value, entry.raw))}
               <Table.Row
                 id={entryAnchor(entry.profile_id, entry.uuid, info.profile)}
                 data-top={(entry.rank ?? Infinity) <= 3}

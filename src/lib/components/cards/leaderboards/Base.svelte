@@ -22,7 +22,7 @@
   const categoryOrder = $derived(categories.map((category) => category.id));
   const detail = (rank: LeaderboardRank) =>
     [
-      formatLeaderboardValue(rank.leaderboard?.unit, rank.value, rank.raw).value,
+      formatLeaderboardValue(rank.leaderboard, rank.value, rank.raw).value,
       categories.find((category) => category.id === rank.category)?.name
     ]
       .filter(Boolean)
