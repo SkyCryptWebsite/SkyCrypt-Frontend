@@ -2,13 +2,14 @@
   import { resolve } from "$app/paths";
   import type { LeaderboardRank } from "#lib/shared/api/orval-generated";
   import { entryAnchor, formatLeaderboardValue, pageForPosition } from "#lib/shared/leaderboards";
+  import OutdatedMark from "./OutdatedMark.svelte";
 
   type Props = { rank: LeaderboardRank; uuid?: string; profileId?: string };
 
   let { rank, uuid, profileId }: Props = $props();
 
   const board = $derived(rank.leaderboard ?? {});
-  const formatted = $derived(formatLeaderboardValue(board.unit, rank.value, rank.raw));
+  const formatted = $derived(formatLeaderboardValue(board, rank.value, rank.raw));
   const pageNumber = $derived(pageForPosition(rank.position));
   const location = $derived(
     `${pageNumber > 1 ? `?page=${pageNumber}` : ""}#${entryAnchor(profileId, uuid, board.profile)}`
@@ -27,8 +28,6 @@
     {board.name}
   </span>
   <span class="text-right tabular-nums">
-    {formatted.value}{#if rank.outdated}<span class="text-muted-foreground">*</span><span class="sr-only">
-        (last known value)</span
-      >{/if}
+    {formatted.value}{#if rank.outdated}<OutdatedMark updatedAt={rank.updated_at} />{/if}
   </span>
 </a>

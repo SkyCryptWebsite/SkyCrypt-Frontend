@@ -5,11 +5,12 @@
   import * as Breadcrumb from "$ui/breadcrumb";
   import { Separator } from "$ui/separator";
   import * as Table from "$ui/table";
+  import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import TrophyIcon from "@lucide/svelte/icons/trophy";
   import { formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
   import SvelteSeo from "svelte-seo";
-  import { PlayerFace } from "#lib/components/leaderboards";
+  import { OutdatedMark, PlayerFace } from "#lib/components/leaderboards";
   import { JsonLd } from "#lib/components/misc";
   import Pagination from "#lib/components/newsroom/Pagination.svelte";
   import { Notice } from "#lib/components/notices";
@@ -87,7 +88,7 @@
         ? "https://schema.org/ItemListOrderAscending"
         : "https://schema.org/ItemListOrderDescending",
       itemListElement: entries.map((entry) => {
-        const formatted = formatLeaderboardValue(info.unit, entry.value, entry.raw);
+        const formatted = formatLeaderboardValue(info, entry.value, entry.raw);
         const username = info.profile ? entry.members?.[0]?.username : entry.username;
         const name = info.profile
           ? (entry.members ?? []).map((member) => member.username).join(", ")
@@ -128,9 +129,9 @@
 {#snippet player(entry: LeaderboardEntry)}
   {#if info.profile}
     {const members = $derived(entry.members ?? [])}
-    <div class="flex shrink-0 -space-x-3">
+    <div class="flex shrink-0 -space-x-1.5">
       {#each members.slice(0, 3) as member (member.uuid)}
-        <PlayerFace uuid={member.uuid} class="size-6 rounded-md ring-2 ring-background" />
+        <PlayerFace uuid={member.uuid} class="size-6 rounded-md" />
       {/each}
     </div>
     <div class="flex min-w-0 flex-col font-bold">
@@ -247,7 +248,7 @@
           </Table.Header>
           <Table.Body class="px-0">
             {#each entries as entry (entryAnchor(entry.profile_id, entry.uuid, info.profile))}
-              {const formatted = $derived(formatLeaderboardValue(info.unit, entry.value, entry.raw))}
+              {const formatted = $derived(formatLeaderboardValue(info, entry.value, entry.raw))}
               <Table.Row
                 id={entryAnchor(entry.profile_id, entry.uuid, info.profile)}
                 data-top={(entry.rank ?? Infinity) <= 3}
@@ -261,15 +262,18 @@
                 <Table.Cell class="hidden py-2 text-muted-foreground @2xl:table-cell"
                   >{@render profileName(entry)}</Table.Cell>
                 <Table.Cell class="py-2 text-right tabular-nums group-data-[top=true]:text-accent-2">
-                  {formatted.value}{#if entry.outdated}<span class="text-muted-foreground">*</span><span
-                      class="sr-only">
-                      (last known value)</span
-                    >{/if}
+                  {formatted.value}{#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}
                 </Table.Cell>
                 <Table.Cell class="hidden py-2 text-right text-sm text-muted-foreground @3xl:table-cell">
                   {#if entry.updated_at}
-                    <time datetime={entry.updated_at}
-                      >{formatDistanceToNowStrict(entry.updated_at, { addSuffix: true })}</time>
+                    {#snippet updated(at: string)}
+                      <time datetime={at}>{formatDistanceToNowStrict(at, { addSuffix: true })}</time>
+                    {/snippet}
+                    {#if entry.outdated}
+                      <OutdatedMark updatedAt={entry.updated_at}>{@render updated(entry.updated_at)}</OutdatedMark>
+                    {:else}
+                      {@render updated(entry.updated_at)}
+                    {/if}
                   {/if}
                 </Table.Cell>
               </Table.Row>
@@ -277,6 +281,12 @@
           </Table.Body>
         </Table.Root>
       </div>
+      {#if entries.some((entry) => entry.outdated)}
+        <p class="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+          <TriangleAlertIcon class="size-4 shrink-0 text-minecraft-6" aria-hidden="true" />
+          Hasn't updated recently. Hover or tap it for details.
+        </p>
+      {/if}
     {/if}
 
     {#if totalPages > 1}

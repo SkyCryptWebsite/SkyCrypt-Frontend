@@ -128,7 +128,7 @@
   <div
     class="@container space-y-4 rounded-xl border glass p-4 glass-brightness-150 glass-contrast-60 md:p-6 dark:glass-brightness-50 dark:glass-contrast-100">
     <header>
-      <h1 class="text-2xl font-semibold uppercase sm:text-3xl">Leaderboards</h1>
+      <h1 class="text-2xl font-semibold sm:text-3xl">Leaderboards</h1>
       <p class="max-w-2xl font-semibold text-pretty text-muted-foreground">{description}</p>
       <Separator class="my-4 w-full  " />
     </header>
