@@ -235,14 +235,15 @@
           : `No ${MODE_LABELS[mode].toLowerCase()} profiles are on this leaderboard yet.`} />
     {:else}
       <div class="@lg:rounded-xl @lg:border">
-        <Table.Root class="text-base">
+        <Table.Root class="text-base [&_td]:px-2 @lg:[&_td]:px-3 [&_th]:px-2 @lg:[&_th]:px-3">
           <Table.Caption class="sr-only">{info.name} rankings</Table.Caption>
           <Table.Header>
             <Table.Row class="hover:bg-transparent">
-              <Table.Head class="w-16 text-right font-bold text-muted-foreground">#</Table.Head>
-              <Table.Head class="font-bold text-muted-foreground">{info.profile ? "Members" : "Player"}</Table.Head>
+              <Table.Head class="w-10 text-right font-bold text-muted-foreground @lg:w-16">#</Table.Head>
+              <Table.Head class="w-full font-bold text-muted-foreground"
+                >{info.profile ? "Members" : "Player"}</Table.Head>
               <Table.Head class="hidden font-bold text-muted-foreground @2xl:table-cell">Profile</Table.Head>
-              <Table.Head class="text-right font-bold text-muted-foreground">{info.name}</Table.Head>
+              <Table.Head class="text-right font-bold whitespace-normal text-muted-foreground">{info.name}</Table.Head>
               <Table.Head class="hidden text-right font-bold text-muted-foreground @3xl:table-cell">Updated</Table.Head>
             </Table.Row>
           </Table.Header>

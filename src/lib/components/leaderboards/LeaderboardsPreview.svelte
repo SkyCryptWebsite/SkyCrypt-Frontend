@@ -66,11 +66,11 @@
     onfocusout={() => (interacting = false)}>
     {#key current}
       <div
-        class="col-start-1 row-start-1 grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-3"
+        class="col-start-1 row-start-1 grid scroll-fade-x snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto @xl:grid-flow-row @xl:grid-cols-2 @xl:overflow-visible @4xl:grid-cols-3"
         transition:fade={{ duration: prefersReducedMotion.current ? 0 : 300 }}>
         {#each boards.slice(current * PER_PAGE, (current + 1) * PER_PAGE) as board (board.leaderboard?.id)}
           {const info = $derived(board.leaderboard ?? {})}
-          <div class="rounded-xl border p-2">
+          <div class="snap-start rounded-xl border p-2">
             <a
               href={resolve("/leaderboards/[leaderboard]", { leaderboard: info.id ?? "" })}
               data-sveltekit-preload-data="hover"
