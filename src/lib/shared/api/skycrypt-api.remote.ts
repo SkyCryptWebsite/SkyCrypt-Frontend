@@ -7,6 +7,8 @@ import { apiErrorMessage } from "#lib/shared/api/error-message";
 import {
   getCombinedProfileStats as getCombinedProfileStatsRequest,
   getGardenStats as getGardenStatsRequest,
+  getLeaderboard as getLeaderboardRequest,
+  getPlayerLeaderboardRanks as getPlayerLeaderboardRanksRequest,
   getPlayerStats as getPlayerStatsRequest,
   getProfileEmbed as getProfileEmbedRequest,
   getProfileInventory as getProfileInventoryRequest,
@@ -16,6 +18,7 @@ import {
   getSelectedProfileStats as getSelectedProfileStatsRequest,
   getSourceInfo as getSourceInfoRequest,
   listEnchantments as listEnchantmentsRequest,
+  listLeaderboards as listLeaderboardsRequest,
   listResourcePacks as listResourcePacksRequest,
   resolveUsernameByUuid as resolveUsernameByUuidRequest,
   resolveUuidByUsername as resolveUuidByUsernameRequest,
@@ -27,6 +30,9 @@ import {
 import {
   GetCombinedProfileStatsParams,
   GetGardenStatsParams,
+  GetLeaderboardParams,
+  GetLeaderboardQueryParams,
+  GetPlayerLeaderboardRanksParams,
   GetPlayerStatsParams,
   GetProfileEmbedParams,
   GetProfileInventoryParams,
@@ -168,6 +174,23 @@ export const listEnchantments = prerender(
   z.string(),
   async (_version) => (await fetchSection(APIEndpointName.ENCHANTMENTS, () => listEnchantmentsRequest())) ?? [],
   { dynamic: true, inputs: () => [__PRERENDER_VERSION__] }
+);
+
+/** List every leaderboard by category */
+export const listLeaderboards = query(async () =>
+  fetchSection(APIEndpointName.LEADERBOARDS, () => listLeaderboardsRequest())
+);
+
+/** Fetch a page of a leaderboard */
+export const getLeaderboard = query(
+  GetLeaderboardParams.extend(GetLeaderboardQueryParams.shape),
+  async ({ leaderboard, ...params }) =>
+    fetchSection(APIEndpointName.LEADERBOARDS, () => getLeaderboardRequest(leaderboard, undefined, { query: params }))
+);
+
+/** Fetch every leaderboard rank of a player's profiles */
+export const getPlayerLeaderboardRanks = query(GetPlayerLeaderboardRanksParams, async ({ player }) =>
+  fetchSection(APIEndpointName.LEADERBOARDS, () => getPlayerLeaderboardRanksRequest(player))
 );
 
 /** Fetch the source information for the currently running backend service. */

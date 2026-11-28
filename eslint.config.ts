@@ -121,6 +121,7 @@ export default defineConfig(
       "**/yarn.lock",
       "**/static/",
       "**/cache/",
+      "**/api/*-generated.ts",
       "**/api/*-generated-zod.ts",
       "**/api/cms-generated.ts",
       "**/components/ui/**"

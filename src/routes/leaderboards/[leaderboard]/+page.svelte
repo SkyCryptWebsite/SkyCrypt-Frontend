@@ -1,0 +1,286 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import { page } from "$app/state";
+  import EmptyStat from "$src/lib/components/EmptyStat.svelte";
+  import * as Breadcrumb from "$ui/breadcrumb";
+  import { Separator } from "$ui/separator";
+  import * as Table from "$ui/table";
+  import TrophyIcon from "@lucide/svelte/icons/trophy";
+  import { formatDistanceToNowStrict } from "date-fns";
+  import { format } from "numerable";
+  import SvelteSeo from "svelte-seo";
+  import { PlayerFace } from "#lib/components/leaderboards";
+  import { JsonLd } from "#lib/components/misc";
+  import Pagination from "#lib/components/newsroom/Pagination.svelte";
+  import { Notice } from "#lib/components/notices";
+  import { AdditionStat } from "#lib/components/stats";
+  import type { LeaderboardEntry } from "#lib/shared/api/orval-generated";
+  import { getLeaderboard, listLeaderboards } from "#lib/shared/api/skycrypt-api.remote";
+  import {
+    entryAnchor,
+    formatLeaderboardValue,
+    LEADERBOARD_MODES,
+    LEADERBOARD_PAGE_SIZE,
+    MODE_EMOJI,
+    MODE_LABELS,
+    parseMode,
+    parsePage
+  } from "#lib/shared/leaderboards";
+
+  const id = $derived(page.params.leaderboard ?? "");
+  const mode = $derived(parseMode(page.url.searchParams.get("mode")));
+  const pageNumber = $derived(parsePage(page.url.searchParams.get("page")));
+
+  const [board, list] = $derived(
+    await Promise.all([
+      getLeaderboard({ leaderboard: id, mode, page: pageNumber, limit: LEADERBOARD_PAGE_SIZE }),
+      listLeaderboards()
+    ])
+  );
+
+  const info = $derived(board.leaderboard ?? {});
+  const entries = $derived(board.entries ?? []);
+  const category = $derived(list.categories?.find((c) => c.leaderboards?.some((b) => b.id === id)));
+  const totalPages = $derived(Math.ceil((board.total ?? 0) / (board.limit ?? LEADERBOARD_PAGE_SIZE)));
+  const boardHref = $derived(resolve("/leaderboards/[leaderboard]", { leaderboard: id }));
+  const modeQuery = (m: string) => (m === "all" ? "" : `?mode=${m}`);
+
+  const title = $derived(`${info.group ? `${info.group} ${info.name}` : info.name} Leaderboard | SkyCrypt`);
+  const description = $derived(
+    `The top ${info.profile ? "profiles" : "players"} in Hypixel SkyBlock by ${info.name}${info.group ? ` (${info.group})` : ""}, ranked by SkyCrypt.`
+  );
+
+  const statsHref = (username = "", profile?: string) =>
+    resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: username, profile });
+
+  const ORIGIN = "https://sky.shiiyu.moe";
+  // Each mode and page lists different entries, so each one is its own canonical URL.
+  const canonicalUrl = $derived(
+    `${ORIGIN}${boardHref}${modeQuery(mode)}${pageNumber > 1 ? `${mode === "all" ? "?" : "&"}page=${pageNumber}` : ""}`
+  );
+  const boardTitle = $derived(info.group ? `${info.group} ${info.name}` : (info.name ?? ""));
+
+  const jsonLd = $derived({
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#page`,
+    name: title,
+    description,
+    url: canonicalUrl,
+    isPartOf: { "@type": "WebSite", name: "SkyCrypt", url: `${ORIGIN}/` },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { name: "Home", item: `${ORIGIN}/` },
+        { name: "Leaderboards", item: `${ORIGIN}${resolve("/leaderboards")}` },
+        ...(category
+          ? [{ name: category.name, item: `${ORIGIN}${resolve("/leaderboards")}?category=${category.id}` }]
+          : []),
+        { name: boardTitle, item: `${ORIGIN}${boardHref}` }
+      ].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb }))
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      name: `${boardTitle} Leaderboard`,
+      numberOfItems: board.total ?? entries.length,
+      itemListOrder: info.ascending
+        ? "https://schema.org/ItemListOrderAscending"
+        : "https://schema.org/ItemListOrderDescending",
+      itemListElement: entries.map((entry) => {
+        const formatted = formatLeaderboardValue(info.unit, entry.value, entry.raw);
+        const username = info.profile ? entry.members?.[0]?.username : entry.username;
+        const name = info.profile
+          ? (entry.members ?? []).map((member) => member.username).join(", ")
+          : (entry.username ?? "");
+        return {
+          "@type": "ListItem",
+          position: entry.rank,
+          name: `${name} (${entry.cute_name}): ${formatted.value}`,
+          url: `${ORIGIN}${statsHref(username, entry.cute_name)}`
+        };
+      })
+    }
+  });
+</script>
+
+<SvelteSeo
+  {title}
+  {description}
+  canonical={canonicalUrl}
+  openGraph={{
+    type: "website",
+    title,
+    description,
+    url: canonicalUrl,
+    site_name: "SkyCrypt"
+  }}
+  twitter={{ card: "summary", title, description }} />
+
+<JsonLd data={jsonLd} />
+
+{#snippet profileName(entry: LeaderboardEntry)}
+  {entry.cute_name}
+  {#if entry.game_mode && MODE_EMOJI[entry.game_mode]}
+    <span role="img" aria-label={entry.game_mode}>{MODE_EMOJI[entry.game_mode]}</span>
+  {/if}
+{/snippet}
+
+{#snippet player(entry: LeaderboardEntry)}
+  {#if info.profile}
+    {const members = $derived(entry.members ?? [])}
+    <div class="flex shrink-0 -space-x-3">
+      {#each members.slice(0, 3) as member (member.uuid)}
+        <PlayerFace uuid={member.uuid} class="size-6 rounded-md ring-2 ring-background" />
+      {/each}
+    </div>
+    <div class="flex min-w-0 flex-col font-bold">
+      <span class="truncate">
+        {#each members.slice(0, 3) as member, index (member.uuid)}
+          <a
+            href={statsHref(member.username, entry.cute_name)}
+            data-sveltekit-preload-data="tap"
+            class="underline-offset-4 hover:underline focus-visible:underline">{member.username}</a
+          >{#if index < Math.min(members.length, 3) - 1},{" "}{/if}
+        {/each}
+        {#if members.length > 3}
+          <span class="text-muted-foreground">+{members.length - 3}</span>
+        {/if}
+      </span>
+      <span class="truncate text-sm text-muted-foreground @2xl:hidden">{@render profileName(entry)}</span>
+    </div>
+  {:else}
+    <PlayerFace uuid={entry.uuid} class="size-6 rounded-md" />
+    <div class="flex min-w-0 flex-col font-bold">
+      <a
+        href={statsHref(entry.username, entry.cute_name)}
+        data-sveltekit-preload-data="tap"
+        class="truncate underline-offset-4 hover:underline focus-visible:underline">{entry.username}</a>
+      <span class="truncate text-sm text-muted-foreground @2xl:hidden">{@render profileName(entry)}</span>
+    </div>
+  {/if}
+{/snippet}
+
+<main
+  class="mx-auto max-w-5xl pt-5 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))]">
+  <div
+    class="@container space-y-4 rounded-xl border glass p-4 glass-brightness-150 glass-contrast-60 md:p-6 dark:glass-brightness-50 dark:glass-contrast-100">
+    <header>
+      <Breadcrumb.Root>
+        <Breadcrumb.List class="text-base font-semibold">
+          <Breadcrumb.Item>
+            <Breadcrumb.Link href={resolve("/leaderboards")}>Leaderboards</Breadcrumb.Link>
+          </Breadcrumb.Item>
+          {#if category}
+            <Breadcrumb.Separator />
+            <Breadcrumb.Item>
+              <Breadcrumb.Link href="{resolve('/leaderboards')}?category={category.id}"
+                >{category.name}</Breadcrumb.Link>
+            </Breadcrumb.Item>
+          {/if}
+          {#if info.group}
+            <Breadcrumb.Separator />
+            <Breadcrumb.Item>
+              <Breadcrumb.Page>{info.group}</Breadcrumb.Page>
+            </Breadcrumb.Item>
+          {/if}
+        </Breadcrumb.List>
+      </Breadcrumb.Root>
+      <h1 class="mt-1 text-2xl font-semibold text-balance sm:text-3xl">{info.name}</h1>
+      <div class="mt-1 flex flex-col gap-x-4 @md:flex-row @md:flex-wrap">
+        <AdditionStat text={info.profile ? "Profiles" : "Players"} data={format(board.total ?? 0)} />
+        <AdditionStat text="Ranked By" data={info.profile ? "Whole profile" : "Each member"} />
+        {#if info.ascending}
+          <AdditionStat text="Best" data="Lowest" />
+        {/if}
+      </div>
+      <Separator class="my-4 w-full" />
+    </header>
+
+    <nav aria-label="Game mode">
+      <ul class="flex flex-wrap gap-2">
+        {#each LEADERBOARD_MODES as m (m)}
+          <li>
+            <a
+              href="{boardHref}{modeQuery(m)}"
+              aria-current={m === mode ? "page" : undefined}
+              data-sveltekit-noscroll
+              class="flex min-h-11 items-center gap-1.5 rounded-full bg-foreground/10 px-4 font-semibold transition-[scale,background-color,color] duration-300 ease-out aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground interact:scale-95 interact:bg-foreground/20">
+              {MODE_LABELS[m]}
+              {#if MODE_EMOJI[m]}
+                <span aria-hidden="true">{MODE_EMOJI[m]}</span>
+              {/if}
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </nav>
+
+    {#if totalPages > 1}
+      <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, top" />
+    {/if}
+
+    {#if board.ready === false}
+      <Notice type="warning" title="The leaderboards are being rebuilt">
+        <p class="text-foreground/80">Some entries may be missing until the rebuild finishes.</p>
+      </Notice>
+    {/if}
+
+    {#if entries.length === 0}
+      <EmptyStat
+        icon={TrophyIcon}
+        title="Nobody on this leaderboard yet"
+        description={mode === "all"
+          ? "SkyCrypt adds profiles as people look them up."
+          : `No ${MODE_LABELS[mode].toLowerCase()} profiles are on this leaderboard yet.`} />
+    {:else}
+      <div class="@lg:rounded-xl @lg:border">
+        <Table.Root class="text-base">
+          <Table.Caption class="sr-only">{info.name} rankings</Table.Caption>
+          <Table.Header>
+            <Table.Row class="hover:bg-transparent">
+              <Table.Head class="w-16 text-right font-bold text-muted-foreground">#</Table.Head>
+              <Table.Head class="font-bold text-muted-foreground">{info.profile ? "Members" : "Player"}</Table.Head>
+              <Table.Head class="hidden font-bold text-muted-foreground @2xl:table-cell">Profile</Table.Head>
+              <Table.Head class="text-right font-bold text-muted-foreground">{info.name}</Table.Head>
+              <Table.Head class="hidden text-right font-bold text-muted-foreground @3xl:table-cell">Updated</Table.Head>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body class="px-0">
+            {#each entries as entry (entryAnchor(entry.profile_id, entry.uuid, info.profile))}
+              {const formatted = $derived(formatLeaderboardValue(info.unit, entry.value, entry.raw))}
+              <Table.Row
+                id={entryAnchor(entry.profile_id, entry.uuid, info.profile)}
+                data-top={(entry.rank ?? Infinity) <= 3}
+                class="group scroll-mt-24 font-bold target:bg-primary/10 interact:bg-foreground/10">
+                <Table.Cell
+                  class="py-2 text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2"
+                  >{entry.rank}</Table.Cell>
+                <Table.Cell class="max-w-0 py-2 @2xl:max-w-none">
+                  <div class="flex min-w-0 items-center gap-2">{@render player(entry)}</div>
+                </Table.Cell>
+                <Table.Cell class="hidden py-2 text-muted-foreground @2xl:table-cell"
+                  >{@render profileName(entry)}</Table.Cell>
+                <Table.Cell class="py-2 text-right tabular-nums group-data-[top=true]:text-accent-2">
+                  {formatted.value}{#if entry.outdated}<span class="text-muted-foreground">*</span><span
+                      class="sr-only">
+                      (last known value)</span
+                    >{/if}
+                </Table.Cell>
+                <Table.Cell class="hidden py-2 text-right text-sm text-muted-foreground @3xl:table-cell">
+                  {#if entry.updated_at}
+                    <time datetime={entry.updated_at}
+                      >{formatDistanceToNowStrict(entry.updated_at, { addSuffix: true })}</time>
+                  {/if}
+                </Table.Cell>
+              </Table.Row>
+            {/each}
+          </Table.Body>
+        </Table.Root>
+      </div>
+    {/if}
+
+    {#if totalPages > 1}
+      <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, bottom" />
+    {/if}
+  </div>
+</main>

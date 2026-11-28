@@ -1,0 +1,76 @@
+import type { GetLeaderboardMode, LeaderboardInfo } from "#lib/shared/api/orval-generated";
+import { formatNumber, formatRunTime } from "#lib/shared/helper";
+
+export type LeaderboardMode = GetLeaderboardMode;
+
+export const LEADERBOARD_PAGE_SIZE = 50;
+const PAGE_MAX = 1000;
+
+export const MODE_LABELS: Record<LeaderboardMode, string> = {
+  all: "All modes",
+  normal: "Normal",
+  ironman: "Ironman",
+  stranded: "Stranded",
+  bingo: "Bingo"
+};
+
+export const LEADERBOARD_MODES = Object.keys(MODE_LABELS) as LeaderboardMode[];
+
+export const MODE_EMOJI: Partial<Record<string, string>> = {
+  ironman: "♻️",
+  stranded: "🌴",
+  bingo: "🎲"
+};
+
+const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const level = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+export function parseMode(value: string | null): LeaderboardMode {
+  return LEADERBOARD_MODES.find((mode) => mode === value) ?? "all";
+}
+
+export function parsePage(value: string | null): number {
+  const page = Number.parseInt(value ?? "", 10);
+  if (!Number.isFinite(page) || page < 1) return 1;
+  return Math.min(page, PAGE_MAX);
+}
+
+/** The value as shown, plus the raw amount behind it when that says something the value doesn't. */
+export function formatLeaderboardValue(
+  unit: LeaderboardInfo["unit"],
+  value = 0,
+  raw = 0
+): { value: string; detail?: string } {
+  switch (unit) {
+    case "level":
+      return { value: level.format(value), detail: `${integer.format(raw)} XP` };
+    case "xp":
+      return { value: `${integer.format(value)} XP` };
+    case "coins":
+      return { value: formatNumber(value), detail: `${integer.format(value)} coins` };
+    case "time":
+      return { value: formatRunTime(value) };
+    default:
+      return { value: integer.format(value) };
+  }
+}
+
+/** Element id of a board row; profile boards rank whole profiles, so the player isn't part of it. */
+export function entryAnchor(profileId = "", uuid = "", profileBoard = false) {
+  return profileBoard || !uuid ? `entry-${profileId}` : `entry-${profileId}-${uuid}`;
+}
+
+/** The page of the all modes board that holds a 1-based position. */
+export function pageForPosition(position = 1, limit = LEADERBOARD_PAGE_SIZE) {
+  return Math.min(Math.max(1, Math.ceil(position / limit)), PAGE_MAX);
+}
+
+/** Splits boards by their group, keeping the backend's order. Boards without a group share the "" key. */
+export function groupBoards(boards: LeaderboardInfo[]) {
+  const groups = new Map<string, LeaderboardInfo[]>();
+  for (const board of boards) {
+    const key = board.group ?? "";
+    groups.set(key, [...(groups.get(key) ?? []), board]);
+  }
+  return [...groups];
+}

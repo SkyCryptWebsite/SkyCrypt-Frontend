@@ -14,6 +14,10 @@ describe("route param matchers", () => {
       expect(matches("ign", value), value).toBe(true);
   });
 
+  it("trims whitespace around ign", () => {
+    expect(params.ign["~standard"].validate(" DuckySoLucky ")).toEqual({ value: "DuckySoLucky" });
+  });
+
   it("accepts cute names and UUIDs as profile", () => {
     for (const value of ["Apple", "zucchini", uuid, dashed]) expect(matches("profile", value), value).toBe(true);
   });

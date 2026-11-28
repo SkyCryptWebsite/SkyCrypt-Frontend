@@ -9,9 +9,10 @@
     page: number;
     totalPages: number;
     baseHref: string;
+    label?: string;
   }
 
-  let { page, totalPages, baseHref }: Props = $props();
+  let { page, totalPages, baseHref, label = "Pagination" }: Props = $props();
 
   const hrefFor = (n: number) => {
     if (n <= 1) return baseHref;
@@ -24,7 +25,7 @@
 </script>
 
 {#if totalPages > 1}
-  <nav aria-label="Pagination" class="flex items-center justify-end gap-1">
+  <nav aria-label={label} class="flex items-center justify-end gap-1">
     <span class="px-4 text-sm font-semibold text-muted-foreground tabular-nums">
       Page <span class="font-bold text-foreground">{page}</span> of
       <span class="font-bold text-foreground">{totalPages}</span>

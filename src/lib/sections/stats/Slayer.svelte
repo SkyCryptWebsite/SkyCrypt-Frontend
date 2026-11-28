@@ -74,6 +74,9 @@
                   <div class="w-full">
                     <p class="mb-2 w-full space-y-5 px-5 text-center font-semibold text-muted-foreground capitalize">
                       {key} Level {value.level.level}
+                      {#if value.magicFind}
+                        <span class="text-minecraft-b">(+{value.magicFind} ✯ Magic Find)</span>
+                      {/if}
                     </p>
 
                     <div class="group relative" data-maxed={value.level.maxed}>

@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { cardPresets } from "#lib/components/cards";
+  import { cardPresets, defaultPreset } from "#lib/components/cards";
   import { getDefaults } from "#lib/components/cards/default/schema";
 
   // Module state, so the choices survive closing the dialog (which unmounts this component). The dialog is never
@@ -41,6 +41,7 @@
         profile: page.params.profile ?? ""
       });
     const params = settingsToParams(settings, selectedPreset.schema);
+    if (selectedPreset.id !== defaultPreset.id) params.set("preset", selectedPreset.id);
     const search = params.toString();
     return search ? `${base}?${search}` : base;
   });
@@ -110,37 +111,58 @@
               ? "border-primary bg-primary/10"
               : "border-foreground/10 bg-foreground/5 hover:border-foreground/20 hover:bg-foreground/10"
           )}>
-          <div class="flex h-10 w-28 items-stretch gap-1 rounded bg-foreground/5 p-1">
-            <div class="w-1/4 rounded-xl bg-foreground/15"></div>
-            <div class="flex flex-1 flex-col justify-between gap-px">
-              <div class="h-1 w-3/4 rounded-full bg-foreground/20"></div>
-              <div class="flex gap-0.5">
-                <div class="h-1 flex-1 rounded-full bg-primary/30"></div>
-                <div class="h-1 flex-1 rounded-full bg-primary/20"></div>
-              </div>
-              <div class="h-px w-full bg-foreground/10"></div>
-              <div class="flex gap-px">
-                {#each Array(5) as _, i (i)}
-                  <div class="h-1 flex-1 rounded-full bg-primary/25"></div>
+          {#if preset.id === "leaderboards"}
+            <div class="flex h-10 w-28 items-stretch gap-1 rounded bg-foreground/5 p-1">
+              <div class="w-1/4 rounded-xl bg-foreground/15"></div>
+              <div class="flex flex-1 flex-col justify-between gap-px">
+                <div class="h-1 w-3/4 rounded-full bg-foreground/20"></div>
+                <div class="flex gap-0.5">
+                  <div class="h-1 w-3 rounded-full bg-accent-2/50"></div>
+                  <div class="h-1 w-3 rounded-full bg-foreground/20"></div>
+                  <div class="h-1 w-3 rounded-full bg-foreground/20"></div>
+                </div>
+                {#each Array(2) as _, row (row)}
+                  <div class="flex gap-0.5">
+                    {#each Array(4) as _, i (i)}
+                      <div class="h-2.5 flex-1 rounded-sm bg-primary/25"></div>
+                    {/each}
+                  </div>
                 {/each}
               </div>
-              <div class="flex gap-px">
-                {#each Array(2) as _, i (i)}
-                  <div class="h-1 flex-1 rounded-full bg-primary/25"></div>
-                {/each}
-                {#each Array(3) as _, i (i)}
-                  <div class="h-1 flex-1 rounded-full bg-primary/15"></div>
-                {/each}
-              </div>
-              <div class="h-px w-full bg-foreground/10"></div>
-              <div class="flex gap-px">
-                {#each Array(5) as _, i (i)}
-                  <div class="h-1 flex-1 rounded-full bg-primary/20"></div>
-                {/each}
-              </div>
-              <div class="h-0.5 w-full rounded-full bg-foreground/10"></div>
             </div>
-          </div>
+          {:else}
+            <div class="flex h-10 w-28 items-stretch gap-1 rounded bg-foreground/5 p-1">
+              <div class="w-1/4 rounded-xl bg-foreground/15"></div>
+              <div class="flex flex-1 flex-col justify-between gap-px">
+                <div class="h-1 w-3/4 rounded-full bg-foreground/20"></div>
+                <div class="flex gap-0.5">
+                  <div class="h-1 flex-1 rounded-full bg-primary/30"></div>
+                  <div class="h-1 flex-1 rounded-full bg-primary/20"></div>
+                </div>
+                <div class="h-px w-full bg-foreground/10"></div>
+                <div class="flex gap-px">
+                  {#each Array(5) as _, i (i)}
+                    <div class="h-1 flex-1 rounded-full bg-primary/25"></div>
+                  {/each}
+                </div>
+                <div class="flex gap-px">
+                  {#each Array(2) as _, i (i)}
+                    <div class="h-1 flex-1 rounded-full bg-primary/25"></div>
+                  {/each}
+                  {#each Array(3) as _, i (i)}
+                    <div class="h-1 flex-1 rounded-full bg-primary/15"></div>
+                  {/each}
+                </div>
+                <div class="h-px w-full bg-foreground/10"></div>
+                <div class="flex gap-px">
+                  {#each Array(5) as _, i (i)}
+                    <div class="h-1 flex-1 rounded-full bg-primary/20"></div>
+                  {/each}
+                </div>
+                <div class="h-0.5 w-full rounded-full bg-foreground/10"></div>
+              </div>
+            </div>
+          {/if}
           <span class="text-xs font-semibold text-foreground/70">{preset.name}</span>
         </Button>
       {/each}
@@ -249,10 +271,7 @@
         <Button
           variant="outline"
           class="text-xs"
-          href={resolve("/stats/[ign=ign]/[[profile=profile]]/card", {
-            ign: page.params.ign ?? "",
-            profile: page.params.profile ?? ""
-          })}
+          href={imageUrl}
           target="_blank"
           rel="noopener noreferrer"
           title="Open Image in New Tab">

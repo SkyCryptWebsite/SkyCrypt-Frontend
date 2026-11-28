@@ -1,7 +1,7 @@
 import { prerender } from "$app/server";
 import { log } from "evlog";
 import { z } from "zod";
-import { cachedSkinTextures, fallbackSkinTextures } from "#lib/server/skin";
+import { cachedSkinTextures, fallbackSkinTextures, isMojangRateLimit } from "#lib/server/skin";
 import type { PlayerResolve } from "#lib/shared/api/orval-generated";
 import { resolveUsernameByUuid } from "#lib/shared/api/skycrypt-api.remote";
 import { Role } from "./enums";
@@ -68,7 +68,7 @@ export const getContributorSkins = prerender(
         try {
           return (await cachedSkinTextures(id)).skinUrl;
         } catch (error) {
-          log.warn({ action: "contributors.resolve_skin", uuid: id, error });
+          if (!isMojangRateLimit(error)) log.warn({ action: "contributors.resolve_skin", uuid: id, error });
           return fallbackSkinTextures(id).skinUrl;
         }
       })

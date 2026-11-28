@@ -11,9 +11,14 @@ function sanitizeUrl(url?: string): string | undefined {
 const RATE_LIMIT_COOLDOWN_MS = 60_000;
 let rateLimitedUntil = 0;
 
+class MojangRateLimitError extends Error {}
+
+export const isMojangRateLimit = (error: unknown) =>
+  error instanceof MojangRateLimitError || (error instanceof HTTPError && error.response.status === 429);
+
 /** Looks up a player's skin and cape texture URLs through the Mojang session server. */
 export async function fetchSkinTextures(uuid: string, now: () => number = Date.now) {
-  if (now() < rateLimitedUntil) throw new Error("Mojang session server is rate limiting us");
+  if (now() < rateLimitedUntil) throw new MojangRateLimitError("Mojang session server is rate limiting us");
 
   let profile: ProfileResponse;
   try {

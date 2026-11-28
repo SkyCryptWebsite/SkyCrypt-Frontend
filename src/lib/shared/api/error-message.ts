@@ -10,7 +10,9 @@ const messages: Record<string, string> = {
   RATE_LIMITED: "Too many requests. Try again in a minute.",
   UPSTREAM_ERROR: "Hypixel or Mojang sent an error. Try again in a minute.",
   UPSTREAM_TIMEOUT: "Hypixel or Mojang took too long to answer. Try again in a minute.",
-  PRICES_UNAVAILABLE: "Item prices are still loading. Try again in a minute."
+  PRICES_UNAVAILABLE: "Item prices are still loading. Try again in a minute.",
+  UNKNOWN_LEADERBOARD: "There's no leaderboard by that name.",
+  LEADERBOARD_UNAVAILABLE: "Leaderboards are unavailable right now. Try again in a few minutes."
 };
 
 /** The message to show users for a failed backend request. */

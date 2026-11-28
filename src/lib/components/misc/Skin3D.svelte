@@ -72,6 +72,13 @@
     skinViewer.controls.enablePan = true;
     skinViewer.controls.enableRotate = true;
     skinViewer.canvas.removeAttribute("tabindex");
+    // skinview3d stops its own loop on context loss, but the contributor spin keeps loading skins and Safari throws on each one.
+    canvas.addEventListener("webglcontextlost", () => {
+      spinId = 0;
+      updateRequest += 1;
+      skinViewer.renderPaused = true;
+      showStaticSkin();
+    });
     return skinViewer;
   }
 

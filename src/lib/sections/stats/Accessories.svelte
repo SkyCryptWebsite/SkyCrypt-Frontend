@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getAllStatsContext, getCombinedContext } from "$ctx";
+  import { getCombinedContext } from "$ctx";
   import CollapsibleCustomTrigger from "$src/lib/components/CollapsibleCustomTrigger.svelte";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
@@ -8,7 +8,7 @@
   import GemIcon from "@lucide/svelte/icons/gem";
   import { Item } from "#lib/components/item";
   import { Section, SectionSubtitle } from "#lib/components/sections";
-  import { AdditionStat, Bonus } from "#lib/components/stats";
+  import { AdditionStat, Bonus, BreakdownChart } from "#lib/components/stats";
   import { Label } from "#lib/components/ui/label";
   import { RARITY_COLORS } from "#lib/shared/constants/rarities";
   import * as helper from "#lib/shared/helper";
@@ -17,19 +17,8 @@
   let { order }: { order: number } = $props();
 
   const accessories = $derived(getCombinedContext().current?.accessories);
-  const allStats = $derived(getAllStatsContext().current);
 
-  // MP awarded per accessory of each rarity, in display order. Colors come from RARITY_COLORS.
-  const MP_PER_RARITY = [
-    { rarity: "mythic", mp: 22 },
-    { rarity: "legendary", mp: 16 },
-    { rarity: "epic", mp: 12 },
-    { rarity: "rare", mp: 8 },
-    { rarity: "uncommon", mp: 5 },
-    { rarity: "common", mp: 3 },
-    { rarity: "special", mp: 3 },
-    { rarity: "very_special", mp: 5 }
-  ] as const;
+  const MP_RARITIES = ["mythic", "legendary", "epic", "rare", "uncommon", "common", "special", "very_special"] as const;
 </script>
 
 <Section id="Accessories" {order}>
@@ -58,31 +47,20 @@
               data={accessories.magicalPower.total ?? 0}
               asterisk={true}
               maxed={accessories.unique === accessories.total}>
-              <div class="max-w-xs space-y-2 font-bold">
+              <div class="max-w-sm space-y-2 font-bold">
                 <div>
                   <Label class="font-bold">Accessories Breakdown</Label>
                   <p class="text-xs font-medium text-foreground/80 italic">From your accessory bag.</p>
                 </div>
                 {#if accessories.magicalPower.rarities}
                   {const rarities = accessories.magicalPower.rarities}
-                  <div>
-                    <ul class="font-bold [&_li]:text-foreground/85 [&_li_span]:text-foreground">
-                      {#each MP_PER_RARITY as { rarity, mp } (rarity)}
-                        <li>
-                          <span class="text-minecraft-6!">{mp} MP </span>
-                          ×
-                          <span
-                            class="text-(--rarityColor)! capitalize"
-                            style="--rarityColor: var(--§{RARITY_COLORS[rarity]})">
-                            {rarities[rarity]?.amount ?? 0}
-                            {rarity.replaceAll("_", " ")}.
-                          </span>
-                          =
-                          <span class="text-minecraft-6!"> {rarities[rarity]?.magicalPower ?? 0} MP</span>
-                        </li>
-                      {/each}
-                    </ul>
-                  </div>
+                  <BreakdownChart
+                    data={MP_RARITIES.map((rarity) => ({
+                      label: `${rarities[rarity]?.amount ?? 0}× ${helper.titleCase(rarity)}`,
+                      value: rarities[rarity]?.magicalPower ?? 0,
+                      color: `var(--§${RARITY_COLORS[rarity]})`
+                    }))}
+                    format={(value) => `${value} MP`} />
                 {/if}
 
                 <div>
@@ -94,15 +72,6 @@
                         </span>
                         =
                         <span class="text-minecraft-6!"> +{accessories.magicalPower.abiphone} MP</span>
-                      </li>
-                    {/if}
-                    {#if accessories.magicalPower.riftPrism != null && accessories.magicalPower.riftPrism > 0}
-                      <li>
-                        <span class="text-(--rarityColor)!" style="--rarityColor: var(--§{RARITY_COLORS['rare']})"
-                          >Rift Prism:
-                        </span>
-                        =
-                        <span class="text-minecraft-6!"> +{accessories.magicalPower.riftPrism} MP</span>
                       </li>
                     {/if}
                     {#if accessories.magicalPower.hegemony}
@@ -136,23 +105,12 @@
           <div class="rounded-xl border p-4">
             <SectionSubtitle>Active Accessories</SectionSubtitle>
 
-            {#if accessories.enrichments != null}
-              <p class="space-x-0.5 leading-6 font-bold text-muted-foreground capitalize">
+            {#if accessories.enrichments && (accessories.enrichments.applied || accessories.enrichments.missing)}
+              <p class="space-x-0.5 leading-6 font-bold text-muted-foreground">
                 <span>Enrichments: </span>
-                {#each Object.entries(accessories.enrichments) as [key, value], index (index)}
-                  {const statData = allStats.find((stat) => stat.id === key.toLowerCase())}
-                  {#if key !== "missing" && statData}
-                    <span class="text-minecraft-{statData.color}">
-                      {value}×
-                      {statData.name}
-                    </span>
-                    {#if Object.entries(accessories.enrichments).length - 1 !== index || (Object.entries(accessories.enrichments).length - 1 === index && accessories.enrichments.missing > 0)}
-                      //
-                    {/if}
-                  {/if}
-                {/each}
-                {#if accessories.enrichments.missing > 0}
-                  <span class="text-foreground">{accessories.enrichments.missing}× Missing Enrichment! </span>
+                <span class="text-foreground">{accessories.enrichments.applied ?? 0}× Applied</span>
+                {#if accessories.enrichments.missing}
+                  // <span class="text-foreground">{accessories.enrichments.missing}× Missing Enrichment!</span>
                 {/if}
               </p>
             {/if}
@@ -194,6 +152,7 @@
 
             <Collapsible.Content>
               {#if accessories.missing && accessories.missing.length > 0}
+                <p class="pl-4 text-sm text-muted-foreground">Cheapest magical power first, by coins per MP.</p>
                 <div class="space-y-4 pl-4">
                   <ScrollAreaItems>
                     {#each accessories.missing as accessory, index (index)}
