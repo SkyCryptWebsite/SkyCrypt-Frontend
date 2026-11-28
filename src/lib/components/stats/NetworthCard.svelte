@@ -2,9 +2,9 @@
   import { Label } from "$ui/label";
   import { Separator } from "$ui/separator";
   import { format as numberFormat } from "numerable";
-  import { AdditionStat } from "#lib/components/stats";
+  import { AdditionStat, BreakdownChart } from "#lib/components/stats";
   import { type NetworthResult } from "#lib/shared/api/orval-generated";
-  import { formatNumber } from "#lib/shared/helper";
+  import { formatNumber, titleCase } from "#lib/shared/helper";
 
   const defaultPattern: string = "0,0";
 
@@ -17,23 +17,18 @@
 </script>
 
 <AdditionStat text={title} data={formatNumber(networth.networth ?? 0)} asterisk={true}>
-  <div class="max-w-xs space-y-2">
+  <div class="max-w-sm space-y-2">
     <div>
       <Label class="font-bold">{title}</Label>
       <p class="text-xs text-foreground/80 italic">{title} calculations by SkyHelper.</p>
     </div>
     <Separator />
-    <ul
-      class="space-y-1 [&>li]:text-foreground [&>li]:capitalize [&>li>span]:font-bold [&>li>span]:text-foreground [&>li>span]:normal-case">
-      {#each Object.entries(networth.types ?? {}) as [key, value], index (index)}
-        <li>
-          {key.replace(/_/g, " ")}:
-          <span>
-            {formatNumber(value.total ?? 0)}
-          </span>
-        </li>
-      {/each}
-    </ul>
+    <BreakdownChart
+      data={Object.entries(networth.types ?? {}).map(([key, value]) => ({
+        label: titleCase(key.replace(/_/g, " ")),
+        value: value.total ?? 0
+      }))}
+      format={(value) => formatNumber(value)} />
 
     <Separator />
 

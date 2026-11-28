@@ -1,5 +1,6 @@
 export { default as AdditionStat } from "./AdditionStat.svelte";
 export { default as Bonus } from "./Bonus.svelte";
+export { default as BreakdownChart } from "./BreakdownChart.svelte";
 export { default as DungeonCataCard } from "./DungeonCataCard.svelte";
 export { default as GardenPlotGrid } from "./GardenPlotGrid.svelte";
 export { default as Loadouts } from "./Loadouts.svelte";

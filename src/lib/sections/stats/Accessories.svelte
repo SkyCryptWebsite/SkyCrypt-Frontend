@@ -8,7 +8,7 @@
   import GemIcon from "@lucide/svelte/icons/gem";
   import { Item } from "#lib/components/item";
   import { Section, SectionSubtitle } from "#lib/components/sections";
-  import { AdditionStat, Bonus } from "#lib/components/stats";
+  import { AdditionStat, Bonus, BreakdownChart } from "#lib/components/stats";
   import { Label } from "#lib/components/ui/label";
   import { RARITY_COLORS } from "#lib/shared/constants/rarities";
   import * as helper from "#lib/shared/helper";
@@ -18,17 +18,7 @@
 
   const accessories = $derived(getCombinedContext().current?.accessories);
 
-  // MP awarded per accessory of each rarity, in display order. Colors come from RARITY_COLORS.
-  const MP_PER_RARITY = [
-    { rarity: "mythic", mp: 22 },
-    { rarity: "legendary", mp: 16 },
-    { rarity: "epic", mp: 12 },
-    { rarity: "rare", mp: 8 },
-    { rarity: "uncommon", mp: 5 },
-    { rarity: "common", mp: 3 },
-    { rarity: "special", mp: 3 },
-    { rarity: "very_special", mp: 5 }
-  ] as const;
+  const MP_RARITIES = ["mythic", "legendary", "epic", "rare", "uncommon", "common", "special", "very_special"] as const;
 </script>
 
 <Section id="Accessories" {order}>
@@ -57,31 +47,20 @@
               data={accessories.magicalPower.total ?? 0}
               asterisk={true}
               maxed={accessories.unique === accessories.total}>
-              <div class="max-w-xs space-y-2 font-bold">
+              <div class="max-w-sm space-y-2 font-bold">
                 <div>
                   <Label class="font-bold">Accessories Breakdown</Label>
                   <p class="text-xs font-medium text-foreground/80 italic">From your accessory bag.</p>
                 </div>
                 {#if accessories.magicalPower.rarities}
                   {const rarities = accessories.magicalPower.rarities}
-                  <div>
-                    <ul class="font-bold [&_li]:text-foreground/85 [&_li_span]:text-foreground">
-                      {#each MP_PER_RARITY as { rarity, mp } (rarity)}
-                        <li>
-                          <span class="text-minecraft-6!">{mp} MP </span>
-                          ×
-                          <span
-                            class="text-(--rarityColor)! capitalize"
-                            style="--rarityColor: var(--§{RARITY_COLORS[rarity]})">
-                            {rarities[rarity]?.amount ?? 0}
-                            {rarity.replaceAll("_", " ")}.
-                          </span>
-                          =
-                          <span class="text-minecraft-6!"> {rarities[rarity]?.magicalPower ?? 0} MP</span>
-                        </li>
-                      {/each}
-                    </ul>
-                  </div>
+                  <BreakdownChart
+                    data={MP_RARITIES.map((rarity) => ({
+                      label: `${rarities[rarity]?.amount ?? 0}× ${helper.titleCase(rarity)}`,
+                      value: rarities[rarity]?.magicalPower ?? 0,
+                      color: `var(--§${RARITY_COLORS[rarity]})`
+                    }))}
+                    format={(value) => `${value} MP`} />
                 {/if}
 
                 <div>
@@ -173,6 +152,7 @@
 
             <Collapsible.Content>
               {#if accessories.missing && accessories.missing.length > 0}
+                <p class="pl-4 text-sm text-muted-foreground">Cheapest magical power first, by coins per MP.</p>
                 <div class="space-y-4 pl-4">
                   <ScrollAreaItems>
                     {#each accessories.missing as accessory, index (index)}
