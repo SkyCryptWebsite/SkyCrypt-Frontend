@@ -129,9 +129,9 @@
 {#snippet player(entry: LeaderboardEntry)}
   {#if info.profile}
     {const members = $derived(entry.members ?? [])}
-    <div class="flex shrink-0 -space-x-3">
+    <div class="flex shrink-0 -space-x-1.5">
       {#each members.slice(0, 3) as member (member.uuid)}
-        <PlayerFace uuid={member.uuid} class="size-6 rounded-md ring-2 ring-background" />
+        <PlayerFace uuid={member.uuid} class="size-6 rounded-md" />
       {/each}
     </div>
     <div class="flex min-w-0 flex-col font-bold">
