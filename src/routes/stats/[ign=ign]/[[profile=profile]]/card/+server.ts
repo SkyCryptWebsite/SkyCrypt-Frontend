@@ -1,13 +1,16 @@
 import { building, dev } from "$app/env";
 import { PUBLIC_ORIGIN as baseUrl } from "$app/env/public";
-import { DefaultCard } from "$src/lib/components/cards";
+import { DefaultCard, LeaderboardsCard } from "$src/lib/components/cards";
 import ErrorCard from "$src/lib/components/cards/default/ErrorCard.svelte";
 import { parseSettingsFromParams } from "$src/lib/components/cards/default/schema";
+import { leaderboardsCardSchema, type LeaderboardsCardSettings } from "$src/lib/components/cards/leaderboards/schema";
 import {
   getCombinedProfileStats,
   getProfileNetworth,
+  getPlayerLeaderboardRanks,
   getProfileStats,
-  getSelectedProfileStats
+  getSelectedProfileStats,
+  listLeaderboards
 } from "$src/lib/shared/api/skycrypt-api.remote";
 import { log } from "evlog";
 import { render } from "svelte/server";
@@ -41,7 +44,7 @@ export const GET: RequestHandler = async (event) => {
 async function renderCard({ params, request, url, locals }: Parameters<RequestHandler>[0]) {
   const start = performance.now();
   const { ign, profile } = params;
-  const settings = parseSettingsFromParams(url.searchParams);
+  const preset = url.searchParams.get("preset") === "leaderboards" ? "leaderboards" : "default";
 
   // Await shared assets
   const { images } = await loadAssets();
@@ -58,19 +61,27 @@ async function renderCard({ params, request, url, locals }: Parameters<RequestHa
     const fetchStart = performance.now();
     const fetchPlayerImage = (uuid: string) =>
       fetchAssetBuffer(`https://nmsr.nickac.dev/fullbody/${uuid}?no=shadow`, "Player Image", request.signal);
-    const { playerImage, ...cardData } = profile
-      ? await fetchProfileCardData(ign, profile, fetchPlayerImage)
-      : await fetchSelectedProfileCardData(ign, fetchPlayerImage);
-    const fetchDuration = performance.now() - fetchStart;
-
-    const componentRenderStart = performance.now();
-    const { body, head } = render(DefaultCard, {
-      props: {
-        ...cardData,
-        settings
-      }
-    });
-    const html = `${head}${body}`;
+    let playerImage: ArrayBuffer;
+    let rendered: { head: string; body: string };
+    let componentRenderStart: number;
+    let fetchDuration: number;
+    if (preset === "leaderboards") {
+      const { playerImage: image, ...cardData } = await fetchLeaderboardsCardData(ign, profile, fetchPlayerImage);
+      fetchDuration = performance.now() - fetchStart;
+      componentRenderStart = performance.now();
+      playerImage = image;
+      const settings = parseSettingsFromParams(url.searchParams, leaderboardsCardSchema) as LeaderboardsCardSettings;
+      rendered = render(LeaderboardsCard, { props: { ...cardData, settings } });
+    } else {
+      const { playerImage: image, ...cardData } = profile
+        ? await fetchProfileCardData(ign, profile, fetchPlayerImage)
+        : await fetchSelectedProfileCardData(ign, fetchPlayerImage);
+      fetchDuration = performance.now() - fetchStart;
+      componentRenderStart = performance.now();
+      playerImage = image;
+      rendered = render(DefaultCard, { props: { ...cardData, settings: parseSettingsFromParams(url.searchParams) } });
+    }
+    const html = `${rendered.head}${rendered.body}`;
     const componentRenderDuration = performance.now() - componentRenderStart;
 
     // 3. Measure Image Rasterization
@@ -170,6 +181,29 @@ async function fetchProfileCardData(ign: string, profileId: string, fetchPlayerI
     networth: networthResult.value,
     dungeons: combinedResult.value.dungeons,
     playerImage: playerImageResult.value
+  };
+}
+
+async function fetchLeaderboardsCardData(
+  ign: string,
+  profileId: string | undefined,
+  fetchPlayerImage: PlayerImageFetcher
+) {
+  const profile = profileId
+    ? await getProfileStats({ uuid: ign, profileId })
+    : await getSelectedProfileStats({ uuid: ign });
+  const uuid = profile.uuid ?? ign;
+  const [ranks, list, playerImage] = await Promise.all([
+    getPlayerLeaderboardRanks({ player: uuid }),
+    listLeaderboards(),
+    fetchPlayerImage(uuid)
+  ]);
+
+  return {
+    profile,
+    ranks: ranks.profiles?.find((p) => p.profile_id === profile.profile_id)?.ranks ?? [],
+    categories: list.categories ?? [],
+    playerImage
   };
 }
 
