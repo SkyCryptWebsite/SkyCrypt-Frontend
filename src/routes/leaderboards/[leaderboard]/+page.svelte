@@ -5,11 +5,12 @@
   import * as Breadcrumb from "$ui/breadcrumb";
   import { Separator } from "$ui/separator";
   import * as Table from "$ui/table";
+  import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import TrophyIcon from "@lucide/svelte/icons/trophy";
   import { formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
   import SvelteSeo from "svelte-seo";
-  import { PlayerFace } from "#lib/components/leaderboards";
+  import { OutdatedMark, PlayerFace } from "#lib/components/leaderboards";
   import { JsonLd } from "#lib/components/misc";
   import Pagination from "#lib/components/newsroom/Pagination.svelte";
   import { Notice } from "#lib/components/notices";
@@ -261,12 +262,13 @@
                 <Table.Cell class="hidden py-2 text-muted-foreground @2xl:table-cell"
                   >{@render profileName(entry)}</Table.Cell>
                 <Table.Cell class="py-2 text-right tabular-nums group-data-[top=true]:text-accent-2">
-                  {formatted.value}{#if entry.outdated}<span class="text-muted-foreground">*</span><span
-                      class="sr-only">
-                      (last known value)</span
-                    >{/if}
+                  {formatted.value}{#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}
                 </Table.Cell>
-                <Table.Cell class="hidden py-2 text-right text-sm text-muted-foreground @3xl:table-cell">
+                <Table.Cell
+                  class={[
+                    "hidden py-2 text-right text-sm text-muted-foreground @3xl:table-cell",
+                    entry.outdated && "text-minecraft-6"
+                  ]}>
                   {#if entry.updated_at}
                     <time datetime={entry.updated_at}
                       >{formatDistanceToNowStrict(entry.updated_at, { addSuffix: true })}</time>
@@ -277,6 +279,12 @@
           </Table.Body>
         </Table.Root>
       </div>
+      {#if entries.some((entry) => entry.outdated)}
+        <p class="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+          <TriangleAlertIcon class="size-4 shrink-0 text-minecraft-6" aria-hidden="true" />
+          The player has since hidden this from the API, so it shows the last value SkyCrypt saw.
+        </p>
+      {/if}
     {/if}
 
     {#if totalPages > 1}
