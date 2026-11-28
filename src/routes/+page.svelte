@@ -22,6 +22,7 @@
   import Star from "@lucide/svelte/icons/star";
   import { isHttpError } from "@sveltejs/kit";
   import { onMount } from "svelte";
+  import { LeaderboardsPreview } from "#lib/components/leaderboards";
   import { ContributorCard, ContributorCardSkeleton, CtaCard } from "#lib/components/misc";
   import PostCard from "#lib/components/newsroom/PostCard.svelte";
   import { Notice } from "#lib/components/notices";
@@ -230,6 +231,11 @@
         </Collapsible.Root>
       </section>
     {/if}
+  </svelte:boundary>
+
+  <svelte:boundary>
+    {#snippet failed()}{/snippet}
+    <LeaderboardsPreview />
   </svelte:boundary>
 
   <Tooltip.Provider delayDuration={75} skipDelayDuration={75}>
