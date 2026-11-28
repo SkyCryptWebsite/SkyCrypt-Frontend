@@ -138,6 +138,7 @@
     "formsnap": "^2.1.0",
     "globals": "^17.14.0",
     "ky": "^2.2.0",
+    "layerchart": "^2.13.0",
     "lowlight": "^3.3.0",
     "mdsvex": "^1.1.0",
     "mode-watcher": "^1.1.0",
