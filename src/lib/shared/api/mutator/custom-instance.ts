@@ -6,10 +6,11 @@ import { toBackendPath } from "./backend-path";
 import { getBody } from "./response-body";
 
 // NOTE: Update just base url
-const getUrl = (contextUrl: string): string => {
+const getUrl = (contextUrl: string, query: CustomFetchOptions["query"]): string => {
   // Remove the trailing /api/ if present
   const baseUrl = PUBLIC_SERVER_API_URL.replace(/\/api\/?$/, "");
   const requestUrl = new URL(`${baseUrl}${toBackendPath(contextUrl)}`);
+  for (const [key, value] of Object.entries(query ?? {})) requestUrl.searchParams.set(key, String(value));
 
   return requestUrl.toString();
 };
@@ -40,7 +41,13 @@ const getHeaders = (headers?: HeadersInit): HeadersInit => {
   }
 };
 
-export const customFetch = async <T>(url: string, options: RequestInit): Promise<T> => {
+/**
+ * `query` is the way to send query parameters. toBackendPath escapes a `?` that Orval puts in the URL, because it can't
+ * tell Orval's query from one smuggled in through a path param.
+ */
+type CustomFetchOptions = RequestInit & { query?: Record<string, string | number> };
+
+export const customFetch = async <T>(url: string, { query, ...options }: CustomFetchOptions): Promise<T> => {
   let fetchFunction = fetch;
   // During prerender, event.fetch resolves URLs on ORIGIN's host through the app's own router, so the
   // backend (served on that same host) is never reached and every call 404s. Use the global fetch instead.
@@ -53,7 +60,7 @@ export const customFetch = async <T>(url: string, options: RequestInit): Promise
     }
   }
 
-  const requestUrl = getUrl(url);
+  const requestUrl = getUrl(url, query);
   const requestHeaders = getHeaders(options.headers);
   // Lets CI prerender through the Cloudflare maintenance redirect. Read at runtime so the secret is never bundled.
   if (building && process.env.MAINTENANCE_BYPASS_TOKEN) {
