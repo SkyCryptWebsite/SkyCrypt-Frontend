@@ -136,6 +136,6 @@ export default defineConfig(({ command, mode }) => {
       __PRERENDER_VERSION__: JSON.stringify(prerenderVersion),
       __NPM_PACKAGE_VERSION__: JSON.stringify(process.env.npm_package_version || "")
     },
-    devtools: { apply: "serve", clientAuth: true }
+    devtools: process.env.VITEST ? undefined : { apply: "serve", clientAuth: true }
   };
 });
