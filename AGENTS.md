@@ -81,6 +81,7 @@ Check these before reporting a HyperDX finding as a bug:
 - Use Tailwind utilities, the shared `cn()` helper, and existing theme tokens and UI primitives. UI changes must work with a keyboard, show focus, adapt to screen size, and support existing themes.
 - New pages and sections follow the stats page's look, not a new style: one glass surface with `rounded-xl border` panels inside, `SectionSubtitle` headings, `AdditionStat` for "Label: value" facts, `rounded-xl border bg-background/50` cards that `interact:scale-95`, `rounded-full bg-foreground/10` pills for filters, and `text-accent-2` for maxed or best values. Player data belongs in a stats section before it gets its own page.
 - Charts use LayerChart through `$ui/chart`. Floating surfaces, chart tooltips included, use the glass style (`rounded-xl border glass bg-transparent glass-bg-popover performance:bg-popover`), never an opaque `bg-background` box. For bar charts inside a tooltip, use `BreakdownChart` (`src/lib/components/stats/`).
+- For explanations behind an icon or value, use `$ui/popover` with `openOnHover` on the trigger, not a tooltip: tooltips never open on touch screens.
 - Encode static images, animated ones included, as AVIF, not WebP or GIF.
 - Name reusable Svelte components in PascalCase and utilities in camelCase; follow SvelteKit route naming and nearby feature-file conventions.
 - Follow `.oxfmtrc.json`: two spaces, double quotes, no trailing commas, sorted imports, and ordered Tailwind classes. Format only changed files.
