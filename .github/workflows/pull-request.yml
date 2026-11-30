@@ -1,0 +1,49 @@
+name: Pull Request Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  changesets:
+    if: github.event.pull_request.head.repo.fork == false && github.event.pull_request.base.ref == 'prod'
+    name: Check for changesets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Not `changeset status`: the beta release moves versioned changesets into .changeset/pre/, which it
+      # doesn't count as pending. A warning, not a failure: dependency and docs-only promotions still deploy,
+      # they just cut no release.
+      - name: Warn when the promotion has no changeset
+        run: |
+          if ! find .changeset -maxdepth 2 -name '*.md' ! -name README.md | grep -q .; then
+            echo "::warning::No changeset in .changeset/ or .changeset/pre/, so merging deploys without a new release. Add one with pnpm changeset if this has user-facing changes."
+          fi
+
+  # Pushes to dev and prod run these in the Deploy workflow; forks don't trigger it.
+  checks:
+    if: github.event.pull_request.head.repo.fork == true
+    uses: ./.github/workflows/lint-and-test.yml
+
+  build:
+    if: github.event.pull_request.head.repo.fork == true
+    name: Vite build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        uses: ./.github/actions/pnpm-install
+
+      - name: Make dummy env for types
+        run: mv .env.example .env
+
+      - name: Vite build
+        run: pnpm run build
+        env:
+          PUBLIC_SERVER_API_URL: https://api.shiiyu.moe/api/

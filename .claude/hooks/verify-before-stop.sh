@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stop: runs pnpm lint on uncommitted changes and asks for pnpm check:pages after UI, route or header changes,
-# per AGENTS.md "Commands and verification". Each set of changes is checked once.
+# per AGENTS.md. Each set of changes is checked once.
 set -uo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 

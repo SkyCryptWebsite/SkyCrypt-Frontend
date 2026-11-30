@@ -1,43 +1,10 @@
-########################################################################################
-# "pnpm install" composite action for pnpm 7/8+                                        #
-#--------------------------------------------------------------------------------------#
-# Requirement: @setup/node should be run before                                        #
-#                                                                                      #
-# Usage in workflows steps:                                                            #
-#                                                                                      #
-#      - name: 📥 Monorepo install                                                     #
-#        uses: ./.github/actions/pnpm-install                                          #
-#        with:                                                                         #
-#          enable-corepack: false # (default)                                          #
-#          cwd: ${{ github.workspace }}/apps/my-app # (default = '.')                  #
-#                                                                                      #
-# Reference:                                                                           #
-#   - latest: https://gist.github.com/belgattitude/838b2eba30c324f1f0033a797bab2e31    #
-#                                                                                      #
-# Versions:                                                                            #
-#   - 1.1.0 - 15-07-2023 - Add project custom directory support.                       #
-########################################################################################
-
-name: "PNPM install"
-description: "Run pnpm install with cache enabled"
-
-inputs:
-  enable-corepack:
-    description: "Enable corepack"
-    required: false
-    default: "false"
-  cwd:
-    description: "Changes node's process.cwd() if the project is not located on the root. Default to process.cwd()"
-    required: false
-    default: "."
+name: "Install dependencies"
+description: "Set up pnpm and Node.js with the pnpm store cache, then install. Check out the repository first."
 
 runs:
   using: "composite"
 
   steps:
-    - name: Checkout
-      uses: actions/checkout@v7
-
     - name: Setup pnpm
       uses: pnpm/setup@v3
       with:
@@ -52,6 +19,5 @@ runs:
     - name: Install dependencies
       run: pnpm fetch && pnpm install --frozen-lockfile
       shell: bash
-      working-directory: ${{ inputs.cwd }}
       env:
         HUSKY: "0"

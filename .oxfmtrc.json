@@ -28,6 +28,6 @@
     ".changeset/",
     "/drizzle/",
     "/src/routes/typeset.css",
-    ".github/{agents,skills}/**"
+    ".agents/skills/**"
   ]
 }
