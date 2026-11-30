@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   beta:
-    name: Beta Release
+    name: Beta release
     if: github.ref == 'refs/heads/dev' && github.repository_owner == 'SkyCryptWebsite' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
 
@@ -23,21 +23,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/setup@v3
-        with:
-          version: 12
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: pnpm
-
       - name: Install dependencies
-        run: pnpm fetch && pnpm install --frozen-lockfile
-        env:
-          HUSKY: "0"
+        uses: ./.github/actions/pnpm-install
 
       - name: Prepare Beta Release
         run: node scripts/release-beta.mjs
@@ -45,7 +32,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   stable:
-    name: Stable Release
+    name: Stable release
     if: github.ref == 'refs/heads/prod' && github.repository_owner == 'SkyCryptWebsite' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
 
@@ -60,21 +47,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/setup@v3
-        with:
-          version: 12
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: pnpm
-
       - name: Install dependencies
-        run: pnpm fetch && pnpm install --frozen-lockfile
-        env:
-          HUSKY: "0"
+        uses: ./.github/actions/pnpm-install
 
       - name: Prepare Stable Release
         run: node scripts/release-stable.mjs
@@ -83,12 +57,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy stable release
-        run: gh workflow run website.yml --ref prod
+        run: gh workflow run deploy.yml --ref prod
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   sync_dev_after_stable:
-    name: Sync Prod Back To Dev
+    name: Sync prod back into dev
     needs: stable
     if: github.ref == 'refs/heads/prod' && github.repository_owner == 'SkyCryptWebsite' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
@@ -102,21 +76,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/setup@v3
-        with:
-          version: 12
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: pnpm
-
       - name: Install dependencies
-        run: pnpm fetch && pnpm install --frozen-lockfile
-        env:
-          HUSKY: "0"
+        uses: ./.github/actions/pnpm-install
 
       - name: Sync prod into dev
         run: node scripts/sync-dev-after-stable.mjs

@@ -1,0 +1,45 @@
+name: Lint and Test
+
+on:
+  workflow_call:
+
+jobs:
+  lint:
+    name: Lint (oxfmt, ESLint, svelte-check)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        uses: ./.github/actions/pnpm-install
+
+      - name: Make dummy env for types
+        run: mv .env.example .env
+
+      - name: Lint
+        run: pnpm lint
+
+  test:
+    name: Vitest (server and browser)
+    runs-on: ubuntu-latest
+    env:
+      BETTER_AUTH_SECRET: ci-only-test-secret
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        uses: ./.github/actions/pnpm-install
+
+      - name: Make dummy env for types
+        run: mv .env.example .env
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      # E2E tests stay local: they need the Go backend and a Hypixel API key, which resets every 24 hours.
+      - name: Run Vitest
+        run: pnpm test

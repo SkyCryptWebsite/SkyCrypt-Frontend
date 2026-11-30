@@ -1,5 +1,5 @@
 # https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows#force-deleting-cache-entries
-name: Cleanup caches for closed pull requests
+name: Clean Pull Request Caches
 
 on:
   pull_request:
@@ -11,6 +11,7 @@ on:
 
 jobs:
   cleanup:
+    name: Delete caches of closed pull requests
     runs-on: ubuntu-latest
     permissions:
       actions: write

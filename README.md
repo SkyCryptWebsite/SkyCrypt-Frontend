@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/stargazers"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/SkyCryptWebsite/SkyCrypt-Frontend?style=for-the-badge" /></a>
   &nbsp;
-  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/actions/workflows/website.yml"><img alt="GitHub Repo stars" src="https://img.shields.io/github/actions/workflow/status/SkyCryptWebsite/SkyCrypt-Frontend/website.yml?branch=prod&style=for-the-badge" /></a>
+  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/actions/workflows/deploy.yml"><img alt="GitHub Repo stars" src="https://img.shields.io/github/actions/workflow/status/SkyCryptWebsite/SkyCrypt-Frontend/deploy.yml?branch=prod&style=for-the-badge" /></a>
 </p>
 
 A website that provides per-player information about the game Hypixel SkyBlock.
