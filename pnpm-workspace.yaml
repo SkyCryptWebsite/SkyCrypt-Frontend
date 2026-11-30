@@ -22,4 +22,4 @@ permissions:
 
 skills:
   dirs:
-    - .github/skills
+    - .agents/skills

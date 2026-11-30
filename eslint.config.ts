@@ -7,6 +7,11 @@ import { defineConfig, includeIgnoreFile } from "eslint/config";
 import globals from "globals";
 import ts from "typescript-eslint";
 
+const importPathPattern = {
+  regex: "^(\\.{1,2}/|#lib/|\\$\\w+/)(?!.*\\.svelte\\.js$).*(\\.(js|ts)|/index)$",
+  message: "Drop the .js/.ts extension and trailing /index. Svelte modules keep .svelte.js."
+};
+
 const gitignorePath = path.resolve(import.meta.dirname, ".gitignore");
 
 export default defineConfig(
@@ -89,6 +94,36 @@ export default defineConfig(
             "timeStamp",
             "context",
             "debug"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ["src/**/*.ts", "src/**/*.svelte"],
+    ignores: ["src/lib/components/ui/**", "src/lib/shared/api/*-generated*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [importPathPattern]
+        }
+      ]
+    }
+  },
+  {
+    files: ["src/lib/components/**"],
+    ignores: ["src/lib/components/ui/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            importPathPattern,
+            {
+              regex: "^(#lib|\\$src/lib)/sections/.*\\.svelte$",
+              message: "Components can't import sections: sections are built from layouts and components."
+            }
           ]
         }
       ]

@@ -53,6 +53,13 @@ VS Code will automatically use our recommended settings in the `.vscode/settings
 
 Please ensure that you don't accidentally commit the changes you made to the `.vscode/settings.json` file if that's not intended for your contribution. You can do this by adding the file to your `.gitignore` file.
 
+### AI coding agents
+
+Agent instructions are in `AGENTS.md`, and project skills in `.agents/skills` (`pnpm install` links skills from dependencies there). Use the [Svelte plugin](https://github.com/sveltejs/ai-tools) for its MCP server and Svelte skills:
+
+- **Claude Code and GitHub Copilot** recommend it from `.claude/settings.json` when you trust the folder.
+- **Codex** gets the Svelte MCP server from `.codex/config.toml`. Add the `sveltejs/ai-tools` marketplace and enable `svelte@svelte` for the skills.
+
 ## Pull Requests
 
 When you are ready to submit your changes, please create a pull request (PR) on GitHub. Make sure to check the following:
