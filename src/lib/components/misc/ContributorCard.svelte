@@ -62,7 +62,7 @@
         {/if}
       </Item.Content>
       {#if user.role}
-        {const Icon = iconMapper[user.role]}
+        {const Icon = $derived(iconMapper[user.role])}
         <Tooltip.Root>
           <Tooltip.Trigger
             disabled={options?.tip || Icon === "string"}

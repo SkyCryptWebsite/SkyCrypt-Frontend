@@ -5,6 +5,7 @@ import { createContext, untrack } from "svelte";
 import { sections } from "#lib/sections/constants";
 import type { SectionID } from "#lib/sections/types";
 import { isGraphicsAccelerationAvailable } from "#lib/shared/graphics-acceleration";
+import { isHolidayForced } from "#lib/shared/holiday";
 
 interface PreferencesData {
   sectionOrder: SectionID[];
@@ -13,6 +14,7 @@ interface PreferencesData {
   showGlint: boolean;
   rainbowEnchantments: boolean;
   mctooltip: boolean;
+  festive: boolean;
 }
 
 export class PreferencesContext {
@@ -22,7 +24,8 @@ export class PreferencesContext {
     keybind: "/",
     showGlint: true,
     rainbowEnchantments: false,
-    mctooltip: false
+    mctooltip: false,
+    festive: true
   });
   #graphicsAccelerationAvailable = $state<boolean | null>(browser ? isGraphicsAccelerationAvailable() : null);
 
@@ -133,6 +136,20 @@ export class PreferencesContext {
 
   set mctooltip(value: boolean) {
     this.#data.current = { ...this.#data.current, mctooltip: value };
+  }
+
+  get festive() {
+    // Stored preferences from before this key existed lack it, so missing means on.
+    return this.#data.current.festive !== false || this.festiveForced;
+  }
+
+  set festive(value: boolean) {
+    if (!value && this.festiveForced) return;
+    this.#data.current = { ...this.#data.current, festive: value };
+  }
+
+  get festiveForced() {
+    return isHolidayForced();
   }
 
   loadOldSettings() {

@@ -438,7 +438,7 @@
     {#if historyOpen}
       <svelte:boundary>
         {#snippet pending()}<div class="flex justify-center p-6"><Spinner /></div>{/snippet}
-        {const revisions = await listRevisions(id)}
+        {const revisions = $derived(await listRevisions(id))}
         <ol class="flex flex-col divide-y">
           {#each revisions as revision (revision.id)}
             <li class="flex items-center justify-between gap-3 p-4">

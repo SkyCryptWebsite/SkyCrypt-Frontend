@@ -71,7 +71,7 @@
 </script>
 
 {#snippet swatch(theme: ThemeV5)}
-  {const [front, middle, back] = getThemeSwatchColors(theme)}
+  {const [front, middle, back] = $derived(getThemeSwatchColors(theme))}
   <svg
     viewBox="0 0 24 24"
     stroke="currentColor"

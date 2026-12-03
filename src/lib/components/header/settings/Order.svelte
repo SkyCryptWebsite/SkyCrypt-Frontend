@@ -48,7 +48,9 @@
         <DragDropProvider {onDragEnd}>
           {#each sectionOrder as section, index (section.id)}
             {const sortable = createSortable({
-              id: section.id,
+              get id() {
+                return section.id;
+              },
               get index() {
                 return index;
               },

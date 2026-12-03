@@ -39,14 +39,16 @@
   import Footer from "#lib/components/footer/Footer.svelte";
   import Header from "#lib/components/header/Header.svelte";
   import { CommandPalette, JsonLd, PerformanceMode } from "#lib/components/misc";
+  import FestiveLights from "#lib/components/misc/FestiveLights.svelte";
   import NewPostsNotifier from "#lib/components/newsroom/NewPostsNotifier.svelte";
   import SiteBanners from "#lib/components/newsroom/SiteBanners.svelte";
   import { IsHover } from "#lib/hooks/is-hover.svelte.js";
-  import { IsMobile } from "#lib/hooks/is-mobile.svelte.js";
   import "./layout.css";
+  import { IsMobile } from "#lib/hooks/is-mobile.svelte.js";
   import { getAdFree } from "#lib/shared/ads.remote";
   import type { ResourcePackConfig } from "#lib/shared/api/orval-generated";
   import { listResourcePacks } from "#lib/shared/api/skycrypt-api.remote";
+  import { isHolidaySeason } from "#lib/shared/holiday";
   import { getActiveBanners, listLatestPostsForNotifications } from "#lib/shared/newsroom.remote";
   import { isBeta } from "#lib/shared/release-channel";
 
@@ -60,6 +62,7 @@
   const { ign } = $derived(page.params);
   const showNewsroomToast = $derived(page.url.pathname !== "/" && !page.url.pathname.startsWith("/newsroom"));
   const preferences = initPreferences();
+  const showSnow = $derived(browser && isHolidaySeason() && preferences.festive && !preferences.performanceMode);
   const enabledPacks = initEnabledPacks();
   const themeContext = initTheme();
   const internalState = initInternalState();
@@ -357,12 +360,25 @@
     class="absolute inset-0 z-20 size-full [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat blur-lg group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
     style="--percent: 30%; clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);">
   </div>
+  {#if showSnow}
+    {#await import("#lib/components/misc/PixelSnow.svelte") then { default: PixelSnow }}
+      <PixelSnow
+        class="absolute! inset-0 z-30"
+        lightMode={mode.current === "light"}
+        color={mode.current === "light" ? "#7c93b8" : "#ffffff"}
+        density={0.1}
+        accumulate />
+    {/await}
+  {/if}
   <Separator
     class="absolute inset-0 top-12 left-[calc(30%-1px)] z-50 h-full group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
     orientation="vertical" />
 </div>
 
 <Header />
+{#if browser && isHolidaySeason() && preferences.festive}
+  <FestiveLights />
+{/if}
 <!-- The admin dashboard's fixed sidebar would sit on top of them; staff manage banners there instead. -->
 {#if !page.url.pathname.startsWith("/admin-dashboard")}
   <svelte:boundary>

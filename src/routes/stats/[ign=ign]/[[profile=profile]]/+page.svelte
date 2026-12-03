@@ -125,7 +125,7 @@
 
   {#key routeKey}
     <svelte:boundary>
-      {const profileView = await profileViewPromise}
+      {const profileView = $derived(await profileViewPromise)}
       <Main
         data={profileView.profile}
         allStats={profileView.allStats}

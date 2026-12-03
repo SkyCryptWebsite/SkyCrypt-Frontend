@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { browser } from "$app/env";
   import { resolve } from "$app/paths";
-  import { getFavorites, getHoverContext, getProfileContext } from "$ctx";
+  import { getFavorites, getHoverContext, getPreferences, getProfileContext } from "$ctx";
   import CardBuilder from "$src/lib/components/stats/CardBuilder.svelte";
   import * as Avatar from "$ui/avatar";
   import { Button } from "$ui/button";
@@ -16,7 +17,9 @@
   import Link from "@lucide/svelte/icons/link";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
   import { toast } from "svelte-sonner";
+  import FestiveHat from "#lib/components/misc/FestiveHat.svelte";
   import { APINotice } from "#lib/components/notices";
+  import { isHolidaySeason } from "#lib/shared/holiday";
   import { getProfileEmoji } from "#lib/shared/profile-emoji.remote";
   import { cn } from "#lib/shared/utils";
 
@@ -32,6 +35,8 @@
   const profile = $derived(getProfileContext().current);
   const isHover = getHoverContext();
   const favorites = getFavorites();
+  const preferences = getPreferences();
+  const showHat = $derived(browser && isHolidaySeason() && preferences.festive);
 
   const apiSettings = $derived(Object.entries(profile?.apiSettings ?? {}).filter(([_, value]) => !value));
 
@@ -68,8 +73,11 @@
   <Popover.Root bind:open={ignOpen}>
     <Popover.Trigger
       disabled={(profile?.members?.length || 1) <= 1}
-      class="inline-flex items-center rounded-full bg-foreground/10 py-2 pr-4 pl-2 align-middle text-xl font-semibold whitespace-nowrap transition-[scale,background-color] duration-300 ease-out data-[state=open]:scale-95 data-[state=open]:bg-foreground/20 sm:text-3xl not-disabled:interact:scale-95 not-disabled:interact:bg-foreground/20"
+      class="relative inline-flex items-center rounded-full bg-foreground/10 py-2 pr-4 pl-2 align-middle text-xl font-semibold whitespace-nowrap transition-[scale,background-color] duration-300 ease-out data-[state=open]:scale-95 data-[state=open]:bg-foreground/20 sm:text-3xl not-disabled:interact:scale-95 not-disabled:interact:bg-foreground/20"
       bind:ref={ignRef}>
+      {#if showHat}
+        <FestiveHat class="absolute top-[-0.5em] left-[-0.8em] w-[1.4em] -rotate-35" />
+      {/if}
       {#if profile != null && profile.rank?.rankColor}
         <div
           class="relative flex items-center justify-center overflow-hidden rounded-full bg-(--color) px-2 py-1 text-xl"
@@ -90,7 +98,7 @@
         {profile?.username}
         {#if profile?.uuid}
           <svelte:boundary>
-            {const emoji = await getProfileEmoji(profile.uuid)}
+            {const emoji = $derived(await getProfileEmoji(profile.uuid))}
             {#if emoji}
               {emoji}
             {/if}

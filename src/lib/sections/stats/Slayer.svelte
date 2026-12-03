@@ -32,7 +32,7 @@
         {#if slayer.data}
           <ScrollAreaItems>
             {#each Object.entries(slayer.data) as [key, value], index (index)}
-              {const isMaxed = value.level?.maxed ?? false}
+              {const isMaxed = $derived(value.level?.maxed ?? false)}
               {let isHovered = $state(false)}
               {#if value.level && value.level.xp != null && value.level.xp > 0}
                 <div

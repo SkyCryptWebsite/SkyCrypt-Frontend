@@ -12,8 +12,10 @@
   import Pickaxe from "@lucide/svelte/icons/pickaxe";
   import Rainbow from "@lucide/svelte/icons/rainbow";
   import Settings2 from "@lucide/svelte/icons/settings-2";
+  import Snowflake from "@lucide/svelte/icons/snowflake";
   import Sparkle from "@lucide/svelte/icons/sparkle";
   import { SettingsTab } from "#lib/components/header/types";
+  import { isHolidaySeason } from "#lib/shared/holiday";
   import { isBeta, switchReleaseChannel } from "#lib/shared/release-channel";
   import SettingToggleRow from "./SettingToggleRow.svelte";
 
@@ -144,6 +146,22 @@
           <Rainbow class="size-5 shrink-0" />
         {/snippet}
       </SettingToggleRow>
+
+      {#if isHolidaySeason()}
+        <SettingToggleRow
+          id="festive"
+          title="Holiday Decorations"
+          description={preferences.festiveForced
+            ? "Always on from December 23 to 26. Merry Christmas! Snow is hidden in Performance Mode."
+            : "String lights, falling snow and a Santa hat on player names for the holidays. Snow is hidden in Performance Mode."}
+          checked={preferences.festive}
+          disabled={preferences.festiveForced}
+          onCheckedChange={() => (preferences.festive = !preferences.festive)}>
+          {#snippet icon()}
+            <Snowflake class="size-5 shrink-0" />
+          {/snippet}
+        </SettingToggleRow>
+      {/if}
 
       <SettingToggleRow
         id="beta"

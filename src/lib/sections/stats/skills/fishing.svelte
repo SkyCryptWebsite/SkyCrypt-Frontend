@@ -99,13 +99,13 @@
           </div>
 
           {#if fishing.trophyFish && fishing.trophyFish.trophyFish}
-            {const trophyFishes = Object.entries(fishing.trophyFish.trophyFish)}
+            {const trophyFishes = $derived(Object.entries(fishing.trophyFish.trophyFish))}
             <Separator class="mt-2" />
 
             <ScrollAreaItems>
               {#each trophyFishes as [_, trophyFish], index (index)}
-                {const highestTier = tiers.find((tier) => (trophyFish[tier] ?? 0) > 0)}
-                {const highestTierColor = highestTier ? colors[highestTier].text : "text-muted-foreground"}
+                {const highestTier = $derived(tiers.find((tier) => (trophyFish[tier] ?? 0) > 0))}
+                {const highestTierColor = $derived(highestTier ? colors[highestTier].text : "text-muted-foreground")}
                 <Chip class="px-4 whitespace-nowrap" image={{ src: trophyFish.texture ?? "" }}>
                   <div class="flex flex-col">
                     <div class="flex flex-col gap-0.5">
@@ -167,7 +167,7 @@
     <CollapsibleCustomTrigger>{title}</CollapsibleCustomTrigger>
 
     <Collapsible.Content>
-      {const creatures = Object.entries(creaturesList)}
+      {const creatures = $derived(Object.entries(creaturesList))}
       <ScrollAreaItems>
         {#each creatures as [_, creature], index (index)}
           <div class="flex h-full max-h-56 flex-col rounded-xl bg-background/30 p-2 whitespace-nowrap">

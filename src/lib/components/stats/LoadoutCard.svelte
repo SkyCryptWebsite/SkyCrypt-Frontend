@@ -107,7 +107,7 @@
     {#if tuningPoints.length > 0}
       <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         {#each tuningPoints as [stat, amount] (stat)}
-          {const statData = tuningStat(stat)}
+          {const statData = $derived(tuningStat(stat))}
           <div class="flex items-baseline justify-between gap-2 tabular-nums">
             <dt
               class={cn(

@@ -45,7 +45,7 @@
 
           <ScrollAreaItems>
             {#each isle.kuudra.tiers as tier, index (index)}
-              {const hasUnlocked = tier.kills}
+              {const hasUnlocked = $derived(tier.kills)}
               <Chip image={{ src: tier.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
                 <div class="flex flex-col font-bold whitespace-nowrap">
                   <span class="opacity-60">{tier.name}</span>
@@ -70,8 +70,8 @@
 
           <ScrollAreaItems>
             {#each isle.dojo.challenges as challenge, index (index)}
-              {const hasMaxed = (challenge.points ?? 0) >= 1000}
-              {const hasUnlocked = challenge.points}
+              {const hasMaxed = $derived((challenge.points ?? 0) >= 1000)}
+              {const hasUnlocked = $derived(challenge.points)}
               <Chip image={{ src: challenge.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
                 <div class="flex flex-col font-bold whitespace-nowrap">
                   <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{challenge.name}</span>

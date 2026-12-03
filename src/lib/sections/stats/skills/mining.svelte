@@ -55,7 +55,9 @@
                 ? "Purchased"
                 : "Expired"}
               asterisk={true}>
-              {const passActive = mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000}
+              {const passActive = $derived(
+                mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000
+              )}
               <Label>
                 Last purchased:
                 {#if passActive}
@@ -126,7 +128,7 @@
                 <Label class="font-bold">Precursor parts delivered:</Label>
                 <ul>
                   {#each Object.entries(mining.crystalHollows.progress.parts) as [partName, partStatus], index (index)}
-                    {const delivered = partStatus === "DELIVERED"}
+                    {const delivered = $derived(partStatus === "DELIVERED")}
 
                     <li
                       class={cn(
@@ -176,7 +178,7 @@
         {/if}
         {#if mining.powder}
           {#each Object.keys(mining.powder) as key, index (index)}
-            {const value = mining.powder[key as keyof typeof mining.powder]}
+            {const value = $derived(mining.powder[key as keyof typeof mining.powder])}
             {#if value}
               <AdditionStat
                 text={`${key} Powder`}
@@ -246,7 +248,7 @@
             {#if mining.glaciteTunnels.fossils}
               <ScrollItems>
                 {#each mining.glaciteTunnels.fossils.fossils as fossil, index (index)}
-                  {const hasFound = fossil.found}
+                  {const hasFound = $derived(fossil.found)}
                   <Chip
                     image={{ src: fossil.texture_path ?? "" }}
                     class={cn("h-fit w-fit", { "opacity-50": !hasFound })}>
@@ -275,7 +277,7 @@
 
               <ScrollItems>
                 {#each mining.glaciteTunnels.corpses.corpses as corpse, index (index)}
-                  {const hasUnlocked = corpse.amount}
+                  {const hasUnlocked = $derived(corpse.amount)}
                   <Chip
                     image={{ src: corpse.texture_path ?? "" }}
                     class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
@@ -306,7 +308,7 @@
           {/if}
           {#each mining.forge as item, index (index)}
             {#if item.endingTime != null}
-              {const ended = item.endingTime < Date.now()}
+              {const ended = $derived(item.endingTime < Date.now())}
               <AdditionStat
                 text="Slot {item.slot}"
                 data="{item.name} - {ended

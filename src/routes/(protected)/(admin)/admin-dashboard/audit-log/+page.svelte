@@ -70,7 +70,7 @@
 {/snippet}
 
 {#snippet actionCell(row: Row)}
-  {const detail = describe(row)}
+  {const detail = $derived(describe(row))}
   <div class="flex flex-col items-start gap-1">
     <Badge variant="outline">{AUDIT_ACTIONS[row.action]}</Badge>
     {#if detail}<span class="text-xs text-muted-foreground">{detail}</span>{/if}
