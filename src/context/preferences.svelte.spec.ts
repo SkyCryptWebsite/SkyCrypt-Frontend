@@ -390,4 +390,39 @@ describe("PreferencesContext Tests", () => {
       cleanup();
     });
   });
+
+  describe("festive", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("stays on from December 23 to 26 even when turned off", ({ expect }) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 11, 24, 12));
+      const cleanup = $effect.root(() => {
+        const prefs = new PreferencesContext();
+        untrack(() => {
+          prefs.festive = false;
+          flushSync();
+          expect(prefs.festive).toBe(true);
+          expect(prefs.festiveForced).toBe(true);
+        });
+      });
+      cleanup();
+    });
+
+    it("can be turned off outside the forced days", ({ expect }) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 11, 10, 12));
+      const cleanup = $effect.root(() => {
+        const prefs = new PreferencesContext();
+        untrack(() => {
+          prefs.festive = false;
+          flushSync();
+          expect(prefs.festive).toBe(false);
+        });
+      });
+      cleanup();
+    });
+  });
 });
