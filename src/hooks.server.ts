@@ -3,6 +3,7 @@ import { HYPERDX_API_KEY, HYPERDX_OTLP_ENDPOINT } from "$app/env/private";
 import { PUBLIC_RELEASE_CHANNEL } from "$app/env/public";
 import { runMigrations } from "$src/lib/server/db/migrate";
 import { isSpanContextValid } from "@opentelemetry/api";
+import { redirect } from "@sveltejs/kit";
 import { sequence, type Handle, type HandleServerError, type ServerInit } from "@sveltejs/kit/hooks";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { initLogger, log, toLoggerConfig, toMiddlewareOptions, type DrainContext } from "evlog";
@@ -46,9 +47,6 @@ export const handleError: HandleServerError = ({ kind, error, event }) => {
   if (error instanceof Error) event.locals.log?.error(error);
   else log.error({ action: "request.unhandled_error", path: event.url.pathname, error });
 };
-
-// Returned instead of thrown via `redirect()`: evlog's handle would log a thrown Redirect as a 500 error.
-const redirectTo = (location: string) => new Response(null, { status: 307, headers: { location } });
 
 const protectedRouteGroupName = "(protected)";
 const protectedAdminRouteGroupName = "(admin)";
@@ -154,19 +152,19 @@ const protectedHandler = (async ({ event, resolve }) => {
   if (!locals.user) {
     if (route.id?.includes(protectedRouteGroupName)) {
       locals.log.set({ redirect: { to: signInPath, reason: "unauthenticated" } });
-      return redirectTo(signInPath);
+      redirect(307, signInPath);
     }
   }
   if (locals.user) {
     // Coarse gate only; every admin remote function checks its own permission and staff rank.
     if (route.id?.includes(protectedAdminRouteGroupName) && !can(locals.user.role, { dashboard: ["view"] })) {
       locals.log.set({ redirect: { to: "/dashboard", reason: "missing_staff_role" } });
-      return redirectTo("/dashboard");
+      redirect(307, "/dashboard");
     }
   }
   if (locals.user && locals.session) {
     if (route.id?.startsWith(signInPath)) {
-      return redirectTo("/dashboard");
+      redirect(307, "/dashboard");
     }
   }
   return resolve(event);
