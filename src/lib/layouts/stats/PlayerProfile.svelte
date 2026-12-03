@@ -76,7 +76,7 @@
       class="relative inline-flex items-center rounded-full bg-foreground/10 py-2 pr-4 pl-2 align-middle text-xl font-semibold whitespace-nowrap transition-[scale,background-color] duration-300 ease-out data-[state=open]:scale-95 data-[state=open]:bg-foreground/20 sm:text-3xl not-disabled:interact:scale-95 not-disabled:interact:bg-foreground/20"
       bind:ref={ignRef}>
       {#if showHat}
-        <FestiveHat class="absolute -top-[0.5em] -left-[0.8em] w-[1.4em] -rotate-35" />
+        <FestiveHat class="absolute top-[-0.5em] left-[-0.8em] w-[1.4em] -rotate-35" />
       {/if}
       {#if profile != null && profile.rank?.rankColor}
         <div
