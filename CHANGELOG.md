@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.9.0
+
+### Minor Changes
+
+- SkyCrypt is decorated for the holidays from December 1 to January 6, with string lights, falling snow and a Santa hat on player names. Turn them off in Settings > Misc, except from December 23 to 26, when they stay on. _[`#405`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/405) [`952fcd7`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/952fcd70dc207106faa6be1cbccb0a14de504985) [@DarthGigi](https://github.com/DarthGigi)_
+
+### Patch Changes
+
+- Stats such as maxed and unlocked badges, minion tiers and the profile emoji now update when the profile data changes, instead of keeping the values from the first render. _[`#405`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/405) [`cbfba15`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/cbfba1513de11031477e204c850121dbd198db09) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.9.0-beta.0
 
 ### Minor Changes
