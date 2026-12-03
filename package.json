@@ -18,7 +18,7 @@
     "build:dev": "dotenv -e .env.development -- vite build",
     "preview": "vite preview",
     "preview:dev": "dotenv -e .env.development -- vite preview",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "runbuild": "node ./build",
     "test": "vitest --run",
