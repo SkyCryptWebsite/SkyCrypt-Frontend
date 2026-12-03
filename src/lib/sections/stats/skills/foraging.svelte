@@ -56,8 +56,8 @@
         <ScrollAreaItems>
           {#each Object.entries(foraging.treeGift) as [name, data], index (index)}
             {#if data != null}
-              {const hasMaxed = data.milestone === data.maxMilestone}
-              {const hasUnlocked = data.milestone}
+              {const hasMaxed = $derived(data.milestone === data.maxMilestone)}
+              {const hasUnlocked = $derived(data.milestone)}
               <Chip class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })} image={{ src: data.texture ?? "" }}>
                 <div class="flex flex-col">
                   <div class="font-bold whitespace-nowrap">

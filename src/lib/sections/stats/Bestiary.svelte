@@ -56,7 +56,7 @@
         itemKey={(mob, index) => mob.name ?? index}
         noResultsLabel="No mobs match your search.">
         {#snippet tabHeader(value)}
-          {const data = bestiary.categories?.[value]}
+          {const data = $derived(bestiary.categories?.[value])}
           {#if data}
             <div class="mb-4 text-base font-semibold uppercase">
               {#if data.mobsMaxed === data.mobs?.length}
@@ -68,8 +68,8 @@
           {/if}
         {/snippet}
         {#snippet item(mob)}
-          {const hasKilled = mob.kills}
-          {const hasMaxed = mob.tier === mob.maxTier}
+          {const hasKilled = $derived(mob.kills)}
+          {const hasMaxed = $derived(mob.tier === mob.maxTier)}
           <Chip image={{ src: mob.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasKilled })}>
             <div class="flex flex-col">
               <div class="font-bold whitespace-nowrap">

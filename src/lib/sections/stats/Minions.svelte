@@ -93,7 +93,7 @@
         itemKey={(minion, index) => minion.name ?? index}
         noResultsLabel="No minions match your search.">
         {#snippet tabHeader(value)}
-          {const data = minions.minions?.[value]}
+          {const data = $derived(minions.minions?.[value])}
           {#if data}
             <div class="mb-4 text-base font-semibold uppercase">
               {#if data.maxedMinions === data.totalMinions}
@@ -105,9 +105,9 @@
           {/if}
         {/snippet}
         {#snippet item(minion)}
-          {const tiers = minion.tiers ?? []}
-          {const hasTier = tiers[tiers.length - 1]}
-          {const hasMaxed = hasTier === minion.maxTier}
+          {const tiers = $derived(minion.tiers ?? [])}
+          {const hasTier = $derived(tiers[tiers.length - 1])}
+          {const hasMaxed = $derived(hasTier === minion.maxTier)}
           <Chip image={{ src: minion.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasTier })}>
             <div class={cn("flex flex-col", { "text-accent-2": hasMaxed })}>
               <div class="font-bold whitespace-nowrap">
@@ -118,7 +118,7 @@
             {#snippet tooltip()}
               <div class="flex gap-1">
                 {#each arabicTiers.slice(0, minion.maxTier) as tier (tier)}
-                  {const unlocked = tiers.includes(tier)}
+                  {const unlocked = $derived(tiers.includes(tier))}
                   <span class={cn("text-sm font-medium", { "text-primary": unlocked })}>{romanTiers[tier - 1]}</span>
                 {/each}
               </div>

@@ -53,7 +53,7 @@
                   <p class="text-xs font-medium text-foreground/80 italic">From your accessory bag.</p>
                 </div>
                 {#if accessories.magicalPower.rarities}
-                  {const rarities = accessories.magicalPower.rarities}
+                  {const rarities = $derived(accessories.magicalPower.rarities)}
                   <BreakdownChart
                     data={MP_RARITIES.map((rarity) => ({
                       label: `${rarities[rarity]?.amount ?? 0}× ${helper.titleCase(rarity)}`,

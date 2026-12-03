@@ -88,7 +88,9 @@
                 <DragDropProvider {onDragStart} {onDragOver} {onDragEnd}>
                   {#each enabledPackConfigs as pack, index (pack.id)}
                     {const sortable = createSortable({
-                      id: pack.id,
+                      get id() {
+                        return pack.id;
+                      },
                       get index() {
                         return index;
                       },

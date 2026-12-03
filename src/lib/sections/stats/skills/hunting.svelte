@@ -105,9 +105,9 @@
         emptyTitle="No items found"
         noResultsLabel="No shards match your search.">
         {#snippet item(shard)}
-          {const hasMaxed = isMaxed(shard)}
-          {const familyText = getFamilyText(shard)}
-          {const rarityClass = getRarityClass(getShardRarity(shard), "text")}
+          {const hasMaxed = $derived(isMaxed(shard))}
+          {const familyText = $derived(getFamilyText(shard))}
+          {const rarityClass = $derived(getRarityClass(getShardRarity(shard), "text"))}
           <Chip image={{ src: shard.texture ?? "" }} class="w-fit max-w-full">
             <div class="flex min-w-0 flex-col">
               <div class="font-bold">

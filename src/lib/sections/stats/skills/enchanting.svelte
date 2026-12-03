@@ -23,7 +23,7 @@
       <CollapsibleCustomTrigger>Experiments</CollapsibleCustomTrigger>
       <Collapsible.Content>
         {#if enchanting && enchanting.data}
-          {const enchantingStats = Object.entries(enchanting.data)}
+          {const enchantingStats = $derived(Object.entries(enchanting.data))}
           <ScrollAreaItems>
             {#each enchantingStats as [_key, enchating], index (index)}
               <div class="flex min-w-80 flex-col items-center gap-2 rounded-xl border bg-background/50">

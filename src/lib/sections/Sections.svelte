@@ -68,7 +68,7 @@
           {@render loadingState(sectionName)}
         {:else}
           <svelte:boundary>
-            {const { default: Component } = await componentPromise}
+            {const { default: Component } = $derived(await componentPromise)}
             <Component order={findIndex(sectionName)} />
 
             {#snippet pending()}

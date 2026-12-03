@@ -112,7 +112,7 @@
                 <SectionSubtitle>Garden Upgrades</SectionSubtitle>
                 <ScrollAreaItems>
                   {#each garden.gardenUpgrades as gardenUpgrade, index (index)}
-                    {const hasUnlocked = gardenUpgrade.level}
+                    {const hasUnlocked = $derived(gardenUpgrade.level)}
                     <Chip
                       class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}
                       image={{ src: gardenUpgrade.texture ?? "" }}>
@@ -137,8 +137,8 @@
                 <SectionSubtitle>Garden Chips</SectionSubtitle>
                 <ScrollAreaItems>
                   {#each garden.gardenChips as gardenChip, index (index)}
-                    {const hasUnlocked = gardenChip.amount}
-                    {const hasMaxed = (gardenChip.amount ?? 0) >= (gardenChip.maxLevel ?? 0)}
+                    {const hasUnlocked = $derived(gardenChip.amount)}
+                    {const hasMaxed = $derived((gardenChip.amount ?? 0) >= (gardenChip.maxLevel ?? 0))}
                     <Chip
                       class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}
                       image={{ src: gardenChip.texture ?? "" }}>
@@ -165,8 +165,8 @@
                 <SectionSubtitle>Mutations</SectionSubtitle>
                 <ScrollAreaItems>
                   {#each garden.mutations as mutation, index (index)}
-                    {const hasUnlocked = mutation.unlocked}
-                    {const hasMaxed = mutation.max}
+                    {const hasUnlocked = $derived(mutation.unlocked)}
+                    {const hasMaxed = $derived(mutation.max)}
                     <Chip
                       class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}
                       image={{ src: mutation.texture ?? "" }}>
@@ -211,7 +211,7 @@
 
 {#snippet upgrades(garden: Garden)}
   {#if garden.cropUpgrades}
-    {const allMaxed = Object.values(garden.cropUpgrades).every((upgrade) => upgrade.level?.maxed)}
+    {const allMaxed = $derived(Object.values(garden.cropUpgrades).every((upgrade) => upgrade.level?.maxed))}
     <div class="mb-3 flex items-center gap-1 text-base font-semibold">
       <SectionSubtitle>Crop Upgrades</SectionSubtitle>
 
@@ -226,7 +226,7 @@
     </div>
     <ScrollAreaItems>
       {#each garden.cropUpgrades as upgrade, index (index)}
-        {const hasMaxed = upgrade.level?.maxed}
+        {const hasMaxed = $derived(upgrade.level?.maxed)}
         <Chip image={{ src: upgrade.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !upgrade.level?.level })}>
           <div class="flex flex-col">
             <div class="font-bold whitespace-nowrap">
@@ -242,7 +242,7 @@
 
 {#snippet milestones(garden: Garden)}
   {#if garden.cropMilestones}
-    {const allMaxed = Object.values(garden.cropMilestones).every((upgrade) => upgrade.level?.maxed)}
+    {const allMaxed = $derived(Object.values(garden.cropMilestones).every((upgrade) => upgrade.level?.maxed))}
     <div class="flex items-center gap-1 text-base font-semibold">
       <SectionSubtitle>Milestones</SectionSubtitle>
 
@@ -257,7 +257,7 @@
     </div>
     <ScrollAreaItems>
       {#each garden.cropMilestones as milestone, index (index)}
-        {const hasMaxed = milestone.level?.maxed}
+        {const hasMaxed = $derived(milestone.level?.maxed)}
         <Chip
           image={{ src: milestone.texture ?? "" }}
           class={cn("h-fit w-fit flex-col overflow-clip pb-0", { "opacity-50": !milestone.level?.xp })}>

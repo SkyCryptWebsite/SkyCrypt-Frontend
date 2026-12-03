@@ -103,12 +103,14 @@
       }}>
       <div class="rounded-xl bg-primary/80 p-1">
         {#if item.type === "toggle" && item.iconProps}
-          {const Icon = item.icon}
-          {const props = Object.fromEntries(
-            Object.entries(item.iconProps).map(([key, value]) => [
-              key,
-              typeof value === "function" ? (value as () => unknown)() : value
-            ])
+          {const Icon = $derived(item.icon)}
+          {const props = $derived(
+            Object.fromEntries(
+              Object.entries(item.iconProps).map(([key, value]) => [
+                key,
+                typeof value === "function" ? (value as () => unknown)() : value
+              ])
+            )
           )}
           <Icon {...props} />
         {:else}

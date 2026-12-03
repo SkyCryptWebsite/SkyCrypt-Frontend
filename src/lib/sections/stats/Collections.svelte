@@ -43,7 +43,7 @@
         itemKey={(item, index) => item.id ?? item.name ?? index}
         noResultsLabel="No collections match your search.">
         {#snippet tabHeader(value)}
-          {const data = collections.categories?.[value]}
+          {const data = $derived(collections.categories?.[value])}
           {#if data}
             <div class="mb-4 text-base font-semibold uppercase">
               {#if data.maxTiers === data.totalTiers}
@@ -55,8 +55,8 @@
           {/if}
         {/snippet}
         {#snippet item(item)}
-          {const hasUnlocked = item.totalAmount}
-          {const hasMaxed = item.tier === item.maxTier}
+          {const hasUnlocked = $derived(item.totalAmount)}
+          {const hasMaxed = $derived(item.tier === item.maxTier)}
           <Chip image={{ src: item.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
             <div class="flex flex-col">
               <div class="font-bold whitespace-nowrap">

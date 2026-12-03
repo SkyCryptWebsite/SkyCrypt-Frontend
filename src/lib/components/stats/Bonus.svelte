@@ -21,7 +21,7 @@
   <p class={cn("space-x-0.5 leading-6 font-bold text-muted-foreground capitalize", classNames)}>
     <span>{title}</span>
     {#each statsData as [key, value], index (index)}
-      {const displayKey = allStats.find((stat) => stat.id === key)}
+      {const displayKey = $derived(allStats.find((stat) => stat.id === key))}
       {#if displayKey}
         <span class="text-minecraft-{displayKey.color}">
           {format(value)}{displayKey.suffix}

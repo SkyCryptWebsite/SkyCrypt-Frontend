@@ -35,8 +35,8 @@
       viewportClasses="max-h-160 pr-2"
       orientation={isMobile.current ? "horizontal" : "vertical"}>
       {#each data as item, index (index)}
-        {const hasUnlocked = item.amount}
-        {const hasMaxed = item.maxAmount != null && item.amount === item.maxAmount}
+        {const hasUnlocked = $derived(item.amount)}
+        {const hasMaxed = $derived(item.maxAmount != null && item.amount === item.maxAmount)}
         <Chip image={{ src: item.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
           <div class="flex flex-col">
             <div class="font-bold whitespace-nowrap">

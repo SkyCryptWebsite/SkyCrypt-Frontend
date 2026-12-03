@@ -138,7 +138,7 @@
         {#if rift.porhtal}
           <ScrollAreaItems>
             {#each rift.porhtal.porhtals as porhtal, index (index)}
-              {const hasUnlocked = porhtal.unlocked}
+              {const hasUnlocked = $derived(porhtal.unlocked)}
               <Chip image={{ src: porhtal.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
                 <div class="flex flex-col">
                   <div class="font-bold whitespace-nowrap">
@@ -162,7 +162,7 @@
         {#if rift.timecharms}
           <ScrollAreaItems>
             {#each rift.timecharms.timecharms as timecharm, index (index)}
-              {const hasUnlocked = timecharm.unlocked}
+              {const hasUnlocked = $derived(timecharm.unlocked)}
 
               <Chip
                 image={{ src: timecharm.texture ?? "" }}

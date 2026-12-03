@@ -98,7 +98,7 @@
         {profile?.username}
         {#if profile?.uuid}
           <svelte:boundary>
-            {const emoji = await getProfileEmoji(profile.uuid)}
+            {const emoji = $derived(await getProfileEmoji(profile.uuid))}
             {#if emoji}
               {emoji}
             {/if}
