@@ -824,17 +824,6 @@ export const GetCombinedProfileStatsResponse = zod.object({
           kills: zod.number().optional()
         })
         .optional(),
-      pet_milestones: zod
-        .record(
-          zod.string(),
-          zod.object({
-            amount: zod.int().optional(),
-            progress: zod.number().optional(),
-            rarity: zod.string().optional(),
-            total: zod.int().optional()
-          })
-        )
-        .optional(),
       profile_upgrades: zod.record(zod.string(), zod.int()).optional(),
       season_of_jerry: zod
         .object({
