@@ -13,7 +13,6 @@
   import Jerry from "./misc/jerry.svelte";
   import Kills from "./misc/kills.svelte";
   import Mythological from "./misc/mythological.svelte";
-  import Pet from "./misc/pet.svelte";
   import Uncategorized from "./misc/uncategorized.svelte";
   import Upgrades from "./misc/upgrades.svelte";
 
@@ -34,7 +33,6 @@
       <Dragons />
       <Endstone />
       <Damage />
-      <Pet />
       <Mythological />
       <Upgrades />
       <Auctions />

@@ -564,13 +564,6 @@ export interface MiscMythologicalEvent {
   kills?: number;
 }
 
-export interface MiscPetMilestone {
-  amount?: number;
-  progress?: number;
-  rarity?: string;
-  total?: number;
-}
-
 export interface MiscSeasonOfJerry {
   most_cannonballs_hit?: number;
   most_damage_dealt?: number;
@@ -579,8 +572,6 @@ export interface MiscSeasonOfJerry {
 }
 
 export type MiscOutputClaimedItems = { [key: string]: number };
-
-export type MiscOutputPetMilestones = { [key: string]: MiscPetMilestone };
 
 export type MiscOutputProfileUpgrades = { [key: string]: number };
 
@@ -599,7 +590,6 @@ export interface MiscOutput {
   gifts?: MiscGifts;
   kills?: MiscKills;
   mythological_event?: MiscMythologicalEvent;
-  pet_milestones?: MiscOutputPetMilestones;
   profile_upgrades?: MiscOutputProfileUpgrades;
   season_of_jerry?: MiscSeasonOfJerry;
   uncategorized?: MiscOutputUncategorized;
