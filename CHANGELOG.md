@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.9.1
+
+### Patch Changes
+
+- Remove the pet milestones from the misc stats, since SkyBlock 0.28 removed them from the game. _[`#407`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/407) [`bb905d1`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/bb905d1d7eb3f3044e8b3f73311fbc4ecdad95cf) [@DuckySoLucky](https://github.com/DuckySoLucky)_
+- Chore: bug fixes, deps upgrades, etc etc _[`f73b4df`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/f73b4df40268a471edc0d0329061d6a8d306d9b3) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.9.1-beta.1
 
 ### Patch Changes
