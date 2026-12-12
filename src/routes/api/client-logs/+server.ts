@@ -20,7 +20,11 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
   } catch {
     // ADDRESS_HEADER is set but missing on this request; rate limit it with the other unidentified clients.
   }
-  if (!allowClientLog(address)) error(429, "Too many requests");
+  if (!allowClientLog(address)) {
+    // Looping tabs on old builds send millions of these a day; logging each rejection would flood HyperDX.
+    locals.log.discard();
+    error(429, "Too many requests");
+  }
 
   const raw = await request.text();
   if (raw.length > MAX_BODY_BYTES) error(413, "Payload too large");
