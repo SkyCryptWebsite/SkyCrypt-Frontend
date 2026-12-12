@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.9.1-beta.1
+
+### Patch Changes
+
+- Chore: bug fixes, deps upgrades, etc etc _[`f73b4df`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/f73b4df40268a471edc0d0329061d6a8d306d9b3) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.9.1-beta.0
 
 ### Patch Changes
