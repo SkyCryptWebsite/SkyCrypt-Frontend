@@ -66,11 +66,20 @@
   const enabledPacks = initEnabledPacks();
   const themeContext = initTheme();
   const internalState = initInternalState();
+  const isStatsPage = $derived(page.url.pathname.startsWith("/stats/"));
   const isNarrow = new MediaQuery("(max-width: 600px)");
-  const toasterPosition = $derived<ToasterProps["position"]>(isNarrow.current ? "bottom-center" : "bottom-right");
+  // Toasts covering an ad count against its viewability: from this width the right rail ad fills the bottom-right corner.
+  const hasRail = new MediaQuery("(min-width: 1768px)");
+  // Below this width a 356px toast and the bottom-left video ad can't sit side by side.
+  const besideVideo = new MediaQuery("(min-width: 800px)");
+  const toasterAdLift = $derived(
+    besideVideo.current ? "var(--anchor-height, 0px)" : "max(var(--anchor-height, 0px), var(--video-height, 0px))"
+  );
+  const toasterPosition = $derived<ToasterProps["position"]>(
+    isNarrow.current || (hasRail.current && !isStatsPage) ? "bottom-center" : "bottom-right"
+  );
   // The dashboards' fixed sidebars span the full viewport height and would cover the footer.
   const showFooter = $derived(!/^\/(admin-)?dashboard(\/|$)/.test(page.url.pathname));
-  const isStatsPage = $derived(page.url.pathname.startsWith("/stats/"));
   // NitroPay asks SPAs to tear down and recreate placements on every navigation. Params, not the pathname, so shallow URL rewrites don't count.
   const adPageKey = $derived(`${page.route.id}${JSON.stringify(page.params)}`);
   const showAds = $derived(!/^\/((admin-)?dashboard|login)(\/|$)/.test(page.url.pathname));
@@ -327,6 +336,8 @@
   theme="dark"
   closeButton={isHover.current}
   position={toasterPosition}
+  offset={{ bottom: `calc(24px + ${toasterAdLift})` }}
+  mobileOffset={{ bottom: `calc(16px + ${toasterAdLift})` }}
   class="sm:mr-8"
   pauseWhenPageIsHidden={true}
   toastOptions={{

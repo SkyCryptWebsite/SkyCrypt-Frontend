@@ -61,8 +61,11 @@
   onMount(() => {
     let destroyed = false;
     const active = rails ? [...placements, ...railPlacements] : placements;
+    const videoObserver = new ResizeObserver(reserveVideoSpace);
     Promise.all(active.map(([id, options]) => window.nitroAds.createAd(id, { ...options, demo: dev }))).then(() => {
-      if (destroyed) removeAds(active);
+      if (destroyed) return removeAds(active);
+      const video = document.getElementById("skycrypt-video");
+      if (video) videoObserver.observe(video);
     });
 
     // Skipped once reported: the check costs up to three pixel requests on every navigation.
@@ -76,9 +79,13 @@
 
     document.addEventListener("nitroAds.rendered", trackImpression);
     document.addEventListener("nitroAds.anchorVisibility", reserveAnchorSpace);
+    window.addEventListener("resize", reserveVideoSpace);
 
     return () => {
       destroyed = true;
+      videoObserver.disconnect();
+      window.removeEventListener("resize", reserveVideoSpace);
+      document.documentElement.style.removeProperty("--video-height");
       document.removeEventListener("nitroAds.rendered", trackImpression);
       document.removeEventListener("nitroAds.anchorVisibility", reserveAnchorSpace);
       document.documentElement.style.removeProperty("--anchor-height");
@@ -110,7 +117,17 @@
       const anchor = document.getElementById("skycrypt-anchor");
       const covered = anchor?.isConnected ? Math.max(0, window.innerHeight - anchor.getBoundingClientRect().top) : 0;
       document.documentElement.style.setProperty("--anchor-height", `${covered}px`);
+      // The video floats above the anchor, so it moves when the anchor does.
+      reserveVideoSpace();
     }, 200);
+  }
+
+  // Toasts sit above this on screens too narrow to keep them beside the video; a toast covering an ad lowers its viewability.
+  function reserveVideoSpace() {
+    const video = document.getElementById("skycrypt-video");
+    const rect = video?.isConnected ? video.getBoundingClientRect() : null;
+    const covered = rect?.height ? Math.max(0, window.innerHeight - rect.top) : 0;
+    document.documentElement.style.setProperty("--video-height", `${covered}px`);
   }
 
   // NitroPay frees a placement's resources once its element leaves the DOM.
