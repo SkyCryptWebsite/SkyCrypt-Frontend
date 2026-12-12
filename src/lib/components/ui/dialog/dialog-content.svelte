@@ -14,6 +14,7 @@
     portalProps,
     children,
     showCloseButton = true,
+    // Custom modification to shadcn
     preventBodyPointerEvents = false,
     ...restProps
   }: WithoutChildrenOrChild<DialogPrimitive.ContentProps> & {
@@ -27,6 +28,7 @@
   <DialogOverlay />
   <DialogPrimitive.Content
     bind:ref
+    // Custom modification to shadcn
     {preventBodyPointerEvents}
     data-slot="dialog-content"
     class={cn(

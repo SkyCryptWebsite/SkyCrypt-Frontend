@@ -19,6 +19,7 @@
     showCloseButton = true,
     portalProps,
     children,
+    // Custom modification to shadcn
     showOverlay = true,
     ...restProps
   }: WithoutChildrenOrChild<SheetPrimitive.ContentProps> & {
@@ -26,11 +27,13 @@
     side?: Side;
     showCloseButton?: boolean;
     children: Snippet;
+    // Custom modification to shadcn
     showOverlay?: boolean;
   } = $props();
 </script>
 
 <SheetPortal {...portalProps}>
+  <!-- Custom modification to shadcn -->
   {#if showOverlay}
     <SheetOverlay />
   {/if}

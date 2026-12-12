@@ -104,6 +104,7 @@
   <div
     bind:this={ref}
     class={cn(
+      // Custom modification to shadcn
       "grid min-w-32 items-start gap-1.5 rounded-xl border glass bg-transparent px-2.5 py-1.5 text-xs glass-bg-popover performance:bg-popover",
       className
     )}
@@ -144,10 +145,7 @@
               </div>
             {/if}
             <div
-              class={cn(
-                "flex flex-1 shrink-0 justify-between gap-4 leading-none",
-                nestLabel ? "items-end" : "items-center"
-              )}>
+              class={cn("flex flex-1 shrink-0 justify-between leading-none", nestLabel ? "items-end" : "items-center")}>
               <div class="grid gap-1.5">
                 {#if nestLabel}
                   {@render TooltipLabel()}

@@ -84,6 +84,7 @@
       <div
         data-sidebar="sidebar"
         data-slot="sidebar-inner"
+        // Custom modification to shadcn
         class="flex size-full flex-col group-data-[variant=floating]:rounded-2xl group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border">
         {@render children?.()}
       </div>

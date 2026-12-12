@@ -68,6 +68,16 @@ describe("sanitizeClientLog", () => {
     expect(fromStack("at window.fetch (https://sky.shiiyu.moe/_app/immutable/chunks/a.js:2:1)")).not.toBeNull();
   });
 
+  it("drops ResizeObserver loop warnings", () => {
+    for (const message of [
+      "ResizeObserver loop completed with undelivered notifications.",
+      "ResizeObserver loop limit exceeded"
+    ]) {
+      expect(sanitizeClientLog({ level: "error", message })).toBeNull();
+    }
+    expect(sanitizeClientLog({ level: "error", message: "ResizeObserver is not defined" })).not.toBeNull();
+  });
+
   it("ignores an invalid timestamp", () => {
     expect(sanitizeClientLog({ level: "info", timestamp: "not a date" })!.client).not.toHaveProperty("timestamp");
   });

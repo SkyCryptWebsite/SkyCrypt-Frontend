@@ -35,7 +35,6 @@
     shownSignature = unreadSignature;
     toastId = toast.custom(NewPostsToast, {
       id: "newsroom-new-posts",
-      position: "bottom-right",
       duration: Number.POSITIVE_INFINITY,
       dismissible: true,
       componentProps: {

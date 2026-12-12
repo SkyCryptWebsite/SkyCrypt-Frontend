@@ -9,6 +9,7 @@
     ref = $bindable(null),
     class: className,
     size = "default",
+    // Custom modification to shadcn
     preventBodyPointerEvents = false,
     portalProps,
     ...restProps
@@ -22,6 +23,7 @@
   <AlertDialogOverlay />
   <AlertDialogPrimitive.Content
     bind:ref
+    // Custom modification to shadcn
     {preventBodyPointerEvents}
     data-slot="alert-dialog-content"
     data-size={size}
