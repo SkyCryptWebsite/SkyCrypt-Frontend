@@ -205,6 +205,19 @@
     }, 1000);
   });
 
+  // A tab left open never navigates, so it would run an old build forever. Once a new build is out, reload it when
+  // it's hidden or nobody has touched it for a while. Never on signed-in pages: the post editor can hold unsaved work.
+  const STALE_IDLE_MS = 10 * 60_000;
+  let lastInput = Date.now();
+  const markInput = () => (lastInput = Date.now());
+  $effect(() => {
+    if (!updated.current || page.route.id?.startsWith("/(protected)")) return;
+    const interval = setInterval(() => {
+      if (document.visibilityState === "hidden" || Date.now() - lastInput > STALE_IDLE_MS) location.reload();
+    }, 60_000);
+    return () => clearInterval(interval);
+  });
+
   beforeNavigate(({ willUnload, to, shallow, type }) => {
     if (shallow && type === "goto") return;
 
@@ -275,7 +288,12 @@
 
 <svelte:document onkeydown={handleKeydown} onclick={handleOutboundClick}></svelte:document>
 
-<svelte:window ononline={updateOnlineStatus} onoffline={updateOnlineStatus} />
+<svelte:window
+  ononline={updateOnlineStatus}
+  onoffline={updateOnlineStatus}
+  onpointerdown={markInput}
+  onkeydown={markInput}
+  onwheel={markInput} />
 
 <svelte:head>
   {#if !noEmbedUrls.some((url) => page.url.pathname.startsWith(url))}
