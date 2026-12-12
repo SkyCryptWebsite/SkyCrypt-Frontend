@@ -35,5 +35,7 @@ window.addEventListener("unhandledrejection", (e) => {
 window.addEventListener("error", (e) => {
   // Cross-origin script failures (extensions, third-party scripts) carry no usable info.
   if (!e.filename || e.message === "Script error.") return;
+  // Harmless: the browser retries the notifications next frame. Some Edge tabs fire it every frame.
+  if (e.message.startsWith("ResizeObserver loop")) return;
   log.error({ action: "client.window_error", path: location.pathname, message: e.message, file: e.filename });
 });
