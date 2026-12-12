@@ -10,6 +10,7 @@
     orientation = "vertical",
     scrollbarXClasses = "",
     scrollbarYClasses = "",
+    // Custom modification to shadcn
     viewportClasses = "",
     children,
     ...restProps
@@ -17,6 +18,7 @@
     orientation?: "vertical" | "horizontal" | "both" | undefined;
     scrollbarXClasses?: string | undefined;
     scrollbarYClasses?: string | undefined;
+    // Custom modification to shadcn
     viewportClasses?: string | undefined;
     viewportRef?: HTMLElement | null;
   } = $props();
@@ -26,6 +28,7 @@
   <ScrollAreaPrimitive.Viewport
     bind:ref={viewportRef}
     data-slot="scroll-area-viewport"
+    // Custom modification to shadcn
     class={cn(
       "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
       viewportClasses
