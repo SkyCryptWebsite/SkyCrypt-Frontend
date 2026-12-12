@@ -2322,6 +2322,16 @@ const getHeaders = (
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number]
+) => ({
+  method,
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  body: JSON.stringify(body)
+});
+
 export type getIdentityResponse200 = {
   data: UserResponseResponse;
   status: 200;
@@ -3492,9 +3502,7 @@ export const editLive = async (
 ): Promise<editLiveResponse> => {
   const res = await fetch(getEditLiveUrl(id), {
     ...options,
-    method: "PATCH",
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    body: JSON.stringify(editLiveBody)
+    ...jsonRequestOptions("PATCH", editLiveBody, options?.headers)
   });
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
@@ -3589,9 +3597,7 @@ export const createLive = async (
 ): Promise<createLiveResponse> => {
   const res = await fetch(getCreateLiveUrl(), {
     ...options,
-    method: "POST",
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    body: JSON.stringify(createLiveBody)
+    ...jsonRequestOptions("POST", createLiveBody, options?.headers)
   });
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
@@ -3687,9 +3693,7 @@ export const editWebhook = async (
 ): Promise<editWebhookResponse> => {
   const res = await fetch(getEditWebhookUrl(id), {
     ...options,
-    method: "PATCH",
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    body: JSON.stringify(editWebhookBody)
+    ...jsonRequestOptions("PATCH", editWebhookBody, options?.headers)
   });
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
@@ -3996,9 +4000,7 @@ export const createWebhook = async (
 ): Promise<createWebhookResponse> => {
   const res = await fetch(getCreateWebhookUrl(), {
     ...options,
-    method: "POST",
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    body: JSON.stringify(createWebhookBody)
+    ...jsonRequestOptions("POST", createWebhookBody, options?.headers)
   });
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
