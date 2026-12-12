@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.9.2-beta.0
+
+### Patch Changes
+
+- Fix: tabs left open now update to the latest version on their own, and stop flooding the error log _[`#410`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/410) [`18035a6`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/18035a6d88eb1aad381cd7f6668c5528cc0a5fe0) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.9.1
 
 ### Patch Changes
