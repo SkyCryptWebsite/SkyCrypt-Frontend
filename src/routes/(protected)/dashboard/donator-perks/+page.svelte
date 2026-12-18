@@ -123,8 +123,9 @@
               transition:fade={{ duration: 700, delay: 0, easing: quartOut }}
               onintrostart={() => (currentState = "open")}
               onoutrostart={() => (currentState = "closed")}
-              class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs"
-              >{randomHeartEmoji}</span>
+              class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs">
+              {randomHeartEmoji}
+            </span>
           {/key}
         </Item.Media>
         <Item.Content>
@@ -143,8 +144,9 @@
               transition:fade={{ duration: 700, delay: 0, easing: quartOut }}
               onintrostart={() => (currentState = "open")}
               onoutrostart={() => (currentState = "closed")}
-              class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs"
-              >{randomEmoji}</span>
+              class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs">
+              {randomEmoji}
+            </span>
           {/key}
         </Item.Media>
         <Item.Content>

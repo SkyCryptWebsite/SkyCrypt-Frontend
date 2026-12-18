@@ -140,8 +140,9 @@
 <JsonLd data={breadcrumbJsonLd} />
 
 <article class="mx-auto flex max-w-3xl flex-col gap-4 px-[max(1.25rem,env(safe-area-inset-right))] py-8">
-  <Button href={resolve("newsroom")} variant="outline" class="w-fit glass performance:bg-muted!"
-    ><ArrowLeft class="size-4" />Newsroom</Button>
+  <Button href={resolve("newsroom")} variant="outline" class="w-fit glass performance:bg-muted!">
+    <ArrowLeft class="size-4" />Newsroom
+  </Button>
 
   {#if data.preview}
     <div

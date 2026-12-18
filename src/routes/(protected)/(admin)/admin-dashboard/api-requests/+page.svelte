@@ -116,8 +116,9 @@
           <Sheet.Title>{selected.name}</Sheet.Title>
           <StatusBadge status={selected.status} />
         </div>
-        <Sheet.Description
-          >{useCaseLabel(selected.useCase)} · Submitted {formatDateTime(selected.createdAt)}</Sheet.Description>
+        <Sheet.Description>
+          {useCaseLabel(selected.useCase)} · Submitted {formatDateTime(selected.createdAt)}
+        </Sheet.Description>
       </Sheet.Header>
       <div class="flex flex-col gap-6 p-4">
         <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">

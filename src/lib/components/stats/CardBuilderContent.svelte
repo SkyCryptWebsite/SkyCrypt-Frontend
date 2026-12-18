@@ -290,8 +290,9 @@
       {/if}
       <Avatar.Image src={debouncedUrl.current} class="aspect-auto rounded-none object-contain" />
       <Avatar.Fallback
-        class="flex aspect-75/17 w-full items-center justify-center rounded-xl text-sm text-foreground/40"
-        >Card Preview</Avatar.Fallback>
+        class="flex aspect-75/17 w-full items-center justify-center rounded-xl text-sm text-foreground/40">
+        Card Preview
+      </Avatar.Fallback>
     </Avatar.Root>
   </div>
 {/snippet}

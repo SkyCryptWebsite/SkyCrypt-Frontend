@@ -109,7 +109,8 @@
   {#await data.embed then embed}
     {#if embed?.username}
       <svelte:element this={"script"} id="discord:component-embed" type="application/json">
-        {serializeDiscordEmbed(createDiscordEmbed(embed))}</svelte:element>
+        {serializeDiscordEmbed(createDiscordEmbed(embed))}
+      </svelte:element>
     {/if}
   {/await}
 </svelte:head>

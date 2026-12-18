@@ -25,4 +25,4 @@ skills:
     - .agents/skills
 
 minimumReleaseAgeExclude:
-    - node@26.15.1
+  - node@26.15.1

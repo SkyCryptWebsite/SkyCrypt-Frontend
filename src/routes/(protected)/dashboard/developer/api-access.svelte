@@ -222,8 +222,9 @@
           <Empty.Header>
             <Empty.Media variant="icon"><PickaxeIcon /></Empty.Media>
             <Empty.Title>Link a Minecraft account first</Empty.Title>
-            <Empty.Description
-              >Connect your Minecraft account with MC-ID before you request API access.</Empty.Description>
+            <Empty.Description>
+              Connect your Minecraft account with MC-ID before you request API access.
+            </Empty.Description>
           </Empty.Header>
           <Empty.Content>
             <Button href={resolve("dashboard")}>Go to dashboard</Button>

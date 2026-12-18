@@ -139,10 +139,11 @@
                   {#if shard.capturedTimestamp}
                     <div>
                       <span class="opacity-60">Captured:</span>
-                      <span
-                        >{formatDate(shard.capturedTimestamp, "dd MMMM yyyy 'at' HH:mm", {
+                      <span>
+                        {formatDate(shard.capturedTimestamp, "dd MMMM yyyy 'at' HH:mm", {
                           in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
-                        })}</span>
+                        })}
+                      </span>
                     </div>
                   {/if}
                 </div>

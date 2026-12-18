@@ -21,8 +21,9 @@
             {#each Object.entries(misc.auctions.total_sold) as [rarity, amount], index (index)}
               {#if rarity !== "total"}
                 <Label class="gap-1 capitalize">
-                  <span style="color: var(--§{RARITY_COLORS[rarity.toLowerCase()]})"
-                    >{rarity.replaceAll("_", " ").toLowerCase()}:</span>
+                  <span style="color: var(--§{RARITY_COLORS[rarity.toLowerCase()]})">
+                    {rarity.replaceAll("_", " ").toLowerCase()}:
+                  </span>
                   <span class="font-bold">{format(amount)}</span>
                 </Label>
               {/if}
@@ -46,8 +47,9 @@
             {#each Object.entries(misc.auctions.total_bought) as [rarity, amount], index (index)}
               {#if rarity !== "total"}
                 <Label class="gap-1 capitalize">
-                  <span style="color: var(--§{RARITY_COLORS[rarity.toLowerCase()]})"
-                    >{rarity.replaceAll("_", " ").toLowerCase()}:</span>
+                  <span style="color: var(--§{RARITY_COLORS[rarity.toLowerCase()]})">
+                    {rarity.replaceAll("_", " ").toLowerCase()}:
+                  </span>
                   <span class="font-bold">{format(amount)}</span>
                 </Label>
               {/if}

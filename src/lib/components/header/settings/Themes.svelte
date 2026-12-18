@@ -196,8 +196,9 @@
   <AlertDialog.Content class="glass glass-bg-popover *:data-[slot='dialog-close']:hidden standard:glass">
     <AlertDialog.Header>
       <AlertDialog.Title>Delete Theme?</AlertDialog.Title>
-      <AlertDialog.Description
-        >This action cannot be undone. The theme will be permanently removed from your library.</AlertDialog.Description>
+      <AlertDialog.Description>
+        This action cannot be undone. The theme will be permanently removed from your library.
+      </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Action variant="destructive" onclick={handleDelete}>Delete</AlertDialog.Action>

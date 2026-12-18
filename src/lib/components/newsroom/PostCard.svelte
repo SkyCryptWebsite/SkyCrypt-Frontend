@@ -64,15 +64,18 @@
   <div class="flex flex-1 flex-col gap-2.5 p-4">
     <div class="flex items-center justify-between gap-4 text-sm">
       <UserChip profile={post.author} class="text-muted-foreground" />
-      <time datetime={post.publishedAt ?? undefined} class="shrink-0 text-muted-foreground"
-        >{formatDate(post.publishedAt)}</time>
+      <time datetime={post.publishedAt ?? undefined} class="shrink-0 text-muted-foreground">
+        {formatDate(post.publishedAt)}
+      </time>
     </div>
 
     <svelte:element this={as} class="text-xl leading-tight font-bold text-foreground transition-colors">
       <a
         href={resolve("/newsroom/[slug]", { slug: post.slug })}
         data-sveltekit-preload-data="hover"
-        class="outline-none after:absolute after:inset-0 after:content-['']">{post.title}</a>
+        class="outline-none after:absolute after:inset-0 after:content-['']">
+        {post.title}
+      </a>
     </svelte:element>
 
     {#if post.excerpt}

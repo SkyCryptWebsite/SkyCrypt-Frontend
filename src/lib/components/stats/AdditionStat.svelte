@@ -98,7 +98,8 @@
           <span
             class="text-foreground/80"
             style={subDataRarityColor ? `color: var(--§${RARITY_COLORS[subDataRarityColor]})` : ""}>
-            {subData}</span>
+            {subData}
+          </span>
         {/if}
       </span>
 

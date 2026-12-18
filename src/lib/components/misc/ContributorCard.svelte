@@ -57,8 +57,9 @@
       <Item.Content>
         <Item.Title>{user.username}</Item.Title>
         {#if user.quote}
-          <Item.Description class={cn(user.role === Role.TECHNOBLADE ? "italic" : "")}
-            >{@html user.quote}</Item.Description>
+          <Item.Description class={cn(user.role === Role.TECHNOBLADE ? "italic" : "")}>
+            {@html user.quote}
+          </Item.Description>
         {/if}
       </Item.Content>
       {#if user.role}

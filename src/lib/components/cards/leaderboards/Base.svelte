@@ -63,8 +63,9 @@
       {:else}
         {#if settings?.showSummary ?? true}
           <div class="flex gap-6 text-2xl font-semibold text-foreground/70">
-            <span
-              ><span class="font-bold {firsts > 0 ? 'text-accent-2' : 'text-foreground'}">{format(firsts)}</span> First Place</span>
+            <span>
+              <span class="font-bold {firsts > 0 ? 'text-accent-2' : 'text-foreground'}">{format(firsts)}</span> First Place
+            </span>
             <span><span class="font-bold text-foreground">{format(topTen)}</span> Top 10</span>
             <span><span class="font-bold text-foreground">{format(ranks.length)}</span> Leaderboards</span>
           </div>
@@ -75,8 +76,9 @@
             <div class="flex w-[calc(25%-0.375rem)] flex-col rounded-xl bg-foreground/10 px-3 py-2">
               <div class="flex items-baseline gap-2 text-lg font-bold">
                 <span class={(rank.rank ?? Infinity) <= 3 ? "text-accent-2" : "text-foreground/70"}>#{rank.rank}</span>
-                <span class="truncate text-foreground"
-                  >{board.group ? `${board.group} ${board.name}` : board.name}</span>
+                <span class="truncate text-foreground">
+                  {board.group ? `${board.group} ${board.name}` : board.name}
+                </span>
               </div>
               <span class="truncate text-base font-semibold text-foreground/70">{detail(rank)}</span>
             </div>

@@ -240,8 +240,9 @@
     <p class={["text-sm", saveError ? "text-destructive" : "text-muted-foreground"]} role="status">{statusText}</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <Button variant="outline" onclick={() => (historyOpen = true)}
-      ><HistoryIcon data-icon="inline-start" />History</Button>
+    <Button variant="outline" onclick={() => (historyOpen = true)}>
+      <HistoryIcon data-icon="inline-start" />History
+    </Button>
     <Button variant="outline" onclick={preview}><ExternalLinkIcon data-icon="inline-start" />Preview</Button>
   </div>
 </div>

@@ -87,13 +87,15 @@
                     data-sveltekit-preload-data="tap"
                     data-top={(entry.rank ?? Infinity) <= 3}
                     class="group grid min-h-10 grid-cols-[1.5rem_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 font-bold transition-colors interact:bg-foreground/10">
-                    <span class="text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2"
-                      >{entry.rank}</span>
+                    <span class="text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">
+                      {entry.rank}
+                    </span>
                     <PlayerFace uuid={entry.uuid ?? entry.members?.[0]?.uuid} class="size-6 rounded-md" />
                     <span class="truncate">{username}</span>
-                    <span class="tabular-nums"
-                      >{formatLeaderboardValue(info, entry.value, entry.raw).value}{#if entry.outdated}<OutdatedMark
-                          updatedAt={entry.updated_at} />{/if}</span>
+                    <span class="tabular-nums">
+                      {formatLeaderboardValue(info, entry.value, entry.raw).value}{#if entry.outdated}<OutdatedMark
+                          updatedAt={entry.updated_at} />{/if}
+                    </span>
                   </a>
                 </li>
               {/each}

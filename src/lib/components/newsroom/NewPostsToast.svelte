@@ -85,7 +85,9 @@
       {#if publishedDate}
         <time
           datetime={newestUnseen.publishedAt ?? undefined}
-          class="shrink-0 text-xs font-medium text-muted-foreground">{publishedDate}</time>
+          class="shrink-0 text-xs font-medium text-muted-foreground">
+          {publishedDate}
+        </time>
       {/if}
     </div>
   </div>

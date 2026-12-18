@@ -43,8 +43,9 @@
               maxed={mining.commissions.milestone === 6} />
           {/if}
           {#if mining.commissions.completions}
-            <AdditionStat text="Commissions" data={mining.commissions.completions.toString()} asterisk={true}
-              >Commissions from achievements across profiles</AdditionStat>
+            <AdditionStat text="Commissions" data={mining.commissions.completions.toString()} asterisk={true}>
+              Commissions from achievements across profiles
+            </AdditionStat>
           {/if}
         {/if}
         {#if mining.crystalHollows}

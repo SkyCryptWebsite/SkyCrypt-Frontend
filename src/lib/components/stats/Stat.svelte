@@ -63,17 +63,19 @@
     <span class="capitalize">{data.name?.replace(/_/g, " ")}</span>
   </div>
 
-  <Label class="font-bold capitalize text-minecraft-{data.color}"
-    >Base {data.name?.replace(/_/g, " ")}:
-    <span class="text-foreground">{format(data.statsInfo?.base ?? 0)}</span></Label>
+  <Label class="font-bold capitalize text-minecraft-{data.color}">
+    Base {data.name?.replace(/_/g, " ")}:
+    <span class="text-foreground">{format(data.statsInfo?.base ?? 0)}</span>
+  </Label>
   <p>Base value every player has at the beginning of their SkyBlock adventure!</p>
 
   {#if data.statsInfo?.total}
     <Separator />
 
-    <Label class="font-bold capitalize text-minecraft-{data.color}"
-      >Bonus {data.name?.replace(/_/g, " ")}:
-      <span class="text-foreground">{format(data.statsInfo?.total)}</span></Label>
+    <Label class="font-bold capitalize text-minecraft-{data.color}">
+      Bonus {data.name?.replace(/_/g, " ")}:
+      <span class="text-foreground">{format(data.statsInfo?.total)}</span>
+    </Label>
     <p>Bonus value obtained from:</p>
 
     <ul class="flex list-inside list-disc flex-col">

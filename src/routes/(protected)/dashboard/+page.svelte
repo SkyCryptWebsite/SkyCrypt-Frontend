@@ -164,7 +164,9 @@
                 variant="link"
                 target="_blank"
                 href="https://mc-id.com"
-                class="h-auto min-h-0! p-0">MC-ID</Button> to unlock profile specific features and benefits.
+                class="h-auto min-h-0! p-0">
+                MC-ID
+              </Button> to unlock profile specific features and benefits.
             </Empty.Description>
           </Empty.Header>
           <Empty.Content>

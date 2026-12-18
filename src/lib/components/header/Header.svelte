@@ -47,8 +47,9 @@
         {#if user.image}
           <AvatarUI.Image src={user.image} alt="" />
         {/if}
-        <AvatarUI.Fallback class="text-[0.5rem]"
-          >{user.name.trim().slice(0, 2).toUpperCase() || "SC"}</AvatarUI.Fallback>
+        <AvatarUI.Fallback class="text-[0.5rem]">
+          {user.name.trim().slice(0, 2).toUpperCase() || "SC"}
+        </AvatarUI.Fallback>
       </AvatarUI.Root>
       <span class="hidden sm:inline">Dashboard</span>
     </a>
@@ -79,8 +80,9 @@
             class="pointer-events-none h-10 select-none" />
 
           <Avatar.Fallback
-            class="flex h-full items-center justify-center text-lg font-semibold text-muted-foreground uppercase"
-            >SC</Avatar.Fallback>
+            class="flex h-full items-center justify-center text-lg font-semibold text-muted-foreground uppercase">
+            SC
+          </Avatar.Fallback>
         </Avatar.Root>
       </Button.Root>
       <div class="flex flex-col items-start justify-center-safe gap-1">
@@ -97,7 +99,9 @@
             rel="noreferrer"
             href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{packageVersion}"
             target="_blank"
-            data-beta={isBeta || dev}>v{packageVersion}</Button.Root>
+            data-beta={isBeta || dev}>
+            v{packageVersion}
+          </Button.Root>
         {/if}
       </div>
     </div>

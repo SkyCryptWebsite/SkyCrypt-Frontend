@@ -64,8 +64,9 @@
       {#if row.actor?.image}<Avatar.Image src={row.actor.image} alt="" />{/if}
       <Avatar.Fallback class="text-[10px]">{(row.actor?.name ?? "?").slice(0, 2).toUpperCase()}</Avatar.Fallback>
     </Avatar.Root>
-    <span class="truncate"
-      >{row.actor?.name ?? (row.action === "user.ban_evasion" ? "Automatic" : "Deleted user")}</span>
+    <span class="truncate">
+      {row.actor?.name ?? (row.action === "user.ban_evasion" ? "Automatic" : "Deleted user")}
+    </span>
   </div>
 {/snippet}
 

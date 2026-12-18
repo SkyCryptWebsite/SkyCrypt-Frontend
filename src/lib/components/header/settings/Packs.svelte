@@ -155,8 +155,9 @@
           src={pack.icon}
           alt={pack.name}
           class="pointer-events-none aspect-square size-10 h-full rounded-lg outline -outline-offset-1 outline-black/10 select-none [image-rendering:pixelated] dark:outline-white/10" />
-        <Avatar.Fallback class="flex size-10 items-center rounded-lg text-center uppercase"
-          >{pack.name?.slice(0, 2)}</Avatar.Fallback>
+        <Avatar.Fallback class="flex size-10 items-center rounded-lg text-center uppercase">
+          {pack.name?.slice(0, 2)}
+        </Avatar.Fallback>
       </Avatar.Root>
 
       <div class="flex min-w-0 flex-col">

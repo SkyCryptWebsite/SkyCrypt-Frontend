@@ -52,8 +52,9 @@
 
 <div class="flex flex-col gap-6">
   <div class="flex flex-col gap-2">
-    <Label for="mc-palette" class="text-sm font-bold tracking-wider text-muted-foreground uppercase"
-      >Palette Preset</Label>
+    <Label for="mc-palette" class="text-sm font-bold tracking-wider text-muted-foreground uppercase">
+      Palette Preset
+    </Label>
 
     <Select.Root type="single" value={minecraft.palette} onValueChange={setPalette}>
       <Select.Trigger id="mc-palette" class="w-full">
