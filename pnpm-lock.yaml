@@ -375,9 +375,6 @@ importers:
       '@types/relaxed-json':
         specifier: ^1.0.4
         version: 1.0.4
-      '@types/umami-browser':
-        specifier: ^2.18.1
-        version: 2.18.1
       '@types/upng-js':
         specifier: ^2.1.5
         version: 2.1.5
@@ -3489,9 +3486,6 @@ packages:
 
   '@types/three@0.156.0':
     resolution: {integrity: sha512-733bXDSRdlrxqOmQuOmfC1UBRuJ2pREPk8sWnx9MtIJEVDQMx8U0NQO5MVVaOrjzDPyLI+cFPim2X/ss9v0+LQ==}
-
-  '@types/umami-browser@2.18.1':
-    resolution: {integrity: sha512-djccTpTXRVodrhGaz59NSMHA9d1cb+jexVsigb+I1bdHFn+N7TTlBesKujrL8tuSWVRsdSE4WM67mTGv3FCWfQ==}
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
@@ -8796,8 +8790,6 @@ snapshots:
       '@types/webxr': 0.5.24
       fflate: 0.6.11
       meshoptimizer: 0.18.1
-
-  '@types/umami-browser@2.18.1': {}
 
   '@types/unist@3.0.3': {}
 

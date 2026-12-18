@@ -5,8 +5,6 @@ const DEFAULT_PATHS = ["/", "/stats/tiltedhoney", "/stats/tiltedhoney/Kiwi/card"
 const [base = "http://localhost:5173", ...args] = process.argv.slice(2);
 const paths = args.length > 0 ? args : DEFAULT_PATHS;
 const origin = new URL(base).origin;
-// Umami analytics rejects localhost by CORS in dev, which would fail every page.
-const IGNORED = /\/api\/send\b|\/api\/websites\/[^/]+\/recorder|^Failed to load resource: net::ERR_FAILED$/;
 
 const browser = await chromium.launch();
 const context = await browser.newContext();
@@ -20,7 +18,7 @@ for (const path of paths) {
 
   page.on("console", (message) => {
     const text = message.text().split("\n")[0];
-    if (message.type() === "error" && !IGNORED.test(text)) problems.push(`console: ${text}`);
+    if (message.type() === "error") problems.push(`console: ${text}`);
   });
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("requestfailed", (request) => {

@@ -9,11 +9,18 @@ export const variables = defineEnvVars({
   PUBLIC_PATREON_COLORED_HEART_CENTS: { public: true, schema },
   PUBLIC_ORIGIN: { public: true, schema },
   PUBLIC_SERVER_API_URL: { public: true, schema },
-  PUBLIC_UMAMI_ENABLE_HEATMAPS: { public: true, schema },
-  PUBLIC_UMAMI_HOST_URL: { public: true, schema },
-  PUBLIC_UMAMI_RECORDER_URL: { public: true, schema },
-  PUBLIC_UMAMI_SCRIPT_URL: { public: true, schema },
-  PUBLIC_UMAMI_WEBSITE_ID: { public: true, schema },
+  PUBLIC_GA_MEASUREMENT_ID: {
+    public: true,
+    schema,
+    description:
+      "Google Analytics 4 measurement ID (`G-...`). Analytics stay off when empty, so leave it unset in development."
+  },
+  PUBLIC_GA_SCRIPT_URL: {
+    public: true,
+    schema: (input: string | undefined) => input || "https://www.googletagmanager.com/gtm.js",
+    description:
+      "Where the Google tag loads from, without `?id=`. Set it to the Google tag gateway measurement path on our own domain so ad blockers that block Google's domains don't drop it."
+  },
   ADDRESS_HEADER: { schema },
   BETTER_AUTH_SECRET: {
     schema,

@@ -1,13 +1,5 @@
 <script lang="ts">
-  import { building } from "$app/env";
   import { browser, dev } from "$app/env";
-  import {
-    PUBLIC_UMAMI_ENABLE_HEATMAPS,
-    PUBLIC_UMAMI_HOST_URL,
-    PUBLIC_UMAMI_RECORDER_URL,
-    PUBLIC_UMAMI_SCRIPT_URL,
-    PUBLIC_UMAMI_WEBSITE_ID
-  } from "$app/env/public";
   import { beforeNavigate, goto } from "$app/navigation";
   import { page, updated } from "$app/state";
   import {
@@ -158,21 +150,6 @@
     }
   }
 
-  function handleOutboundClick(event: MouseEvent) {
-    // Cast target to Element or HTMLElement so .closest() is recognized
-    const target = event.target as HTMLElement | null;
-    const anchor = target?.closest("a");
-    if (!anchor || !anchor.href) return;
-
-    // Only track outbound links that don't already have a custom Umami event
-    const isOutbound = anchor.host && anchor.host !== window.location.host;
-    const hasCustomEvent = anchor.hasAttribute("data-umami-event");
-
-    if (isOutbound && !hasCustomEvent && typeof umami !== "undefined") {
-      umami.track("outbound-link-click", { url: anchor.href });
-    }
-  }
-
   initFavorites();
   initNewsroomNotifications();
 
@@ -286,7 +263,7 @@
   lightClassNames={["light"]}
   themeColors={{ dark: "#282828", light: "#dbdbdb" }} />
 
-<svelte:document onkeydown={handleKeydown} onclick={handleOutboundClick}></svelte:document>
+<svelte:document onkeydown={handleKeydown}></svelte:document>
 
 <svelte:window
   ononline={updateOnlineStatus}
@@ -298,20 +275,6 @@
 <svelte:head>
   {#if !noEmbedUrls.some((url) => page.url.pathname.startsWith(url))}
     <link rel="icon" href="/favicon.png?v=20261028" sizes="32x32" type="image/png" />
-  {/if}
-  {#if PUBLIC_UMAMI_SCRIPT_URL && PUBLIC_UMAMI_WEBSITE_ID && !building}
-    <script
-      defer
-      src={PUBLIC_UMAMI_SCRIPT_URL}
-      data-website-id={PUBLIC_UMAMI_WEBSITE_ID}
-      data-host-url={PUBLIC_UMAMI_HOST_URL}></script>
-    {#if PUBLIC_UMAMI_ENABLE_HEATMAPS === "true" && PUBLIC_UMAMI_RECORDER_URL}
-      <script
-        defer
-        src={PUBLIC_UMAMI_RECORDER_URL}
-        data-website-id={PUBLIC_UMAMI_WEBSITE_ID}
-        data-host-url={PUBLIC_UMAMI_HOST_URL}></script>
-    {/if}
   {/if}
 </svelte:head>
 

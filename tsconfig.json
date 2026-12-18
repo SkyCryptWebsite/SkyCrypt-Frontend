@@ -3,7 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "sourceMap": true,
-    "types": ["$app/types", "@types/umami-browser", "node"],
+    "types": ["$app/types", "node"],
     "paths": {
       "#lib/*": ["./src/lib/*"],
       "$params": ["./src/params"],

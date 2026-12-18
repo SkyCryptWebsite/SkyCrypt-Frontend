@@ -27,6 +27,64 @@
       };
     </script>
     <script data-cfasync="false" async src="https://s.nitropay.com/ads-2761.js"></script>
+    <script data-cfasync="false">
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      // Must run before the Google tag loads. NitroPay's consent prompt updates it once the visitor chooses.
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        wait_for_update: 500,
+        // EEA, UK and Switzerland
+        region: [
+          "AT",
+          "BE",
+          "BG",
+          "HR",
+          "CY",
+          "CZ",
+          "DK",
+          "EE",
+          "FI",
+          "FR",
+          "DE",
+          "GR",
+          "HU",
+          "IE",
+          "IT",
+          "LV",
+          "LT",
+          "LU",
+          "MT",
+          "NL",
+          "PL",
+          "PT",
+          "RO",
+          "SK",
+          "SI",
+          "ES",
+          "SE",
+          "IS",
+          "LI",
+          "NO",
+          "GB",
+          "CH"
+        ]
+      });
+      gtag("js", new Date());
+      // Settings and the page view come from the tag's configuration in Google's UI; gtag("config") is deprecated.
+      if ("%sveltekit.env.PUBLIC_GA_MEASUREMENT_ID%") {
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.dataset.cfasync = "false";
+        tag.src = "%sveltekit.env.PUBLIC_GA_SCRIPT_URL%?id=%sveltekit.env.PUBLIC_GA_MEASUREMENT_ID%";
+        document.head.append(tag);
+      }
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover" class="h-full overflow-x-clip bg-black">

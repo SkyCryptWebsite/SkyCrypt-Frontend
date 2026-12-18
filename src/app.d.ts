@@ -20,6 +20,8 @@ declare global {
   interface Window {
     __uspapi?: (command: string, version: number) => void;
     __cmp?: (command: string) => void;
+    // Defined in app.html; queues commands until the Google tag loads.
+    gtag: (...args: unknown[]) => void;
     nitroAds: {
       createAd(id: string, options: Record<string, unknown>): NitroAd | Promise<NitroAd | NitroAd[]> | null;
     };
