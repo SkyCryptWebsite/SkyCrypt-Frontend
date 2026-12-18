@@ -9,7 +9,7 @@
 
 # Privacy Policy
 
-Last updated: 10 November 2026
+Last updated: 18 December 2026
 
 This policy explains what data SkyCrypt collects when you use [sky.shiiyu.moe](https://sky.shiiyu.moe), why we collect it, who else receives it, and what you can do about it. You can use most of SkyCrypt without an account, and in that case we collect very little.
 
@@ -37,17 +37,19 @@ If something breaks in your browser, the page sends us the error message so we c
 
 ### Analytics
 
-We use [Umami](https://umami.is) to count visits. It records the page you viewed, the site that sent you, your browser, operating system, device type, screen size, language and country. Umami does not set cookies and does not track you across other websites. We run it on our own server, so this data is not shared with anyone else.
+We use [Google Analytics](https://marketingplatform.google.com/about/analytics/) to count visits. It records the pages you view, the site that sent you, your browser, operating system, device type, screen size, language and approximate location, how far you scroll, and which links to other sites you click. Google uses your IP address to work out your approximate location but does not store it in Google Analytics. We do not record what you type.
 
-On a sample of visits, Umami also records where on the page people click and how far they scroll, so we can see which parts of a page get used. We do not record sessions or what you type.
+Google Analytics sets cookies (`_ga` and `_ga_` followed by our ID) that recognise your browser when you come back, for up to two years. The script and the data it sends go through our own domain, but Google receives and processes them.
 
-Umami also counts the ads shown on a page, with the ad's position, size, the ad company that filled it and an estimate of what it earned. It records when a page detects an ad blocker. None of this adds information about you beyond what Umami already records.
+We also send Google Analytics the ads shown on a page, with the ad's position, size, the ad company that filled it and an estimate of what it earned, and whether a page detects an ad blocker.
+
+If you are in the European Economic Area, the United Kingdom or Switzerland, Google Analytics only sets its cookies if you agree to it in the consent prompt. You can change your choice at any time with **Update consent preferences** in the footer.
 
 ### Storage in your browser
 
 SkyCrypt saves some of your choices in your browser so the site remembers them. This data stays on your device and is not sent to us. It includes your favorite players, recent searches, settings, themes, enabled resource packs, light or dark mode, which newsroom posts and banners you have already seen or dismissed, and which tabs you had open.
 
-If you sign in, we set a cookie that keeps you signed in. We also set a cookie for your enabled resource packs and one that remembers whether a sidebar is open. Our advertising partner and the ad companies it works with set their own cookies, described under Advertising below.
+If you sign in, we set a cookie that keeps you signed in. We also set a cookie for your enabled resource packs and one that remembers whether a sidebar is open. Google Analytics sets the cookies described under Analytics above. Our advertising partner and the ad companies it works with set their own cookies, described under Advertising below.
 
 ### Content loaded from other sites
 
@@ -114,7 +116,7 @@ We use your data for these reasons, which are our legal bases under the GDPR:
 
 - To provide what you asked for, such as your account, linked accounts, Patreon perks and API keys. This is necessary to provide the service you signed up for.
 - To keep SkyCrypt secure and working, to stop abuse and to fix errors. This is our legitimate interest in running a safe and reliable site.
-- To understand how the site is used, through Umami. This is our legitimate interest in improving SkyCrypt, and we chose a tool that does not track you across sites.
+- To understand how the site is used, through Google Analytics. Where the law requires it, such as in the European Economic Area, the United Kingdom and Switzerland, this relies on your consent. Elsewhere it is our legitimate interest in improving SkyCrypt.
 - To show public SkyBlock stats from the Hypixel API. This is our legitimate interest in providing a stats viewer, using data players have made public through Hypixel.
 - To show ads that pay for SkyCrypt. Personalised ads and advertising cookies rely on your consent, which you give or refuse in NitroPay's consent prompt. Delivering ads, preventing ad fraud and recording consent rely on our legitimate interest in funding a free site.
 
@@ -127,11 +129,12 @@ We use these services to run SkyCrypt. Each one only receives the data it needs 
 - Hetzner hosts our servers and databases in the EU.
 - Cloudflare protects and speeds up the site, runs Turnstile, and stores newsroom images and our database backups.
 - Hypixel and Minecraft username services receive the names and UUIDs of players people look up, but no information about you.
+- Google receives the data described under Analytics above and processes it for us under its terms for Google Analytics.
 - NitroPay and the ad companies it works with receive the data described under Advertising above. They handle it under their own privacy policies.
 
 Discord, MC-ID and Patreon are separate services that you choose to sign in with or connect. They send us the data described above, and they handle your data under their own privacy policies.
 
-Cloudflare is based in the United States. Our agreement with Cloudflare covers data it handles for us, and Cloudflare is certified under the EU-US Data Privacy Framework, which lets EU data be transferred to it. If that certification stops being valid, the European Commission's Standard Contractual Clauses apply instead.
+Cloudflare and Google are based in the United States. Our agreements with them cover data they handle for us, and both are certified under the EU-US Data Privacy Framework, which lets EU data be transferred to them. If that certification stops being valid, the European Commission's Standard Contractual Clauses apply instead.
 
 NitroPay and some of the ad companies it works with are based outside the European Union. These transfers rely on an adequacy decision by the European Commission or on its Standard Contractual Clauses.
 
@@ -141,6 +144,7 @@ NitroPay and some of the ad companies it works with are based outside the Europe
 - Sessions end 7 days after you last used them.
 - Request logs with IP addresses are deleted after 7 days.
 - Error and activity logs are deleted after 30 days.
+- Google Analytics deletes data about individual visits after 14 months. Totals, such as the number of visits per day, are kept.
 - Player data from Hypixel is kept for at most 24 hours.
 - We back up our database once a day and keep the 10 most recent backups, so each backup is deleted after about 10 days.
 - The staff action log is kept after you delete your account so we can deal with abuse, but it is no longer linked to your account.
