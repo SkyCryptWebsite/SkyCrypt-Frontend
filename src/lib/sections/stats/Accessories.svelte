@@ -67,8 +67,8 @@
                   <ul class="font-bold [&>li]:text-foreground/85 [&>li>span]:text-foreground">
                     {#if accessories.magicalPower.abiphone != null && accessories.magicalPower.abiphone > 0}
                       <li>
-                        <span class="text-(--rarityColor)!" style="--rarityColor: var(--§{RARITY_COLORS['rare']})"
-                          >Abicase:
+                        <span class="text-(--rarityColor)!" style="--rarityColor: var(--§{RARITY_COLORS['rare']})">
+                          Abicase:
                         </span>
                         =
                         <span class="text-minecraft-6!"> +{accessories.magicalPower.abiphone} MP</span>
@@ -79,12 +79,13 @@
                         <li>
                           <span
                             class="text-(--rarityColor)!"
-                            style="--rarityColor: var(--§{RARITY_COLORS[accessories.magicalPower.hegemony.rarity]}"
-                            >Hegemony Artifact:
+                            style="--rarityColor: var(--§{RARITY_COLORS[accessories.magicalPower.hegemony.rarity]}">
+                            Hegemony Artifact:
                           </span>
                           =
                           <span class="text-minecraft-6!">
-                            +{accessories.magicalPower.hegemony.amount.toString()} MP</span>
+                            +{accessories.magicalPower.hegemony.amount.toString()} MP
+                          </span>
                         </li>
                       {/if}
                     {/if}

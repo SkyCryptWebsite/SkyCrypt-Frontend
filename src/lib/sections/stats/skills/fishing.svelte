@@ -111,13 +111,14 @@
                     <div class="flex flex-col gap-0.5">
                       <h4 class="font-bold {highestTierColor}">
                         {trophyFish.name}
-                        <span class="font-medium text-foreground/70"
-                          >x{format(
+                        <span class="font-medium text-foreground/70">
+                          x{format(
                             (trophyFish.bronze ?? 0) +
                               (trophyFish.silver ?? 0) +
                               (trophyFish.gold ?? 0) +
                               (trophyFish.diamond ?? 0)
-                          )}</span>
+                          )}
+                        </span>
                       </h4>
                     </div>
                     <div class="grid grid-cols-2 grid-rows-2">

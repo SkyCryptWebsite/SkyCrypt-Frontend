@@ -45,8 +45,8 @@
       <DropdownMenu.Item
         onclick={() => {
           editor.chain().focus().setFontSize(fontSize.value).run();
-        }}
-        >{fontSize.label}
+        }}>
+        {fontSize.label}
         <DropdownMenu.Shortcut>
           {fontSize.value}
         </DropdownMenu.Shortcut>

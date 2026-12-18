@@ -57,8 +57,9 @@
               <div class="group relative space-y-2" data-maxed={hasMaxed}>
                 <Label>Progress to next level:</Label>
                 <div>
-                  <span class="font-bold"
-                    >{formatNumber(garden.level?.xpCurrent ?? 0)} / {formatNumber(garden.level?.xpForNext ?? 0)}</span>
+                  <span class="font-bold">
+                    {formatNumber(garden.level?.xpCurrent ?? 0)} / {formatNumber(garden.level?.xpForNext ?? 0)}
+                  </span>
                   XP
                 </div>
                 <Progress
@@ -144,8 +145,9 @@
                       image={{ src: gardenChip.texture ?? "" }}>
                       <div class="flex flex-col">
                         <div class="font-bold whitespace-nowrap">
-                          <span class={cn("capitalize", hasMaxed ? "text-accent-2" : "opacity-60")}
-                            >{gardenChip.name}</span>
+                          <span class={cn("capitalize", hasMaxed ? "text-accent-2" : "opacity-60")}>
+                            {gardenChip.name}
+                          </span>
                           <div class={cn("text-sm", hasMaxed ? "text-accent-4" : "text-foreground")}>
                             <span class="opacity-60">Level:</span>
                             {format(gardenChip.amount)}/{gardenChip.maxLevel}
@@ -172,8 +174,9 @@
                       image={{ src: mutation.texture ?? "" }}>
                       <div class="flex flex-col">
                         <div class="font-bold whitespace-nowrap">
-                          <span class={cn("capitalize", hasMaxed ? "text-accent-2" : "opacity-60")}
-                            >{mutation.name}</span>
+                          <span class={cn("capitalize", hasMaxed ? "text-accent-2" : "opacity-60")}>
+                            {mutation.name}
+                          </span>
                         </div>
                       </div>
                     </Chip>
@@ -218,10 +221,11 @@
       {#if allMaxed}
         <span class="text-accent-4">Max!</span>
       {:else}
-        <span class="text-foreground/80"
-          >({Object.values(garden.cropUpgrades).filter((upgrade) => upgrade.level?.maxed).length} / {Object.values(
+        <span class="text-foreground/80">
+          ({Object.values(garden.cropUpgrades).filter((upgrade) => upgrade.level?.maxed).length} / {Object.values(
             garden.cropUpgrades
-          ).length} max)</span>
+          ).length} max)
+        </span>
       {/if}
     </div>
     <ScrollAreaItems>
@@ -249,10 +253,11 @@
       {#if allMaxed}
         <span class="text-accent-4">Max!</span>
       {:else if garden.cropUpgrades}
-        <span class="text-foreground/80"
-          >({Object.values(garden.cropMilestones).filter((upgrade) => upgrade.level?.maxed).length} / {Object.values(
+        <span class="text-foreground/80">
+          ({Object.values(garden.cropMilestones).filter((upgrade) => upgrade.level?.maxed).length} / {Object.values(
             garden.cropUpgrades
-          ).length} max)</span>
+          ).length} max)
+        </span>
       {/if}
     </div>
     <ScrollAreaItems>

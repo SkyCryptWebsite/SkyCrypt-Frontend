@@ -85,8 +85,9 @@
       Site-wide notices. Changes reach open pages right away; dismissals are remembered per browser.
     </p>
   </div>
-  <Button onclick={() => (editing = { id: null, data: blank() })}
-    ><PlusIcon data-icon="inline-start" />New banner</Button>
+  <Button onclick={() => (editing = { id: null, data: blank() })}>
+    <PlusIcon data-icon="inline-start" />New banner
+  </Button>
 </div>
 
 {#if banners.length}

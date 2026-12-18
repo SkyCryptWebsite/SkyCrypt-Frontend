@@ -118,8 +118,9 @@
     <div class="flex items-center-safe gap-1">
       <span class="hidden md:block">Search</span>
       {#if isHover.current}
-        <Kbd.Root class="right-4 ml-2 hidden size-fit min-w-auto border bg-inherit py-0.5 md:block"
-          >{preferences.keybind}</Kbd.Root>
+        <Kbd.Root class="right-4 ml-2 hidden size-fit min-w-auto border bg-inherit py-0.5 md:block">
+          {preferences.keybind}
+        </Kbd.Root>
       {/if}
       <SearchIcon class={cn("size-4 md:size-3", isHover.current && "md:hidden")} />
     </div>

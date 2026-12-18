@@ -18,8 +18,9 @@
         {#if index === apiSettings.length - 1 && index > 0}
           &nbsp;and
         {/if}
-        <span class="inline-block whitespace-nowrap capitalize">{key.replaceAll("_", " ")}</span
-        >{#if index < apiSettings.length - 1},{/if}
+        <span class="inline-block whitespace-nowrap capitalize">
+          {key.replaceAll("_", " ")}
+        </span>{#if index < apiSettings.length - 1},{/if}
       {/each}
       {apiSettings.length === 1 ? "is" : "are"} not available for {profile?.username} due to limited API access.
     </p>

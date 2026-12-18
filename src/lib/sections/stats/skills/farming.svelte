@@ -39,11 +39,12 @@
             </Avatar.Root>
           </Item.Media>
           <Item.Content>
-            <Item.Title class="gap-1"
-              >For more in-depth Farming stats, check out <span
-                class="inline-flex flex-nowrap items-start gap-0.5 text-primary underline"
-                >Elite <ExternalLinkIcon class="size-3" /></span
-              ></Item.Title>
+            <Item.Title class="gap-1">
+              For more in-depth Farming stats, check out <span
+                class="inline-flex flex-nowrap items-start gap-0.5 text-primary underline">
+                Elite <ExternalLinkIcon class="size-3" />
+              </span>
+            </Item.Title>
           </Item.Content>
         </a>
       {/snippet}

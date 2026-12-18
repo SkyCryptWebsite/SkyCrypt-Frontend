@@ -232,8 +232,9 @@
                   {#if request.keyId}
                     · key <a
                       class="font-mono underline-offset-4 hover:underline"
-                      href={resolve("/(protected)/(admin)/admin-dashboard/api-keys/[id]", { id: request.keyId })}
-                      >{request.keyStart}…</a>
+                      href={resolve("/(protected)/(admin)/admin-dashboard/api-keys/[id]", { id: request.keyId })}>
+                      {request.keyStart}…
+                    </a>
                     {request.keyEnabled ? "active" : "disabled"}
                   {/if}
                 </Item.Description>
@@ -292,8 +293,9 @@
 </div>
 
 <p class="text-sm text-muted-foreground">
-  <a class="underline-offset-4 hover:underline" href={resolve("/(protected)/(admin)/admin-dashboard/users")}
-    >← Back to users</a>
+  <a class="underline-offset-4 hover:underline" href={resolve("/(protected)/(admin)/admin-dashboard/users")}>
+    ← Back to users
+  </a>
 </p>
 
 <Dialog.Root bind:open={banOpen}>
@@ -364,8 +366,9 @@
       })}>
       <Dialog.Header>
         <Dialog.Title>Change {user.name}’s role</Dialog.Title>
-        <Dialog.Description
-          >You can assign roles below your own. Admins are added directly in the database.</Dialog.Description>
+        <Dialog.Description>
+          You can assign roles below your own. Admins are added directly in the database.
+        </Dialog.Description>
       </Dialog.Header>
       <input {...roleForm.fields.userId.as("hidden", id)} />
       <Field.Field data-invalid={!!roleForm.fields.role.issues()}>

@@ -154,7 +154,9 @@
           <Button
             variant="link"
             onclick={retry}
-            class="px-0 text-base font-bold text-foreground hover:text-foreground/80">Retry</Button>
+            class="px-0 text-base font-bold text-foreground hover:text-foreground/80">
+            Retry
+          </Button>
           <CircleX class="size-3 -translate-y-1 text-destructive" />
         </div>
       {/snippet}

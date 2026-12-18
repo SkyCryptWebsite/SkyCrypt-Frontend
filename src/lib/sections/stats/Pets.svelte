@@ -59,8 +59,9 @@
                       class="group group text-foreground/80 data-[unlocked=true]:font-bold data-[unlocked=true]:text-foreground"
                       data-unlocked={unlocked}>
                       {score} Score:
-                      <span class="text-minecraft-b/80 group-data-[unlocked=true]:text-minecraft-b"
-                        >+{bonus} Magic Find</span>
+                      <span class="text-minecraft-b/80 group-data-[unlocked=true]:text-minecraft-b">
+                        +{bonus} Magic Find
+                      </span>
                       {#if unlocked}
                         <span class="text-minecraft-5"> «</span>
                       {/if}

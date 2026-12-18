@@ -23,8 +23,9 @@
           {#each Object.entries(misc.mythological_event.burrows_dug_next) as [tier, count], index (index)}
             {#if tier !== "total"}
               <Label class="gap-1 capitalize">
-                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})"
-                  >{tier.replaceAll("_", " ").toLowerCase()}:</span>
+                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})">
+                  {tier.replaceAll("_", " ").toLowerCase()}:
+                </span>
                 <span class="font-bold">{format(count)}</span>
               </Label>
             {/if}
@@ -41,8 +42,9 @@
           {#each Object.entries(misc.mythological_event.burrows_dug_combat) as [tier, count], index (index)}
             {#if tier !== "total"}
               <Label class="gap-1 capitalize">
-                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})"
-                  >{tier.replaceAll("_", " ").toLowerCase()}:</span>
+                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})">
+                  {tier.replaceAll("_", " ").toLowerCase()}:
+                </span>
                 <span class="font-bold">{format(count)}</span>
               </Label>
             {/if}
@@ -59,8 +61,9 @@
           {#each Object.entries(misc.mythological_event.burrows_dug_treasure) as [tier, count], index (index)}
             {#if tier !== "total"}
               <Label class="gap-1 capitalize">
-                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})"
-                  >{tier.replaceAll("_", " ").toLowerCase()}:</span>
+                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})">
+                  {tier.replaceAll("_", " ").toLowerCase()}:
+                </span>
                 <span class="font-bold">{format(count)}</span>
               </Label>
             {/if}
@@ -77,8 +80,9 @@
           {#each Object.entries(misc.mythological_event.burrows_chains_complete) as [tier, count], index (index)}
             {#if tier !== "total"}
               <Label class="gap-1 capitalize">
-                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})"
-                  >{tier.replaceAll("_", " ").toLowerCase()}:</span>
+                <span style="color: var(--§{RARITY_COLORS[tier.toLowerCase()]})">
+                  {tier.replaceAll("_", " ").toLowerCase()}:
+                </span>
                 <span class="font-bold">{format(count)}</span>
               </Label>
             {/if}

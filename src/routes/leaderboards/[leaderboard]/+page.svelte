@@ -140,8 +140,9 @@
           <a
             href={statsHref(member.username, entry.cute_name)}
             data-sveltekit-preload-data="tap"
-            class="underline-offset-4 hover:underline focus-visible:underline">{member.username}</a
-          >{#if index < Math.min(members.length, 3) - 1},{" "}{/if}
+            class="underline-offset-4 hover:underline focus-visible:underline">
+            {member.username}
+          </a>{#if index < Math.min(members.length, 3) - 1},{" "}{/if}
         {/each}
         {#if members.length > 3}
           <span class="text-muted-foreground">+{members.length - 3}</span>
@@ -155,7 +156,9 @@
       <a
         href={statsHref(entry.username, entry.cute_name)}
         data-sveltekit-preload-data="tap"
-        class="truncate underline-offset-4 hover:underline focus-visible:underline">{entry.username}</a>
+        class="truncate underline-offset-4 hover:underline focus-visible:underline">
+        {entry.username}
+      </a>
       <span class="truncate text-sm text-muted-foreground @2xl:hidden">{@render profileName(entry)}</span>
     </div>
   {/if}
@@ -174,8 +177,9 @@
           {#if category}
             <Breadcrumb.Separator />
             <Breadcrumb.Item>
-              <Breadcrumb.Link href="{resolve('/leaderboards')}?category={category.id}"
-                >{category.name}</Breadcrumb.Link>
+              <Breadcrumb.Link href="{resolve('/leaderboards')}?category={category.id}">
+                {category.name}
+              </Breadcrumb.Link>
             </Breadcrumb.Item>
           {/if}
           {#if info.group}
@@ -240,8 +244,9 @@
           <Table.Header>
             <Table.Row class="hover:bg-transparent">
               <Table.Head class="w-10 text-right font-bold text-muted-foreground @lg:w-16">#</Table.Head>
-              <Table.Head class="w-full font-bold text-muted-foreground"
-                >{info.profile ? "Members" : "Player"}</Table.Head>
+              <Table.Head class="w-full font-bold text-muted-foreground">
+                {info.profile ? "Members" : "Player"}
+              </Table.Head>
               <Table.Head class="hidden font-bold text-muted-foreground @2xl:table-cell">Profile</Table.Head>
               <Table.Head class="text-right font-bold whitespace-normal text-muted-foreground">{info.name}</Table.Head>
               <Table.Head class="hidden text-right font-bold text-muted-foreground @3xl:table-cell">Updated</Table.Head>
@@ -255,13 +260,15 @@
                 data-top={(entry.rank ?? Infinity) <= 3}
                 class="group scroll-mt-24 font-bold target:bg-primary/10 interact:bg-foreground/10">
                 <Table.Cell
-                  class="py-2 text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2"
-                  >{entry.rank}</Table.Cell>
+                  class="py-2 text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">
+                  {entry.rank}
+                </Table.Cell>
                 <Table.Cell class="max-w-0 py-2 @2xl:max-w-none">
                   <div class="flex min-w-0 items-center gap-2">{@render player(entry)}</div>
                 </Table.Cell>
-                <Table.Cell class="hidden py-2 text-muted-foreground @2xl:table-cell"
-                  >{@render profileName(entry)}</Table.Cell>
+                <Table.Cell class="hidden py-2 text-muted-foreground @2xl:table-cell">
+                  {@render profileName(entry)}
+                </Table.Cell>
                 <Table.Cell class="py-2 text-right tabular-nums group-data-[top=true]:text-accent-2">
                   {formatted.value}{#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}
                 </Table.Cell>

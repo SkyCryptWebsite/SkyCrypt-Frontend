@@ -40,9 +40,10 @@
       showCloseButton={false}>
       <Dialog.Header>
         <Dialog.Title>Generate your SkyCrypt card</Dialog.Title>
-        <Dialog.Description
-          >Choose from various presets and options to create the perfect card for sharing on social media, forums, or
-          with friends!</Dialog.Description>
+        <Dialog.Description>
+          Choose from various presets and options to create the perfect card for sharing on social media, forums, or
+          with friends!
+        </Dialog.Description>
       </Dialog.Header>
       {@render content()}
     </Dialog.Content>

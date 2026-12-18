@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.9.3-beta.0
+
+### Patch Changes
+
+- Chore: update dependencies, including Svelte, SvelteKit and Vite bug fixes _[`29505cb`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/29505cb453f58635d87ed6306d85959521b761df) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.9.2
 
 ### Patch Changes

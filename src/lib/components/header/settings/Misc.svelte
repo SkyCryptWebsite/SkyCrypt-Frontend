@@ -104,8 +104,10 @@
                     href="https://www.google.com/search?q=enable+graphics+acceleration+in+%5Bbrowser%5D"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-primary underline">Graphics Acceleration</a> in your browser settings first, and if you still
-                  experience performance issues, then consider enabling Performance Mode.
+                    class="text-primary underline">
+                    Graphics Acceleration
+                  </a> in your browser settings first, and if you still experience performance issues, then consider enabling
+                  Performance Mode.
                 </p>
               </div>
             </Tooltip.Content>

@@ -188,8 +188,9 @@
           <dt class="text-muted-foreground">Link</dt>
           <dd class="truncate">
             <!-- eslint-disable svelte/no-navigation-without-resolve -->
-            <a class="underline-offset-4 hover:underline" href={detail.request.url} target="_blank" rel="noreferrer"
-              >{detail.request.url}</a>
+            <a class="underline-offset-4 hover:underline" href={detail.request.url} target="_blank" rel="noreferrer">
+              {detail.request.url}
+            </a>
             <!-- eslint-enable svelte/no-navigation-without-resolve -->
           </dd>
         </dl>
@@ -228,8 +229,9 @@
 </div>
 
 <p class="text-sm text-muted-foreground">
-  <a class="underline-offset-4 hover:underline" href={resolve("/(protected)/(admin)/admin-dashboard/api-keys")}
-    >← Back to API keys</a>
+  <a class="underline-offset-4 hover:underline" href={resolve("/(protected)/(admin)/admin-dashboard/api-keys")}>
+    ← Back to API keys
+  </a>
 </p>
 
 <Dialog.Root bind:open={editOpen}>
@@ -248,8 +250,9 @@
       })}>
       <Dialog.Header>
         <Dialog.Title>Edit key</Dialog.Title>
-        <Dialog.Description
-          >Changes apply right away and carry over when the owner regenerates the key.</Dialog.Description>
+        <Dialog.Description>
+          Changes apply right away and carry over when the owner regenerates the key.
+        </Dialog.Description>
       </Dialog.Header>
       <input {...editForm.fields.id.as("hidden", id)} />
       <Field.FieldGroup>
@@ -282,8 +285,9 @@
             {...editForm.fields.metadata.as("text")}
             rows={5}
             placeholder={'{ "notes": "…" }'} />
-          <Field.FieldDescription
-            >A JSON object for staff notes or project details. The owner can’t see it.</Field.FieldDescription>
+          <Field.FieldDescription>
+            A JSON object for staff notes or project details. The owner can’t see it.
+          </Field.FieldDescription>
           <Field.FieldError errors={editForm.fields.metadata.issues()} />
         </Field.Field>
         <Field.Field>

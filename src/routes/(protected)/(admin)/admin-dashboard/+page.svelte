@@ -91,8 +91,9 @@
             <Item.Root size="sm" class="px-0">
               <Item.Media>
                 <Avatar.Root class="size-8">
-                  <Avatar.Fallback class="text-xs"
-                    >{(entry.actorName ?? "?").slice(0, 2).toUpperCase()}</Avatar.Fallback>
+                  <Avatar.Fallback class="text-xs">
+                    {(entry.actorName ?? "?").slice(0, 2).toUpperCase()}
+                  </Avatar.Fallback>
                 </Avatar.Root>
               </Item.Media>
               <Item.Content>

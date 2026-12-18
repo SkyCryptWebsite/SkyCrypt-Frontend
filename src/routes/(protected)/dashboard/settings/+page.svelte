@@ -148,8 +148,9 @@
               </p>
               <details class="text-xs text-muted-foreground">
                 <summary
-                  class="w-fit cursor-pointer rounded-sm py-2 outline-offset-4 hover:text-foreground focus-visible:outline-2"
-                  >Browser details</summary>
+                  class="w-fit cursor-pointer rounded-sm py-2 outline-offset-4 hover:text-foreground focus-visible:outline-2">
+                  Browser details
+                </summary>
                 <p class="max-w-prose leading-relaxed wrap-break-word">
                   {session.userAgent || "Browser information unavailable"}
                 </p>

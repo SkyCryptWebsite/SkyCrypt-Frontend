@@ -54,8 +54,9 @@
 
 <p>
   SkyCrypt uses textures, data and libraries made by others. See the full list of
-  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend#credits" target="_blank" rel="noreferrer"
-    >used resources</a> on GitHub.
+  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend#credits" target="_blank" rel="noreferrer">
+    used resources
+  </a> on GitHub.
 </p>
 
 <h2>Version</h2>
@@ -66,15 +67,17 @@
     {#if packageVersion}<a
         href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{packageVersion}"
         target="_blank"
-        rel="noreferrer">{packageVersion}</a
-      >{/if}
+        rel="noreferrer">
+        {packageVersion}
+      </a>{/if}
     {#if commitHash}
       <span class="opacity-50">
         {#if packageVersion}({/if}<a
           href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/{commitHash}"
           target="_blank"
-          rel="noreferrer">{commitHash}</a
-        >{#if packageVersion}){/if}
+          rel="noreferrer">
+          {commitHash}
+        </a>{#if packageVersion}){/if}
       </span>
     {/if}
   </p>
@@ -93,8 +96,9 @@
       Backend version
       {#if backend.repository}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
-        <a href="{backend.repository}/commit/{backend.commit}" target="_blank" rel="noreferrer"
-          >{backend.commit.slice(0, 7)}</a>
+        <a href="{backend.repository}/commit/{backend.commit}" target="_blank" rel="noreferrer">
+          {backend.commit.slice(0, 7)}
+        </a>
       {:else}
         {backend.commit}
       {/if}
