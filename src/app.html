@@ -33,6 +33,8 @@
         dataLayer.push(arguments);
       }
       // Must run before the Google tag loads. NitroPay's consent prompt updates it once the visitor chooses.
+      // Outside the regions below there is no consent prompt. The regional default wins there, whatever the order.
+      gtag("consent", "default", { analytics_storage: "granted" });
       gtag("consent", "default", {
         ad_storage: "denied",
         ad_user_data: "denied",
