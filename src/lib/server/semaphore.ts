@@ -17,6 +17,7 @@ export function createSemaphore({
   const queue: (() => void)[] = [];
 
   async function acquire(signal: AbortSignal) {
+    signal.throwIfAborted();
     if (active < limit) {
       active++;
       return;

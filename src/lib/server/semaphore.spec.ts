@@ -28,6 +28,17 @@ describe("createSemaphore", () => {
     await expect(semaphore.acquire(never)).rejects.toBeInstanceOf(QueueFullError);
   });
 
+  it("rejects a signal that is already aborted instead of queueing it", async () => {
+    const semaphore = createSemaphore({ limit: 1, maxQueue: 1, timeoutMs: 1000 });
+    await semaphore.acquire(never);
+    await expect(semaphore.acquire(AbortSignal.abort())).rejects.toThrow();
+    expect(semaphore.queued).toBe(0);
+
+    semaphore.release();
+    await expect(semaphore.acquire(AbortSignal.abort())).rejects.toThrow();
+    expect(semaphore.active).toBe(0);
+  });
+
   it("leaves the queue on timeout or abort without leaking a slot", async () => {
     const semaphore = createSemaphore({ limit: 1, maxQueue: 5, timeoutMs: 20 });
     await semaphore.acquire(never);
