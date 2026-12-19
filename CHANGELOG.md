@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.10.0-beta.0
+
+### Minor Changes
+
+- Replace Umami with Google Analytics, loaded through our own domain, and update the privacy policy. _[`9e68809`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/9e6880916e181d8c66d3ac985fa91d929532dda5) [@DarthGigi](https://github.com/DarthGigi)_
+
+### Patch Changes
+
+- Stop disconnected requests from holding a place in the stats card render queue, where they caused other card requests to fail with a 503. _[`d26ce6f`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/d26ce6fbc111fc163a590620034ef08a773657a4) [@DarthGigi](https://github.com/DarthGigi)_
+- Point profile pages opened by UUID to their username address for search engines, and give the homepage a clearer title and description in search results. _[`8fcfa6b`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/8fcfa6bdfc30406f9441b8f3e75416b3c17c7459) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.9.3
 
 ### Patch Changes
