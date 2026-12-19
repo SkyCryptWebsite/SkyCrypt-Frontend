@@ -8,9 +8,9 @@
 
   const { embedData }: { embedData: EmbedData } = $props();
   const isStatsPage = $derived(page.url.pathname.includes("/stats/"));
-  const routeIgn = $derived(page.params.ign);
-  const routeProfile = $derived(page.params.profile || embedData.profile_cute_name);
-  const profileIdentifier = $derived(routeIgn || embedData.username || embedData.uuid || "unknown");
+  // Username and cute name first, so UUID and differently cased URLs share the canonical the page rewrites itself to.
+  const routeProfile = $derived(embedData.profile_cute_name || page.params.profile);
+  const profileIdentifier = $derived(embedData.username || page.params.ign || embedData.uuid || "unknown");
   const canonicalPath = $derived(
     routeProfile
       ? `/stats/${encodeURIComponent(profileIdentifier)}/${encodeURIComponent(routeProfile)}`
@@ -39,12 +39,6 @@
       {
         "@type": "ListItem",
         position: 2,
-        name: "Stats",
-        item: "https://sky.shiiyu.moe/stats"
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
         name: embedData.username || profileIdentifier,
         item: canonicalUrl
       }
@@ -61,7 +55,7 @@
       "@type": "Person",
       "@id": `${canonicalUrl}#person`,
       name: embedData.username || profileIdentifier,
-      alternateName: embedData.username || profileIdentifier,
+      identifier: embedData.uuid || undefined,
       image: profileImage,
       url: canonicalUrl
     },

@@ -14,6 +14,7 @@
       label: "SkyCrypt",
       links: [
         { title: "Newsroom", href: resolve("/newsroom") },
+        { title: "Leaderboards", href: resolve("/leaderboards") },
         { title: "About", href: resolve("/(pages)/about") }
       ]
     },

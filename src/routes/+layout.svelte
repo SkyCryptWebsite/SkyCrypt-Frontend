@@ -78,27 +78,22 @@
   const noEmbedUrls = ["/stats/", "/newsroom", "/login", "/dashboard"];
   let resourcePacks = $state.raw<ResourcePackConfig[]>([]);
   const packs = new PacksContext(() => resourcePacks);
+  const siteTitle = "SkyCrypt | Hypixel SkyBlock Profile Viewer";
+  const siteDescription =
+    "Check any Hypixel SkyBlock player's networth, skills, dungeons and more by their Minecraft username. A beautiful site for sharing your SkyBlock profile 🍣";
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": "https://sky.shiiyu.moe/#website",
     name: "SkyCrypt",
     url: "https://sky.shiiyu.moe",
-    description: "A beautiful site for sharing your SkyBlock profile 🍣",
+    description: siteDescription,
     publisher: {
       "@type": "Organization",
       "@id": "https://sky.shiiyu.moe/#organization",
       name: "SkyCrypt",
       url: "https://sky.shiiyu.moe",
       logo: "https://sky.shiiyu.moe/img/skycrypt-logo.avif"
-    },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: "https://sky.shiiyu.moe/stats/{search_term_string}"
-      },
-      "query-input": "required name=search_term_string"
     }
   } as const;
 
@@ -280,14 +275,14 @@
 
 {#if !noEmbedUrls.some((url) => page.url.pathname.startsWith(url))}
   <SvelteSeo
-    title="SkyCrypt"
-    description="A beautiful site for sharing your SkyBlock profile 🍣"
+    title={siteTitle}
+    description={siteDescription}
     canonical={page.url.pathname === "/"
       ? "https://sky.shiiyu.moe/"
       : `https://sky.shiiyu.moe${page.url.pathname.replace(/\/$/, "")}`}
     openGraph={{
-      title: "SkyBlock Stats",
-      description: "A beautiful site for sharing your SkyBlock profile 🍣",
+      title: siteTitle,
+      description: siteDescription,
       site_name: "SkyCrypt",
       url:
         page.url.pathname === "/"
@@ -305,8 +300,8 @@
     }}
     twitter={{
       card: "summary",
-      title: "SkyBlock Stats",
-      description: "A beautiful site for sharing your SkyBlock profile 🍣",
+      title: siteTitle,
+      description: siteDescription,
       image: "https://sky.shiiyu.moe/img/skycrypt-logo.avif",
       imageAlt: "SkyCrypt Logo"
     }} />

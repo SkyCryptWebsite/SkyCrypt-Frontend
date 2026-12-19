@@ -92,7 +92,7 @@
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://sky.shiiyu.moe"
+        item: "https://sky.shiiyu.moe/"
       },
       {
         "@type": "ListItem",

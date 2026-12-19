@@ -84,6 +84,7 @@
                 <li>
                   <a
                     href={resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: username, profile: entry.cute_name })}
+                    rel="nofollow"
                     data-sveltekit-preload-data="tap"
                     data-top={(entry.rank ?? Infinity) <= 3}
                     class="group grid min-h-10 grid-cols-[1.5rem_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 font-bold transition-colors interact:bg-foreground/10">
