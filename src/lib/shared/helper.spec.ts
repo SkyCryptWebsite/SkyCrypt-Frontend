@@ -28,7 +28,7 @@ describe.concurrent("formatNumber", () => {
     expect(formatNumber(1234567890, 2)).toBe("1.23B");
   });
 
-  it("removes trailing zeros from decimals", ({ expect }) => {
+  it("drops the decimals only when they are all zero", ({ expect }) => {
     expect(formatNumber(1000, 2)).toBe("1K");
     expect(formatNumber(1100, 2)).toBe("1.10K");
     expect(formatNumber(1001, 2)).toBe("1K");
@@ -120,93 +120,51 @@ describe.concurrent("uniqBy", () => {
 });
 
 describe.concurrent("validateURL", () => {
-  it("validates simple username", ({ expect }) => {
-    expect(validateURL("Player123")).toBe(true);
-    expect(validateURL("test_user")).toBe(true);
-    expect(validateURL("a")).toBe(true);
+  it.for([
+    "a",
+    "test_user",
+    "1234567890123456",
+    "Player Name",
+    "550e8400e29b41d4a716446655440000",
+    "550e8400-e29b-41d4-a716-446655440000",
+    "550e8400-E29B-41d4-A716-446655440000",
+    "550e8400e29b-41d4-a716446655440000",
+    "Player123/Cucumber",
+    "  notch/main  ",
+    "Player123/12345678901234567890123456789012",
+    "550e8400e29b41d4a716446655440000/main"
+  ])("accepts %j", (url, { expect }) => {
+    expect(validateURL(url)).toBe(true);
   });
 
-  it("validates UUID without dashes", ({ expect }) => {
-    expect(validateURL("12345678901234567890123456789012")).toBe(true);
-    expect(validateURL("abcdef1234567890abcdef1234567890")).toBe(true);
-  });
-
-  it("validates UUID with dashes", ({ expect }) => {
-    expect(validateURL("12345678-1234-1234-1234-123456789012")).toBe(true);
-    expect(validateURL("abcdef12-3456-7890-abcd-ef1234567890")).toBe(true);
-  });
-
-  it("validates username with profile name", ({ expect }) => {
-    expect(validateURL("Player123/Cucumber")).toBe(true);
-    expect(validateURL("test/tomato")).toBe(true);
-  });
-
-  it("validates username with profile UUID", ({ expect }) => {
-    expect(validateURL("Player123/12345678901234567890123456789012")).toBe(true);
-  });
-
-  it("rejects empty string", ({ expect }) => {
-    expect(validateURL("")).toBe(false);
-    expect(validateURL("   ")).toBe(false);
-  });
-
-  it("rejects too many segments", ({ expect }) => {
-    expect(validateURL("player/profile/extra")).toBe(false);
-  });
-
-  it("rejects invalid username characters", ({ expect }) => {
-    expect(validateURL("player@123")).toBe(false);
-    expect(validateURL("player#test")).toBe(false);
-  });
-
-  it("rejects invalid profile name", ({ expect }) => {
-    expect(validateURL("player/123abc")).toBe(false);
-  });
-
-  it("rejects empty profile segment", ({ expect }) => {
-    expect(validateURL("player/")).toBe(false);
-  });
-
-  it("handles username with spaces (converts to underscore)", ({ expect }) => {
-    expect(validateURL("Player Name")).toBe(true);
-  });
-
-  it("validates max length username (16 characters)", ({ expect }) => {
-    expect(validateURL("1234567890123456")).toBe(true);
-  });
-
-  it("rejects username longer than 16 characters", ({ expect }) => {
-    expect(validateURL("12345678901234567")).toBe(false);
+  it.for([
+    "",
+    "   ",
+    "/",
+    "12345678901234567",
+    "player@123",
+    "player#test",
+    "550e8400-e29b-41d4",
+    "550e8400-e29b-41d4-a716-44665544000g",
+    "/main",
+    "player/",
+    "player/123abc",
+    "player/550e8400e29b41d4a716",
+    "player/profile/extra"
+  ])("rejects %j", (url, { expect }) => {
+    expect(validateURL(url)).toBe(false);
   });
 });
 
 describe.concurrent("calculatePercentage", () => {
-  it("respects decimal precision parameter", ({ expect }) => {
-    expect(calculatePercentage(1, 3, 0)).toBe("33");
-    expect(calculatePercentage(1, 3, 1)).toBe("33");
-    expect(calculatePercentage(1, 3, 2)).toBe("33");
+  it("rounds down so an unfinished total never shows 100", ({ expect }) => {
+    expect(calculatePercentage(999, 1000)).toBe("99");
+    expect(calculatePercentage(1000, 1000)).toBe("100");
+    expect(calculatePercentage(5, 1000)).toBe("0");
   });
 
-  it("removes trailing zeros from result", ({ expect }) => {
-    expect(calculatePercentage(100, 100, 2)).toBe("100");
-    expect(calculatePercentage(50, 100, 3)).toBe("50");
-  });
-
-  it("handles zero total", ({ expect }) => {
+  it("returns 0 for a zero total", ({ expect }) => {
     expect(calculatePercentage(50, 0)).toBe("0");
-    expect(calculatePercentage(100, 0, 3)).toBe("0");
-  });
-
-  it("calculates percentage less than 1", ({ expect }) => {
-    expect(calculatePercentage(1, 1000, 2)).toBe("0");
-    expect(calculatePercentage(5, 1000, 2)).toBe("0");
-  });
-
-  it("uses floor for calculation", ({ expect }) => {
-    // 66.66% floors to 66%
-    expect(calculatePercentage(2, 3, 0)).toBe("66");
-    // 33.33% floors to 33%
-    expect(calculatePercentage(1, 3, 0)).toBe("33");
   });
 });
 

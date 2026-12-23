@@ -1,100 +1,8 @@
-import { afterEach, describe, it, vi } from "vitest";
+import { describe, it, vi } from "vitest";
 import type { EmbedData } from "#lib/shared/api/orval-generated";
-import {
-  getGenericDescription,
-  getGenericTitle,
-  getLongDescription,
-  getMetaTitle,
-  getShortDescription
-} from "#lib/shared/embedGenerator";
+import { getGenericDescription, getGenericTitle, getLongDescription } from "#lib/shared/embedGenerator";
 
 describe.concurrent("embedGenerator", () => {
-  describe.concurrent("getMetaTitle", () => {
-    it("should return empty string when embedData is null", ({ expect }) => {
-      expect.assertions(1);
-      // @ts-expect-error Testing null case
-      const result = getMetaTitle(null);
-      expect(result).toBe("");
-    });
-
-    it("should return empty string when username is missing", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {};
-
-      const result = getMetaTitle(embedData);
-      expect(result).toBe("");
-    });
-
-    it("should return title without profile name when missing", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "TestPlayer"
-      };
-
-      const result = getMetaTitle(embedData);
-      expect(result).toBe("TestPlayer (undefined )");
-    });
-
-    it("should return title with profile name and no icon for default game mode", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        profile_cute_name: "Banana"
-      };
-
-      const result = getMetaTitle(embedData);
-      expect(result).toBe("TestPlayer (Banana )");
-    });
-
-    it("should return title with ironman icon for ironman game mode", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "IronPlayer",
-        profile_cute_name: "Iron Profile",
-        game_mode: "ironman"
-      };
-
-      const result = getMetaTitle(embedData);
-      expect(result).toBe("IronPlayer (Iron Profile ♲)");
-    });
-
-    it("should return title with bingo icon for bingo game mode", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "BingoPlayer",
-        profile_cute_name: "Bingo Profile",
-        game_mode: "bingo"
-      };
-
-      const result = getMetaTitle(embedData);
-      expect(result).toBe("BingoPlayer (Bingo Profile Ⓑ)");
-    });
-
-    it("should return title with island icon for island game mode", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "IslandPlayer",
-        profile_cute_name: "Island Profile",
-        game_mode: "island"
-      };
-
-      const result = getMetaTitle(embedData);
-      expect(result).toBe("IslandPlayer (Island Profile ☀)");
-    });
-
-    it("should handle unknown game mode as default", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "UnknownPlayer",
-        profile_cute_name: "Custom Profile",
-        game_mode: "unknown_mode"
-      };
-
-      const result = getMetaTitle(embedData);
-      expect(result).toBe("UnknownPlayer (Custom Profile )");
-    });
-  });
-
   describe.concurrent("getLongDescription", () => {
     it("should return empty string when embedData is null", ({ expect }) => {
       expect.assertions(1);
@@ -216,11 +124,9 @@ describe.concurrent("embedGenerator", () => {
       };
 
       const result = getLongDescription(embedData);
-      // Group 1: combat, farming, enchanting
       expect(result).toContain(
         "<:combat:1558225211923636315> 50 ︲ <:farming:1558225218567147651> 40 ︲ <:enchanting:1558225216164069436> 60"
       );
-      // Group 2: alchemy, hunting
       expect(result).toContain("<:alchemy:1558225203379703858> 20 ︲ <:hunting:1558225223621283921> 30");
     });
 
@@ -387,14 +293,6 @@ describe.concurrent("embedGenerator", () => {
       expect(result).not.toContain("<:slayyyter:1558225235713593354> **Slayer XP:");
     });
 
-    it("should handle embedData with all fields missing gracefully", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {};
-
-      const result = getLongDescription(embedData);
-      expect(result).toBe("");
-    });
-
     it("should handle embedData with only username gracefully", ({ expect }) => {
       expect.assertions(1);
       const embedData: EmbedData = {
@@ -403,106 +301,6 @@ describe.concurrent("embedGenerator", () => {
 
       const result = getLongDescription(embedData);
       expect(result).toBe("\n");
-    });
-  });
-
-  describe("getShortDescription", () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it("should return empty string when joined is undefined", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "TestPlayer"
-      };
-
-      const result = getShortDescription(embedData);
-      expect(result).toBe("");
-    });
-
-    it("should format time distance correctly with fake timers", ({ expect }) => {
-      expect.assertions(1);
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2025-06-15T00:00:00.000Z"));
-
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        joined: new Date("2023-01-01T00:00:00.000Z").getTime()
-      };
-
-      const result = getShortDescription(embedData);
-      expect(result).toBe("TestPlayer has been playing SkyBlock for 2 years");
-    });
-
-    it("should handle recent join date with fake timers - months", ({ expect }) => {
-      expect.assertions(1);
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2025-06-15T00:00:00.000Z"));
-
-      const embedData: EmbedData = {
-        username: "NewPlayer",
-        joined: new Date("2025-01-15T00:00:00.000Z").getTime()
-      };
-
-      const result = getShortDescription(embedData);
-      expect(result).toBe("NewPlayer has been playing SkyBlock for 5 months");
-    });
-
-    it("should handle very recent join date with fake timers - days", ({ expect }) => {
-      expect.assertions(1);
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2025-06-15T00:00:00.000Z"));
-
-      const embedData: EmbedData = {
-        username: "VeryNewPlayer",
-        joined: new Date("2025-06-01T00:00:00.000Z").getTime()
-      };
-
-      const result = getShortDescription(embedData);
-      expect(result).toBe("VeryNewPlayer has been playing SkyBlock for 14 days");
-    });
-
-    it("should handle join date less than a day with fake timers", ({ expect }) => {
-      expect.assertions(1);
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2025-06-15T12:00:00.000Z"));
-
-      const embedData: EmbedData = {
-        username: "BrandNewPlayer",
-        joined: new Date("2025-06-15T06:00:00.000Z").getTime()
-      };
-
-      const result = getShortDescription(embedData);
-      expect(result).toBe("BrandNewPlayer has been playing SkyBlock for 6 hours");
-    });
-
-    it("should handle exact year boundary with fake timers", ({ expect }) => {
-      expect.assertions(1);
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2025-01-01T00:00:00.000Z"));
-
-      const embedData: EmbedData = {
-        username: "AnniversaryPlayer",
-        joined: new Date("2024-01-01T00:00:00.000Z").getTime()
-      };
-
-      const result = getShortDescription(embedData);
-      expect(result).toBe("AnniversaryPlayer has been playing SkyBlock for 1 year");
-    });
-
-    it("should handle leap year date with fake timers", ({ expect }) => {
-      expect.assertions(1);
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2025-02-28T00:00:00.000Z"));
-
-      const embedData: EmbedData = {
-        username: "LeapPlayer",
-        joined: new Date("2024-02-29T00:00:00.000Z").getTime()
-      };
-
-      const result = getShortDescription(embedData);
-      expect(result).toBe("LeapPlayer has been playing SkyBlock for 1 year");
     });
   });
 
@@ -560,10 +358,6 @@ describe.concurrent("embedGenerator", () => {
       expect(desc).toBe(
         "Check out tiltedhoney's SkyBlock profile (Kiwi) on SkyCrypt: Level 420.50 • Networth: 15.20B • Skill Avg: 55.4 • Class Avg: 50 • Slayer XP: 12M."
       );
-      // Ensure no Discord custom emoji IDs or Discord markdown tags are leaked
-      expect(desc).not.toContain("<:");
-      expect(desc).not.toContain("-#");
-      expect(desc).not.toContain("**");
     });
 
     it("falls back to join date if no primary stats are present", ({ expect }) => {

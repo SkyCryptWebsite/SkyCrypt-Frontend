@@ -62,8 +62,7 @@
               text="Unique Minions"
               data="{minions.maxedTiers} / {minions.totalTiers} ({calculatePercentage(
                 minions.maxedTiers,
-                minions.totalTiers,
-                0
+                minions.totalTiers
               )}%)"
               maxed={minions.maxedTiers === minions.totalTiers} />
           {/if}

@@ -1,4 +1,3 @@
-import { gameModeIcons } from "$src/lib/shared/constants/game-modes";
 import { formatDistanceToNowStrict } from "date-fns";
 import type { EmbedData } from "#lib/shared/api/orval-generated";
 import { formatNumber } from "#lib/shared/helper";
@@ -149,23 +148,6 @@ function getLongDescription(embedData: EmbedData): string {
   return lines.join("\n").trim() + "\n";
 }
 
-function getMetaTitle(embedData: EmbedData): string {
-  if (!embedData || !embedData.username) {
-    return "";
-  }
-
-  const gameModeIcon = gameModeIcons[embedData.game_mode as keyof typeof gameModeIcons] ?? "";
-  return `${embedData.username} (${embedData.profile_cute_name} ${gameModeIcon})`.trim();
-}
-
-function getShortDescription(embedData: EmbedData): string {
-  if (!embedData.joined) {
-    return "";
-  }
-
-  return `${embedData.username} has been playing SkyBlock for ${formatDistanceToNowStrict(new Date(embedData.joined))}`;
-}
-
 function getGenericDescription(embedData: EmbedData): string {
   if (!embedData || !embedData.username) {
     return "A beautiful site for sharing your SkyBlock profile 🍣";
@@ -222,4 +204,4 @@ function getGenericTitle(embedData: EmbedData): string {
   return `${name} | SkyBlock Stats`;
 }
 
-export { getGenericDescription, getGenericTitle, getLongDescription, getMetaTitle, getShortDescription };
+export { getGenericDescription, getGenericTitle, getLongDescription };

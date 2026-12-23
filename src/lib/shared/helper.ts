@@ -205,12 +205,10 @@ export function validateURL(url: string): boolean {
   }
 }
 
-export function calculatePercentage(value: number, total: number, decimal: number = 2): string {
+export function calculatePercentage(value: number, total: number): string {
   if (total === 0 || value === 0) {
     return "0";
   }
 
-  return Math.floor((value / total) * 100)
-    .toFixed(decimal)
-    .replace(/\.0+$/, "");
+  return Math.floor((value / total) * 100).toString();
 }
