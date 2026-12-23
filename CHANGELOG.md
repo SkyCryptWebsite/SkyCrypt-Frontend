@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.10.1
+
+### Patch Changes
+
+- Name icon buttons and progress bars for screen readers, load smaller player faces, and stop off-screen item placeholders from animating. _[`#417`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/417) [`7367887`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/73678873b8eb4a048fe3b72e047d99fa75c16204) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.10.1-beta.0
 
 ### Patch Changes
