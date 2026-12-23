@@ -76,6 +76,8 @@
             loading="lazy"
             src="/img/skycrypt-logo.avif"
             alt="SkyCrypt"
+            width={40}
+            height={40}
             class="pointer-events-none h-10 select-none" />
 
           <Avatar.Fallback
@@ -84,8 +86,11 @@
           </Avatar.Fallback>
         </Avatar.Root>
       </Button.Root>
-      <div class="flex flex-col items-start justify-center-safe gap-1">
-        <Button.Root href="/" class="leading-none font-bold text-nowrap" data-sveltekit-preload-data="hover">
+      <div class="flex flex-col items-start justify-center-safe">
+        <Button.Root
+          href="/"
+          class="flex h-6 items-end pb-0.5 leading-none font-bold text-nowrap"
+          data-sveltekit-preload-data="hover">
           SkyCrypt
           {#if isBeta || dev}
             Beta
@@ -94,7 +99,7 @@
 
         {#if packageVersion}
           <Button.Root
-            class="text-xs leading-none font-normal text-muted-foreground transition-colors hover:text-primary/60 data-[beta=true]:text-accent-4/60 data-[beta=true]:hover:text-accent-4"
+            class="flex h-6 items-start pt-0.5 text-xs leading-none font-normal text-muted-foreground transition-colors hover:text-primary/60 data-[beta=true]:text-accent-4/60 data-[beta=true]:hover:text-accent-4"
             rel="noreferrer"
             href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{packageVersion}"
             target="_blank"

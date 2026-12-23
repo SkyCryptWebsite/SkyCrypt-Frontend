@@ -70,7 +70,7 @@
         <Tooltip.Root>
           <Tooltip.Trigger
             disabled={options?.tip || Icon === "string"}
-            class="absolute right-2 bottom-2"
+            class="absolute right-1 bottom-1 p-1"
             aria-label={
               options?.favorite ? `Remove ${user.username} from favorites` : `SkyCrypt ${Role[user.role].toLowerCase()}`
             }
