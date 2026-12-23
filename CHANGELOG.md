@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.10.0-beta.2
+
+### Patch Changes
+
+- Load profile and leaderboard pages faster by downloading chart code only when a chart is opened. _[`8c52a4f`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/8c52a4f4dd989d1e050ae61bb0f2fdbe1f6be7a1) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.10.0-beta.1
 
 ### Patch Changes
