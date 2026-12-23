@@ -40,9 +40,8 @@
     <Alert.Root class="border bg-transparent">
       <Alert.Title>Rate limit increase in review</Alert.Title>
       <Alert.Description class="tabular-nums">
-        You asked for {latest.requestedMax.toLocaleString("en-US")} requests per {minutes} minutes on {date(
-          latest.createdAt
-        )}.
+        You asked for {latest.requestedMax.toLocaleString("en-US")} requests per {minutes} minutes on
+        {date(latest.createdAt)}.
       </Alert.Description>
     </Alert.Root>
   {:else if latest?.status === "denied"}

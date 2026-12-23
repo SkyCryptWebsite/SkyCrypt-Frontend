@@ -9,6 +9,8 @@ vi.mock("$app/state", () => ({
   }
 }));
 
+vi.mock("$app/env/public", () => ({ PUBLIC_DISCORD_INVITE: "https://discord.gg/test" }));
+
 describe("SEO", () => {
   it("canonicalizes UUID stats URLs to the username and profile name", async ({ expect }) => {
     await render(SEO, {
@@ -25,5 +27,7 @@ describe("SEO", () => {
       "https://sky.shiiyu.moe/",
       "https://sky.shiiyu.moe/stats/tiltedhoney/Kiwi"
     ]);
+    // Discord reads the component embed from the server-rendered head.
+    expect(document.head.querySelector("#discord\\:component-embed")?.textContent).toContain("tiltedhoney");
   });
 });

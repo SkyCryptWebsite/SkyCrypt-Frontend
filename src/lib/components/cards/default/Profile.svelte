@@ -17,8 +17,7 @@
         style="background-color: {profile.rank.rankColor}">
         <div
           class="absolute top-0 -right-3 h-14 w-1/2 skew-x-[-20deg]"
-          style="background-color: {profile.rank.plusColor ?? profile.rank.rankColor}">
-        </div>
+          style="background-color: {profile.rank.plusColor ?? profile.rank.rankColor}"></div>
         <div class="relative z-20 inline-flex justify-between gap-3 text-base font-bold text-white">
           <span>{profile.rank.rankText}</span>
           {#if profile.rank.plusText}

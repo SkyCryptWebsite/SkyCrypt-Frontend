@@ -17,7 +17,7 @@
   import { type Inventory, type StrippedItem } from "#lib/shared/api/orval-generated";
   import { getProfileInventory } from "#lib/shared/api/skycrypt-api.remote";
   import { renderLore } from "#lib/shared/helper";
-  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated";
+  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
   import { cn } from "#lib/shared/utils";
 
   const internalState = getInternalState();
@@ -138,8 +138,7 @@
         <div
           class="absolute inset-0 rounded-full bg-primary opacity-40"
           in:send={{ key: "active-tab" }}
-          out:receive={{ key: "active-tab" }}>
-        </div>
+          out:receive={{ key: "active-tab" }}></div>
       {/if}
       <Avatar.Root class="size-8 after:rounded-none after:border-none">
         <Avatar.Image loading="lazy" src={tabItem.texture} class="size-8 rounded-none object-contain" />

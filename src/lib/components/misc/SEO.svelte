@@ -4,6 +4,7 @@
   import SvelteSeo from "svelte-seo";
   import { JsonLd } from "#lib/components/misc";
   import type { EmbedData } from "#lib/shared/api/orval-generated";
+  import { createDiscordEmbed, serializeDiscordEmbed } from "#lib/shared/discordEmbed";
   import { getGenericDescription, getGenericTitle } from "#lib/shared/embedGenerator";
 
   const { embedData }: { embedData: EmbedData } = $props();
@@ -67,11 +68,18 @@
   {#if embedData.uuid}
     <link
       rel="icon"
-      href={isStatsPage
-        ? `https://nmsr.nickac.dev/face/${embedData.uuid}`
-        : `https://nmsr.nickac.dev/bust/${embedData.uuid}?y=-20`}
+      href={
+        isStatsPage
+          ? `https://nmsr.nickac.dev/face/${embedData.uuid}`
+          : `https://nmsr.nickac.dev/bust/${embedData.uuid}?y=-20`
+      }
       sizes="32x32"
       type="image/png" />
+  {/if}
+  {#if embedData.username}
+    <svelte:element this={"script"} id="discord:component-embed" type="application/json">
+      {serializeDiscordEmbed(createDiscordEmbed(embedData))}
+    </svelte:element>
   {/if}
 </svelte:head>
 

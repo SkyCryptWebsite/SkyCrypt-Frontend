@@ -71,3 +71,9 @@ export const bustCache = (url: string) => {
   busted.searchParams.set("v", String(Date.now()));
   return busted.href;
 };
+
+/**
+ * `onerror` for `<svelte:boundary>`s that lazy-load: drops the content like a failed `{#await}` block did and leaves
+ * the error to the `unhandledrejection` reporter in hooks.client.ts.
+ */
+export const reportBoundaryError = (error: unknown) => void Promise.reject(error);

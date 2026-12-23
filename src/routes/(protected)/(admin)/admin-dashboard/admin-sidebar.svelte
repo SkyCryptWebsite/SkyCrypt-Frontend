@@ -67,7 +67,7 @@
                     </Sidebar.MenuButton>
                     {#if count}
                       <Sidebar.MenuBadge class="tabular-nums">
-                        {count}<span class="sr-only"> pending</span>
+                        {count}<span class="sr-only">{" "}pending</span>
                       </Sidebar.MenuBadge>
                     {/if}
                   </Sidebar.MenuItem>

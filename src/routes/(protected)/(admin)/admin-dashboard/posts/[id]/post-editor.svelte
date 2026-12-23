@@ -377,8 +377,11 @@
         {/if}
         <div class="flex gap-2">
           <Button variant="outline" class="relative flex-1" disabled={heroUploading}>
-            {#if heroUploading}<Spinner data-icon="inline-start" />{:else}<ImagePlusIcon
-                data-icon="inline-start" />{/if}
+            {#if heroUploading}
+              <Spinner data-icon="inline-start" />
+            {:else}
+              <ImagePlusIcon data-icon="inline-start" />
+            {/if}
             {fields.heroImage ? "Replace" : "Upload"}
             <input
               type="file"
@@ -438,7 +441,9 @@
     </Sheet.Header>
     {#if historyOpen}
       <svelte:boundary>
-        {#snippet pending()}<div class="flex justify-center p-6"><Spinner /></div>{/snippet}
+        {#snippet pending()}
+          <div class="flex justify-center p-6"><Spinner /></div>
+        {/snippet}
         {const revisions = $derived(await listRevisions(id))}
         <ol class="flex flex-col divide-y">
           {#each revisions as revision (revision.id)}

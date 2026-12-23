@@ -74,16 +74,14 @@
                   <div class="mb-4">
                     {#each item.amounts as user, index (index)}
                       <div>
-                        <span class="opacity-85">
-                          {user.username}:
-                        </span>
+                        <span class="opacity-85">{user.username}:</span>
                         <span class="text-foreground">{format(user.amount)}</span>
                       </div>
                     {/each}
                   </div>
                 {/if}
                 <div>
-                  <span class="opacity-85"> Total: </span>
+                  <span class="opacity-85">Total:</span>
                   <span class="text-foreground opacity-100">{format(item.totalAmount)}</span>
                 </div>
               </div>

@@ -8,7 +8,7 @@
 </script>
 
 <MediaExtended bind:mediaRef {...rest}>
-  {@const node = rest.node}
+  {const node = $derived(rest.node)}
   <img
     bind:this={mediaRef}
     src={node.attrs.src}

@@ -59,8 +59,7 @@
           <ImageIcon class="size-5" aria-label="Image failed to load" />
         </Avatar.Fallback>
         <div
-          class="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-background/10 to-transparent transition-opacity duration-300 ease-out group-hover:opacity-0">
-        </div>
+          class="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-background/10 to-transparent transition-opacity duration-300 ease-out group-hover:opacity-0"></div>
       </Avatar.Root>
     {:else}
       <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">

@@ -18,6 +18,7 @@
   import * as Drawer from "$ui/drawer";
   import { Separator } from "$ui/separator";
   import * as Sheet from "$ui/sheet";
+  import { reportBoundaryError } from "$utils";
   import Wifi from "@lucide/svelte/icons/wifi";
   import WifiOff from "@lucide/svelte/icons/wifi-off";
   import { Tooltip } from "bits-ui";
@@ -277,9 +278,11 @@
   <SvelteSeo
     title={siteTitle}
     description={siteDescription}
-    canonical={page.url.pathname === "/"
-      ? "https://sky.shiiyu.moe/"
-      : `https://sky.shiiyu.moe${page.url.pathname.replace(/\/$/, "")}`}
+    canonical={
+      page.url.pathname === "/"
+        ? "https://sky.shiiyu.moe/"
+        : `https://sky.shiiyu.moe${page.url.pathname.replace(/\/$/, "")}`
+    }
     openGraph={{
       title: siteTitle,
       description: siteDescription,
@@ -327,9 +330,11 @@
   }} />
 
 {#if isBeta || dev}
-  {#await import("#lib/components/notices/BetaNotice.svelte") then { default: BetaNotice }}
+  <svelte:boundary onerror={reportBoundaryError}>
+    {#snippet pending()}{/snippet}
+    {const { default: BetaNotice } = $derived(await import("#lib/components/notices/BetaNotice.svelte"))}
     <BetaNotice />
-  {/await}
+  </svelte:boundary>
 {/if}
 
 {#if browser && !preferences.performanceMode}
@@ -340,22 +345,22 @@
   class="group pointer-events-none fixed inset-0 isolate z-[-1] h-dvh"
   data-isStatsPage={page.url.pathname.startsWith("/stats") && !page.error}>
   <div
-    class="relative z-10 size-full bg-background [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat max-[1210px]:group-data-[isStatsPage=true]:blur-lg">
-  </div>
+    class="relative z-10 size-full bg-background [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat max-[1210px]:group-data-[isStatsPage=true]:blur-lg"></div>
 
   <div
     class="absolute inset-0 z-20 size-full [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat blur-lg group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
-    style="--percent: 30%; clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);">
-  </div>
+    style="--percent: 30%; clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);"></div>
   {#if showSnow}
-    {#await import("#lib/components/misc/PixelSnow.svelte") then { default: PixelSnow }}
+    <svelte:boundary onerror={reportBoundaryError}>
+      {#snippet pending()}{/snippet}
+      {const { default: PixelSnow } = $derived(await import("#lib/components/misc/PixelSnow.svelte"))}
       <PixelSnow
         class="absolute! inset-0 z-30"
         lightMode={mode.current === "light"}
         color={mode.current === "light" ? "#7c93b8" : "#ffffff"}
         density={0.1}
         accumulate />
-    {/await}
+    </svelte:boundary>
   {/if}
   <Separator
     class="absolute inset-0 top-12 left-[calc(30%-1px)] z-50 h-full group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
@@ -408,9 +413,11 @@
       escapeKeydownBehavior="ignore"
       interactOutsideBehavior="ignore"
       preventScroll={false}>
-      {#await loadThemeEditor() then { default: ThemeEditor }}
+      <svelte:boundary onerror={reportBoundaryError}>
+        {#snippet pending()}{/snippet}
+        {const { default: ThemeEditor } = $derived(await loadThemeEditor())}
         <ThemeEditor />
-      {/await}
+      </svelte:boundary>
     </Sheet.Content>
   </Sheet.Root>
 {/if}
@@ -420,9 +427,11 @@
     <Drawer.Content
       class="before:glass before:glass-bg-popover standard:dark:before:bg-transparent [&>div:first-child]:my-4">
       <div class="overflow-auto p-4">
-        {#await loadThemeEditor() then { default: ThemeEditor }}
+        <svelte:boundary onerror={reportBoundaryError}>
+          {#snippet pending()}{/snippet}
+          {const { default: ThemeEditor } = $derived(await loadThemeEditor())}
           <ThemeEditor />
-        {/await}
+        </svelte:boundary>
       </div>
     </Drawer.Content>
   </Drawer.Root>

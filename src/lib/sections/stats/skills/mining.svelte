@@ -52,9 +52,11 @@
           {#if mining.crystalHollows.crystalHollowsLastAccess}
             <AdditionStat
               text="Crystal Hollows Pass"
-              data={mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000
-                ? "Purchased"
-                : "Expired"}
+              data={
+                mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000
+                  ? "Purchased"
+                  : "Expired"
+              }
               asterisk={true}>
               {const passActive = $derived(
                 mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000
@@ -89,7 +91,11 @@
               {#if mining.crystalHollows.progress.crystals}
                 <Label class="font-bold">Crystals:</Label>
                 <ul class="list-inside list-disc">
-                  {#each Object.entries(mining.crystalHollows.progress.crystals).filter( ([crystalName, _crystalStatus]) => placableCrystals.includes(crystalName) ) as [crystalName, crystalStatus], index (index)}
+                  {#each
+                    Object.entries(mining.crystalHollows.progress.crystals).filter(([crystalName, _crystalStatus]) =>
+                      placableCrystals.includes(crystalName)
+                    ) as [crystalName, crystalStatus], index (index)
+                  }
                     <li class="relative capitalize">
                       <span class="absolute inset-0 left-3 capitalize">
                         {crystalName}:
@@ -105,7 +111,11 @@
 
                 <Label class="font-bold">Other Crystals:</Label>
                 <ul class="list-inside list-disc">
-                  {#each Object.entries(mining.crystalHollows.progress.crystals).filter(([crystalName, _crystalStatus]) => !placableCrystals.includes(crystalName)) as [crystalName, crystalStatus], index (index)}
+                  {#each
+                    Object.entries(mining.crystalHollows.progress.crystals).filter(
+                      ([crystalName, _crystalStatus]) => !placableCrystals.includes(crystalName)
+                    ) as [crystalName, crystalStatus], index (index)
+                  }
                     <li class="relative capitalize">
                       <span class="absolute inset-0 left-3 capitalize">
                         {crystalName}:
@@ -222,8 +232,7 @@
               {:else}
                 <div
                   class="aspect-square rounded-xl border bg-foreground/5"
-                  in:fade|global={{ duration: 300, delay: 5 * (index + 1), easing: cubicOut }}>
-                </div>
+                  in:fade|global={{ duration: 300, delay: 5 * (index + 1), easing: cubicOut }}></div>
               {/if}
             {/each}
           </div>

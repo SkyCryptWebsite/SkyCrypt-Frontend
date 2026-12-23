@@ -38,8 +38,9 @@
     <DropdownMenu.Group>
       <DropdownMenu.Label>Text Colors</DropdownMenu.Label>
       {#each quickcolors as color (color.label)}
-        {@const isActive =
-          color.value === "" ? !editorState.current.currentColor : editorState.current.currentColor === color.value}
+        {const isActive = $derived(
+          color.value === "" ? !editorState.current.currentColor : editorState.current.currentColor === color.value
+        )}
         <DropdownMenu.Item
           title={color.label}
           class="flex cursor-pointer items-center justify-between"
@@ -64,10 +65,11 @@
     <DropdownMenu.Group>
       <DropdownMenu.Label>Background Colors</DropdownMenu.Label>
       {#each quickcolors as color (color.label)}
-        {@const isActive =
+        {const isActive = $derived(
           color.value === ""
             ? !editorState.current.currentHighlight
-            : editorState.current.currentHighlight === `${color.value}50`}
+            : editorState.current.currentHighlight === `${color.value}50`
+        )}
         <DropdownMenu.Item
           title={color.label}
           class="flex cursor-pointer items-center justify-between"

@@ -71,11 +71,15 @@
                           Abicase:
                         </span>
                         =
-                        <span class="text-minecraft-6!"> +{accessories.magicalPower.abiphone} MP</span>
+                        <span class="text-minecraft-6!">+{accessories.magicalPower.abiphone} MP</span>
                       </li>
                     {/if}
                     {#if accessories.magicalPower.hegemony}
-                      {#if accessories.magicalPower.hegemony.amount != null && accessories.magicalPower.hegemony.amount > 0 && accessories.magicalPower.hegemony.rarity}
+                      {#if
+                        accessories.magicalPower.hegemony.amount != null &&
+                        accessories.magicalPower.hegemony.amount > 0 &&
+                        accessories.magicalPower.hegemony.rarity
+                      }
                         <li>
                           <span
                             class="text-(--rarityColor)!"
@@ -93,9 +97,7 @@
                 </div>
                 <p class="text-foreground/85">
                   Total:
-                  <span class="text-minecraft-6!">
-                    {accessories.magicalPower.total} Magical Power
-                  </span>
+                  <span class="text-minecraft-6!">{accessories.magicalPower.total} Magical Power</span>
                 </p>
               </div>
             </AdditionStat>
@@ -108,7 +110,7 @@
 
             {#if accessories.enrichments && (accessories.enrichments.applied || accessories.enrichments.missing)}
               <p class="space-x-0.5 leading-6 font-bold text-muted-foreground">
-                <span>Enrichments: </span>
+                <span>Enrichments:</span>
                 <span class="text-foreground">{accessories.enrichments.applied ?? 0}× Applied</span>
                 {#if accessories.enrichments.missing}
                   // <span class="text-foreground">{accessories.enrichments.missing}× Missing Enrichment!</span>
@@ -147,7 +149,10 @@
           <EmptyStat title="No Accessories" description="This player doesn't have any accessories" icon={GemIcon} />
         {/if}
 
-        {#if (accessories.missing && accessories.missing.length > 0) || (accessories.upgrades && accessories.upgrades.length > 0)}
+        {#if
+          (accessories.missing && accessories.missing.length > 0) ||
+          (accessories.upgrades && accessories.upgrades.length > 0)
+        }
           <Collapsible.Root class="rounded-xl border p-2">
             <CollapsibleCustomTrigger>Missing Accessories</CollapsibleCustomTrigger>
 

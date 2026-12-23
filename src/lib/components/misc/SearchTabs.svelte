@@ -159,8 +159,7 @@
         <div
           class={cn("absolute inset-0 rounded-full bg-primary opacity-40", tab.activeClass)}
           in:send={{ key: "active-tab" }}
-          out:receive={{ key: "active-tab" }}>
-        </div>
+          out:receive={{ key: "active-tab" }}></div>
       {/if}
       {tab.label.replaceAll("_", " ")}
     </Tabs.Trigger>

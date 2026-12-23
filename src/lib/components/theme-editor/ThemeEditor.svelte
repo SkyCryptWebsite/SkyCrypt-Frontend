@@ -69,8 +69,9 @@
   }
 
   const initialEditorTheme = getInitialTheme();
-  let sourceTheme = $state<ThemeV5>(initialEditorTheme);
-  let workingTheme = $state<ThemeV5>(cloneTheme(initialEditorTheme));
+  let sourceTheme = $state.raw<ThemeV5>(initialEditorTheme);
+  // The editable draft: assigning a new source starts it over.
+  let workingTheme = $derived.deep(ensureEditorDefaults(cloneTheme(sourceTheme)));
   let editingMode = $state<ThemeModeName>((mode.current ?? "dark") === "light" ? "light" : "dark");
   let jsonString = $state(untrack(() => JSON.stringify(workingTheme, null, 2)));
   let jsonError = $state<string | null>(null);
@@ -102,7 +103,6 @@
     restoreThemeId = result.data.metadata.id;
     restoreMode = mode.current ?? editingMode;
     sourceTheme = ensureEditorDefaults(cloneTheme(result.data));
-    workingTheme = ensureEditorDefaults(cloneTheme(result.data));
     toast.success("Theme saved!");
   }
 
@@ -145,7 +145,6 @@
     if (!base) return;
 
     sourceTheme = ensureEditorDefaults(cloneTheme(base));
-    workingTheme = ensureEditorDefaults(cloneTheme(base));
     workingTheme.metadata.id = `custom-${Date.now()}`;
     workingTheme.metadata.name = `${base.metadata.name} (Copy)`;
     workingTheme.metadata.author = "You";
@@ -193,7 +192,6 @@
         if (!previewActive) {
           const initialTheme = getInitialTheme();
           sourceTheme = initialTheme;
-          workingTheme = cloneTheme(initialTheme);
           jsonString = JSON.stringify(initialTheme, null, 2);
           jsonError = null;
           editingMode = (mode.current ?? initialMode) === "light" ? "light" : "dark";
@@ -304,9 +302,7 @@
       <Tabs.Content value="code" class="mt-4 flex flex-col gap-2">
         <Textarea value={jsonString} oninput={handleJsonChange} class="h-125 font-mono text-xs" spellcheck="false" />
         {#if jsonError}
-          <div class="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">
-            Error: {jsonError}
-          </div>
+          <div class="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">Error: {jsonError}</div>
         {/if}
       </Tabs.Content>
     </Tabs.Root>

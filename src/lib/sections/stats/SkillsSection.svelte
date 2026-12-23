@@ -86,8 +86,7 @@
                   <div
                     class="absolute inset-0 rounded-full bg-primary/40"
                     in:send={{ key: "active-tab" }}
-                    out:receive={{ key: "active-tab" }}>
-                  </div>
+                    out:receive={{ key: "active-tab" }}></div>
                 {/if}
                 <div class="relative z-10 flex flex-col items-center justify-center text-base">
                   <tab.icon class="size-6" />

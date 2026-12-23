@@ -126,7 +126,7 @@
                       <span class="opacity-60">Ability:</span>
                       <span>{shard.abilityName}</span>
                       {#if shard.abilityLevel != null || shard.abilityMaxLevel != null}
-                        <span class="opacity-60"> ({shard.abilityLevel ?? 0}/{shard.abilityMaxLevel ?? 0})</span>
+                        <span class="opacity-60">({shard.abilityLevel ?? 0}/{shard.abilityMaxLevel ?? 0})</span>
                       {/if}
                     </div>
                   {/if}

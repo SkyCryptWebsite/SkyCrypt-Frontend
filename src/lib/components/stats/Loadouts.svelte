@@ -39,8 +39,7 @@
             <div
               class="absolute inset-0 rounded-full bg-primary"
               in:send={{ key: "active-tab" }}
-              out:receive={{ key: "active-tab" }}>
-            </div>
+              out:receive={{ key: "active-tab" }}></div>
           {/if}
         </Tabs.Trigger>
       {/each}

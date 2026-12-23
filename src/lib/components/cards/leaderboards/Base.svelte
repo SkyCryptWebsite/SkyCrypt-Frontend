@@ -64,7 +64,8 @@
         {#if settings?.showSummary ?? true}
           <div class="flex gap-6 text-2xl font-semibold text-foreground/70">
             <span>
-              <span class="font-bold {firsts > 0 ? 'text-accent-2' : 'text-foreground'}">{format(firsts)}</span> First Place
+              <span class="font-bold {firsts > 0 ? 'text-accent-2' : 'text-foreground'}">{format(firsts)}</span> First
+              Place
             </span>
             <span><span class="font-bold text-foreground">{format(topTen)}</span> Top 10</span>
             <span><span class="font-bold text-foreground">{format(ranks.length)}</span> Leaderboards</span>

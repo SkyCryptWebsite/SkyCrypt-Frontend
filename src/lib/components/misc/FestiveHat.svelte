@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onAnimationFrame, onMount } from "svelte";
 
   let { class: className = "" }: { class?: string } = $props();
 
@@ -123,8 +123,7 @@ void main() {
     const uTime = gl.getUniformLocation(program, "uTime");
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-    let visible = true;
+    let visible = $state(true);
     const draw = (now: number) => {
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(uRes, el.width, el.height);
@@ -133,13 +132,10 @@ void main() {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const loop = (now: number) => {
-      draw(now);
-      raf = visible && !reduce ? requestAnimationFrame(loop) : 0;
-    };
-    const start = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
+    // With reduced motion, the ResizeObserver's first callback draws the only frame.
+    $effect(() => {
+      if (visible && !reduce) onAnimationFrame(draw);
+    });
 
     const resize = new ResizeObserver(() => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -150,13 +146,10 @@ void main() {
     resize.observe(el);
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) start();
     });
     intersection.observe(el);
-    start();
 
     return () => {
-      cancelAnimationFrame(raf);
       resize.disconnect();
       intersection.disconnect();
       gl.deleteProgram(program);

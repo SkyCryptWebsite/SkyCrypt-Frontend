@@ -3,6 +3,7 @@
   import { Button } from "$ui/button";
   import * as Drawer from "$ui/drawer";
   import { Spinner } from "$ui/spinner";
+  import { reportBoundaryError } from "$utils";
   import IdCardIcon from "@lucide/svelte/icons/id-card";
   import * as Dialog from "#lib/components/ui/dialog";
 
@@ -21,11 +22,13 @@
 {/snippet}
 
 {#snippet content(className?: string)}
-  {#await loadContent()}
-    <div class="flex justify-center py-8"><Spinner /></div>
-  {:then { default: CardBuilderContent }}
+  <svelte:boundary onerror={reportBoundaryError}>
+    {#snippet pending()}
+      <div class="flex justify-center py-8"><Spinner /></div>
+    {/snippet}
+    {const { default: CardBuilderContent } = $derived(await loadContent())}
     <CardBuilderContent class={className} />
-  {/await}
+  </svelte:boundary>
 {/snippet}
 
 {#if isHover.current}

@@ -29,9 +29,9 @@
 
 <div class={cn("flex h-full w-fit items-center gap-2", className)}>
   {#each commandsKeys as key (key)}
-    {@const group = commands[key]}
+    {const group = $derived(commands[key])}
     {#each group as command, idx (idx)}
-      {@const Icon = command.icon}
+      {const Icon = $derived(command.icon)}
       <Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ""}>
         <Button
           variant="ghost"

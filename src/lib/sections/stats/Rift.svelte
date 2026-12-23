@@ -174,7 +174,8 @@
                     <div class="text-sm">
                       {#if hasUnlocked && timecharm.unlockedAt != null}
                         <span class="opacity-60">
-                          Obtained {formatDistanceToNowStrict(timecharm.unlockedAt, {
+                          Obtained
+                          {formatDistanceToNowStrict(timecharm.unlockedAt, {
                             addSuffix: true,
                             in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
                           })}

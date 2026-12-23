@@ -199,7 +199,7 @@
                 <DropdownMenu.Group>
                   <DropdownMenu.Label class="capitalize">{key}</DropdownMenu.Label>
                   {#each turnIntoCommands as command (command)}
-                    {@const Icon = command.icon}
+                    {const Icon = $derived(command.icon)}
                     <DropdownMenu.Item
                       onclick={() => {
                         if (currentNode && currentNodePos && editor)
@@ -274,7 +274,7 @@
           <DropdownMenu.SubContent>
             <DropdownMenu.Label>Alignments</DropdownMenu.Label>
             {#each alignments as alignment (alignment)}
-              {@const Icon = alignment.icon}
+              {const Icon = $derived(alignment.icon)}
               <DropdownMenu.Item
                 onclick={() => {
                   if (currentNode && currentNodePos && editor)

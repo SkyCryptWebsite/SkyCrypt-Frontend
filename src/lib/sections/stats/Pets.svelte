@@ -11,7 +11,7 @@
   import { Label } from "$ui/label";
   import PawPrintIcon from "@lucide/svelte/icons/paw-print";
   import { formatNumber, getRarityClass, renderLore, uniqBy } from "#lib/shared/helper";
-  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated";
+  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
   import { cn } from "#lib/shared/utils";
 
   let { order }: { order: number } = $props();
@@ -63,7 +63,7 @@
                         +{bonus} Magic Find
                       </span>
                       {#if unlocked}
-                        <span class="text-minecraft-5"> «</span>
+                        <span class="text-minecraft-5">«</span>
                       {/if}
                     </div>
                   {/each}

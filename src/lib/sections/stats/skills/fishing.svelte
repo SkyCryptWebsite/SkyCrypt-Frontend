@@ -14,7 +14,7 @@
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, SkillGear } from "#lib/components/stats";
   import { renderLore, titleCase } from "#lib/shared/helper";
-  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated";
+  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
 
   type ColorSchema = Record<(typeof tiers)[number], { bg: string; text: string }>;
 
@@ -63,7 +63,9 @@
     </div>
 
     {#if fishing.waterSeaCreatures}
-      {#if Object.entries(fishing.waterSeaCreatures).find(([_, waterSeaCreature]) => (waterSeaCreature.amount ?? 0) > 0)}
+      {#if
+        Object.entries(fishing.waterSeaCreatures).find(([_, waterSeaCreature]) => (waterSeaCreature.amount ?? 0) > 0)
+      }
         {@render creaturesDisplay("Sea Creatures", fishing.waterSeaCreatures)}
       {/if}
     {/if}

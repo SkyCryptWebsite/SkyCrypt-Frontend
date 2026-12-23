@@ -184,9 +184,7 @@
     {#if post.tags.length > 0}
       <div class="flex flex-wrap gap-1.5">
         {#each post.tags as tag (tag)}
-          <Badge variant="outline">
-            #{tag}
-          </Badge>
+          <Badge variant="outline">#{tag}</Badge>
         {/each}
       </div>
     {/if}

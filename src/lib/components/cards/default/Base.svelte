@@ -53,8 +53,7 @@
   <div class="flex h-full w-full items-start justify-start">
     <Player showMinecraftName={settings?.showMinecraftName ?? false} />
     <div
-      class="relative z-50 flex h-full w-full flex-col gap-y-1.5 overflow-hidden rounded-xl p-2 px-4 backdrop-blur-lg
-backdrop-brightness-50">
+      class="relative z-50 flex h-full w-full flex-col gap-y-1.5 overflow-hidden rounded-xl p-2 px-4 backdrop-blur-lg backdrop-brightness-50">
       <Profile />
       <Skills />
       <Stats />

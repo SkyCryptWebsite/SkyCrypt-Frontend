@@ -78,8 +78,8 @@
           </Avatar.Root>
         {/if}
 
-        <Avatar.Root class="relative size-32 overflow-visible bg-transparent after:border-none ">
-          <Avatar.Root class="absolute z-0 size-32 overflow-hidden rounded-full bg-card ">
+        <Avatar.Root class="relative size-32 overflow-visible bg-transparent after:border-none">
+          <Avatar.Root class="absolute z-0 size-32 overflow-hidden rounded-full bg-card">
             <Avatar.Image
               loading="lazy"
               src="https://cdn.discordapp.com/avatars/{discord?.discordUserId}/{discord?.avatarHash}?size=512&animated=true"
@@ -160,13 +160,9 @@
             </Empty.Media>
             <Empty.Title>No accounts</Empty.Title>
             <Empty.Description>
-              Connect your Minecraft account(s) with <Button
-                variant="link"
-                target="_blank"
-                href="https://mc-id.com"
-                class="h-auto min-h-0! p-0">
-                MC-ID
-              </Button> to unlock profile specific features and benefits.
+              Connect your Minecraft account(s) with
+              <Button variant="link" target="_blank" href="https://mc-id.com" class="h-auto min-h-0! p-0">MC-ID</Button>
+              to unlock profile specific features and benefits.
             </Empty.Description>
           </Empty.Header>
           <Empty.Content>

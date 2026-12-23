@@ -92,12 +92,8 @@
     {/if}
 
     <p class="text-center">
-      If applicable, please report this error on our <Button.Root
-        target="_blank"
-        href={PUBLIC_DISCORD_INVITE}
-        class="underline">
-        Discord
-      </Button.Root>
+      If applicable, please report this error on our
+      <Button.Root target="_blank" href={PUBLIC_DISCORD_INVITE} class="underline">Discord</Button.Root>
     </p>
 
     {#if retry}

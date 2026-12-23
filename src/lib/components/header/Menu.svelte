@@ -35,7 +35,7 @@
   <a
     {href}
     class={cn(
-      "flex items-center gap-1.5 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50 [&_svg:not([class*='size-'])]:size-4 ",
+      "flex items-center gap-1.5 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50 [&_svg:not([class*='size-'])]:size-4",
       className
     )}
     onclick={() => (popoverOpen = false)}>

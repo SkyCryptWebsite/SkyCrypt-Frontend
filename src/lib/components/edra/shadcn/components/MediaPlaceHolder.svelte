@@ -61,8 +61,8 @@
 </script>
 
 <NodeViewWrapper class="my-2 w-full!">
-  {@const Icon = mediaTypeData?.icon}
-  {@const text = mediaTypeData?.text}
+  {const Icon = $derived(mediaTypeData?.icon)}
+  {const text = $derived(mediaTypeData?.text)}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div
     role="button"

@@ -346,7 +346,7 @@ void main() {
 </script>
 
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onAnimationFrame, onMount, untrack } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "class"> & {
@@ -531,7 +531,7 @@ void main() {
     const pointer = { x: 0, y: 0, vx: 0, vy: 0, inside: false, time: 0 };
     const state = { time: 0, intro: settings.intro && !reduce ? 0 : 1, push: 0 };
     const instances = new Float32Array(MAX_FLAKES * 4);
-    let raf = 0;
+    let running = $state(false);
     let last = 0;
     let visible = true;
 
@@ -781,8 +781,10 @@ void main() {
     };
 
     const frame = (now: number) => {
-      raf = 0;
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden) {
+        running = false;
+        return;
+      }
       const s = settings;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
@@ -800,12 +802,18 @@ void main() {
         settlePile(s, dt);
       }
       render();
-      if (moving || Math.abs(goal - state.push) > 0.001) raf = requestAnimationFrame(frame);
-      else last = 0;
+      if (!moving && Math.abs(goal - state.push) <= 0.001) {
+        running = false;
+        last = 0;
+      }
     };
 
+    $effect(() => {
+      if (running) onAnimationFrame(frame);
+    });
+
     const wake = () => {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (visible && !document.hidden) running = true;
     };
 
     const resize = () => {
@@ -880,12 +888,11 @@ void main() {
         return;
       }
       populate(s);
-      if (!raf) render();
+      if (!running) render();
       wake();
     };
 
     return () => {
-      cancelAnimationFrame(raf);
       wakeHandler = null;
       resizeObserver.disconnect();
       intersection.disconnect();
@@ -910,7 +917,8 @@ void main() {
 
   $effect(() => {
     void settings;
-    wakeHandler?.();
+    // Untracked: the handler reads whether the loop runs, and depending on that would restart it whenever it stops.
+    untrack(() => wakeHandler?.());
   });
 </script>
 

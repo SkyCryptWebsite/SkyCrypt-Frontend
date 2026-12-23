@@ -161,11 +161,9 @@
       <div class="flex flex-col gap-2 border-t pt-4">
         <h3 class="text-sm font-medium">Metadata</h3>
         {#if Object.keys(key.metadata).length}
-          <pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{JSON.stringify(
-              key.metadata,
-              null,
-              2
-            )}</pre>
+          <pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{
+            JSON.stringify(key.metadata, null, 2)
+          }</pre>
         {:else}
           <p class="text-sm text-muted-foreground">No metadata.</p>
         {/if}
@@ -215,7 +213,8 @@
                 <Item.Title>{AUDIT_ACTIONS[entry.action]}</Item.Title>
                 <Item.Description>
                   {formatDateTime(entry.createdAt)}{#if entry.note}
-                    · {entry.note}{/if}
+                    · {entry.note}
+                  {/if}
                 </Item.Description>
               </Item.Content>
             </Item.Root>
@@ -317,8 +316,15 @@
       <form class="flex flex-col gap-6" onsubmit={confirm}>
         <Dialog.Header>
           <Dialog.Title>
-            {#if action === "limit"}Set rate limit{:else if action === "delete"}Delete this key?{:else if key.enabled}Disable
-              this key?{:else}Enable this key?{/if}
+            {#if action === "limit"}
+              Set rate limit
+            {:else if action === "delete"}
+              Delete this key?
+            {:else if key.enabled}
+              Disable this key?
+            {:else}
+              Enable this key?
+            {/if}
           </Dialog.Title>
           <Dialog.Description>
             {#if action === "limit"}

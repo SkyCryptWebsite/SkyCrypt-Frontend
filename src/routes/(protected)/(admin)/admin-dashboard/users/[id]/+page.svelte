@@ -175,7 +175,7 @@
         <div class="flex flex-wrap gap-2">
           {#each detail.minecraft as minecraft (minecraft.uuid)}
             <Badge variant="outline">
-              {minecraft.username}{#if minecraft.primary}<span class="text-muted-foreground"> · primary</span>{/if}
+              {minecraft.username}{#if minecraft.primary}<span class="text-muted-foreground">{" "}· primary</span>{/if}
             </Badge>
           {/each}
         </div>
@@ -230,7 +230,8 @@
                 <Item.Description>
                   {formatDate(request.createdAt)}
                   {#if request.keyId}
-                    · key <a
+                    · key
+                    <a
                       class="font-mono underline-offset-4 hover:underline"
                       href={resolve("/(protected)/(admin)/admin-dashboard/api-keys/[id]", { id: request.keyId })}>
                       {request.keyStart}…
@@ -278,7 +279,8 @@
                   <Item.Title>{AUDIT_ACTIONS[entry.action]}</Item.Title>
                   <Item.Description>
                     {formatDateTime(entry.createdAt)}{#if entry.note}
-                      · {entry.note}{/if}
+                      · {entry.note}
+                    {/if}
                   </Item.Description>
                 </Item.Content>
               </Item.Root>

@@ -37,9 +37,7 @@
   <li>
     Contribute to the code on <a href="https://github.com/SkyCryptWebsite" target="_blank" rel="noreferrer">GitHub</a>.
   </li>
-  <li>
-    Support SkyCrypt by donating on <a href={PUBLIC_PATREON} target="_blank" rel="noreferrer">Patreon</a>.
-  </li>
+  <li>Support SkyCrypt by donating on <a href={PUBLIC_PATREON} target="_blank" rel="noreferrer">Patreon</a>.</li>
 </ul>
 <!-- eslint-enable svelte/no-navigation-without-resolve -->
 
@@ -56,7 +54,8 @@
   SkyCrypt uses textures, data and libraries made by others. See the full list of
   <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend#credits" target="_blank" rel="noreferrer">
     used resources
-  </a> on GitHub.
+  </a>
+  on GitHub.
 </p>
 
 <h2>Version</h2>
@@ -64,12 +63,14 @@
 {#if packageVersion || commitHash}
   <p>
     Frontend version
-    {#if packageVersion}<a
+    {#if packageVersion}
+      <a
         href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{packageVersion}"
         target="_blank"
         rel="noreferrer">
         {packageVersion}
-      </a>{/if}
+      </a>
+    {/if}
     {#if commitHash}
       <span class="opacity-50">
         {#if packageVersion}({/if}<a

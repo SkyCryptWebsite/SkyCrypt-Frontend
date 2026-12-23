@@ -42,6 +42,5 @@
   class={cn("flex size-18 items-center justify-center rounded-xl bg-background/30 p-2", className)}>
   <div
     class="size-14 bg-contain bg-center bg-no-repeat [image-rendering:pixelated]"
-    style:background-image={`url("${image}")`}>
-  </div>
+    style:background-image={`url("${image}")`}></div>
 </div>

@@ -53,7 +53,7 @@
     <Tiptap {editor}>
       <div class="flex items-center gap-1 border-b p-1">
         {#each marks as mark (mark.name)}
-          {@const active = isActive(mark.name)}
+          {const active = $derived(isActive(mark.name))}
           <Button
             variant="ghost"
             size="icon-sm"
