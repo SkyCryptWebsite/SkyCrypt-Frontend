@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.10.0-beta.3
+
+### Patch Changes
+
+- Keep pages from returning an error status when only an optional block fails to load, such as the leaderboards or news on the homepage. _[`d59c315`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/d59c315b7b8159f86299f0edf938a45b1465a1f5) [@DarthGigi](https://github.com/DarthGigi)_
+- Show italic Minecraft text in italics. _[`00f0f30`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/00f0f3007feb66016dfec2ee6a6729881016ebda) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.10.0-beta.2
 
 ### Patch Changes
