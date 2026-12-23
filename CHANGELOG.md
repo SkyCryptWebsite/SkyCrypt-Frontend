@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.10.0
+
+### Minor Changes
+
+- Replace Umami with Google Analytics, loaded through our own domain, and update the privacy policy. _[`#415`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/415) [`9e68809`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/9e6880916e181d8c66d3ac985fa91d929532dda5) [@DarthGigi](https://github.com/DarthGigi)_
+
+### Patch Changes
+
+- Stop disconnected requests from holding a place in the stats card render queue, where they caused other card requests to fail with a 503. _[`#415`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/415) [`d26ce6f`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/d26ce6fbc111fc163a590620034ef08a773657a4) [@DarthGigi](https://github.com/DarthGigi)_
+- Keep pages from returning an error status when only an optional block fails to load, such as the leaderboards or news on the homepage. _[`#415`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/415) [`d59c315`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/d59c315b7b8159f86299f0edf938a45b1465a1f5) [@DarthGigi](https://github.com/DarthGigi)_
+- Show italic Minecraft text in italics. _[`#415`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/415) [`00f0f30`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/00f0f3007feb66016dfec2ee6a6729881016ebda) [@DarthGigi](https://github.com/DarthGigi)_
+- Load profile and leaderboard pages faster by downloading chart code only when a chart is opened. _[`#415`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/415) [`8c52a4f`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/8c52a4f4dd989d1e050ae61bb0f2fdbe1f6be7a1) [@DarthGigi](https://github.com/DarthGigi)_
+- Update dependencies, including Svelte 5.63 and SvelteKit 3.6, and move lazy-loaded parts of the site to Svelte's new async rendering. _[`#415`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/415) [`4316a93`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/4316a9315e2aed58440fafdc6d633cda572d0aca) [@DarthGigi](https://github.com/DarthGigi)_
+- Point profile pages opened by UUID to their username address for search engines, and give the homepage a clearer title and description in search results. _[`#415`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/415) [`8fcfa6b`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/8fcfa6bdfc30406f9441b8f3e75416b3c17c7459) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.10.0-beta.3
 
 ### Patch Changes
