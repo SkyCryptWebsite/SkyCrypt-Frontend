@@ -93,5 +93,11 @@
 {/if}
 
 {#snippet loadingState()}
-  <div class={cn("animate-pulse rounded-xl bg-foreground/30", isInventory ? "size-8 sm:size-14" : "size-14")}></div>
+  <!-- Pulsing off-screen placeholders would recalculate styles on every frame. -->
+  <div
+    class={cn(
+      "rounded-xl bg-foreground/30",
+      hasBeenInViewport && "animate-pulse",
+      isInventory ? "size-8 sm:size-14" : "size-14"
+    )}></div>
 {/snippet}

@@ -81,6 +81,7 @@
 
                     <div class="group relative" data-maxed={value.level.maxed}>
                       <Progress
+                        aria-label="{key} slayer progress"
                         value={value.level.xp}
                         max={value.level.xpForNext}
                         class="h-4 w-full overflow-hidden rounded-none bg-foreground/30 [&>div]:rounded-none [&>div]:group-data-[maxed=false]:bg-primary [&>div]:group-data-[maxed=true]:bg-accent-3" />

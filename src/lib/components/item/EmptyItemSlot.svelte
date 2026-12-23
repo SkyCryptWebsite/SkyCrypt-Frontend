@@ -38,6 +38,7 @@
 <div
   data-slot="empty-item-slot"
   data-empty-slot={slot}
+  role="img"
   aria-label={label}
   class={cn("flex size-18 items-center justify-center rounded-xl bg-background/30 p-2", className)}>
   <div

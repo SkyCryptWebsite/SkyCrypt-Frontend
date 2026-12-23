@@ -63,6 +63,7 @@
                   XP
                 </div>
                 <Progress
+                  aria-label="Garden level progress"
                   value={garden.level?.xpCurrent}
                   max={hasMaxed ? garden.level?.xpCurrent : garden.level?.xpForNext}
                   class="h-4 w-full overflow-hidden rounded-full bg-foreground/30 [&>div]:rounded-full [&>div]:group-data-[maxed=false]:bg-primary [&>div]:group-data-[maxed=true]:bg-accent-3" />
@@ -274,6 +275,7 @@
           {#snippet progress()}
             <div class="group relative w-full" data-maxed={hasMaxed}>
               <Progress
+                aria-label="{milestone.name} milestone progress"
                 value={milestone.level?.xpCurrent}
                 max={hasMaxed ? milestone.level?.xpCurrent : milestone.level?.xpForNext}
                 class="h-4 w-full overflow-hidden rounded-none bg-foreground/30 [&>div]:rounded-none [&>div]:group-data-[maxed=false]:bg-primary [&>div]:group-data-[maxed=true]:bg-accent-3" />

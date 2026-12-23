@@ -27,7 +27,7 @@
     aria-hidden="true">
     {#if profile?.minecraft}
       <Avatar.Image
-        src="https://nmsr.nickac.dev/face/{profile.minecraft.uuid}"
+        src="https://nmsr.nickac.dev/face/{profile.minecraft.uuid}?width=128"
         alt=""
         loading="lazy"
         class="rounded-none [image-rendering:pixelated]" />
