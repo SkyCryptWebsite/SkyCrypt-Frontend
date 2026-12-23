@@ -15,7 +15,7 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify-before-stop.sh",
             "timeout": 300,
-            "statusMessage": "Running pnpm lint"
+            "statusMessage": "Checking lint, tests and comments"
           }
         ]
       }

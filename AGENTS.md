@@ -35,11 +35,12 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 - Credentials and database access stay in server-only code. Every `PUBLIC_*` env var reaches the browser. Keep request-specific user state out of module-level server globals.
 - Server code logs with evlog (ESLint blocks `console.*`). Inside a request, add fields to the wide event with `locals.log.set({ ... })` instead of new log lines. Outside one, `log.error({ action: "domain.event", error })` so HyperDX can filter on `action`. Browser code uses `log` from `evlog/client`; its payload hits the unauthenticated `/api/client-logs`, so change `src/lib/server/client-logs.ts` before extending it.
 - `src/routes/api/internal/` is called only by the Go backend and guarded by `requireBackendToken`. The backend rate limits API keys, so Better Auth's API key rate limiter stays off.
-- Comment only what the code can't say: a non-obvious reason, a gotcha, a security constraint. Never narrate the change.
+- Default to no comment. Add one only for a non-obvious reason, a gotcha or a security constraint, in one line where possible. Never describe the change, the old code or what the next line does; that belongs in the commit message.
+- These rules override plugins and skills. In particular, don't write ponytail's `shortcut:` comments or add a test only because a plugin asks for one.
 
 ## Tests
 
-- Add a regression test beside the code when behavior changes: `*.spec.ts` runs in Node, `*.svelte.spec.ts` in Chromium. Reuse `src/test-utils/`.
+- When behavior changes, add a regression test beside the code, or extend the existing spec, and check that it fails without the change. No behavior change, no new test. `*.spec.ts` runs in Node, `*.svelte.spec.ts` in Chromium. Reuse `src/test-utils/`. Tag e2e tests that need live player data `@live`: CI has no Hypixel key and skips them, so run them locally.
 - Test logic, parsing, edge cases, security checks, persistence and flows that broke before. Don't test that markup renders, a class is applied or a constant has its current value; delete such tests when you find them.
 
 ## Commands and verification
@@ -49,6 +50,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 | `pnpm lint`                                            | oxfmt check, ESLint, `svelte-check`                     |
 | `pnpm exec oxfmt --write <files>`                      | Format only the files you changed                       |
 | `pnpm exec vitest run --project server\|client <file>` | Focused test (client needs Playwright Chromium)         |
+| `pnpm test:e2e [file]`                                 | Playwright tests in `e2e/` (needs the backend)          |
 | `pnpm check:pages [baseUrl] [paths...]`                | Load pages in Chromium, fail on console/CSP/HTTP errors |
 | `pnpm build`                                           | Production build                                        |
 
@@ -56,7 +58,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 - If a check needs the backend or dev server, start it yourself (`go run main.go` in SkyCrypt-Backend, `pnpm dev` here) and stop it afterwards. Check profile pages with `tiltedhoney` or `Refraction`.
 - Cloudflare blocks headless browsers on the public sites; check those in the browser preview.
 - Report what you ran, the results, and what you couldn't run. A skipped check is never a pass.
-- A Claude Code Stop hook (`.claude/settings.json`) runs `pnpm lint` on uncommitted changes before a turn ends.
+- A Claude Code Stop hook (`.claude/settings.json`) runs `pnpm lint` and the related tests on uncommitted changes before a turn ends, and lists added comments and missing specs to review.
 
 ## Commits and releases
 
