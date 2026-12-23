@@ -215,6 +215,8 @@
                 variant: "outline",
                 size: "icon"
               })}
+              aria-label="Show latest posts"
+              aria-expanded={newsroomOpen}
               onclick={() => (newsroomOpen = !newsroomOpen)}>
               <ChevronDownIcon
                 data-state={newsroomOpen ? "open" : "closed"}

@@ -71,6 +71,9 @@
           <Tooltip.Trigger
             disabled={options?.tip || Icon === "string"}
             class="absolute right-2 bottom-2"
+            aria-label={
+              options?.favorite ? `Remove ${user.username} from favorites` : `SkyCrypt ${Role[user.role].toLowerCase()}`
+            }
             onclick={() => {
               if (!options?.favorite) {
                 internalState.content = tooltipContent;

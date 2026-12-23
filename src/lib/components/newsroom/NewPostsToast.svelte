@@ -92,7 +92,7 @@
   </div>
 
   <div class="flex items-center justify-end gap-2">
-    <Button aria-label="Dismiss newsroom notifications" onclick={dismiss} variant="outline">Close</Button>
+    <Button aria-label="Close newsroom notifications" onclick={dismiss} variant="outline">Close</Button>
     {#if newestUnseen.slug}
       <Button href="/newsroom/{newestUnseen.slug}" data-sveltekit-preload-data="hover" onclick={dismiss}>Read</Button>
     {/if}

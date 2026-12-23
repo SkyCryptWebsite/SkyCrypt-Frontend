@@ -46,6 +46,7 @@
   </div>
 
   <Progress.Root
+    aria-label="{skill} progress"
     value={skillData.xpCurrent}
     max={isMaxed ? skillData.xpCurrent : skillData.xpForNext}
     class="relative ml-2 flex h-4 overflow-hidden rounded-full border bg-foreground/30"

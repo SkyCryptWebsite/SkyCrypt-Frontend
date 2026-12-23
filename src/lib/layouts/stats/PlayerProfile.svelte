@@ -255,6 +255,8 @@
   class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 *:motion-preset-focus *:motion-preset-slide-right *:motion-delay-[calc(sibling-index()*0.1s)]">
   <Button
     class="text-base font-semibold"
+    aria-label="Favorite {profile?.username}"
+    aria-pressed={favorites.current.some((fav) => fav.uuid === profile?.uuid)}
     onclick={() => {
       if (profile == null) return;
       if (!favorites.current.some((fav) => fav.uuid === profile.uuid)) {
@@ -281,6 +283,7 @@
   </Button>
 
   <Button
+    aria-label="Copy profile link"
     onclick={() => {
       copyToClipboard(window.location.href);
     }}>
@@ -305,6 +308,8 @@
 
   <Button
     class="motion-preset-focus motion-preset-slide-right transition-opacity duration-150 ease-out motion-delay-[0.4s]"
+    aria-label="More player links"
+    aria-expanded={showMore}
     onclick={() => (showMore = !showMore)}>
     <ChevronRight class="size-4 transition-[rotate] duration-300 data-[show=true]:-rotate-180" data-show={showMore} />
   </Button>

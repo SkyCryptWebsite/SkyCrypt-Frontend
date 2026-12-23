@@ -109,7 +109,7 @@
 
     <div class="flex gap-1">
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger class={buttonVariants({ variant: "outline" })}>
+        <DropdownMenu.Trigger class={buttonVariants({ variant: "outline" })} aria-label="Change color mode">
           {#if userPrefersMode.current === "system"}
             <SunMoonIcon />
           {:else if userPrefersMode.current === "dark"}

@@ -75,6 +75,7 @@
   </div>
 
   <Progress
+    aria-label="{skill} progress"
     value={skillData.xpCurrent}
     max={isMaxed ? skillData.xpCurrent : skillData.xpForNext}
     class="ml-2 h-4 w-full overflow-hidden rounded-full bg-foreground/30 [&>div]:rounded-full [&>div]:border [&>div]:group-data-[api=false]:hidden [&>div]:group-data-[maxed=false]:bg-primary [&>div]:group-data-[maxed=true]:bg-accent-3" />
