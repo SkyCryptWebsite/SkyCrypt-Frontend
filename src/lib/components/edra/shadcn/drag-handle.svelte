@@ -106,7 +106,7 @@
   const handleCopyToClipboard = async () => {
     if (!editor) return;
     editor.chain().setMeta("hideDragHandle", true).setNodeSelection(currentNodePos).run();
-    // shortcut: execCommand stays for browsers without ClipboardItem (Firefox < 127); drop it once that's below our floor.
+    // execCommand covers browsers without ClipboardItem (Firefox < 127).
     if (typeof ClipboardItem === "undefined") {
       document.execCommand("copy");
       return;
