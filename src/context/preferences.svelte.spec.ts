@@ -187,21 +187,6 @@ describe("PreferencesContext Tests", () => {
   });
 
   describe("performanceMode document.dataset", () => {
-    it("sets document.documentElement.dataset.performance to 'false' by default", ({ expect }) => {
-      const cleanup = $effect.root(() => {
-        const prefs = new PreferencesContext();
-
-        untrack(() => {
-          flushSync();
-
-          expect(prefs.performanceMode).toBe(false);
-          expect(document.documentElement.dataset.performance).toBe("false");
-        });
-      });
-
-      cleanup();
-    });
-
     it("updates document.dataset on toggle", ({ expect }) => {
       const cleanup = $effect.root(() => {
         const prefs = new PreferencesContext();

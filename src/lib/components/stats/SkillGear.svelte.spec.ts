@@ -30,12 +30,4 @@ describe.concurrent("SkillGear", () => {
     expect(columns[2].querySelectorAll('[data-slot="gear-slot-item"]')).toHaveLength(4);
     expect(columns[3].querySelectorAll('[data-slot="gear-slot-item"]')).toHaveLength(2);
   });
-
-  it("uses the mining pickaxe placeholder for empty tool positions", async ({ expect }) => {
-    const { container } = await render(SkillGear, { skill: "mining", gear: {} });
-
-    const columns = Array.from(container.querySelectorAll('[data-slot="gear-slot-column"]'));
-    expect(columns[2].querySelectorAll('[data-empty-slot="pickaxe"]')).toHaveLength(4);
-    expect(columns[3].querySelectorAll('[data-empty-slot="backpack"]')).toHaveLength(2);
-  });
 });

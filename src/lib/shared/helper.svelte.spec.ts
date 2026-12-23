@@ -57,7 +57,6 @@ describe.concurrent("renderLore Tests", () => {
     const loreWithTimestamp = "§7Created: {TIMESTAMP:1739556600000}";
     const result = renderLore(loreWithTimestamp, false);
 
-    // The placeholder should remain in the output
     expect(result).toContain("{TIMESTAMP:1739556600000}");
   });
 
@@ -65,7 +64,6 @@ describe.concurrent("renderLore Tests", () => {
     const loreWithInvalidTimestamp = "§7Created: {TIMESTAMP:invalid}";
     const result = renderLore(loreWithInvalidTimestamp, true);
 
-    // Invalid timestamp should remain unchanged
     expect(result).toContain("{TIMESTAMP:invalid}");
   });
 
