@@ -1,11 +1,11 @@
 <script lang="ts">
   import { getHoverContext, getInternalState } from "$ctx";
+  import type { LucideIcon } from "$types";
   import { Button } from "$ui/button";
   import * as Dialog from "$ui/dialog";
   import * as Drawer from "$ui/drawer";
   import * as Tabs from "$ui/tabs";
   import { reportBoundaryError } from "$utils";
-  import { type Icon as IconType } from "@lucide/svelte";
   import Cog from "@lucide/svelte/icons/cog";
   import ListOrdered from "@lucide/svelte/icons/list-ordered";
   import PackageOpen from "@lucide/svelte/icons/package-open";
@@ -19,7 +19,7 @@
   type SettingsProps = Record<string, unknown>;
   type TabsListType = {
     value: SettingsTab;
-    icon: typeof IconType;
+    icon: LucideIcon;
   };
 
   const isHover = getHoverContext();

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { beforeNavigate } from "$app/navigation";
   import { getCombinedContext, setSkillsContext, SkillsContext } from "$ctx";
+  import type { LucideIcon } from "$types";
   import * as Tabs from "$ui/tabs";
-  import { type Icon } from "@lucide/svelte";
   import CrosshairIcon from "@lucide/svelte/icons/crosshair";
   import FishIcon from "@lucide/svelte/icons/fish";
   import PickaxeIcon from "@lucide/svelte/icons/pickaxe";
@@ -29,7 +29,7 @@
     name: string;
     component: Component<Record<string, never>>;
     available: boolean | undefined;
-    icon: typeof Icon;
+    icon: LucideIcon;
   };
 
   let { order }: { order: number } = $props();

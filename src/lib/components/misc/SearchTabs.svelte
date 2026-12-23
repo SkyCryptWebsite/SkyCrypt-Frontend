@@ -1,9 +1,9 @@
 <script lang="ts" generics="TItem">
   import { getMobileContext } from "$ctx";
   import ScrollArea from "$src/lib/components/ui/scroll-area/scroll-area.svelte";
+  import type { LucideIcon } from "$types";
   import { Input } from "$ui/input";
   import * as Tabs from "$ui/tabs";
-  import type { LucideIcon } from "@lucide/svelte";
   import SearchXIcon from "@lucide/svelte/icons/search-x";
   import type { Snippet } from "svelte";
   import { cubicOut } from "svelte/easing";

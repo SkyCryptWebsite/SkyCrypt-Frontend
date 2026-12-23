@@ -1,6 +1,5 @@
 <script lang="ts">
-  import * as Chart from "$ui/chart";
-  import { BarChart } from "layerchart";
+  import { reportBoundaryError } from "$utils";
 
   type Datum = { label: string; value: number; color?: string };
 
@@ -28,23 +27,14 @@
         <li class="h-6 truncate leading-6" title={row.label}>{row.label}</li>
       {/each}
     </ul>
-    <Chart.Container config={{}} class="aspect-auto min-w-0" style="height: {rows.length * 24}px">
-      <BarChart
-        data={rows}
-        orientation="horizontal"
-        y="label"
-        x="value"
-        c="label"
-        cDomain={rows.map((d) => d.label)}
-        cRange={rows.map((d) => d.color ?? "var(--color-primary)")}
-        bandPadding={0.3}
-        padding={0}
-        axis={false}
-        grid={false}
-        rule={false}
-        tooltipContext={false}
-        props={{ bars: { radius: 4, stroke: "none" } }} />
-    </Chart.Container>
+    <!-- Loaded on demand: the stats barrel would otherwise ship LayerChart to every page that uses it. -->
+    <div class="min-w-0" style="height: {rows.length * 24}px">
+      <svelte:boundary onerror={reportBoundaryError}>
+        {#snippet pending()}{/snippet}
+        {const { default: BreakdownBars } = $derived(await import("./BreakdownBars.svelte"))}
+        <BreakdownBars {rows} />
+      </svelte:boundary>
+    </div>
     <ul class="font-bold tabular-nums">
       {#each rows as row (row.label)}
         <li class="h-6 leading-6 whitespace-nowrap">{format(row.value)}</li>

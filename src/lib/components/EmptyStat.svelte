@@ -1,7 +1,7 @@
 <script lang="ts">
   import { cn } from "$src/lib/shared/utils";
+  import type { LucideIcon } from "$types";
   import * as Empty from "$ui/empty";
-  import { type LucideIcon } from "@lucide/svelte";
 
   type Props = {
     title: string;

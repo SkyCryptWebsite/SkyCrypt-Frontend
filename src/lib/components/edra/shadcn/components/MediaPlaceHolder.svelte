@@ -3,7 +3,10 @@
   import { Input } from "$ui/input";
   import * as Popover from "$ui/popover";
   import * as Tabs from "$ui/tabs";
-  import { AudioLines, Video, Image, CodeXml } from "@lucide/svelte";
+  import AudioLines from "@lucide/svelte/icons/audio-lines";
+  import CodeXml from "@lucide/svelte/icons/code-xml";
+  import Image from "@lucide/svelte/icons/image";
+  import Video from "@lucide/svelte/icons/video";
   import { type NodeViewProps } from "@tiptap/core";
   import { NodeViewWrapper } from "../../tiptap";
 
