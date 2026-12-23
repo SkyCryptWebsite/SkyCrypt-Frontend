@@ -124,7 +124,7 @@
               aria-label="Show leaderboards {index * PER_PAGE + 1} to {Math.min((index + 1) * PER_PAGE, boards.length)}"
               aria-current={index === current ? "true" : undefined}
               onclick={() => (current = index)}
-              class="group flex h-full items-center px-1.5">
+              class="group flex h-full items-center px-2">
               <span
                 class="relative block h-2 w-2 overflow-hidden rounded-full bg-foreground/30 transition-[width,background-color] duration-300 ease-out group-hover:bg-foreground/50 group-aria-current:w-12">
                 {#if index === current}

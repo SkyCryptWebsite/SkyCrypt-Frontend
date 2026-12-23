@@ -24,8 +24,8 @@
         loading="lazy"
         src={
           item.uuid
-            ? `https://nmsr.nickac.dev/face/${item.uuid}`
-            : "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40"
+            ? `https://nmsr.nickac.dev/face/${item.uuid}?width=128`
+            : "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40?width=128"
         }
         alt={item.ign}
         class="aspect-square size-4 [image-rendering:pixelated]" />

@@ -34,7 +34,7 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
 
   await page.goto("/stats/tiltedhoney#Gear");
 
-  const dismissNewsroom = page.getByRole("button", { name: "Dismiss newsroom notifications" });
+  const dismissNewsroom = page.getByRole("button", { name: "Close newsroom notifications" });
   await dismissNewsroom.click({ timeout: 1000 }).catch(() => undefined);
   await page.evaluate(async () => {
     await Promise.all((await caches.keys()).map((cacheName) => caches.delete(cacheName)));
@@ -82,7 +82,7 @@ test.describe("Mobile Profile Page", { tag: "@live" }, () => {
   test("should show item drawer on touch devices", async ({ page }) => {
     await page.goto("/stats/tiltedhoney#Gear");
 
-    const dismissNewsroom = page.getByRole("button", { name: "Dismiss newsroom notifications" });
+    const dismissNewsroom = page.getByRole("button", { name: "Close newsroom notifications" });
     await dismissNewsroom.click({ timeout: 1000 }).catch(() => undefined);
 
     const item = page

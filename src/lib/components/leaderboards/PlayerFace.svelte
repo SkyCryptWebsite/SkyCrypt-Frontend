@@ -8,7 +8,7 @@
 <Avatar.Root class={cn("size-6 shrink-0 rounded-none after:border-none", className)}>
   <Avatar.Image
     loading="lazy"
-    src="https://nmsr.nickac.dev/face/{uuid}"
+    src="https://nmsr.nickac.dev/face/{uuid}?width=128"
     alt=""
     width={24}
     height={24}

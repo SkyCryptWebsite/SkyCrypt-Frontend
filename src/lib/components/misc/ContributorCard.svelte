@@ -52,8 +52,8 @@
           loading="lazy"
           src={
             options?.tip
-              ? "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40"
-              : `https://nmsr.nickac.dev/face/${user.id}`
+              ? "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40?width=128"
+              : `https://nmsr.nickac.dev/face/${user.id}?width=128`
           }
           alt={user.username} />
       </Item.Media>
@@ -70,7 +70,10 @@
         <Tooltip.Root>
           <Tooltip.Trigger
             disabled={options?.tip || Icon === "string"}
-            class="absolute right-2 bottom-2"
+            class="absolute right-1 bottom-1 p-1"
+            aria-label={
+              options?.favorite ? `Remove ${user.username} from favorites` : `SkyCrypt ${Role[user.role].toLowerCase()}`
+            }
             onclick={() => {
               if (!options?.favorite) {
                 internalState.content = tooltipContent;
