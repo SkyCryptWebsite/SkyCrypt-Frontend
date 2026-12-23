@@ -375,13 +375,14 @@
 {#if !page.url.pathname.startsWith("/admin-dashboard")}
   <svelte:boundary>
     {#snippet failed()}{/snippet}
-    <SiteBanners banners={await getActiveBanners()} />
+    <!-- Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page. -->
+    <SiteBanners banners={await getActiveBanners().catch(() => [])} />
   </svelte:boundary>
 {/if}
 {#if showNewsroomToast}
   <svelte:boundary>
     {#snippet failed()}{/snippet}
-    <NewPostsNotifier posts={await listLatestPostsForNotifications({ limit: 5 })} />
+    <NewPostsNotifier posts={await listLatestPostsForNotifications({ limit: 5 }).catch(() => [])} />
   </svelte:boundary>
 {/if}
 
