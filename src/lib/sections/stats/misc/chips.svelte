@@ -43,9 +43,7 @@
               <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{item.name}</span>
               <div class={cn("text-sm", hasMaxed ? "text-accent-4" : "text-foreground")}>
                 <span class="opacity-60">Amount:</span>
-                <span>
-                  {format(item.amount)}{#if item.maxAmount != null}/{item.maxAmount}{/if}
-                </span>
+                <span>{format(item.amount)}{#if item.maxAmount != null}/{item.maxAmount}{/if}</span>
               </div>
             </div>
           </div>

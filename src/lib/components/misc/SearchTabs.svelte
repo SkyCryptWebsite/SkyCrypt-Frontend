@@ -1,9 +1,9 @@
 <script lang="ts" generics="TItem">
   import { getMobileContext } from "$ctx";
   import ScrollArea from "$src/lib/components/ui/scroll-area/scroll-area.svelte";
+  import type { LucideIcon } from "$types";
   import { Input } from "$ui/input";
   import * as Tabs from "$ui/tabs";
-  import type { LucideIcon } from "@lucide/svelte";
   import SearchXIcon from "@lucide/svelte/icons/search-x";
   import type { Snippet } from "svelte";
   import { cubicOut } from "svelte/easing";
@@ -159,8 +159,7 @@
         <div
           class={cn("absolute inset-0 rounded-full bg-primary opacity-40", tab.activeClass)}
           in:send={{ key: "active-tab" }}
-          out:receive={{ key: "active-tab" }}>
-        </div>
+          out:receive={{ key: "active-tab" }}></div>
       {/if}
       {tab.label.replaceAll("_", " ")}
     </Tabs.Trigger>

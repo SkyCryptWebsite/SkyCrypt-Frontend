@@ -41,8 +41,7 @@
       <div
         {id}
         class={cn("flex items-center justify-center", filled ? "min-h-24" : "h-0 min-h-0! overflow-hidden")}
-        {@attach createAd}>
-      </div>
+        {@attach createAd}></div>
     {/key}
   {/if}
 </svelte:boundary>

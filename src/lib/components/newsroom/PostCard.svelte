@@ -53,8 +53,7 @@
       </Avatar.Root>
     {/if}
     <div
-      class="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-background/10 to-transparent transition-opacity delay-75 duration-300 ease-out group-hover:opacity-0 group-data-[featured=true]:from-accent-2/70 group-data-[featured=true]:via-accent-2/10">
-    </div>
+      class="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-background/10 to-transparent transition-opacity delay-75 duration-300 ease-out group-hover:opacity-0 group-data-[featured=true]:from-accent-2/70 group-data-[featured=true]:via-accent-2/10"></div>
     {#if post.featured}
       <Star
         class="absolute top-2 left-2 size-6 shrink-0 rounded-full fill-accent-2 text-accent-2"

@@ -76,13 +76,15 @@
 {#snippet additionalStatLabel()}
   <Item.Content class="flex w-fit basis-auto flex-row items-center text-base font-bold text-muted-foreground">
     <div
-      class={!asterisk
-        ? cn(
-            "my-0 flex items-center gap-1 font-bold text-muted-foreground data-[is-tooltip=false]:cursor-default",
-            { "text-accent-2": maxed || dataMaxed },
-            className
-          )
-        : "contents"}>
+      class={
+        !asterisk
+          ? cn(
+              "my-0 flex items-center gap-1 font-bold text-muted-foreground data-[is-tooltip=false]:cursor-default",
+              { "text-accent-2": maxed || dataMaxed },
+              className
+            )
+          : "contents"
+      }>
       <div
         style={textRarityColor ? `color: var(--§${RARITY_COLORS[textRarityColor]})` : ""}
         class={cn("capitalize", { "text-accent-2": maxed || dataMaxed })}>

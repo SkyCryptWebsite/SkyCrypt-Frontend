@@ -4,13 +4,14 @@
   import SvelteSeo from "svelte-seo";
   import { JsonLd } from "#lib/components/misc";
   import type { EmbedData } from "#lib/shared/api/orval-generated";
+  import { createDiscordEmbed, serializeDiscordEmbed } from "#lib/shared/discordEmbed";
   import { getGenericDescription, getGenericTitle } from "#lib/shared/embedGenerator";
 
   const { embedData }: { embedData: EmbedData } = $props();
   const isStatsPage = $derived(page.url.pathname.includes("/stats/"));
-  const routeIgn = $derived(page.params.ign);
-  const routeProfile = $derived(page.params.profile || embedData.profile_cute_name);
-  const profileIdentifier = $derived(routeIgn || embedData.username || embedData.uuid || "unknown");
+  // Username and cute name first, so UUID and differently cased URLs share the canonical the page rewrites itself to.
+  const routeProfile = $derived(embedData.profile_cute_name || page.params.profile);
+  const profileIdentifier = $derived(embedData.username || page.params.ign || embedData.uuid || "unknown");
   const canonicalPath = $derived(
     routeProfile
       ? `/stats/${encodeURIComponent(profileIdentifier)}/${encodeURIComponent(routeProfile)}`
@@ -39,12 +40,6 @@
       {
         "@type": "ListItem",
         position: 2,
-        name: "Stats",
-        item: "https://sky.shiiyu.moe/stats"
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
         name: embedData.username || profileIdentifier,
         item: canonicalUrl
       }
@@ -61,7 +56,7 @@
       "@type": "Person",
       "@id": `${canonicalUrl}#person`,
       name: embedData.username || profileIdentifier,
-      alternateName: embedData.username || profileIdentifier,
+      identifier: embedData.uuid || undefined,
       image: profileImage,
       url: canonicalUrl
     },
@@ -73,11 +68,18 @@
   {#if embedData.uuid}
     <link
       rel="icon"
-      href={isStatsPage
-        ? `https://nmsr.nickac.dev/face/${embedData.uuid}`
-        : `https://nmsr.nickac.dev/bust/${embedData.uuid}?y=-20`}
+      href={
+        isStatsPage
+          ? `https://nmsr.nickac.dev/face/${embedData.uuid}`
+          : `https://nmsr.nickac.dev/bust/${embedData.uuid}?y=-20`
+      }
       sizes="32x32"
       type="image/png" />
+  {/if}
+  {#if embedData.username}
+    <svelte:element this={"script"} id="discord:component-embed" type="application/json">
+      {serializeDiscordEmbed(createDiscordEmbed(embedData))}
+    </svelte:element>
   {/if}
 </svelte:head>
 

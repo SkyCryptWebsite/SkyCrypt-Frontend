@@ -45,13 +45,16 @@
     <svelte:element
       this={options?.tip ? "div" : "a"}
       {...props}
-      href={options?.tip ? undefined : resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: user.id })}>
+      href={options?.tip ? undefined : resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: user.id })}
+      rel={options?.tip ? undefined : "nofollow"}>
       <Item.Media variant="image" class="size-16 translate-y-0! self-center-safe! rounded-none">
         <img
           loading="lazy"
-          src={options?.tip
-            ? "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40"
-            : `https://nmsr.nickac.dev/face/${user.id}`}
+          src={
+            options?.tip
+              ? "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40"
+              : `https://nmsr.nickac.dev/face/${user.id}`
+          }
           alt={user.username} />
       </Item.Media>
       <Item.Content>

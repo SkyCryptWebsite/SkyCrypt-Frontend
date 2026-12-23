@@ -1,7 +1,8 @@
 <script lang="ts">
   import { buttonVariants } from "$ui/button/button.svelte";
   import * as DropdownMenu from "$ui/dropdown-menu";
-  import { ChevronDown, Download } from "@lucide/svelte";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import Download from "@lucide/svelte/icons/download";
   import { getEditor } from "../../../tiptap";
   const editor = getEditor();
   const handleExport = (as: "markdown" | "html" | "json") => {

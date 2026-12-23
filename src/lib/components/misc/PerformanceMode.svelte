@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { browser } from "$app/env";
   import { getPreferences } from "$ctx";
-  import { onMount } from "svelte";
+  import { onAnimationFrame, onMount } from "svelte";
   import { toast } from "svelte-sonner";
 
   const THRESHOLD = 24;
@@ -12,7 +11,6 @@
 
   let fps = 60;
   let smoothedFps = 60;
-  let rafId: number;
   let startTime = 0;
 
   let frameCount = 0;
@@ -42,10 +40,7 @@
 
   function measure(now: number) {
     // Skip measurement if tab is not active to avoid false positives
-    if (!isTabActive) {
-      rafId = requestAnimationFrame(measure);
-      return;
-    }
+    if (!isTabActive) return;
 
     frameCount++;
     const delta = now - lastTime;
@@ -77,8 +72,6 @@
         checkPerformance();
       }
     }
-
-    if (!shownToast) rafId = requestAnimationFrame(measure);
   }
 
   function checkPerformance() {
@@ -129,17 +122,13 @@
 
   // Start measuring FPS once component mounts
   onMount(() => {
-    if (browser) {
-      startTime = performance.now();
-      lastTime = startTime;
-      lastVisibilityChange = startTime;
-      rafId = requestAnimationFrame(measure);
-    }
-    return () => {
-      if (browser && rafId) {
-        cancelAnimationFrame(rafId);
-      }
-    };
+    startTime = performance.now();
+    lastTime = startTime;
+    lastVisibilityChange = startTime;
+  });
+
+  $effect(() => {
+    if (!shownToast) onAnimationFrame(measure);
   });
 </script>
 

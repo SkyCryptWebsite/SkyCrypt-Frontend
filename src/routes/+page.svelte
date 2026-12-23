@@ -192,7 +192,8 @@
   <svelte:boundary>
     {#snippet failed()}{/snippet}
 
-    {const newsroom = await listPosts({ page: 1, limit: 3 })}
+    <!-- Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page. -->
+    {const newsroom = await listPosts({ page: 1, limit: 3 }).catch(() => null)}
     {#if newsroom && newsroom.docs.length > 0}
       <section
         class="flex flex-col rounded-xl border glass px-4 py-3.5 glass-brightness-150 glass-contrast-60 dark:glass-brightness-50 dark:glass-contrast-100">

@@ -130,8 +130,7 @@
               {:else}
                 <div
                   class="aspect-square rounded-xl border bg-foreground/5"
-                  in:fade|global={{ duration: 300, delay: 5 * (index + 1), easing: cubicOut }}>
-                </div>
+                  in:fade|global={{ duration: 300, delay: 5 * (index + 1), easing: cubicOut }}></div>
               {/if}
             {/each}
           </div>

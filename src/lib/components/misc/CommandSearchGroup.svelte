@@ -22,9 +22,11 @@
     <Avatar.Root class="size-4 shrink-0 bg-foreground/10">
       <Avatar.Image
         loading="lazy"
-        src={item.uuid
-          ? `https://nmsr.nickac.dev/face/${item.uuid}`
-          : "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40"}
+        src={
+          item.uuid
+            ? `https://nmsr.nickac.dev/face/${item.uuid}`
+            : "https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40"
+        }
         alt={item.ign}
         class="aspect-square size-4 [image-rendering:pixelated]" />
       <Avatar.Fallback

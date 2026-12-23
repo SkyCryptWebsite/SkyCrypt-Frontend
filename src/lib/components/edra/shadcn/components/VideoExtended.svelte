@@ -8,7 +8,7 @@
 </script>
 
 <MediaExtended bind:mediaRef {...rest}>
-  {@const node = rest.node}
+  {const node = $derived(rest.node)}
   <!-- svelte-ignore element_invalid_self_closing_tag -->
   <!-- svelte-ignore a11y_media_has_caption -->
   <video preload="none" bind:this={mediaRef} src={node.attrs.src} playsinline controls title={node.attrs.title} />

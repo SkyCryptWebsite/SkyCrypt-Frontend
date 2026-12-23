@@ -18,7 +18,6 @@
     getSelectedProfileStats,
     listEnchantments
   } from "#lib/shared/api/skycrypt-api.remote";
-  import { createDiscordEmbed, serializeDiscordEmbed } from "#lib/shared/discordEmbed";
   import { type PageServerData } from "./$types";
 
   const { data }: { data: PageServerData } = $props();
@@ -104,22 +103,18 @@
   });
 </script>
 
-<!-- A plain value on the server render; a streamed promise on client-side navigation (see +page.server.ts). -->
-<svelte:head>
-  {#await data.embed then embed}
-    {#if embed?.username}
-      <svelte:element this={"script"} id="discord:component-embed" type="application/json">
-        {serializeDiscordEmbed(createDiscordEmbed(embed))}
-      </svelte:element>
+{#snippet embedPending()}{/snippet}
+<!-- A plain value on the server render; a streamed promise on client-side navigation (see +page.server.ts). The pending
+     snippet is only passed for the promise: during SSR it would replace the embed, and without it navigation would wait
+     for the stream. -->
+{#key data.embed}
+  <svelte:boundary pending={data.embed instanceof Promise ? embedPending : undefined}>
+    {const embed = $derived(await data.embed)}
+    {#if embed}
+      <SEO embedData={embed} />
     {/if}
-  {/await}
-</svelte:head>
-
-{#await data.embed then embed}
-  {#if embed}
-    <SEO embedData={embed} />
-  {/if}
-{/await}
+  </svelte:boundary>
+{/key}
 
 <div class="@container/parent relative">
   <SkinColumn profileView={profileViewPromise} {ign} />
@@ -140,9 +135,9 @@
       {#snippet failed(err, reset)}
         <div class="flex h-dvh items-center justify-center">
           <Notice
-            title={isAppError(err) && err.status === 404
-              ? "Player or profile not found"
-              : "An unexpected error has occurred"}
+            title={
+              isAppError(err) && err.status === 404 ? "Player or profile not found" : "An unexpected error has occurred"
+            }
             type="error"
             error={err}
             retry={reset} />

@@ -6,7 +6,7 @@
   import { Avatar, Button } from "bits-ui";
   import type { StrippedItem } from "#lib/shared/api/orval-generated";
   import { getRarityClass, removeFormatting, renderLore } from "#lib/shared/helper";
-  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated";
+  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
   import { cn } from "#lib/shared/utils";
   import ContainedItem from "./ContainedItem.svelte";
   import ResolvedItemImage from "./ResolvedItemImage.svelte";
@@ -83,10 +83,20 @@
           {/each}
         {/if}
 
-        {#if skyblockItem && "containsItems" in skyblockItem && Array.isArray(skyblockItem?.containsItems) && !skyblockItem?.containsItems.every((item) => Object.keys(item).length === 0)}
+        {#if
+          skyblockItem &&
+          "containsItems" in skyblockItem &&
+          Array.isArray(skyblockItem?.containsItems) &&
+          !skyblockItem?.containsItems.every((item) => Object.keys(item).length === 0)
+        }
           <div class="mt-4 border-t border-foreground/10 pt-4">
             <div class="grid grid-cols-9 gap-1">
-              {#each skyblockItem?.containsItems.slice(0, Math.min(skyblockItem?.containsItems.length, 54)) as containedItem, index (index)}
+              {#each
+                skyblockItem?.containsItems.slice(
+                  0,
+                  Math.min(skyblockItem?.containsItems.length, 54)
+                ) as containedItem, index (index)
+              }
                 {#if containedItem.texture_path}
                   <div class="flex aspect-square items-center justify-center rounded-xl bg-foreground/5">
                     <ContainedItem piece={containedItem} isInventory={true} />

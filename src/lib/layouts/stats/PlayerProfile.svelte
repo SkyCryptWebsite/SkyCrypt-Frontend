@@ -90,8 +90,7 @@
           </div>
           <div
             class="absolute top-0 -right-3 bottom-0 z-10 h-14 w-1/2 skew-x-[-20deg] bg-(--plusColor)"
-            style={`--plusColor:${profile.rank.plusColor ?? profile.rank.rankColor}`}>
-          </div>
+            style={`--plusColor:${profile.rank.plusColor ?? profile.rank.rankColor}`}></div>
         </div>
       {/if}
       <span class={cn(profile?.rank?.rankColor ? "pl-4" : "pl-2")}>

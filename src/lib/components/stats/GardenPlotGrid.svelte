@@ -8,7 +8,7 @@
   import { AdditionStat } from "#lib/components/stats";
   import { type PlotLayout } from "#lib/shared/api/orval-generated";
   import { renderLore } from "#lib/shared/helper";
-  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated";
+  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
 
   let { plot }: { plot: PlotLayout | undefined } = $props();
 

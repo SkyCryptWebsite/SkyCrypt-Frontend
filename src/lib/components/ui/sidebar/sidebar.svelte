@@ -67,8 +67,7 @@
         variant === "floating" || variant === "inset"
           ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_(--spacing(4)))]"
           : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
-      )}>
-    </div>
+      )}></div>
     <div
       data-slot="sidebar-container"
       data-side={side}

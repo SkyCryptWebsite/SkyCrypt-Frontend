@@ -44,9 +44,7 @@
       <Item.Content>
         <Item.Title class="text-sm font-bold whitespace-nowrap">
           <span class="capitalize">{data.name?.replace(/_/g, " ")}</span>
-          <span class="text-foreground">
-            {format(data.statsInfo?.total ?? 0)}{#if data.statsInfo?.percent}%{/if}
-          </span>
+          <span class="text-foreground">{format(data.statsInfo?.total ?? 0)}{#if data.statsInfo?.percent}%{/if}</span>
         </Item.Title>
       </Item.Content>
     </Item.Root>

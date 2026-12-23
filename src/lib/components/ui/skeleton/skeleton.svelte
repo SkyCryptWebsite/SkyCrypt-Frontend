@@ -14,5 +14,4 @@
   data-slot="skeleton"
   // Custom modification to shadcn
   class={cn("animate-pulse rounded-2xl bg-foreground/10", className)}
-  {...restProps}>
-</div>
+  {...restProps}></div>

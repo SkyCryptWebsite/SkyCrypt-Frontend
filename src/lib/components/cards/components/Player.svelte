@@ -14,11 +14,11 @@
   {#if showMinecraftName}
     <div class="flex justify-center-safe">
       <p class="inline-flex bg-black/50 px-2 font-minecraft text-2xl" style="color: {rankColor};">
-        <span>&#91;{profile?.rank?.rankText} </span>
+        <span>&#91;{profile?.rank?.rankText}</span>
         {#if rankPlusText}
           <span style="color: {plusColor};">{rankPlusText}</span>
         {/if}
-        <span>&#93; {profile?.username} </span>
+        <span>&#93; {profile?.username}</span>
       </p>
     </div>
   {/if}

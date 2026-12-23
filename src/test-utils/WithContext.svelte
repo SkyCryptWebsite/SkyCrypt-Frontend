@@ -1,6 +1,7 @@
 <script lang="ts">
   import { AllStatsContext, setAllStatsContext, setHoverContext } from "$ctx";
   import { initInternalState } from "$ctx/internal.svelte";
+  import { initTheme } from "$ctx/themes.svelte";
   import { Tooltip } from "bits-ui";
   import type { Component, Snippet } from "svelte";
   import type { StatData } from "#lib/shared/api/orval-generated";
@@ -32,6 +33,7 @@
   setHoverContext(mockHover as any);
   setAllStatsContext(new AllStatsContext(() => allStats));
   initInternalState();
+  initTheme();
 </script>
 
 {#if withTooltipProvider}

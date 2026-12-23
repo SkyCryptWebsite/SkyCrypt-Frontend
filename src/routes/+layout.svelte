@@ -1,13 +1,5 @@
 <script lang="ts">
-  import { building } from "$app/env";
   import { browser, dev } from "$app/env";
-  import {
-    PUBLIC_UMAMI_ENABLE_HEATMAPS,
-    PUBLIC_UMAMI_HOST_URL,
-    PUBLIC_UMAMI_RECORDER_URL,
-    PUBLIC_UMAMI_SCRIPT_URL,
-    PUBLIC_UMAMI_WEBSITE_ID
-  } from "$app/env/public";
   import { beforeNavigate, goto } from "$app/navigation";
   import { page, updated } from "$app/state";
   import {
@@ -26,6 +18,7 @@
   import * as Drawer from "$ui/drawer";
   import { Separator } from "$ui/separator";
   import * as Sheet from "$ui/sheet";
+  import { reportBoundaryError } from "$utils";
   import Wifi from "@lucide/svelte/icons/wifi";
   import WifiOff from "@lucide/svelte/icons/wifi-off";
   import { Tooltip } from "bits-ui";
@@ -86,27 +79,22 @@
   const noEmbedUrls = ["/stats/", "/newsroom", "/login", "/dashboard"];
   let resourcePacks = $state.raw<ResourcePackConfig[]>([]);
   const packs = new PacksContext(() => resourcePacks);
+  const siteTitle = "SkyCrypt | Hypixel SkyBlock Profile Viewer";
+  const siteDescription =
+    "Check any Hypixel SkyBlock player's networth, skills, dungeons and more by their Minecraft username. A beautiful site for sharing your SkyBlock profile 🍣";
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": "https://sky.shiiyu.moe/#website",
     name: "SkyCrypt",
     url: "https://sky.shiiyu.moe",
-    description: "A beautiful site for sharing your SkyBlock profile 🍣",
+    description: siteDescription,
     publisher: {
       "@type": "Organization",
       "@id": "https://sky.shiiyu.moe/#organization",
       name: "SkyCrypt",
       url: "https://sky.shiiyu.moe",
       logo: "https://sky.shiiyu.moe/img/skycrypt-logo.avif"
-    },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: "https://sky.shiiyu.moe/stats/{search_term_string}"
-      },
-      "query-input": "required name=search_term_string"
     }
   } as const;
 
@@ -155,21 +143,6 @@
     if (dev && e.key.toLowerCase() === "t") {
       // toggle minecraft styled tooltips for testing
       setMode(mode.current === "light" ? "dark" : "light");
-    }
-  }
-
-  function handleOutboundClick(event: MouseEvent) {
-    // Cast target to Element or HTMLElement so .closest() is recognized
-    const target = event.target as HTMLElement | null;
-    const anchor = target?.closest("a");
-    if (!anchor || !anchor.href) return;
-
-    // Only track outbound links that don't already have a custom Umami event
-    const isOutbound = anchor.host && anchor.host !== window.location.host;
-    const hasCustomEvent = anchor.hasAttribute("data-umami-event");
-
-    if (isOutbound && !hasCustomEvent && typeof umami !== "undefined") {
-      umami.track("outbound-link-click", { url: anchor.href });
     }
   }
 
@@ -286,7 +259,7 @@
   lightClassNames={["light"]}
   themeColors={{ dark: "#282828", light: "#dbdbdb" }} />
 
-<svelte:document onkeydown={handleKeydown} onclick={handleOutboundClick}></svelte:document>
+<svelte:document onkeydown={handleKeydown}></svelte:document>
 
 <svelte:window
   ononline={updateOnlineStatus}
@@ -299,32 +272,20 @@
   {#if !noEmbedUrls.some((url) => page.url.pathname.startsWith(url))}
     <link rel="icon" href="/favicon.png?v=20261028" sizes="32x32" type="image/png" />
   {/if}
-  {#if PUBLIC_UMAMI_SCRIPT_URL && PUBLIC_UMAMI_WEBSITE_ID && !building}
-    <script
-      defer
-      src={PUBLIC_UMAMI_SCRIPT_URL}
-      data-website-id={PUBLIC_UMAMI_WEBSITE_ID}
-      data-host-url={PUBLIC_UMAMI_HOST_URL}></script>
-    {#if PUBLIC_UMAMI_ENABLE_HEATMAPS === "true" && PUBLIC_UMAMI_RECORDER_URL}
-      <script
-        defer
-        src={PUBLIC_UMAMI_RECORDER_URL}
-        data-website-id={PUBLIC_UMAMI_WEBSITE_ID}
-        data-host-url={PUBLIC_UMAMI_HOST_URL}></script>
-    {/if}
-  {/if}
 </svelte:head>
 
 {#if !noEmbedUrls.some((url) => page.url.pathname.startsWith(url))}
   <SvelteSeo
-    title="SkyCrypt"
-    description="A beautiful site for sharing your SkyBlock profile 🍣"
-    canonical={page.url.pathname === "/"
-      ? "https://sky.shiiyu.moe/"
-      : `https://sky.shiiyu.moe${page.url.pathname.replace(/\/$/, "")}`}
+    title={siteTitle}
+    description={siteDescription}
+    canonical={
+      page.url.pathname === "/"
+        ? "https://sky.shiiyu.moe/"
+        : `https://sky.shiiyu.moe${page.url.pathname.replace(/\/$/, "")}`
+    }
     openGraph={{
-      title: "SkyBlock Stats",
-      description: "A beautiful site for sharing your SkyBlock profile 🍣",
+      title: siteTitle,
+      description: siteDescription,
       site_name: "SkyCrypt",
       url:
         page.url.pathname === "/"
@@ -342,8 +303,8 @@
     }}
     twitter={{
       card: "summary",
-      title: "SkyBlock Stats",
-      description: "A beautiful site for sharing your SkyBlock profile 🍣",
+      title: siteTitle,
+      description: siteDescription,
       image: "https://sky.shiiyu.moe/img/skycrypt-logo.avif",
       imageAlt: "SkyCrypt Logo"
     }} />
@@ -369,9 +330,11 @@
   }} />
 
 {#if isBeta || dev}
-  {#await import("#lib/components/notices/BetaNotice.svelte") then { default: BetaNotice }}
+  <svelte:boundary onerror={reportBoundaryError}>
+    {#snippet pending()}{/snippet}
+    {const { default: BetaNotice } = $derived(await import("#lib/components/notices/BetaNotice.svelte"))}
     <BetaNotice />
-  {/await}
+  </svelte:boundary>
 {/if}
 
 {#if browser && !preferences.performanceMode}
@@ -382,22 +345,22 @@
   class="group pointer-events-none fixed inset-0 isolate z-[-1] h-dvh"
   data-isStatsPage={page.url.pathname.startsWith("/stats") && !page.error}>
   <div
-    class="relative z-10 size-full bg-background [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat max-[1210px]:group-data-[isStatsPage=true]:blur-lg">
-  </div>
+    class="relative z-10 size-full bg-background [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat max-[1210px]:group-data-[isStatsPage=true]:blur-lg"></div>
 
   <div
     class="absolute inset-0 z-20 size-full [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat blur-lg group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
-    style="--percent: 30%; clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);">
-  </div>
+    style="--percent: 30%; clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);"></div>
   {#if showSnow}
-    {#await import("#lib/components/misc/PixelSnow.svelte") then { default: PixelSnow }}
+    <svelte:boundary onerror={reportBoundaryError}>
+      {#snippet pending()}{/snippet}
+      {const { default: PixelSnow } = $derived(await import("#lib/components/misc/PixelSnow.svelte"))}
       <PixelSnow
         class="absolute! inset-0 z-30"
         lightMode={mode.current === "light"}
         color={mode.current === "light" ? "#7c93b8" : "#ffffff"}
         density={0.1}
         accumulate />
-    {/await}
+    </svelte:boundary>
   {/if}
   <Separator
     class="absolute inset-0 top-12 left-[calc(30%-1px)] z-50 h-full group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
@@ -412,13 +375,14 @@
 {#if !page.url.pathname.startsWith("/admin-dashboard")}
   <svelte:boundary>
     {#snippet failed()}{/snippet}
-    <SiteBanners banners={await getActiveBanners()} />
+    <!-- Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page. -->
+    <SiteBanners banners={await getActiveBanners().catch(() => [])} />
   </svelte:boundary>
 {/if}
 {#if showNewsroomToast}
   <svelte:boundary>
     {#snippet failed()}{/snippet}
-    <NewPostsNotifier posts={await listLatestPostsForNotifications({ limit: 5 })} />
+    <NewPostsNotifier posts={await listLatestPostsForNotifications({ limit: 5 }).catch(() => [])} />
   </svelte:boundary>
 {/if}
 
@@ -450,9 +414,11 @@
       escapeKeydownBehavior="ignore"
       interactOutsideBehavior="ignore"
       preventScroll={false}>
-      {#await loadThemeEditor() then { default: ThemeEditor }}
+      <svelte:boundary onerror={reportBoundaryError}>
+        {#snippet pending()}{/snippet}
+        {const { default: ThemeEditor } = $derived(await loadThemeEditor())}
         <ThemeEditor />
-      {/await}
+      </svelte:boundary>
     </Sheet.Content>
   </Sheet.Root>
 {/if}
@@ -462,9 +428,11 @@
     <Drawer.Content
       class="before:glass before:glass-bg-popover standard:dark:before:bg-transparent [&>div:first-child]:my-4">
       <div class="overflow-auto p-4">
-        {#await loadThemeEditor() then { default: ThemeEditor }}
+        <svelte:boundary onerror={reportBoundaryError}>
+          {#snippet pending()}{/snippet}
+          {const { default: ThemeEditor } = $derived(await loadThemeEditor())}
           <ThemeEditor />
-        {/await}
+        </svelte:boundary>
       </div>
     </Drawer.Content>
   </Drawer.Root>

@@ -33,7 +33,7 @@
         size: "icon",
         class: cn(isActive() && "bg-muted")
       })}>
-      {@const Icon = AlignmentIcon()}
+      {const Icon = $derived(AlignmentIcon())}
       <Icon />
       <ChevronDown class="size-2! text-muted-foreground" />
     </DropdownMenu.Trigger>
@@ -41,7 +41,7 @@
   <DropdownMenu.Content class="w-fit" portalProps={{ to: editor.view.dom.parentElement ?? undefined }}>
     <DropdownMenu.Label>Alignments</DropdownMenu.Label>
     {#each alignments as alignment (alignment)}
-      {@const Icon = alignment.icon}
+      {const Icon = $derived(alignment.icon)}
       <DropdownMenu.Item onclick={() => alignment.onClick?.(editor)}>
         <Icon />
         {alignment.tooltip}

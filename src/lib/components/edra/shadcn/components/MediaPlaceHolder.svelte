@@ -3,7 +3,10 @@
   import { Input } from "$ui/input";
   import * as Popover from "$ui/popover";
   import * as Tabs from "$ui/tabs";
-  import { AudioLines, Video, Image, CodeXml } from "@lucide/svelte";
+  import AudioLines from "@lucide/svelte/icons/audio-lines";
+  import CodeXml from "@lucide/svelte/icons/code-xml";
+  import Image from "@lucide/svelte/icons/image";
+  import Video from "@lucide/svelte/icons/video";
   import { type NodeViewProps } from "@tiptap/core";
   import { NodeViewWrapper } from "../../tiptap";
 
@@ -61,8 +64,8 @@
 </script>
 
 <NodeViewWrapper class="my-2 w-full!">
-  {@const Icon = mediaTypeData?.icon}
-  {@const text = mediaTypeData?.text}
+  {const Icon = $derived(mediaTypeData?.icon)}
+  {const text = $derived(mediaTypeData?.text)}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div
     role="button"

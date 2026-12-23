@@ -40,6 +40,5 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium --with-deps
 
-      # E2E tests stay local: they need the Go backend and a Hypixel API key, which resets every 24 hours.
       - name: Run Vitest
         run: pnpm test

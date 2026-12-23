@@ -110,9 +110,8 @@
         <Item.Content class="min-w-0">
           <Item.Title>{request.name}</Item.Title>
           <Item.Description>
-            {API_USE_CASES.find(({ value }) => value === request.useCase)?.label ?? request.useCase} · Submitted {date(
-              request.createdAt
-            )}
+            {API_USE_CASES.find(({ value }) => value === request.useCase)?.label ?? request.useCase} · Submitted
+            {date(request.createdAt)}
           </Item.Description>
           <p class="text-sm leading-relaxed wrap-break-word whitespace-pre-line text-muted-foreground">
             {request.description}
@@ -149,9 +148,8 @@
               <code class="font-mono">{access.key.start}…</code>
             </Item.Title>
             <Item.Description class="tabular-nums">
-              Created {date(access.key.createdAt)} · {access.key.lastRequest
-                ? `Last used ${date(access.key.lastRequest)}`
-                : "Never used"}
+              Created {date(access.key.createdAt)} ·
+              {access.key.lastRequest ? `Last used ${date(access.key.lastRequest)}` : "Never used"}
               {#if access.key.rateLimitMax && access.key.rateLimitTimeWindow}
                 · {access.key.rateLimitMax} requests per {access.key.rateLimitTimeWindow / 60_000} minutes
               {/if}
@@ -208,8 +206,11 @@
       {:else if request?.status === "revoked"}
         <Alert.Root variant="destructive">
           <Alert.Title>
-            {#if access.key}Your API key <code class="font-mono">{access.key.start}…</code> was disabled{:else}Your API
-              access was revoked{/if}
+            {#if access.key}
+              Your API key <code class="font-mono">{access.key.start}…</code> was disabled
+            {:else}
+              Your API access was revoked
+            {/if}
           </Alert.Title>
           <Alert.Description>
             {#if request.reviewNote}<p class="whitespace-pre-line">{request.reviewNote}</p>{/if}

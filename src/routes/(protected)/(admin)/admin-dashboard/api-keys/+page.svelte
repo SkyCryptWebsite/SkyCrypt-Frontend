@@ -194,16 +194,21 @@
       <form class="flex flex-col gap-6" onsubmit={confirm}>
         <Dialog.Header>
           <Dialog.Title>
-            {#if action.kind === "limit"}Set rate limit{:else if action.row.enabled}Disable this key?{:else}Enable this
-              key?{/if}
+            {#if action.kind === "limit"}
+              Set rate limit
+            {:else if action.row.enabled}
+              Disable this key?
+            {:else}
+              Enable this key?
+            {/if}
           </Dialog.Title>
           <Dialog.Description>
             {#if action.kind === "limit"}
               Applies to <code class="font-mono">{action.row.start}…</code> immediately and to keys
               {action.row.user.name} generates later.
             {:else if action.row.enabled}
-              Apps using <code class="font-mono">{action.row.start}…</code> stop working immediately. {action.row.user
-                .name}
+              Apps using <code class="font-mono">{action.row.start}…</code> stop working immediately.
+              {action.row.user.name}
               can request a new key afterwards.
             {:else}
               <code class="font-mono">{action.row.start}…</code> starts working again right away.

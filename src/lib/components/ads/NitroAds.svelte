@@ -73,7 +73,7 @@
       detectNitroBlock().then((blocked) => {
         if (!blocked || destroyed || blockReported) return;
         blockReported = true;
-        if (typeof umami !== "undefined") umami.track("adblock-detected");
+        window.gtag("event", "adblock_detected");
       });
     }
 
@@ -93,20 +93,20 @@
     };
   });
 
-  // `adInfo` isn't in NitroPay's API docs; these fields come from their ads script.
+  // https://api-docs.nitropay.com/module/events/renderedevent
   type RenderedEvent = CustomEvent<{
     adInfo?: { adUnitCode?: string; bidder?: string; cpm?: number; width?: number; height?: number };
   }>;
 
   function trackImpression(event: Event) {
     const info = (event as RenderedEvent).detail?.adInfo;
-    if (!info?.cpm || info.bidder === "blank" || typeof umami === "undefined") return;
-    umami.track("ad-impression", {
-      revenue: info.cpm / 1000,
-      currency: "USD",
-      placement: info.adUnitCode ?? "unknown",
-      bidder: info.bidder ?? "unknown",
-      size: `${info.width}x${info.height}`
+    if (!info?.cpm || info.bidder === "blank") return;
+    window.gtag("event", "nitro_ad_impression", {
+      ad_source: info.bidder ?? "unknown",
+      ad_unit_name: info.adUnitCode ?? "unknown",
+      ad_format: `${info.width}x${info.height}`,
+      value: info.cpm / 1000,
+      currency: "USD"
     });
   }
 

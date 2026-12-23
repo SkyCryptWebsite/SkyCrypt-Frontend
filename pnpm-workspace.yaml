@@ -20,9 +20,5 @@ permissions:
   "@tanstack/svelte-table":
     skills: true
 
-skills:
-  dirs:
-    - .agents/skills
-
 minimumReleaseAgeExclude:
   - node@26.15.1

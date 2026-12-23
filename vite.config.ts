@@ -101,6 +101,8 @@ export default defineConfig(({ command, mode }) => {
     build: { sourcemap: true },
     test: {
       expect: { requireAssertions: true },
+      // Measured with `vitest doctor`: more workers queue on the single Vite server. Rerun it if the suite grows a lot.
+      maxWorkers: 3,
       coverage: {
         provider: "v8",
         reporter: ["text", "html"],

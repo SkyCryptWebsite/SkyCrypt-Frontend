@@ -44,8 +44,8 @@
       </CommandPrimitive.GroupHeading>
       <CommandPrimitive.GroupItems class="grid grid-cols-4 px-2 sm:grid-cols-6">
         {#each pickerState.recents as item (item)}
-          {@const { name, skin } = parseValue(item)}
-          {@const emoji = emojiData.emojis[name].skins[skin].native}
+          {const { name, skin } = $derived(parseValue(item))}
+          {const emoji = $derived(emojiData.emojis[name].skins[skin].native)}
           <Command.Item
             class="flex aspect-square size-11 place-items-center justify-center text-lg [&_svg]:hidden!"
             aria-label={emojiData.emojis[name].name}
@@ -67,9 +67,9 @@
       </CommandPrimitive.GroupHeading>
       <CommandPrimitive.GroupItems class="grid grid-cols-4 px-2 sm:grid-cols-6">
         {#each category.emojis as item (item)}
-          {@const emoji = emojiData.emojis[item]}
-          {@const emojiSkin = emoji.skins.length > 1 ? pickerState.skinIndex : 0}
-          {@const key = makeValue(item, emojiSkin)}
+          {const emoji = $derived(emojiData.emojis[item])}
+          {const emojiSkin = $derived(emoji.skins.length > 1 ? pickerState.skinIndex : 0)}
+          {const key = $derived(makeValue(item, emojiSkin))}
           <Command.Item
             class="flex aspect-square size-11 place-items-center justify-center text-lg [&_svg]:hidden!"
             aria-label={emoji.name}

@@ -170,7 +170,7 @@
         {const isActive = $derived(internalState.tabValue === section.name)}
 
         <Button
-          class="relative isolate motion-preset-focus motion-preset-slide-right rounded-full bg-transparent px-2 py-3 text-base font-semibold text-inherit motion-delay-[calc(sibling-index()*0.05s)] hover:bg-foreground/20 data-[active=true]:bg-foreground/20 data-[active=true]:text-foreground "
+          class="relative isolate motion-preset-focus motion-preset-slide-right rounded-full bg-transparent px-2 py-3 text-base font-semibold text-inherit motion-delay-[calc(sibling-index()*0.05s)] hover:bg-foreground/20 data-[active=true]:bg-foreground/20 data-[active=true]:text-foreground"
           data-id={section.name}
           data-active={isActive}
           onclick={() => handleSectionClick(section.name)}>
@@ -178,8 +178,7 @@
             <div
               class="absolute inset-0 rounded-full bg-primary"
               in:send={{ key: "active-tab" }}
-              out:receive={{ key: "active-tab" }}>
-            </div>
+              out:receive={{ key: "active-tab" }}></div>
           {/if}
 
           <span class="relative">
@@ -218,7 +217,8 @@
         onclick={() =>
           handleSectionClick(
             nextSection.name ?? filteredSectionOrderPreferences[filteredSectionOrderPreferences.length - 1].name
-          )}>
+          )
+        }>
         {nextSection.name.replaceAll("_", " ")}
         <ArrowBigRight class="fill-foreground" />
       </Button>

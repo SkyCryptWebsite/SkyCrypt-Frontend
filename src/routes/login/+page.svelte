@@ -67,9 +67,10 @@
           What information do we request?
         </Collapsible.Trigger>
         <Collapsible.Content class="mt-2 text-xs text-balance text-muted-foreground">
-          We only request your basic Discord profile (username, avatar, and banner). <br /> We do not access your email
-          or any other personal information. <br /> <br /> If this is not the case, then you may be a victim of a phishing
-          attempt.
+          We only request your basic Discord profile (username, avatar, and banner). <br />
+          We do not access your email or any other personal information. <br />
+          <br />
+          If this is not the case, then you may be a victim of a phishing attempt.
         </Collapsible.Content>
       </Collapsible.Root>
     </Card.Footer>

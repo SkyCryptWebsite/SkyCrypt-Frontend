@@ -129,7 +129,7 @@
               href={resolve("/(protected)/(admin)/admin-dashboard/users/[id]", { id: selected.user.id })}>
               {selected.user.name}
             </a>
-            <span class="text-muted-foreground"> · joined {formatDate(selected.user.createdAt)}</span>
+            <span class="text-muted-foreground">· joined {formatDate(selected.user.createdAt)}</span>
           </dd>
           <dt class="text-muted-foreground">Link</dt>
           <dd class="min-w-0">

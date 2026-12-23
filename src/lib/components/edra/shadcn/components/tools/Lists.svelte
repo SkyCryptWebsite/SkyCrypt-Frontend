@@ -26,7 +26,7 @@
 
 <DropdownMenu.Root>
   <Tooltip tooltip="Lists">
-    {@const Icon = ListIcon()}
+    {const Icon = $derived(ListIcon())}
     <DropdownMenu.Trigger
       class={buttonVariants({
         variant: "ghost",
@@ -40,7 +40,7 @@
   <DropdownMenu.Content class="w-fit" portalProps={{ to: editor.view.dom.parentElement ?? undefined }}>
     <DropdownMenu.Label>Lists</DropdownMenu.Label>
     {#each lists as list (list)}
-      {@const Icon = list.icon}
+      {const Icon = $derived(list.icon)}
       <DropdownMenu.Item onclick={() => list.onClick?.(editor)}>
         <Icon />
         {list.tooltip}

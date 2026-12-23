@@ -37,7 +37,7 @@
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://sky.shiiyu.moe"
+        item: "https://sky.shiiyu.moe/"
       },
       {
         "@type": "ListItem",
@@ -104,9 +104,11 @@
       class="glass"
       icon={SearchXIcon}
       title="No posts found"
-      description={data.type
-        ? `No ${POST_TYPE_LABELS[data.type].toLowerCase()} posts in this category.`
-        : "Check back soon for announcements and updates."} />
+      description={
+        data.type
+          ? `No ${POST_TYPE_LABELS[data.type].toLowerCase()} posts in this category.`
+          : "Check back soon for announcements and updates."
+      } />
   {:else}
     <div class="grid grid-cols-1 gap-4 @md:grid-cols-2 @4xl:grid-cols-3">
       {#each data.docs as post (post.id)}

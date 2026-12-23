@@ -30,12 +30,7 @@
 <Popover.Root bind:open>
   <Popover.Trigger>
     <Tooltip tooltip="Link">
-      <div
-        class={buttonVariants({
-          variant: "ghost",
-          size: "icon"
-        })}
-        class:bg-muted={isActive()}>
+      <div class={[buttonVariants({ variant: "ghost", size: "icon" }), isActive() && "bg-muted"]}>
         <Link />
         <ChevronDown class="size-2! text-muted-foreground" />
       </div>

@@ -52,17 +52,14 @@
     data-api={apiEnabled}>
     {#if apiEnabled && showXP}
       <div class="absolute inset-0 z-20 flex h-full justify-center">
-        <div class="text-xs font-semibold text-white">
-          {calculatedXP} XP
-        </div>
+        <div class="text-xs font-semibold text-white">{calculatedXP} XP</div>
       </div>
     {/if}
     <div
       class="relative z-10 h-full flex-1 rounded-full data-[api=false]:hidden data-[api=true]:data-[maxed=false]:bg-primary data-[api=true]:data-[maxed=true]:bg-accent-3"
       style="transform: translateX({-size}%);"
       data-maxed={isMaxed}
-      data-api={apiEnabled}>
-    </div>
+      data-api={apiEnabled}></div>
   </Progress.Root>
 
   <div

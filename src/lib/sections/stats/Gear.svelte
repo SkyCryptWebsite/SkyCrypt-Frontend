@@ -11,7 +11,7 @@
   import { Section } from "#lib/components/sections";
   import { Bonus, Loadouts } from "#lib/components/stats";
   import { getRarityClass, renderLore } from "#lib/shared/helper";
-  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated";
+  import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
   import { cn } from "#lib/shared/utils";
 
   let { order }: { order: number } = $props();
@@ -132,7 +132,7 @@
         <div>
           {#if weapons.highest_priority_weapon?.display_name}
             <p class="font-bold" {@attach animateObfuscatedText}>
-              <span class="text-muted-foreground">Active Weapon: </span>
+              <span class="text-muted-foreground">Active Weapon:</span>
               {@html renderLore(weapons.highest_priority_weapon.display_name)}
             </p>
           {/if}

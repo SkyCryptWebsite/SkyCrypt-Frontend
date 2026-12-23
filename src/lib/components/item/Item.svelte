@@ -79,8 +79,7 @@
       {#if recombobulated && !isInventory}
         <div
           class="absolute -top-3 -right-3 z-10 size-6 rotate-45 bg-(--color)"
-          style="--color: var(--§{RARITY_COLORS[RARITIES[RARITIES.indexOf(piece.rarity ?? 'common') - 1]]})">
-        </div>
+          style="--color: var(--§{RARITY_COLORS[RARITIES[RARITIES.indexOf(piece.rarity ?? 'common') - 1]]})"></div>
       {/if}
     </div>
   {/snippet}

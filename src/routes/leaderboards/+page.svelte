@@ -130,7 +130,7 @@
     <header>
       <h1 class="text-2xl font-semibold sm:text-3xl">Leaderboards</h1>
       <p class="max-w-2xl font-semibold text-pretty text-muted-foreground">{description}</p>
-      <Separator class="my-4 w-full  " />
+      <Separator class="my-4 w-full" />
     </header>
 
     <InputGroup.Root class="mx-auto h-11 @3xl:max-w-sm">
@@ -195,8 +195,7 @@
                       <div
                         class="absolute inset-0 -z-10 rounded-full bg-primary"
                         in:send={{ key: "active-category" }}
-                        out:receive={{ key: "active-category" }}>
-                      </div>
+                        out:receive={{ key: "active-category" }}></div>
                     {/if}
                     {category.name}
                     <span class="text-sm tabular-nums opacity-70">{format(category.leaderboards?.length ?? 0)}</span>

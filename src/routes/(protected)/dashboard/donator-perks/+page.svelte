@@ -103,7 +103,9 @@
   });
 </script>
 
-<svelte:head><title>Donator Perks | SkyCrypt</title></svelte:head>
+<svelte:head>
+  <title>Donator Perks | SkyCrypt</title>
+</svelte:head>
 
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
   <Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
@@ -209,7 +211,7 @@
         <div class="relative w-full">
           <Field.Field class="w-full max-w-sm">
             <Field.Label for="progress-donator-perks" class="w-full">
-              <span> Lifetime support</span>
+              <span>Lifetime support</span>
               <span class="ml-auto font-normal text-muted-foreground tabular-nums">
                 {money(membership.lifetimeSupportCents)} /{" "}
                 {money(Number(PUBLIC_PATREON_ANY_EMOJI_CENTS))}
@@ -226,14 +228,13 @@
                 class="absolute right-0 bottom-0 left-0 h-full w-full overflow-clip rounded-full border border-transparent">
                 <div
                   class="absolute top-1/2 left-0 h-full w-0.5 -translate-y-1/2 bg-border"
-                  style="left: calc((100% * {PUBLIC_PATREON_COLORED_HEART_CENTS}) / {PUBLIC_PATREON_ANY_EMOJI_CENTS})">
-                </div>
+                  style="left: calc((100% * {PUBLIC_PATREON_COLORED_HEART_CENTS}) / {PUBLIC_PATREON_ANY_EMOJI_CENTS})"></div>
 
                 <div class="absolute top-1/2 right-px h-full w-0.5 -translate-y-1/2 bg-border"></div>
               </div>
             </div>
             <div class="relative w-full -translate-y-3">
-              <span class="relative text-xs whitespace-nowrap text-muted-foreground"> Colored Heart </span>
+              <span class="relative text-xs whitespace-nowrap text-muted-foreground">Colored Heart</span>
 
               <span class="absolute top-1/2 -right-6 -translate-y-1/2 text-xs whitespace-nowrap text-muted-foreground">
                 Any Emoji

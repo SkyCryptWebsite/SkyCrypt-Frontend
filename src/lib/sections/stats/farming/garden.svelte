@@ -222,9 +222,8 @@
         <span class="text-accent-4">Max!</span>
       {:else}
         <span class="text-foreground/80">
-          ({Object.values(garden.cropUpgrades).filter((upgrade) => upgrade.level?.maxed).length} / {Object.values(
-            garden.cropUpgrades
-          ).length} max)
+          ({Object.values(garden.cropUpgrades).filter((upgrade) => upgrade.level?.maxed).length} /
+          {Object.values(garden.cropUpgrades).length} max)
         </span>
       {/if}
     </div>
@@ -254,9 +253,8 @@
         <span class="text-accent-4">Max!</span>
       {:else if garden.cropUpgrades}
         <span class="text-foreground/80">
-          ({Object.values(garden.cropMilestones).filter((upgrade) => upgrade.level?.maxed).length} / {Object.values(
-            garden.cropUpgrades
-          ).length} max)
+          ({Object.values(garden.cropMilestones).filter((upgrade) => upgrade.level?.maxed).length} /
+          {Object.values(garden.cropUpgrades).length} max)
         </span>
       {/if}
     </div>

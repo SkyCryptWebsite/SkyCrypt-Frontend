@@ -38,7 +38,8 @@
             in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
           })}
           asterisk={true}>
-          Joined on {dateFormat(profile.joined, "dd MMMM yyyy 'at' HH:mm", {
+          Joined on
+          {dateFormat(profile.joined, "dd MMMM yyyy 'at' HH:mm", {
             in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
           })}
         </AdditionStat>

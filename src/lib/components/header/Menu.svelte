@@ -5,10 +5,10 @@
   import { buttonVariants } from "$src/lib/components/ui/button";
   import { IsHover } from "$src/lib/hooks/is-hover.svelte";
   import { cn } from "$src/lib/shared/utils";
+  import type { LucideIcon } from "$types";
   import { Button } from "$ui/button";
   import * as Kbd from "$ui/kbd";
   import * as Popover from "$ui/popover";
-  import type { LucideIcon } from "@lucide/svelte";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import InfoIcon from "@lucide/svelte/icons/info";
   import SearchIcon from "@lucide/svelte/icons/search";
@@ -35,7 +35,7 @@
   <a
     {href}
     class={cn(
-      "flex items-center gap-1.5 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50 [&_svg:not([class*='size-'])]:size-4 ",
+      "flex items-center gap-1.5 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50 [&_svg:not([class*='size-'])]:size-4",
       className
     )}
     onclick={() => (popoverOpen = false)}>

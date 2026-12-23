@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Button } from "$ui/button";
   import { Input } from "$ui/input";
-  import { Link } from "@lucide/svelte";
   import Check from "@lucide/svelte/icons/check";
   import Copy from "@lucide/svelte/icons/copy";
+  import Link from "@lucide/svelte/icons/link";
   import Edit from "@lucide/svelte/icons/pen";
   import Trash2 from "@lucide/svelte/icons/trash-2";
   import { toast } from "svelte-sonner";

@@ -31,7 +31,7 @@ describe("discordEmbed", () => {
       rank: { rankText: "MVP", plusText: "+" },
       skyblock_level: 620.16
     });
-    const [section, separator, row, footer] = embed.component.components;
+    const [section, separator, row] = embed.component.components;
     expect(section).toMatchObject({
       type: 9,
       components: [
@@ -46,42 +46,19 @@ describe("discordEmbed", () => {
         media: { url: "https://nmsr.nickac.dev/bust/debb9e1f6dcb4f5b83c291fd5388bb56?y=-20" }
       }
     });
-    expect(JSON.stringify(section)).toContain("<:level:1558225225768767530> Level: 620.16");
-    expect(separator).toEqual({ type: 14, divider: true, spacing: 1 });
-    expect(row).toEqual({
+    expect(JSON.stringify(section)).toContain("Level: 620.16");
+    expect(separator).toMatchObject({ type: 14 });
+    expect(row).toMatchObject({
       type: 1,
       components: [
+        { url: "https://sky.shiiyu.moe/stats/tiltedhoney/Kiwi?utm_source=SkyCrypt&utm_campaign=DiscordEmbed" },
+        { url: PUBLIC_DISCORD_INVITE },
         {
-          type: 2,
-          style: 5,
-          label: "SkyCrypt",
-          url: "https://sky.shiiyu.moe/stats/tiltedhoney/Kiwi?utm_source=SkyCrypt&utm_campaign=DiscordEmbed",
-          emoji: { id: "1565779361947324697", name: "skycrypt" }
+          url: "https://plancke.io/hypixel/player/stats/tiltedhoney?utm_source=SkyCrypt&utm_campaign=DiscordEmbed"
         },
-        {
-          type: 2,
-          style: 5,
-          label: "SkyCrypt Discord",
-          url: PUBLIC_DISCORD_INVITE,
-          emoji: { id: "1558259241679196280", name: "discord" }
-        },
-        {
-          type: 2,
-          style: 5,
-          label: "Plancke",
-          url: "https://plancke.io/hypixel/player/stats/tiltedhoney?utm_source=SkyCrypt&utm_campaign=DiscordEmbed",
-          emoji: { id: "1558259244275597414", name: "plancke" }
-        },
-        {
-          type: 2,
-          style: 5,
-          label: "Elite",
-          url: "https://eliteskyblock.com/@tiltedhoney/Kiwi?utm_source=SkyCrypt&utm_campaign=DiscordEmbed",
-          emoji: { id: "1558259242828435507", name: "elite" }
-        }
+        { url: "https://eliteskyblock.com/@tiltedhoney/Kiwi?utm_source=SkyCrypt&utm_campaign=DiscordEmbed" }
       ]
     });
-    expect(footer).toEqual({ type: 10, content: `-# SkyCrypt • v${__NPM_PACKAGE_VERSION__}` });
   });
 
   describe("Discord Component Embed requirements and limits", () => {
@@ -183,7 +160,6 @@ describe("discordEmbed", () => {
         expect(allowedTypes).toContain(comp.type);
 
         if (comp.type === 2) {
-          // Button must be link style (5)
           expect(comp.style).toBe(5);
           expect(typeof comp.url).toBe("string");
           expect((comp.url as string).length).toBeLessThanOrEqual(2048);

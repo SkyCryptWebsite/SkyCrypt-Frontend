@@ -114,9 +114,9 @@
     {/if}
     <div class="grid gap-1.5">
       {#each visibleSeries as item, i (item.key + i)}
-        {@const key = `${nameKey || item.key || item.label || "value"}`}
-        {@const itemConfig = getPayloadConfigFromPayload(chart.config, item, key, chartCtx.tooltip.data)}
-        {@const indicatorColor = color || item.config?.color || item.color}
+        {const key = $derived(`${nameKey || item.key || item.label || "value"}`)}
+        {const itemConfig = $derived(getPayloadConfigFromPayload(chart.config, item, key, chartCtx.tooltip.data))}
+        {const indicatorColor = $derived(color || item.config?.color || item.color)}
         <div
           class={cn(
             "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
@@ -141,8 +141,7 @@
                   "h-full w-1": indicator === "line",
                   "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
                   "my-0.5": nestLabel && indicator === "dashed"
-                })}>
-              </div>
+                })}></div>
             {/if}
             <div
               class={cn("flex flex-1 shrink-0 justify-between leading-none", nestLabel ? "items-end" : "items-center")}>

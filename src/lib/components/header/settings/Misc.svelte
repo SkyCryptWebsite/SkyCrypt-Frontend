@@ -67,9 +67,11 @@
       <SettingToggleRow
         id="performance"
         title="Performance Mode"
-        description={preferences.performanceModeForced
-          ? "Locked on because hardware graphics acceleration is unavailable. Enable it in your browser settings and reload SkyCrypt to use Standard Mode."
-          : "Disables blur, transparency and backdrop effects for better performance on low-end devices."}
+        description={
+          preferences.performanceModeForced
+            ? "Locked on because hardware graphics acceleration is unavailable. Enable it in your browser settings and reload SkyCrypt to use Standard Mode."
+            : "Disables blur, transparency and backdrop effects for better performance on low-end devices."
+        }
         checked={preferences.performanceMode}
         disabled={preferences.performanceModeForced}
         onCheckedChange={() => (preferences.performanceMode = !preferences.performanceMode)}>
@@ -100,13 +102,15 @@
                   </p>
                 {/if}
                 <p>
-                  Enable <a
+                  Enable
+                  <a
                     href="https://www.google.com/search?q=enable+graphics+acceleration+in+%5Bbrowser%5D"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-primary underline">
                     Graphics Acceleration
-                  </a> in your browser settings first, and if you still experience performance issues, then consider enabling
+                  </a>
+                  in your browser settings first, and if you still experience performance issues, then consider enabling
                   Performance Mode.
                 </p>
               </div>
@@ -153,9 +157,11 @@
         <SettingToggleRow
           id="festive"
           title="Holiday Decorations"
-          description={preferences.festiveForced
-            ? "Always on from December 23 to 26. Merry Christmas! Snow is hidden in Performance Mode."
-            : "String lights, falling snow and a Santa hat on player names for the holidays. Snow is hidden in Performance Mode."}
+          description={
+            preferences.festiveForced
+              ? "Always on from December 23 to 26. Merry Christmas! Snow is hidden in Performance Mode."
+              : "String lights, falling snow and a Santa hat on player names for the holidays. Snow is hidden in Performance Mode."
+          }
           checked={preferences.festive}
           disabled={preferences.festiveForced}
           onCheckedChange={() => (preferences.festive = !preferences.festive)}>

@@ -12,7 +12,7 @@ export type ApiUseCase = (typeof API_USE_CASES)[number]["value"];
 export type ApiKeyRequestStatus = "pending" | "approved" | "denied" | "revoked";
 export type RateLimitRequestStatus = "pending" | "approved" | "denied";
 
-// shortcut: arbitrary ceiling for self-service requests, raise it if staff regularly grant more.
+// Arbitrary ceiling for self-service requests; raise it if staff regularly grant more.
 export const MAX_REQUESTED_RATE_LIMIT = 10_000;
 
 /** Scopes an API key can hold, stored as Better Auth permissions `{ api: [...] }`. New keys get `normal`. */

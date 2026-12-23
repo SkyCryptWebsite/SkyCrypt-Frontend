@@ -1,6 +1,6 @@
 const retryTimes = new Map<string, number>();
 
-// ponytail: per-process limits with O(n) cleanup; use a shared TTL cache for high volume or multiple instances.
+// Per process: running more than one instance needs a shared store, or users can retry on each one.
 export function getPatreonVerificationRetryAt(userId: string) {
   const retryAt = retryTimes.get(userId) ?? 0;
   return retryAt > Date.now() ? new Date(retryAt) : null;

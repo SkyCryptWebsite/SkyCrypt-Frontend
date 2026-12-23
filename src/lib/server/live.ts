@@ -3,8 +3,7 @@ import { EventEmitter, on } from "node:events";
 /** What changed; live queries re-read the matching data. */
 export type LiveEvent = "banners" | "posts";
 
-// shortcut: in-process only, which is enough for one instance per environment. Move to Postgres LISTEN/NOTIFY when a
-// deployment runs more than one instance.
+// In-process only: running more than one instance per environment needs Postgres LISTEN/NOTIFY instead.
 const events = new EventEmitter().setMaxListeners(0);
 
 // Shared by every connected client, which would otherwise each re-run the query on every publish.

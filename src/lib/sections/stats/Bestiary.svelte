@@ -89,13 +89,11 @@
                 {:else}
                   <div class="flex flex-col gap-4">
                     <div>
-                      <span class="opacity-85">
-                        Progress to Tier {(mob.tier ?? 0) + 1}:
-                      </span>
+                      <span class="opacity-85">Progress to Tier {(mob.tier ?? 0) + 1}:</span>
                       <span class="text-foreground">{format(mob.kills)} / {format(mob.nextTierKills)}</span>
                     </div>
                     <div>
-                      <span class="opacity-85"> Overall progress: </span>
+                      <span class="opacity-85">Overall progress:</span>
                       <span class="text-foreground opacity-100">{format(mob.kills)} / {format(mob.maxKills)}</span>
                     </div>
                   </div>

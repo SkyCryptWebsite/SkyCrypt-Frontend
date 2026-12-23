@@ -1,10 +1,11 @@
 <script lang="ts">
   import { getHoverContext, getInternalState } from "$ctx";
+  import type { LucideIcon } from "$types";
   import { Button } from "$ui/button";
   import * as Dialog from "$ui/dialog";
   import * as Drawer from "$ui/drawer";
   import * as Tabs from "$ui/tabs";
-  import { type Icon as IconType } from "@lucide/svelte";
+  import { reportBoundaryError } from "$utils";
   import Cog from "@lucide/svelte/icons/cog";
   import ListOrdered from "@lucide/svelte/icons/list-ordered";
   import PackageOpen from "@lucide/svelte/icons/package-open";
@@ -18,7 +19,7 @@
   type SettingsProps = Record<string, unknown>;
   type TabsListType = {
     value: SettingsTab;
-    icon: typeof IconType;
+    icon: LucideIcon;
   };
 
   const isHover = getHoverContext();
@@ -67,8 +68,7 @@
             <div
               class="absolute inset-0 rounded-full bg-primary/40"
               in:send={{ key: "active-tab" }}
-              out:receive={{ key: "active-tab" }}>
-            </div>
+              out:receive={{ key: "active-tab" }}></div>
           {/if}
           <div class="relative z-10 flex items-center-safe justify-center-safe">
             <tab.icon class="size-5" />
@@ -77,12 +77,16 @@
         </Tabs.Trigger>
       {/each}
     </Tabs.List>
-    {#await loadPanes() then [{ default: Packs }, { default: Themes }, { default: Order }, { default: Misc }]}
+    <svelte:boundary onerror={reportBoundaryError}>
+      {#snippet pending()}{/snippet}
+      {const [{ default: Packs }, { default: Themes }, { default: Order }, { default: Misc }] = $derived(
+        await loadPanes()
+      )}
       <Packs />
       <Themes />
       <Order />
       <Misc />
-    {/await}
+    </svelte:boundary>
   </Tabs.Root>
 {/snippet}
 

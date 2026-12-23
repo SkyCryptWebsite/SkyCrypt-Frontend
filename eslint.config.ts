@@ -12,6 +12,12 @@ const importPathPattern = {
   message: "Drop the .js/.ts extension and trailing /index. Svelte modules keep .svelte.js."
 };
 
+const lucideRootPaths = ["@lucide/svelte", "@lucide/svelte/icons"].map((name) => ({
+  name,
+  message:
+    'Import single icons from "@lucide/svelte/icons/<name>" and the LucideIcon type from "$types". The root adds ~4,700 type files to every lint and type check.'
+}));
+
 const gitignorePath = path.resolve(import.meta.dirname, ".gitignore");
 
 export default defineConfig(
@@ -106,6 +112,7 @@ export default defineConfig(
       "no-restricted-imports": [
         "error",
         {
+          paths: lucideRootPaths,
           patterns: [importPathPattern]
         }
       ]
@@ -118,6 +125,7 @@ export default defineConfig(
       "no-restricted-imports": [
         "error",
         {
+          paths: lucideRootPaths,
           patterns: [
             importPathPattern,
             {

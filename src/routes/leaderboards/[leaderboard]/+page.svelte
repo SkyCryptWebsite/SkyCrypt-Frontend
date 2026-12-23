@@ -234,9 +234,11 @@
       <EmptyStat
         icon={TrophyIcon}
         title="Nobody on this leaderboard yet"
-        description={mode === "all"
-          ? "SkyCrypt adds profiles as people look them up."
-          : `No ${MODE_LABELS[mode].toLowerCase()} profiles are on this leaderboard yet.`} />
+        description={
+          mode === "all"
+            ? "SkyCrypt adds profiles as people look them up."
+            : `No ${MODE_LABELS[mode].toLowerCase()} profiles are on this leaderboard yet.`
+        } />
     {:else}
       <div class="@lg:rounded-xl @lg:border">
         <Table.Root class="text-base [&_td]:px-2 @lg:[&_td]:px-3 [&_th]:px-2 @lg:[&_th]:px-3">

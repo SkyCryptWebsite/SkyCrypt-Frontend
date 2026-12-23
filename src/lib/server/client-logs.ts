@@ -64,10 +64,7 @@ export function sanitizeClientLog(body: unknown): ClientLogEntry | null {
   return { level: transient && level === "error" ? "warn" : level, client };
 }
 
-/**
- * Fixed-window limiter per key. shortcut: in-memory, so each server instance counts on its own; move to Redis if the
- * frontend runs multiple replicas.
- */
+/** Fixed-window limiter per key. In-memory, so running multiple replicas needs a shared store such as Redis. */
 export function createRateLimiter(limit: number, windowMs: number, now: () => number = Date.now) {
   const hits = new Map<string, { count: number; resetAt: number }>();
   return (key: string): boolean => {

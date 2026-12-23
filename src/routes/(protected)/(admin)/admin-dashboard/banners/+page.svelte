@@ -93,7 +93,7 @@
 {#if banners.length}
   <ul class="flex flex-col gap-3">
     {#each banners as row (row.id)}
-      {@const state = status(row)}
+      {const state = $derived(status(row))}
       <li class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center">
         <div class="flex min-w-0 flex-1 flex-col gap-2">
           <Banner html={row.html} variant={row.variant} class="overflow-hidden rounded-lg border" />
@@ -120,7 +120,8 @@
                   startsAt: row.startsAt,
                   endsAt: row.endsAt
                 }
-              })}>
+              })
+            }>
             Edit
           </Button>
           <Button variant="ghost" class="text-destructive" onclick={() => (deleting = row)}>Delete</Button>

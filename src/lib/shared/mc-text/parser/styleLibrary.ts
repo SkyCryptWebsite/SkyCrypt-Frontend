@@ -27,7 +27,7 @@ const extras: Record<FormattingCodes, string[]> = {
   "§l": ["font-bold"],
   "§m": ["line-through"],
   "§n": ["underline"],
-  "§o": ["font-italic"],
+  "§o": ["italic"],
   "§r": ["text-inherit", "![text-decoration:none]", "!font-normal", "!not-italic"]
 } as const;
 

@@ -24,7 +24,7 @@
   class="group grid min-h-11 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 py-1.5 font-bold transition-colors interact:bg-foreground/10">
   <span class="text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">#{rank.rank}</span>
   <span class="truncate">
-    {#if board.group}<span class="text-muted-foreground">{board.group} · </span>{/if}
+    {#if board.group}<span class="text-muted-foreground">{board.group} ·</span>{/if}
     {board.name}
   </span>
   <span class="text-right tabular-nums">

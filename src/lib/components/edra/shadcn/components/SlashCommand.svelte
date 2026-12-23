@@ -102,20 +102,24 @@
 
 <div
   bind:this={scrollContainer}
-  class="max-h-72 w-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
-  class:hidden={!items.length}>
+  class={[
+    "max-h-72 w-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
+    !items.length && "hidden"
+  ]}>
   {#each items as grp, groupIndex (groupIndex)}
     <div class="px-2 py-1.5 text-xs font-medium text-muted-foreground select-none">
       {grp.title}
     </div>
 
     {#each grp.commands as command, commandIndex (commandIndex)}
-      {@const Icon = command.icon}
-      {@const isActive = selectedGroupIndex === groupIndex && selectedCommandIndex === commandIndex}
+      {const Icon = $derived(command.icon)}
+      {const isActive = $derived(selectedGroupIndex === groupIndex && selectedCommandIndex === commandIndex)}
       <button
         id={`slash-${groupIndex}-${commandIndex}`}
         class="relative flex w-full cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden transition-colors select-none
-					{isActive ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-accent hover:text-accent-foreground'}
+					{isActive
+          ? 'bg-accent text-accent-foreground'
+          : 'text-popover-foreground hover:bg-accent hover:text-accent-foreground'}
 					[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
         onpointerenter={() => {
           selectedGroupIndex = groupIndex;
