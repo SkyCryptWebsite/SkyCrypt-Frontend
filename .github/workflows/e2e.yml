@@ -1,0 +1,102 @@
+name: E2E
+
+# Separate from Lint and Test, which gates deploys: these tests also depend on Mojang and the backend image.
+on:
+  push:
+    branches: [dev, prod]
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BACKEND_IMAGE: ghcr.io/skycryptwebsite/skycrypt-backend:${{ (github.base_ref || github.ref_name) == 'prod' && 'prod' || 'dev' }}
+      BETTER_AUTH_SECRET: ci-only-test-secret
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: mysecretpassword
+          POSTGRES_DB: skycrypt_frontend
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Pull backend
+        id: backend
+        run: |
+          docker pull --quiet "$BACKEND_IMAGE"
+          echo "id=$(docker image inspect --format '{{.Id}}' "$BACKEND_IMAGE")" >> "$GITHUB_OUTPUT"
+
+      # The backend renders thousands of item textures before it starts listening, which takes minutes without this.
+      - name: Cache rendered textures
+        uses: actions/cache@v6
+        with:
+          path: backend-cache
+          key: backend-textures-${{ steps.backend.outputs.id }}
+          restore-keys: backend-textures-
+
+      - name: Start backend
+        run: |
+          docker exec "${{ job.services.postgres.id }}" createdb -U root skycrypt_backend
+          docker run --detach --name backend --network host \
+            --volume "$PWD/backend-cache:/app/cache" \
+            --env DEV=true \
+            --env DISABLE_SERVER_API_AUTH=true \
+            --env DOMAIN=http://localhost:8080 \
+            --env DATABASE_URL=postgres://root:mysecretpassword@localhost:5432/skycrypt_backend \
+            --env SKYCRYPT_MOWOJANG_URL="${{ vars.SKYCRYPT_MOWOJANG_URL }}" \
+            "$BACKEND_IMAGE"
+
+      - name: Install dependencies
+        uses: ./.github/actions/pnpm-install
+
+      - name: Make dummy env
+        run: mv .env.example .env
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Wait for backend
+        run: timeout 900 sh -c 'until curl --silent --output /dev/null http://localhost:8080/; do sleep 2; done'
+
+      # @live tests need a Hypixel API key, which expires every 24 hours.
+      - name: Run Playwright
+        run: pnpm test:e2e --grep-invert @live
+
+      - name: Show backend logs
+        if: failure()
+        run: docker logs --tail 200 backend
+
+      - name: Upload failure screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results
+          path: test-results
+          if-no-files-found: ignore

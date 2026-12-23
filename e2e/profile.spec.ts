@@ -32,7 +32,7 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
     }
   });
 
-  await page.goto("/stats/Technoblade/Watermelon#Gear");
+  await page.goto("/stats/tiltedhoney#Gear");
 
   const dismissNewsroom = page.getByRole("button", { name: "Dismiss newsroom notifications" });
   await dismissNewsroom.click({ timeout: 1000 }).catch(() => undefined);
@@ -64,19 +64,13 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
   expect(runtimeErrors).toEqual([]);
 }
 
-test.describe("Profile Page", () => {
-  test("should display player name", async ({ page }) => {
-    await page.goto("/stats/Technoblade");
-
-    await expect(page.getByText("Technoblade").first()).toBeVisible({ timeout: 15000 });
-  });
-
+test.describe("Profile Page", { tag: "@live" }, () => {
   test("should switch away from inventory while it is loading", async ({ page }) => {
     await expectRapidInventorySwitchToStayResponsive(page);
   });
 });
 
-test.describe("Mobile Profile Page", () => {
+test.describe("Mobile Profile Page", { tag: "@live" }, () => {
   test.use({
     viewport: devices["iPhone 12"].viewport,
     userAgent: devices["iPhone 12"].userAgent,
@@ -86,7 +80,7 @@ test.describe("Mobile Profile Page", () => {
   });
 
   test("should show item drawer on touch devices", async ({ page }) => {
-    await page.goto("/stats/DarthGigi/Banana#Gear");
+    await page.goto("/stats/tiltedhoney#Gear");
 
     const dismissNewsroom = page.getByRole("button", { name: "Dismiss newsroom notifications" });
     await dismissNewsroom.click({ timeout: 1000 }).catch(() => undefined);

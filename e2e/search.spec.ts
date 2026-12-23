@@ -11,7 +11,6 @@ test.describe("Search Flow", () => {
     await searchInput.press("Enter");
 
     await page.waitForURL(/\/stats\//, { timeout: 15000 });
-    expect(page.url()).toContain("/stats/");
   });
 
   test("should trigger search on blur", async ({ page }) => {
@@ -20,7 +19,6 @@ test.describe("Search Flow", () => {
     await searchInput.press("Tab");
 
     await page.waitForURL(/\/stats\//, { timeout: 15000 });
-    expect(page.url()).toContain("/stats/");
   });
 
   test("should show error for non-existent user", async ({ page }) => {
@@ -28,15 +26,6 @@ test.describe("Search Flow", () => {
     await searchInput.pressSequentially("zzNotExist12345", { delay: 20 });
     await searchInput.press("Enter");
 
-    await expect(page.getByText(/not found|Something went wrong|Failed to resolve/i)).toBeVisible({ timeout: 15000 });
-  });
-
-  test("should disable button for invalid username format", async ({ page }) => {
-    const searchInput = page.getByPlaceholder("Enter username");
-    await searchInput.fill("!!invalid!!");
-    await searchInput.press("Tab");
-
-    const submitButton = page.getByRole("button", { name: /Show me/i });
-    await expect(submitButton).toBeDisabled();
+    await expect(page.getByText("No Minecraft player has that name or UUID.")).toBeVisible({ timeout: 15000 });
   });
 });

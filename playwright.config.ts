@@ -32,14 +32,18 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] }
+      use: {
+        ...devices["Desktop Chrome"],
+        // The ad provider's consent popup covers the page and blocks clicks.
+        launchOptions: { args: ["--host-resolver-rules=MAP *.nitropay.com ~NOTFOUND"] }
+      }
     }
   ],
-  /* Run your local dev server before starting the tests */
+  // CI tests the production build: a cold dev server reloads pages while it optimizes dependencies.
   webServer: {
-    command: "pnpm dev",
+    command: process.env.CI ? "pnpm build && pnpm preview --port 5173" : "pnpm dev",
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000
+    timeout: 300_000
   }
 });
