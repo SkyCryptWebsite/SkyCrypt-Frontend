@@ -30,7 +30,7 @@
               <Avatar.Root class="size-10 rounded-none after:rounded-none">
                 <Avatar.Image
                   class="rounded-none"
-                  src="https://nmsr.nickac.dev/face/{account.uuid}"
+                  src="https://nmsr.nickac.dev/face/{account.uuid}?width=128"
                   alt={account.username} />
                 <Avatar.Fallback>
                   {account.username.slice(0, 2).toUpperCase()}
