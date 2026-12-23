@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.10.0-beta.1
+
+### Patch Changes
+
+- Update dependencies, including Svelte 5.63 and SvelteKit 3.6, and move lazy-loaded parts of the site to Svelte's new async rendering. _[`4316a93`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/4316a9315e2aed58440fafdc6d633cda572d0aca) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.10.0-beta.0
 
 ### Minor Changes
