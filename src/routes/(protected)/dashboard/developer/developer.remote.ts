@@ -11,6 +11,7 @@ import {
 import { auth } from "#lib/server/auth";
 import { db } from "#lib/server/db";
 import { apikey, apiKeyRequest, rateLimitRequest } from "#lib/server/db/schema";
+import { getGitHubLinkIssue } from "#lib/server/github-link";
 import { getStoredMinecraftAccounts } from "#lib/server/minecraft-accounts";
 import { verifyTurnstile } from "#lib/server/turnstile";
 import { apiKeyRequestSchema, rateLimitRequestSchema } from "#lib/shared/api-key-request";
@@ -115,6 +116,8 @@ export const getApiAccess = query(async () => {
       useCase: request.useCase,
       description: request.description,
       url: request.url,
+      keyLocation: request.keyLocation,
+      proof: request.proof,
       status: request.status,
       reviewNote: request.reviewNote,
       createdAt: request.createdAt,
@@ -145,6 +148,8 @@ export const submitApiKeyRequest = form(
     if (!(await verifyTurnstile(_captchaToken, getClientAddress()))) {
       invalid(issue._captchaToken("Captcha verification failed. Please try again."));
     }
+    const linkIssue = await getGitHubLinkIssue(fields.url);
+    if (linkIssue) invalid(issue.url(linkIssue));
 
     const created = await db.transaction(async (tx) => {
       if (request?.status === "revoked") {

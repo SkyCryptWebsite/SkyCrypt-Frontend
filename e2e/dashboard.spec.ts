@@ -142,7 +142,14 @@ test.describe("user dashboard", () => {
     // The visible checkbox is a button; the form submits this hidden input.
     await expect(page.locator('input[name^="b:acceptTerms"]')).toBeChecked();
     await page.getByLabel("Project name").fill("My bot");
-    await page.getByLabel("Website or GitHub link").fill("https://example.com");
+    const link = page.getByLabel("Website or GitHub link");
+    const proof = page.getByLabel("What can you show us?");
+    await link.fill("https://github.com/example");
+    await link.blur();
+    await expect(proof).toBeVisible();
+    await link.fill("https://example.com");
+    await link.blur();
+    await expect(proof).toBeHidden();
     await page.getByLabel("Description").fill("Shows SkyBlock networth for members of my guild.");
     await page.getByRole("button", { name: "Send request" }).click();
     await expect(page.getByText("Choose what you’re building.")).toBeVisible();

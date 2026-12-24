@@ -119,6 +119,12 @@
         </Item.Description>
         <p class="text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">{request.description}</p>
         <p class="text-sm wrap-anywhere text-muted-foreground">{request.url}</p>
+        {#if request.proof}
+          <p class="text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">To show us: {request.proof}</p>
+        {/if}
+        {#if request.keyLocation}
+          <p class="text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">Key kept: {request.keyLocation}</p>
+        {/if}
       </Item.Content>
     </Item.Root>
     <ActionButton

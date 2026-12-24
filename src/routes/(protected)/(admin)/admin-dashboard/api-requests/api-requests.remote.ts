@@ -26,6 +26,8 @@ const selectRequests = () =>
       useCase: apiKeyRequest.useCase,
       description: apiKeyRequest.description,
       url: apiKeyRequest.url,
+      keyLocation: apiKeyRequest.keyLocation,
+      proof: apiKeyRequest.proof,
       status: effectiveStatus,
       reviewNote: apiKeyRequest.reviewNote,
       createdAt: apiKeyRequest.createdAt,

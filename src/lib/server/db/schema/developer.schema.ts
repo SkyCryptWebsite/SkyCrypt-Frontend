@@ -19,6 +19,10 @@ export const apiKeyRequest = pgTable(
     useCase: text("use_case").$type<ApiUseCase>().notNull(),
     description: text("description").notNull(),
     url: text("url").notNull(),
+    // `null` for anything but a mod, and for older requests.
+    keyLocation: text("key_location"),
+    // `null` unless the link is only a GitHub profile, and for older requests.
+    proof: text("proof"),
     // "revoked" closes an approval so the user can request a new key; staff also disable the issued key.
     status: text("status").$type<ApiKeyRequestStatus>().default("pending").notNull(),
     // Shown to the requester, so admins should keep it user-facing.

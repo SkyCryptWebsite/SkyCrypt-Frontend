@@ -86,6 +86,8 @@ export async function exportAccountData(userId: string) {
             useCase: apiKeyRequest.useCase,
             description: apiKeyRequest.description,
             url: apiKeyRequest.url,
+            keyLocation: apiKeyRequest.keyLocation,
+            proof: apiKeyRequest.proof,
             status: apiKeyRequest.status,
             reviewNote: apiKeyRequest.reviewNote,
             reviewedAt: apiKeyRequest.reviewedAt,

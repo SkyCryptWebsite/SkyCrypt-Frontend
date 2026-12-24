@@ -23,6 +23,7 @@
   const reasons = [
     "The link doesn’t show your project. Add a page or repository we can look at.",
     "Tell us more about what you’re building and how it uses SkyCrypt data.",
+    "A mod can’t contain the API key, because players could copy it. Set up your own server that keeps the key and calls our API, then tell us about it.",
     "This use isn’t allowed by our API policy."
   ];
 
@@ -141,6 +142,20 @@
       <h3 class="text-sm font-medium">What they’re building</h3>
       <p class="text-sm leading-relaxed wrap-anywhere whitespace-pre-line">{selected.description}</p>
     </section>
+    {#if selected.proof}
+      <section class="flex flex-col gap-2">
+        <h3 class="text-sm font-medium">What they can show</h3>
+        <p class="text-sm leading-relaxed wrap-anywhere whitespace-pre-line">{selected.proof}</p>
+      </section>
+    {/if}
+    {#if selected.useCase === "mod"}
+      <section class="flex flex-col gap-2">
+        <h3 class="text-sm font-medium">Where the key is kept</h3>
+        <p class="text-sm leading-relaxed wrap-anywhere whitespace-pre-line">
+          {selected.keyLocation ?? "Not asked when this request was sent."}
+        </p>
+      </section>
+    {/if}
     <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts, or a user's external link. -->
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Link">

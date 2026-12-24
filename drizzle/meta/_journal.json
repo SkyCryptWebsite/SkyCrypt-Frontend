@@ -15,6 +15,20 @@
       "when": 1798128367828,
       "tag": "0001_watery_leech",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798135725050,
+      "tag": "0002_secret_beyonder",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798136968904,
+      "tag": "0003_odd_praxagora",
+      "breakpoints": true
     }
   ]
 }

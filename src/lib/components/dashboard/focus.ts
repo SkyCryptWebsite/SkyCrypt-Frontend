@@ -10,8 +10,11 @@ export function restoreFocus() {
   });
 }
 
-/** Moves focus to the field a dialog's submit was refused for. */
-export async function focusInvalid() {
+/** Moves focus to the field a submit was refused for, in the open dialog unless told otherwise. */
+export async function focusInvalid(container = '[role="dialog"]') {
   await tick();
-  document.querySelector<HTMLElement>('[role="dialog"] [aria-invalid="true"]')?.focus();
+  const field = document.querySelector<HTMLElement>(`${container} [aria-invalid="true"]`);
+  field?.focus({ preventScroll: true });
+  // The browser's own scrolling can leave the field under the sticky header.
+  field?.scrollIntoView({ block: "center" });
 }

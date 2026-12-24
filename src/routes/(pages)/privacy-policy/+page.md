@@ -9,7 +9,7 @@
 
 # Privacy Policy
 
-Last updated: 18 December 2026
+Last updated: 24 December 2026
 
 This policy explains what data SkyCrypt collects when you use [sky.shiiyu.moe](https://sky.shiiyu.moe), why we collect it, who else receives it, and what you can do about it. You can use most of SkyCrypt without an account, and in that case we collect very little.
 
@@ -102,7 +102,7 @@ The sign-in page and the API access form use Cloudflare Turnstile to block bots.
 
 ### Developer API
 
-If you request API access, we store your project name, use case, website and description, the date you accepted the API rules, and any note our staff add when reviewing it. Once a key is issued, we store a hashed version of it, which cannot be turned back into the key, and its first few characters so you can recognize it. We also store its rate limit, how often it has been used and when it was last used.
+If you request API access, we store your project name, use case, website and description, what you show us of a private project, where a mod keeps its key, the date you accepted the API rules, and any note our staff add when reviewing it. Once a key is issued, we store a hashed version of it, which cannot be turned back into the key, and its first few characters so you can recognize it. We also store its rate limit, how often it has been used and when it was last used.
 
 ### Moderation
 
@@ -129,6 +129,7 @@ We use these services to run SkyCrypt. Each one only receives the data it needs 
 - Hetzner hosts our servers and databases in the EU.
 - Cloudflare protects and speeds up the site, runs Turnstile, and stores newsroom images and our database backups.
 - Hypixel and Minecraft username services receive the names and UUIDs of players people look up, but no information about you.
+- GitHub receives the GitHub link in your API access request, so we can check that it opens.
 - Google receives the data described under Analytics above and processes it for us under its terms for Google Analytics.
 - NitroPay and the ad companies it works with receive the data described under Advertising above. They handle it under their own privacy policies.
 

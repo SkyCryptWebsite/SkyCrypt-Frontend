@@ -8,7 +8,8 @@
   import { toast } from "svelte-sonner";
   import Captcha from "#lib/components/Captcha.svelte";
   import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
-  import { apiKeyRequestSchema } from "#lib/shared/api-key-request";
+  import { focusInvalid } from "#lib/components/dashboard/focus";
+  import { apiKeyRequestSchema, needsProof } from "#lib/shared/api-key-request";
   import { API_USE_CASES, type ApiUseCase } from "#lib/shared/constants/developer";
   import { errorMessage } from "#lib/shared/error-message";
   import { submitApiKeyRequest } from "./developer.remote";
@@ -22,6 +23,9 @@
   const formIssues = $derived(fields.allIssues()?.filter(({ path }) => path.length === 0));
   const useCase = $derived(fields.useCase.value());
 
+  // Not derived from the value: while typing, every repository link starts as a profile link.
+  let askProof = $state(needsProof(fields.url.value() ?? ""));
+
   function resetCaptcha() {
     captchaToken = undefined;
     captchaKey++;
@@ -29,10 +33,15 @@
 </script>
 
 <form
+  id="api-request-form"
   {...submitApiKeyRequest.preflight(apiKeyRequestSchema).enhance(async ({ submit }) => {
     try {
       if (await submit()) toast.success("Request sent. We’ll review it soon.");
-      else resetCaptcha();
+      else {
+        resetCaptcha();
+        // Disabled fields can’t take focus, and these are until this callback returns.
+        setTimeout(() => focusInvalid("#api-request-form"));
+      }
     } catch (error) {
       toast.error(errorMessage(error, "Unable to send your request. Please try again."));
       resetCaptcha();
@@ -80,13 +89,14 @@
       <Input
         id="api-request-url"
         {...fields.url.as("url")}
+        onchange={(event) => (askProof = needsProof(event.currentTarget.value))}
         required
         maxlength={300}
         placeholder="https://github.com/username/project"
         disabled={submitting}
         aria-describedby="api-request-url-description api-request-url-error" />
       <Field.FieldDescription id="api-request-url-description">
-        If your project is private, link your GitHub profile instead.
+        Use a link that opens without signing in. If your project is private, link your GitHub profile instead.
       </Field.FieldDescription>
       <div id="api-request-url-error"><Field.FieldError errors={fields.url.issues()} /></div>
     </Field.Field>
@@ -107,6 +117,44 @@
       </Field.FieldDescription>
       <div id="api-request-description-error"><Field.FieldError errors={fields.description.issues()} /></div>
     </Field.Field>
+
+    {#if askProof}
+      <Field.Field data-invalid={!!fields.proof.issues()} data-disabled={submitting}>
+        <Field.FieldLabel for="api-request-proof">What can you show us?</Field.FieldLabel>
+        <Textarea
+          id="api-request-proof"
+          {...fields.proof.as("text")}
+          required
+          maxlength={1000}
+          rows={3}
+          disabled={submitting}
+          aria-describedby="api-request-proof-help api-request-proof-error" />
+        <Field.FieldDescription id="api-request-proof-help">
+          Your GitHub profile doesn’t show this project. Add a link to a screenshot or a short video, or paste some of
+          your code. If you haven’t started yet, tell us how you plan to build it.
+        </Field.FieldDescription>
+        <div id="api-request-proof-error"><Field.FieldError errors={fields.proof.issues()} /></div>
+      </Field.Field>
+    {/if}
+
+    {#if useCase === "mod"}
+      <Field.Field data-invalid={!!fields.keyLocation.issues()} data-disabled={submitting}>
+        <Field.FieldLabel for="api-request-key-location">Where will you keep the API key?</Field.FieldLabel>
+        <Textarea
+          id="api-request-key-location"
+          {...fields.keyLocation.as("text")}
+          required
+          maxlength={500}
+          rows={3}
+          disabled={submitting}
+          aria-describedby="api-request-key-location-help api-request-key-location-error" />
+        <Field.FieldDescription id="api-request-key-location-help">
+          Players can copy a key that is inside a mod. Tell us about the server that keeps the key and calls our API for
+          your mod.
+        </Field.FieldDescription>
+        <div id="api-request-key-location-error"><Field.FieldError errors={fields.keyLocation.issues()} /></div>
+      </Field.Field>
+    {/if}
 
     <Field.Field orientation="horizontal" data-invalid={!!fields.acceptTerms.issues()} data-disabled={submitting}>
       <Checkbox
