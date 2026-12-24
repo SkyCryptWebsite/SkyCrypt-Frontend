@@ -11,7 +11,6 @@
   > & {
     variant?: ButtonVariant;
     size?: ButtonSize;
-    /** This action is running. */
     busy?: boolean;
     /** Another action is running, so this one has to wait. */
     blocked?: boolean;

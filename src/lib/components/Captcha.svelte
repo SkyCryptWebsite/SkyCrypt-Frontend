@@ -31,7 +31,6 @@
   <p class="text-center text-xs text-destructive">Captcha failed to load. Please refresh the page and try again.</p>
 {:else if turnstileReady && !turnstileToken}
   <p class="shimmer text-center text-xs text-muted-foreground">Please complete the captcha to continue...</p>
-{/if}
-{#if !turnstileReady}
+{:else if !turnstileReady}
   <p class="shimmer text-center text-xs text-muted-foreground">Loading captcha...</p>
 {/if}

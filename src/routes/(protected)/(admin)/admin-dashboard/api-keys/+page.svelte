@@ -4,13 +4,13 @@
   import * as DropdownMenu from "$ui/dropdown-menu";
   import EllipsisIcon from "@lucide/svelte/icons/ellipsis";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
+  import { formatAgo, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
   import FilterPills from "#lib/components/data-table/FilterPills.svelte";
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES } from "#lib/shared/admin";
-  import { formatAgo, formatDateTime, formatNumber } from "../format";
   import { keyHref, userHref } from "../links";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";

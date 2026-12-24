@@ -13,9 +13,9 @@
   import { Input } from "$ui/input";
   import { Textarea } from "$ui/textarea";
   import { toast } from "svelte-sonner";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
+  import { restoreFocus } from "#lib/components/dashboard/focus";
   import { errorMessage } from "#lib/shared/error-message";
-  import ActionButton from "../action-button.svelte";
-  import { restoreFocus } from "../focus";
   import { deleteApiKey, setApiKeyEnabled, setApiKeyRateLimit } from "./api-keys.remote";
 
   type Props = {

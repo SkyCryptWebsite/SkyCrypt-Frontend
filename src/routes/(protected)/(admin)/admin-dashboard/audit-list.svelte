@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { formatAgo, formatDateTime } from "#lib/components/dashboard/format";
   import type { AuditEntry } from "#lib/server/admin";
   import { AUDIT_ACTIONS, auditDetail } from "#lib/shared/admin";
-  import { formatAgo, formatDateTime } from "./format";
   import { auditActor, auditSubjectHref, auditTarget } from "./links";
 
   type Props = {

@@ -1,16 +1,13 @@
 <script lang="ts">
-  import { refreshAll } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import * as Breadcrumb from "$ui/breadcrumb";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
   import * as Sidebar from "$ui/sidebar";
   import { Spinner } from "$ui/spinner";
   import { cn } from "$utils";
-  import { SESSION_EXPIRED } from "#lib/shared/error-message";
+  import PageError from "#lib/components/dashboard/PageError.svelte";
   import type { LayoutProps } from "./$types";
-  import ActionButton from "./action-button.svelte";
   import AdminSidebar from "./admin-sidebar.svelte";
   import { initBreadcrumb } from "./breadcrumb.svelte.js";
   import { pageTitles } from "./nav";
@@ -21,18 +18,12 @@
   // The section is the first segment after the base, e.g. /admin-dashboard/users/123 → Users.
   const section = $derived(page.url.pathname.split("/").slice(0, 3).join("/"));
   const sectionTitle = $derived(pageTitles[section]);
-  const errorTitles: Record<number, string> = {
-    401: "You’re signed out",
-    403: "You can’t open this page",
-    404: "Not found"
-  };
   const pathname = $derived(page.url.pathname);
   // SvelteKit announces the title right after navigating, while the page and its own title are still loading.
   $effect.pre(() => {
     void pathname;
     document.title = `${sectionTitle ?? "Admin"} | SkyCrypt Admin`;
   });
-  let retrying = $state(false);
   const nested = $derived(pathname !== section);
 </script>
 
@@ -85,40 +76,13 @@
             </div>
           {/snippet}
           {#snippet failed(error, reset)}
-            {const { status, message } = $derived(error as App.Error)}
-            {const permanent = $derived(status >= 400 && status < 500)}
-            <Card.Root class="mx-auto w-full max-w-md rounded-xl">
-              <Card.Header>
-                <Card.Title>
-                  <h1>{errorTitles[status] ?? "Something went wrong"}</h1>
-                </Card.Title>
-                <Card.Description>
-                  {status === 401 ? SESSION_EXPIRED : (permanent && message) || "This page couldn’t be loaded."}
-                </Card.Description>
-              </Card.Header>
-              <Card.Footer class="flex-wrap gap-2">
-                {#if status === 401}<Button href={resolve("login")} target="_blank">Sign in</Button>{/if}
-                {#if !permanent || status === 401}
-                  <ActionButton
-                    busy={retrying}
-                    variant={status === 401 ? "outline" : "default"}
-                    onclick={async () => {
-                      // Resetting alone shows the failed response again while it is still cached.
-                      retrying = true;
-                      await refreshAll().finally(() => (retrying = false));
-                      reset();
-                      document.getElementById("admin-content")?.focus();
-                    }}>
-                    Try again
-                  </ActionButton>
-                {/if}
-                {#if nested && sectionTitle}
-                  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                  <Button variant="outline" href={section}>Back to {sectionTitle}</Button>
-                {/if}
-                <Button variant="outline" href={resolve("admin-dashboard")}>Go to overview</Button>
-              </Card.Footer>
-            </Card.Root>
+            <PageError {error} {reset} contentId="admin-content">
+              {#if nested && sectionTitle}
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+                <Button variant="outline" href={section}>Back to {sectionTitle}</Button>
+              {/if}
+              <Button variant="outline" href={resolve("admin-dashboard")}>Go to overview</Button>
+            </PageError>
           {/snippet}
         </svelte:boundary>
       {/key}

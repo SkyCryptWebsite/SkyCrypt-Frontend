@@ -2,11 +2,11 @@
   import { resolve } from "$app/paths";
   import { Button } from "$ui/button";
   import * as Table from "$ui/table";
+  import Fact from "#lib/components/dashboard/Fact.svelte";
+  import { formatAgo, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
   import { getOverview } from "./admin.remote";
   import { listApiRequests } from "./api-requests/api-requests.remote";
   import AuditList from "./audit-list.svelte";
-  import Fact from "./fact.svelte";
-  import { formatAgo, formatDateTime, formatNumber } from "./format";
   import { accessRequestHref, rateLimitRequestHref } from "./links";
   import PageHeader from "./page-header.svelte";
   import Person from "./person.svelte";

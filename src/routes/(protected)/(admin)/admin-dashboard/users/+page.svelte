@@ -3,13 +3,13 @@
   import * as Avatar from "$ui/avatar";
   import * as Select from "$ui/select";
   import { createColumnHelper, renderSnippet, type SortingState } from "@tanstack/svelte-table";
+  import { formatDate } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES, USER_FILTERS } from "#lib/shared/admin";
   import { roleLabels, UserRole } from "#lib/shared/roles";
-  import { formatDate } from "../format";
   import { userHref } from "../links";
   import PageHeader from "../page-header.svelte";
   import StatusBadge from "../status-badge.svelte";

@@ -12,6 +12,7 @@ import {
   session,
   user
 } from "#lib/server/db/schema";
+import { STAFF_LIMIT_REASON } from "#lib/shared/constants/developer";
 
 export async function exportAccountData(userId: string) {
   return db.transaction(
@@ -64,8 +65,8 @@ export async function exportAccountData(userId: string) {
             createdAt: apikey.createdAt,
             updatedAt: apikey.updatedAt,
             expiresAt: apikey.expiresAt,
+            // No `metadata`: it holds notes staff write for each other.
             permissions: apikey.permissions,
-            metadata: apikey.metadata,
             requestCount: apikey.requestCount,
             lastRequest: apikey.lastRequest,
             remaining: apikey.remaining,
@@ -122,7 +123,9 @@ export async function exportAccountData(userId: string) {
         sessions,
         apiKeys,
         apiKeyRequests,
-        rateLimitRequests,
+        rateLimitRequests: rateLimitRequests.map((request) =>
+          request.reason === STAFF_LIMIT_REASON ? { ...request, reviewNote: null } : request
+        ),
         profileEmojis: emojis
       };
     },

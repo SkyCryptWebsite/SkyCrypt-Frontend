@@ -2,6 +2,8 @@
   import { Button } from "$ui/button";
   import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
+  import Fact from "#lib/components/dashboard/Fact.svelte";
+  import { formatAgo, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
@@ -9,8 +11,6 @@
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES } from "#lib/shared/admin";
   import { getOverview, getStaffContext } from "../admin.remote";
-  import Fact from "../fact.svelte";
-  import { formatAgo, formatDateTime, formatNumber } from "../format";
   import { accessRequestHref, keyHref, userHref } from "../links";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";

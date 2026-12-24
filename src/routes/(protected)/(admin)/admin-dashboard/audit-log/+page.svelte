@@ -1,12 +1,12 @@
 <script lang="ts">
   import * as Select from "$ui/select";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
+  import { formatAgo, formatDateTime } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { AUDIT_ACTIONS, auditDetail, PAGE_SIZES, type AuditAction } from "#lib/shared/admin";
-  import { formatAgo, formatDateTime } from "../format";
   import { auditActor, auditSubjectHref, auditTarget } from "../links";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";

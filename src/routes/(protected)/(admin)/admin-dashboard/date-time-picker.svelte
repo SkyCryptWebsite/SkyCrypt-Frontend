@@ -5,8 +5,8 @@
   import * as Popover from "$ui/popover";
   import { fromDate, getLocalTimeZone, toCalendarDate, today, type DateValue } from "@internationalized/date";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
+  import { formatLocalDateTime } from "#lib/components/dashboard/format";
   import { cn } from "#lib/shared/utils";
-  import { formatLocalDateTime } from "./format";
 
   type Props = {
     /** In the viewer's local time zone; `null` when unset. */

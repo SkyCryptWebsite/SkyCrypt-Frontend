@@ -8,8 +8,8 @@
   import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
   import { tick, type Snippet } from "svelte";
   import type { z } from "zod";
+  import { formatDateTime } from "#lib/components/dashboard/format";
   import type { reviewSchema } from "#lib/shared/admin";
-  import { formatDateTime } from "./format";
   import ReviewForm from "./review-form.svelte";
   import StatusBadge from "./status-badge.svelte";
 

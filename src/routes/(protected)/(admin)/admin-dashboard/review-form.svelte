@@ -13,9 +13,9 @@
   import { onMount, tick } from "svelte";
   import { toast } from "svelte-sonner";
   import type { z } from "zod";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
   import type { reviewSchema } from "#lib/shared/admin";
   import { errorMessage } from "#lib/shared/error-message";
-  import ActionButton from "./action-button.svelte";
 
   type Props = {
     /** A per-row instance from `.for(id)`, so notes don't leak between requests. */

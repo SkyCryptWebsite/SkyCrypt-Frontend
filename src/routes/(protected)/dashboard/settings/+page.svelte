@@ -2,42 +2,40 @@
   import { resolve } from "$app/paths";
   import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
   import * as Dialog from "$ui/dialog";
-  import * as Empty from "$ui/empty";
   import * as Field from "$ui/field";
   import { Input } from "$ui/input";
   import * as Item from "$ui/item";
   import { Spinner } from "$ui/spinner";
   import { Switch } from "$ui/switch";
   import DownloadIcon from "@lucide/svelte/icons/download";
-  import LogOutIcon from "@lucide/svelte/icons/log-out";
   import MonitorIcon from "@lucide/svelte/icons/monitor";
-  import ShieldCheckIcon from "@lucide/svelte/icons/shield-check";
   import SmartphoneIcon from "@lucide/svelte/icons/smartphone";
   import { toast } from "svelte-sonner";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
+  import { restoreFocus } from "#lib/components/dashboard/focus";
+  import { formatDate } from "#lib/components/dashboard/format";
   import { authClient } from "#lib/shared/auth-client";
+  import { errorMessage, SESSION_EXPIRED } from "#lib/shared/error-message";
+  import { signOut } from "#lib/shared/sign-out";
   import { getDashboard } from "../dashboard.remote";
+  import { updateDeveloperMode } from "../developer-mode";
+  import GlassCard from "../glass-card.svelte";
+  import TitleCard from "../title-card.svelte";
   import { sessionDevice } from "./session-device";
   import { deleteAccount, exportData, getSessions, revokeSession, setDeveloperMode } from "./settings.remote";
 
   const sessions = $derived(await getSessions());
   const developerMode = $derived((await getDashboard()).user.developerMode);
   const otherSessions = $derived(sessions.filter((session) => !session.current));
+  const canDelete = $derived(sessions.some((session) => session.current && session.fresh));
+  let signingOut = $state(false);
   let revoking = $state<string | null>(null);
   let exporting = $state(false);
   let deleting = $state(false);
   let deleteOpen = $state(false);
   let confirmation = $state("");
   let deleteError = $state("");
-  const date = (value: Date) =>
-    new Date(value).toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC"
-    });
-
   async function signOutSession(id?: string) {
     revoking = id ?? "all";
     const release = getSessions().withOverride((current) =>
@@ -48,32 +46,19 @@
         await revokeSession(id);
       } else {
         const result = await authClient.revokeOtherSessions();
-        if (result.error) throw new Error(result.error.message ?? "Unable to sign out other sessions.");
+        if (result.error) {
+          toast.error(result.error.status === 401 ? SESSION_EXPIRED : "Unable to sign out. Please try again.");
+          return;
+        }
       }
       await getSessions().refresh();
       toast.success(id ? "Session signed out." : "Other sessions signed out.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to sign out. Please try again.");
+      toast.error(errorMessage(error, "Unable to sign out. Please try again."));
     } finally {
       release();
       revoking = null;
-    }
-  }
-
-  async function toggleDeveloperMode(enabled: boolean) {
-    const release = getDashboard().withOverride((current) => ({
-      ...current,
-      user: { ...current.user, developerMode: enabled }
-    }));
-    try {
-      await setDeveloperMode(enabled);
-      // A fresh request reads the session cookie Better Auth just updated.
-      await getDashboard().refresh();
-      toast.success(enabled ? "Developer mode turned on." : "Developer mode turned off.");
-    } catch {
-      toast.error("Unable to update developer mode. Please try again.");
-    } finally {
-      release();
+      restoreFocus();
     }
   }
 
@@ -90,8 +75,8 @@
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success("Your data export is ready.");
-    } catch {
-      toast.error("Unable to export your data. Please try again.");
+    } catch (error) {
+      toast.error(errorMessage(error, "Unable to export your data. Please try again."));
     } finally {
       exporting = false;
     }
@@ -106,170 +91,110 @@
       await deleteAccount("DELETE");
       window.location.assign(resolve("/"));
     } catch (error) {
-      deleteError = error instanceof Error ? error.message : "Unable to delete your account. Please try again.";
+      deleteError = errorMessage(error, "Unable to delete your account. Please try again.");
       deleting = false;
     }
   }
 </script>
 
-<svelte:head>
-  <title>Account settings | SkyCrypt</title>
-  <meta name="description" content="Manage your SkyCrypt sessions, export your data or delete your account." />
-</svelte:head>
+<TitleCard title="Account settings" description="Manage developer mode, your sessions and personal data." />
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
-  <Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-    <Card.Header>
-      <h1 class="text-3xl font-semibold text-balance">Settings</h1>
-      <Card.Description>Manage developer mode, your sessions and personal data.</Card.Description>
-    </Card.Header>
-  </Card.Root>
-
-  <Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-    <Card.Header>
-      <Card.Title>Where you’re signed in</Card.Title>
-      <Card.Description>Check your active sessions. Sign out of any you don’t recognize.</Card.Description>
-    </Card.Header>
-    <Card.Content>
-      <Item.Group class="gap-2">
-        {#each sessions as session (session.id)}
-          {const device = $derived(sessionDevice(session.userAgent))}
-          <Item.Root variant="outline" class="items-start">
-            <Item.Media variant="icon" class="size-10 rounded-full border">
-              {#if device.mobile}<SmartphoneIcon strokeWidth={1.5} />{:else}<MonitorIcon strokeWidth={1.5} />{/if}
-            </Item.Media>
-            <Item.Content class="min-w-0">
-              <Item.Title class="flex-wrap">
-                {device.name}
-                {#if session.current}<Badge variant="outline">This device</Badge>{/if}
-              </Item.Title>
-              <p class="text-xs wrap-break-word text-muted-foreground tabular-nums">
-                Signed in {date(session.createdAt)} · {session.ipAddress || "IP unavailable"}
-              </p>
-              <details class="text-xs text-muted-foreground">
-                <summary
-                  class="w-fit cursor-pointer rounded-sm py-2 outline-offset-4 hover:text-foreground focus-visible:outline-2">
-                  Browser details
-                </summary>
-                <p class="max-w-prose leading-relaxed wrap-break-word">
-                  {session.userAgent || "Browser information unavailable"}
-                </p>
-                <p class="pt-2 tabular-nums">Session expires {date(session.expiresAt)} (UTC)</p>
-              </details>
-            </Item.Content>
-            {#if !session.current}
-              <Item.Actions class="max-sm:w-full max-sm:pl-13.5">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  disabled={revoking !== null}
-                  aria-busy={revoking === session.id}
-                  aria-label={`Sign out of ${device.name}`}
-                  onclick={() => signOutSession(session.id)}>
-                  {#if revoking === session.id}<Spinner data-icon="inline-start" />{/if}
-                  {revoking === session.id ? "Signing out…" : "Sign out"}
-                </Button>
-              </Item.Actions>
-            {/if}
-          </Item.Root>
-        {:else}
-          <Empty.Root>
-            <Empty.Header>
-              <Empty.Title>No active sessions found</Empty.Title>
-              <Empty.Description>Refresh this page to check your sessions again.</Empty.Description>
-            </Empty.Header>
-          </Empty.Root>
-        {/each}
-      </Item.Group>
-    </Card.Content>
-    <Card.Footer class="flex flex-wrap justify-between gap-3 border-t">
-      <p class="flex items-center gap-2 text-sm text-muted-foreground">
-        <ShieldCheckIcon class="size-4 shrink-0" strokeWidth={1.5} />
-        {#if sessions.length === 0}
-          No active sessions to manage.
-        {:else if otherSessions.length}
-          You’ll stay signed in here.
-        {:else}
-          You’re only signed in here.
+<GlassCard
+  title="Where you’re signed in"
+  description="Sign out of anything you don’t recognize. It can take up to five minutes to take effect.">
+  <Item.Group class="gap-2">
+    {#each sessions as session (session.id)}
+      {const device = $derived(sessionDevice(session.userAgent))}
+      <Item.Root variant="outline" size="sm">
+        <Item.Media variant="icon">
+          {#if device.mobile}<SmartphoneIcon />{:else}<MonitorIcon />{/if}
+        </Item.Media>
+        <Item.Content class="min-w-0">
+          <Item.Title class="flex-wrap" title={session.userAgent}>
+            {device.name}
+            {#if session.current}<Badge variant="outline">This device</Badge>{/if}
+          </Item.Title>
+          <Item.Description class="line-clamp-none tabular-nums">
+            Signed in {formatDate(session.createdAt)} from {session.ipAddress || "an unknown address"}. Expires
+            {formatDate(session.expiresAt)}.
+          </Item.Description>
+        </Item.Content>
+        {#if !session.current}
+          <Item.Actions>
+            <ActionButton
+              variant="outline"
+              busy={revoking === session.id}
+              blocked={revoking !== null}
+              aria-label={`Sign out of ${device.name}, signed in ${formatDate(session.createdAt)}`}
+              onclick={() => signOutSession(session.id)}>
+              {revoking === session.id ? "Signing out…" : "Sign out"}
+            </ActionButton>
+          </Item.Actions>
         {/if}
-      </p>
-      <Button
-        variant="outline"
-        size="lg"
-        disabled={revoking !== null || !otherSessions.length}
-        aria-busy={revoking === "all"}
-        onclick={() => signOutSession()}>
-        {#if revoking === "all"}<Spinner data-icon="inline-start" />{:else}<LogOutIcon data-icon="inline-start" />{/if}
-        {revoking === "all" ? "Signing out…" : "Sign out other sessions"}
-      </Button>
-    </Card.Footer>
-  </Card.Root>
+      </Item.Root>
+    {/each}
+  </Item.Group>
+  {#if otherSessions.length}
+    <ActionButton
+      variant="outline"
+      class="w-fit"
+      busy={revoking === "all"}
+      blocked={revoking !== null}
+      onclick={() => signOutSession()}>
+      {revoking === "all" ? "Signing out…" : "Sign out everywhere else"}
+    </ActionButton>
+  {/if}
+</GlassCard>
 
-  <Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-    <Card.Content>
-      <Field.Field orientation="horizontal" data-disabled={!!setDeveloperMode.pending}>
-        <Field.FieldContent>
-          <Field.FieldLabel for="developer-mode">Developer mode</Field.FieldLabel>
-          <Field.FieldDescription>
-            Show developer tools, such as API keys, in the dashboard sidebar. Existing API keys keep working when this
-            is off.
-          </Field.FieldDescription>
-        </Field.FieldContent>
-        <Switch
-          id="developer-mode"
-          checked={developerMode}
-          disabled={!!setDeveloperMode.pending}
-          onCheckedChange={toggleDeveloperMode} />
-      </Field.Field>
-    </Card.Content>
-  </Card.Root>
+<GlassCard title="Developer mode">
+  <Field.Field orientation="horizontal" data-disabled={!!setDeveloperMode.pending}>
+    <Field.FieldContent>
+      <Field.FieldLabel for="developer-mode">Show developer tools</Field.FieldLabel>
+      <Field.FieldDescription>
+        Adds the API key page to the menu. A key you already have keeps working when this is off.
+      </Field.FieldDescription>
+    </Field.FieldContent>
+    <Switch
+      id="developer-mode"
+      aria-disabled={!!setDeveloperMode.pending}
+      bind:checked={
+        () => developerMode,
+        (enabled) => {
+          if (!setDeveloperMode.pending) void updateDeveloperMode(enabled);
+        }
+      } />
+  </Field.Field>
+</GlassCard>
 
-  <Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-    <Card.Header>
-      <Card.Title>Export your data</Card.Title>
-      <Card.Description>Download a copy of the personal data stored with your SkyCrypt account.</Card.Description>
-    </Card.Header>
-    <Card.Content>
-      <p class="text-sm leading-relaxed text-pretty text-muted-foreground">
-        Sensitive data such as passwords and API keys are excluded. <br />
-        Public SkyBlock data is managed by Mojang and Hypixel so it is not included in this export.
-      </p>
-    </Card.Content>
-    <Card.Footer>
-      <Button variant="outline" size="lg" disabled={exporting || deleting} aria-busy={exporting} onclick={downloadData}>
-        {#if exporting}<Spinner data-icon="inline-start" />{:else}<DownloadIcon data-icon="inline-start" />{/if}
-        {exporting ? "Preparing export…" : "Download your data"}
-      </Button>
-    </Card.Footer>
-  </Card.Root>
+<GlassCard title="Your data">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="max-w-prose min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
+      Download the personal data stored with your account as a JSON file. Your SkyBlock stats come from Hypixel and
+      aren’t part of it. Neither are API keys, because we can’t read them.
+    </p>
+    <ActionButton variant="outline" icon={DownloadIcon} busy={exporting} blocked={deleting} onclick={downloadData}>
+      {exporting ? "Preparing…" : "Download your data"}
+    </ActionButton>
+  </div>
+</GlassCard>
 
-  <Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-    <Card.Header>
-      <Card.Title>Delete account</Card.Title>
-      <Card.Description>Permanently delete your SkyCrypt account</Card.Description>
-    </Card.Header>
-    <Card.Content>
-      <p class="text-sm leading-relaxed text-pretty text-muted-foreground">
-        This does not delete your Mojang or Hypixel accounts. You will lose access to your SkyCrypt account and all
-        associated data. This action cannot be undone.
-      </p>
-    </Card.Content>
-    <Card.Footer class="flex flex-wrap justify-between gap-3 border-t">
-      <p class="text-sm text-muted-foreground">Export your data first if you want to keep a copy.</p>
-      <Button
-        variant="destructive"
-        size="lg"
-        disabled={exporting || deleting}
-        onclick={() => {
-          confirmation = "";
-          deleteError = "";
-          deleteOpen = true;
-        }}>
-        Delete account
-      </Button>
-    </Card.Footer>
-  </Card.Root>
-</div>
+<GlassCard title="Delete account">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="max-w-prose min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
+      Removes your SkyCrypt account, linked accounts, profile emoji and API key for good. Your Minecraft and Hypixel
+      accounts stay as they are.
+    </p>
+    <Button
+      variant="destructive"
+      onclick={() => {
+        confirmation = "";
+        deleteError = "";
+        deleteOpen = true;
+      }}>
+      Delete account
+    </Button>
+  </div>
+</GlassCard>
 
 <Dialog.Root bind:open={deleteOpen}>
   <Dialog.Content
@@ -282,13 +207,15 @@
     }}
     showCloseButton={!deleting}>
     <Dialog.Header>
-      <Dialog.Title>Delete your SkyCrypt account?</Dialog.Title>
+      <Dialog.Title>{canDelete ? "Delete your SkyCrypt account?" : "Sign in again first"}</Dialog.Title>
       <Dialog.Description>
-        This cannot be undone. Sign in again first if your session is more than a day old.
+        {canDelete
+          ? "This can’t be undone. Download your data first if you want to keep a copy."
+          : "You signed in more than a day ago. To make sure it’s you, sign out, sign in again, then come back here to delete your account."}
       </Dialog.Description>
     </Dialog.Header>
-    <form id="delete-account" onsubmit={removeAccount}>
-      <Field.FieldGroup>
+    {#if canDelete}
+      <form id="delete-account" onsubmit={removeAccount}>
         <Field.Field data-invalid={!!deleteError} data-disabled={deleting}>
           <Field.FieldLabel for="delete-confirmation">Type DELETE to confirm</Field.FieldLabel>
           <Input
@@ -301,20 +228,30 @@
             aria-describedby={deleteError ? "delete-error" : undefined} />
           {#if deleteError}<Field.FieldError id="delete-error" role="alert">{deleteError}</Field.FieldError>{/if}
         </Field.Field>
-      </Field.FieldGroup>
-    </form>
+      </form>
+    {/if}
     <Dialog.Footer>
-      <Button variant="outline" size="lg" disabled={deleting} onclick={() => (deleteOpen = false)}>Cancel</Button>
-      <Button
-        variant="destructive"
-        size="lg"
-        type="submit"
-        form="delete-account"
-        disabled={confirmation !== "DELETE" || deleting}
-        aria-busy={deleting}>
-        {#if deleting}<Spinner data-icon="inline-start" />{/if}
-        {deleting ? "Deleting…" : "Permanently delete account"}
-      </Button>
+      <Button variant="outline" disabled={deleting} onclick={() => (deleteOpen = false)}>Cancel</Button>
+      {#if canDelete}
+        <Button
+          variant="destructive"
+          type="submit"
+          form="delete-account"
+          disabled={confirmation !== "DELETE" || deleting}
+          aria-busy={deleting}>
+          {#if deleting}<Spinner data-icon="inline-start" />{/if}
+          {deleting ? "Deleting…" : "Delete account"}
+        </Button>
+      {:else}
+        <ActionButton
+          busy={signingOut}
+          onclick={async () => {
+            signingOut = true;
+            if (!(await signOut())) signingOut = false;
+          }}>
+          Sign out
+        </ActionButton>
+      {/if}
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

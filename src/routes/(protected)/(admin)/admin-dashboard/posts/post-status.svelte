@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatLocalDateTime } from "../format";
+  import { formatLocalDateTime } from "#lib/components/dashboard/format";
   import StatusBadge from "../status-badge.svelte";
 
   type Props = { status: "draft" | "published"; publishedAt: Date | null; hasChanges: boolean; showDate?: boolean };

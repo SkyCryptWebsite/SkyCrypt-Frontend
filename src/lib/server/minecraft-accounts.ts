@@ -147,6 +147,7 @@ export async function banIfEvading(userId: string, uuids: string[]) {
   return true;
 }
 
+/** `null` means MC-ID has to be reconnected. */
 export async function fetchMcIdProfile(accessToken: string) {
   const response = await fetch("https://mc-id.com/api/auth/oauth2/userinfo", {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -155,8 +156,5 @@ export async function fetchMcIdProfile(accessToken: string) {
   });
   if (response.status === 401 || response.status === 403) return null;
   if (!response.ok) throw new Error("MC-ID could not return your Minecraft accounts.");
-  const profile = parseMcIdProfile(await response.json());
-  if (!profile)
-    throw new Error("MC-ID returned incomplete Minecraft account data. Reconnect MC-ID to grant profile access.");
-  return profile;
+  return parseMcIdProfile(await response.json());
 }

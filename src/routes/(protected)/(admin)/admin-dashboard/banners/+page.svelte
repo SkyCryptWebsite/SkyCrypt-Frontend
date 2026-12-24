@@ -13,13 +13,13 @@
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
   import type { JSONContent } from "@tiptap/core";
   import { toast } from "svelte-sonner";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
+  import { restoreFocus } from "#lib/components/dashboard/focus";
+  import { formatLocalDateTime } from "#lib/components/dashboard/format";
   import Banner, { BANNER_LABELS } from "#lib/components/newsroom/Banner.svelte";
   import { errorMessage } from "#lib/shared/error-message";
   import { bannerData, excerpt, type BannerData } from "#lib/shared/newsroom";
-  import ActionButton from "../action-button.svelte";
   import DateTimePicker from "../date-time-picker.svelte";
-  import { restoreFocus } from "../focus";
-  import { formatLocalDateTime } from "../format";
   import PageHeader from "../page-header.svelte";
   import Person, { profilePerson } from "../person.svelte";
   import StatusBadge, { type Status } from "../status-badge.svelte";

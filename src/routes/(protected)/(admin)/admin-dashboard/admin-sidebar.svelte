@@ -34,7 +34,8 @@
   class="top-12 h-[calc(100svh-3rem)] standard:**:data-[slot=sidebar-inner]:bg-transparent">
   <Sidebar.Header class="flex-row items-center justify-between ps-4 group-data-[collapsible=icon]:ps-2">
     <span class="text-xl font-bold group-data-[collapsible=icon]:hidden">Admin</span>
-    <Sidebar.Trigger class="max-md:hidden" />
+    <Sidebar.Trigger
+      class="transition-[scale] hover:bg-foreground/5 max-md:hidden dark:hover:bg-foreground/5 interact:scale-95" />
   </Sidebar.Header>
 
   <Sidebar.Content>
@@ -55,7 +56,7 @@
                     <Sidebar.MenuButton
                       isActive={isActive(item.url)}
                       tooltipContent={item.title}
-                      class="data-active:bg-foreground/10">
+                      class="transition-[width,height,padding,scale] data-active:bg-foreground/10 data-active:hover:bg-foreground/10 interact:scale-95">
                       {#snippet child({ props })}
                         <!-- eslint-disable svelte/no-navigation-without-resolve -->
                         <a href={item.url} aria-current={isActive(item.url) ? "page" : undefined} {...props}>
@@ -113,7 +114,7 @@
                 <Sidebar.MenuButton
                   {...props}
                   size="lg"
-                  class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+                  class="transition-[width,height,padding,scale] interact:scale-95">
                   <Avatar.Root class="size-8">
                     {#if user.image}<Avatar.Image src={user.image} alt="" />{/if}
                     <Avatar.Fallback>{user.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>

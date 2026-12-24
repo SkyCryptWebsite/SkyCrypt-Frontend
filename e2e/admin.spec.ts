@@ -1,7 +1,8 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { expect, test, type BrowserContext } from "@playwright/test";
 import postgres from "postgres";
+import { addSessionCookie } from "./session";
 
 // CI sets the secret in the environment, which wins over the file.
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -44,10 +45,7 @@ test.describe("admin dashboard", () => {
     const token = randomUUID();
     await sql`insert into session (id, token, user_id, expires_at, updated_at)
       values (${randomUUID()}, ${token}, ${userId}, now() + interval '1 hour', now())`;
-    const signature = createHmac("sha256", BETTER_AUTH_SECRET!).update(token).digest("base64");
-    await context.addCookies([
-      { name: "better-auth.session_token", value: encodeURIComponent(`${token}.${signature}`), url: baseURL }
-    ]);
+    await addSessionCookie(context, baseURL, token);
   }
 
   async function addRequest(userId: string, status: "pending" | "approved" | "revoked", keyId: string | null = null) {
@@ -265,9 +263,9 @@ test.describe("admin dashboard", () => {
     await context.clearCookies();
     await signIn(context, baseURL!, owner);
     await page.goto("/dashboard/developer");
-    await page.getByRole("button", { name: "Regenerate" }).click();
-    await page.getByRole("button", { name: "Regenerate key" }).click();
-    await expect(page.getByText("API key regenerated.")).toBeVisible();
+    await page.getByRole("button", { name: "Replace key" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Replace key" }).click();
+    await expect(page.getByText("API key replaced.")).toBeVisible();
     const regenerated = await current();
     expect(regenerated.id).not.toBe(key);
     expect(regenerated.permissions).toEqual({ api: [] });
@@ -325,8 +323,11 @@ test.describe("admin dashboard", () => {
     await failed;
     await page.unroute(/_app\/remote/);
     await expect(page.getByRole("link", { name: "Audit log" }).first()).toBeVisible();
-    await retry.click();
-    await expect(page.getByLabel("Search API keys")).toBeVisible();
+    await expect(async () => {
+      // The first retry may still be running, and then it succeeds by itself.
+      if (await retry.isVisible()) await retry.click({ timeout: 1000 });
+      await expect(page.getByLabel("Search API keys")).toBeVisible({ timeout: 2000 });
+    }).toPass();
     await expect(page.getByRole("link", { name: "Audit log" }).first()).toBeVisible();
   });
 

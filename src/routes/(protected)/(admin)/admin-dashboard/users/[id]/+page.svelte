@@ -17,18 +17,18 @@
   import ShieldIcon from "@lucide/svelte/icons/shield";
   import UserCheckIcon from "@lucide/svelte/icons/user-check";
   import { toast } from "svelte-sonner";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
+  import Fact from "#lib/components/dashboard/Fact.svelte";
+  import { focusInvalid, restoreFocus } from "#lib/components/dashboard/focus";
+  import { formatDate, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
+  import Panel from "#lib/components/dashboard/Panel.svelte";
   import { BAN_DURATIONS } from "#lib/shared/admin";
   import { errorMessage } from "#lib/shared/error-message";
   import { roleLabels, roleRank, UserRole } from "#lib/shared/roles";
-  import ActionButton from "../../action-button.svelte";
   import { getStaffContext } from "../../admin.remote";
   import AuditList from "../../audit-list.svelte";
-  import Fact from "../../fact.svelte";
-  import { focusInvalid, restoreFocus } from "../../focus";
-  import { formatDate, formatDateTime, formatNumber } from "../../format";
   import { accessRequestHref, auditActor, keyHref, rateLimitRequestHref } from "../../links";
   import PageHeader from "../../page-header.svelte";
-  import Panel from "../../panel.svelte";
   import StatusBadge from "../../status-badge.svelte";
   import {
     banUser,

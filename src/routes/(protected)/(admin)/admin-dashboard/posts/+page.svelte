@@ -6,6 +6,7 @@
   import PlusIcon from "@lucide/svelte/icons/plus";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
   import { toast } from "svelte-sonner";
+  import { formatAgo, formatDateTime } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
@@ -15,7 +16,6 @@
   import { PAGE_SIZES } from "#lib/shared/admin";
   import { errorMessage } from "#lib/shared/error-message";
   import { POST_FILTERS } from "#lib/shared/newsroom";
-  import { formatAgo, formatDateTime } from "../format";
   import { postHref } from "../links";
   import PageHeader from "../page-header.svelte";
   import Person, { profilePerson } from "../person.svelte";

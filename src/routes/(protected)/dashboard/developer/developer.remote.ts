@@ -1,5 +1,6 @@
 import { command, form, getRequestEvent, query } from "$app/server";
 import { error, invalid } from "@sveltejs/kit";
+import { isAPIError } from "better-auth/api";
 import { and, desc, eq, isNull, TransactionRollbackError } from "drizzle-orm";
 import {
   getEffectiveStatus,
@@ -31,7 +32,11 @@ async function getAccessState(userId: string, headers: Headers) {
     .orderBy(desc(apiKeyRequest.createdAt))
     .limit(1);
   const key = request?.apiKeyId
-    ? await auth.api.getApiKey({ query: { id: request.apiKeyId }, headers }).catch(() => null)
+    ? await auth.api.getApiKey({ query: { id: request.apiKeyId }, headers }).catch((cause) => {
+        // Any other failure would look like "no key yet" and offer to generate a second one.
+        if (isAPIError(cause) && cause.status === "NOT_FOUND") return null;
+        throw cause;
+      })
     : null;
   const [rateLimit] = request
     ? await db
