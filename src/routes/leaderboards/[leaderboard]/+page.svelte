@@ -49,9 +49,11 @@
   const boardHref = $derived(resolve("/leaderboards/[leaderboard]", { leaderboard: id }));
   const modeQuery = (m: string) => (m === "all" ? "" : `?mode=${m}`);
 
-  const title = $derived(`${info.group ? `${info.group} ${info.name}` : info.name} Leaderboard | SkyCrypt`);
+  const group = $derived(info.group === info.name ? undefined : info.group);
+  const boardTitle = $derived(group ? `${group} ${info.name}` : (info.name ?? ""));
+  const title = $derived(`${boardTitle} Leaderboard | SkyCrypt`);
   const description = $derived(
-    `The top ${info.profile ? "profiles" : "players"} in Hypixel SkyBlock by ${info.name}${info.group ? ` (${info.group})` : ""}, ranked by SkyCrypt.`
+    `The top ${info.profile ? "profiles" : "players"} in Hypixel SkyBlock by ${info.name}${group ? ` (${group})` : ""}, ranked by SkyCrypt.`
   );
 
   const ORIGIN = "https://sky.shiiyu.moe";
@@ -59,7 +61,6 @@
   const canonicalUrl = $derived(
     `${ORIGIN}${boardHref}${modeQuery(mode)}${pageNumber > 1 ? `${mode === "all" ? "?" : "&"}page=${pageNumber}` : ""}`
   );
-  const boardTitle = $derived(info.group ? `${info.group} ${info.name}` : (info.name ?? ""));
 
   const jsonLd = $derived({
     "@context": "https://schema.org",
