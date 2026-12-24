@@ -32,6 +32,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 - Svelte 5 runes and snippets only: no `export let`, `$:` or slots in new code.
 - Components compose into `src/lib/layouts/`, layouts into `src/lib/sections/`.
 - Imports use the aliases in `vite.config.ts` (`#lib`, `$ctx`, `$types`, `$ui`, `$utils`). Leave shadcn files in `src/lib/components/ui/` in their generated style.
+- Minimum browsers: Chrome 111, Safari 16.4 (macOS and iOS) and Firefox 128. The build lowers syntax only, so check newer CSS features and web APIs against these versions on MDN. Use a newer one only with feature detection or as an enhancement whose absence breaks nothing.
 - Credentials and database access stay in server-only code. Every `PUBLIC_*` env var reaches the browser. Keep request-specific user state out of module-level server globals.
 - Server code logs with evlog (ESLint blocks `console.*`). Inside a request, add fields to the wide event with `locals.log.set({ ... })` instead of new log lines. Outside one, `log.error({ action: "domain.event", error })` so HyperDX can filter on `action`. Browser code uses `log` from `evlog/client`; its payload hits the unauthenticated `/api/client-logs`, so change `src/lib/server/client-logs.ts` before extending it.
 - `src/routes/api/internal/` is called only by the Go backend and guarded by `requireBackendToken`. The backend rate limits API keys, so Better Auth's API key rate limiter stays off.
