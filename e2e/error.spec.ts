@@ -1,9 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("shows the status, message and username for a non-existent user", async ({ page }) => {
+test("names the player it can't find and offers another search", async ({ page }) => {
   await page.goto("/stats/zzNonExistent99");
 
-  await expect(page.getByText(/Failed to resolve|Something went wrong|Oops/i)).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText(/zzNonExistent99/i)).toBeVisible();
+  await expect(page.getByText("Can't find zzNonExistent99")).toBeVisible({ timeout: 15000 });
   await expect(page.getByText("404")).toBeVisible();
+  await expect(page).toHaveTitle(/zzNonExistent99/);
+
+  await expect(async () => {
+    await page.getByRole("button", { name: "Search again" }).click({ timeout: 1000 });
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+  }).toPass();
 });

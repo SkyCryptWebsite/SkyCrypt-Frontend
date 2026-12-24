@@ -9,7 +9,7 @@
   import { prefersReducedMotion } from "svelte/motion";
   import { fade } from "svelte/transition";
   import { getLeaderboard } from "#lib/shared/api/skycrypt-api.remote";
-  import { formatLeaderboardValue } from "#lib/shared/leaderboards";
+  import { formatLeaderboardValue, playerHref, playerName } from "#lib/shared/leaderboards";
   import OutdatedMark from "./OutdatedMark.svelte";
   import PlayerFace from "./PlayerFace.svelte";
 
@@ -84,13 +84,10 @@
               </a>
               <ol class="mt-1">
                 {#each board.entries ?? [] as entry (entry.profile_id + (entry.uuid ?? ""))}
-                  {const username = $derived(entry.username ?? entry.members?.[0]?.username ?? "")}
+                  {const player = $derived(info.profile ? entry.members?.[0] : entry)}
                   <li>
                     <a
-                      href={resolve("/stats/[ign=ign]/[[profile=profile]]", {
-                        ign: username,
-                        profile: entry.cute_name
-                      })}
+                      href={playerHref(player, entry.cute_name)}
                       rel="nofollow"
                       data-sveltekit-preload-data="tap"
                       data-top={(entry.rank ?? Infinity) <= 3}
@@ -98,8 +95,8 @@
                       <span class="text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">
                         {entry.rank}
                       </span>
-                      <PlayerFace uuid={entry.uuid ?? entry.members?.[0]?.uuid} class="size-6 rounded-md" />
-                      <span class="truncate">{username}</span>
+                      <PlayerFace uuid={player?.uuid} class="size-6 rounded-md" />
+                      <span class="truncate">{playerName(player)}</span>
                       <span class="tabular-nums">
                         {formatLeaderboardValue(info, entry.value, entry.raw).value}{#if entry.outdated}
                           <OutdatedMark updatedAt={entry.updated_at} />

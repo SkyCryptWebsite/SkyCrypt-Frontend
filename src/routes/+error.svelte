@@ -6,6 +6,10 @@
   import CircleXIcon from "@lucide/svelte/icons/circle-x";
 </script>
 
+<svelte:head>
+  <title>{page.status === 404 ? "Page not found" : "Something went wrong"} | SkyCrypt</title>
+</svelte:head>
+
 <main class="flex h-[calc(100dvh-3rem)] w-full flex-col items-center justify-center">
   <Empty.Root class="w-full max-w-md grow-0 border glass">
     <Empty.Header class="rounded">

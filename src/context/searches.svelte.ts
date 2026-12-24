@@ -7,6 +7,8 @@ interface RecentSearchData {
   ign: string;
 }
 
+const MAX_RECENT_SEARCHES = 5;
+
 export class RecentSearchesContext {
   #data = new PersistedState<RecentSearchData[]>("skycryptRecentSearches", []);
 
@@ -24,6 +26,11 @@ export class RecentSearchesContext {
 
   set current(value: RecentSearchData[]) {
     this.#data.current = value;
+  }
+
+  add(search: RecentSearchData) {
+    const ign = search.ign.toLowerCase();
+    this.current = [search, ...this.current.filter((s) => s.ign.toLowerCase() !== ign)].slice(0, MAX_RECENT_SEARCHES);
   }
 
   loadOldRecentSearches() {

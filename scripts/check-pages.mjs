@@ -1,6 +1,15 @@
 import { chromium } from "playwright";
 
-const DEFAULT_PATHS = ["/", "/stats/tiltedhoney", "/stats/tiltedhoney/Kiwi/card", "/about", "/api-policy", "/newsroom"];
+const DEFAULT_PATHS = [
+  "/",
+  "/stats/tiltedhoney",
+  "/stats/tiltedhoney/Kiwi/card",
+  "/about",
+  "/api-policy",
+  "/newsroom",
+  "/leaderboards",
+  "/leaderboards/networth"
+];
 
 const [base = "http://localhost:5173", ...args] = process.argv.slice(2);
 const paths = args.length > 0 ? args : DEFAULT_PATHS;
@@ -18,6 +27,8 @@ for (const path of paths) {
 
   page.on("console", (message) => {
     const text = message.text().split("\n")[0];
+    // The media host refuses its images to localhost, so another host's failed load is not a problem with the page.
+    if (text.startsWith("Failed to load resource") && !message.location().url.startsWith(origin)) return;
     if (message.type() === "error") problems.push(`console: ${text}`);
   });
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));

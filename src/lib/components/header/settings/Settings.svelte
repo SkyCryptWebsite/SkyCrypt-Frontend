@@ -91,7 +91,7 @@
 {/snippet}
 
 {#snippet settingsButton(props: SettingsProps)}
-  <Button {...props} variant="outline">
+  <Button {...props} variant="outline" aria-label="Settings">
     <p class="hidden md:block">Settings</p>
     <Cog
       class="size-4 transition-all duration-300 ease-out data-[is-open=true]:rotate-45"

@@ -13,6 +13,10 @@ const THIRD_PARTY =
 // The browser delivers the skipped notifications next frame, so nothing breaks; one Edge tab sent 1,800 an hour.
 // Still dropped here because tabs opened before hooks.client.ts filtered it keep sending it.
 const BENIGN = /^ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)/;
+// The connection dropped while the browser refetched the service worker; it retries on the next page. This was 94% of
+// error logs. A broken or blocked worker reports another reason, which is kept.
+const WORKER_FETCH_FAILED =
+  /^Failed to register a ServiceWorker .*: An unknown error occurred when fetching the script\.$/;
 const TRANSIENT =
   /^(?:Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.|Fetch is aborted)$|dynamically imported module|Importing a module script failed/;
 
@@ -48,6 +52,7 @@ export function sanitizeClientLog(body: unknown): ClientLogEntry | null {
       stack: clip(body.error.stack, MAX_STACK)
     };
     if (THIRD_PARTY.test(`${error.name} ${error.message} ${error.stack}`)) return null;
+    if (WORKER_FETCH_FAILED.test(error.message ?? "")) return null;
     transient = TRANSIENT.test(error.message ?? "");
     client.error = error;
   }

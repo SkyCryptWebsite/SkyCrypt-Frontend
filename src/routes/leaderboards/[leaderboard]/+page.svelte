@@ -10,7 +10,7 @@
   import { formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
   import SvelteSeo from "svelte-seo";
-  import { OutdatedMark, PlayerFace } from "#lib/components/leaderboards";
+  import { FindPlayer, OutdatedMark, PlayerFace } from "#lib/components/leaderboards";
   import { JsonLd } from "#lib/components/misc";
   import Pagination from "#lib/components/newsroom/Pagination.svelte";
   import { Notice } from "#lib/components/notices";
@@ -25,7 +25,10 @@
     MODE_EMOJI,
     MODE_LABELS,
     parseMode,
-    parsePage
+    parsePage,
+    playerHref,
+    playerName,
+    shortAmount
   } from "#lib/shared/leaderboards";
 
   const id = $derived(page.params.leaderboard ?? "");
@@ -46,20 +49,18 @@
   const boardHref = $derived(resolve("/leaderboards/[leaderboard]", { leaderboard: id }));
   const modeQuery = (m: string) => (m === "all" ? "" : `?mode=${m}`);
 
-  const title = $derived(`${info.group ? `${info.group} ${info.name}` : info.name} Leaderboard | SkyCrypt`);
+  const group = $derived(info.group === info.name ? undefined : info.group);
+  const boardTitle = $derived(group ? `${group} ${info.name}` : (info.name ?? ""));
+  const title = $derived(`${boardTitle} Leaderboard | SkyCrypt`);
   const description = $derived(
-    `The top ${info.profile ? "profiles" : "players"} in Hypixel SkyBlock by ${info.name}${info.group ? ` (${info.group})` : ""}, ranked by SkyCrypt.`
+    `The top ${info.profile ? "profiles" : "players"} in Hypixel SkyBlock by ${info.name}${group ? ` (${group})` : ""}, ranked by SkyCrypt.`
   );
-
-  const statsHref = (username = "", profile?: string) =>
-    resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: username, profile });
 
   const ORIGIN = "https://sky.shiiyu.moe";
   // Each mode and page lists different entries, so each one is its own canonical URL.
   const canonicalUrl = $derived(
     `${ORIGIN}${boardHref}${modeQuery(mode)}${pageNumber > 1 ? `${mode === "all" ? "?" : "&"}page=${pageNumber}` : ""}`
   );
-  const boardTitle = $derived(info.group ? `${info.group} ${info.name}` : (info.name ?? ""));
 
   const jsonLd = $derived({
     "@context": "https://schema.org",
@@ -89,15 +90,13 @@
         : "https://schema.org/ItemListOrderDescending",
       itemListElement: entries.map((entry) => {
         const formatted = formatLeaderboardValue(info, entry.value, entry.raw);
-        const username = info.profile ? entry.members?.[0]?.username : entry.username;
-        const name = info.profile
-          ? (entry.members ?? []).map((member) => member.username).join(", ")
-          : (entry.username ?? "");
+        const players = info.profile ? (entry.members ?? []) : [entry];
+        const href = playerHref(players[0], entry.cute_name);
         return {
           "@type": "ListItem",
           position: entry.rank,
-          name: `${name} (${entry.cute_name}): ${formatted.value}`,
-          url: `${ORIGIN}${statsHref(username, entry.cute_name)}`
+          name: `${players.map(playerName).join(", ")} (${entry.cute_name}): ${formatted.value}`,
+          url: href && `${ORIGIN}${href}`
         };
       })
     }
@@ -113,9 +112,16 @@
     title,
     description,
     url: canonicalUrl,
-    site_name: "SkyCrypt"
+    site_name: "SkyCrypt",
+    images: [{ url: "https://sky.shiiyu.moe/img/skycrypt-logo.avif", width: 500, height: 500, alt: "SkyCrypt Logo" }]
   }}
-  twitter={{ card: "summary", title, description }} />
+  twitter={{
+    card: "summary",
+    title,
+    description,
+    image: "https://sky.shiiyu.moe/img/skycrypt-logo.avif",
+    imageAlt: "SkyCrypt Logo"
+  }} />
 
 <JsonLd data={jsonLd} />
 
@@ -138,10 +144,10 @@
       <span class="truncate">
         {#each members.slice(0, 3) as member, index (member.uuid)}
           <a
-            href={statsHref(member.username, entry.cute_name)}
+            href={playerHref(member, entry.cute_name)}
             data-sveltekit-preload-data="tap"
             class="underline-offset-4 hover:underline focus-visible:underline">
-            {member.username}
+            {playerName(member)}
           </a>{#if index < Math.min(members.length, 3) - 1},{" "}{/if}
         {/each}
         {#if members.length > 3}
@@ -154,10 +160,10 @@
     <PlayerFace uuid={entry.uuid} class="size-6 rounded-md" />
     <div class="flex min-w-0 flex-col font-bold">
       <a
-        href={statsHref(entry.username, entry.cute_name)}
+        href={playerHref(entry, entry.cute_name)}
         data-sveltekit-preload-data="tap"
         class="truncate underline-offset-4 hover:underline focus-visible:underline">
-        {entry.username}
+        {playerName(entry)}
       </a>
       <span class="truncate text-sm text-muted-foreground @2xl:hidden">{@render profileName(entry)}</span>
     </div>
@@ -220,6 +226,12 @@
       </ul>
     </nav>
 
+    {#if mode === "all" && entries.length > 0}
+      {#key id}
+        <FindPlayer leaderboard={id} />
+      {/key}
+    {/if}
+
     {#if totalPages > 1}
       <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, top" />
     {/if}
@@ -255,12 +267,16 @@
             </Table.Row>
           </Table.Header>
           <Table.Body class="px-0">
+            <!-- data-linked instead of :target, which browsers don't update on client-side navigation. -->
             {#each entries as entry (entryAnchor(entry.profile_id, entry.uuid, info.profile))}
-              {const formatted = $derived(formatLeaderboardValue(info, entry.value, entry.raw))}
+              {const anchor = $derived(entryAnchor(entry.profile_id, entry.uuid, info.profile))}
+              {const full = $derived(formatLeaderboardValue(info, entry.value, entry.raw).value)}
+              {const short = $derived(formatLeaderboardValue(info, entry.value, entry.raw, shortAmount).value)}
               <Table.Row
-                id={entryAnchor(entry.profile_id, entry.uuid, info.profile)}
+                id={anchor}
+                data-linked={page.url.hash === `#${anchor}`}
                 data-top={(entry.rank ?? Infinity) <= 3}
-                class="group scroll-mt-24 font-bold target:bg-primary/10 interact:bg-foreground/10">
+                class="group scroll-mt-24 font-bold data-[linked=true]:bg-primary/10 interact:bg-foreground/10">
                 <Table.Cell
                   class="py-2 text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">
                   {entry.rank}
@@ -272,7 +288,8 @@
                   {@render profileName(entry)}
                 </Table.Cell>
                 <Table.Cell class="py-2 text-right tabular-nums group-data-[top=true]:text-accent-2">
-                  {formatted.value}{#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}
+                  <span class="@lg:hidden">{short}</span><span class="hidden @lg:inline">{full}</span>
+                  {#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}
                 </Table.Cell>
                 <Table.Cell class="hidden py-2 text-right text-sm text-muted-foreground @3xl:table-cell">
                   {#if entry.updated_at}

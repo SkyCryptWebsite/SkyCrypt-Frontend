@@ -7,10 +7,8 @@
   const favorites = getFavorites();
   const recentSearches = getRecentSearches();
 
-  const hasFavorites = $derived(
-    favorites.current.length !== 0 && (!ign || !favorites.current.some((f) => f.ign === ign))
-  );
-  const hasRecentSearches = $derived(recentSearches.current.length !== 0);
+  const otherFavorites = $derived(favorites.current.filter((favorite) => favorite.ign !== ign).slice(0, 5));
+  const otherRecentSearches = $derived(recentSearches.current.filter((search) => search.ign !== ign).slice(0, 5));
 </script>
 
 {#snippet playerItem(item: { ign: string; uuid?: string })}
@@ -38,22 +36,18 @@
   </Command.LinkItem>
 {/snippet}
 
-{#if hasRecentSearches}
+{#if otherRecentSearches.length > 0}
   <Command.Group heading="Recent Searches">
-    {#each recentSearches.current.slice(0, 5) as recentSearch, index (index)}
-      {#if !ign || recentSearch.ign !== ign}
-        {@render playerItem(recentSearch)}
-      {/if}
+    {#each otherRecentSearches as recentSearch, index (index)}
+      {@render playerItem(recentSearch)}
     {/each}
   </Command.Group>
 {/if}
 
-{#if hasFavorites}
+{#if otherFavorites.length > 0}
   <Command.Group heading="Favorites">
-    {#each favorites.current.slice(0, 5) as favorite, index (index)}
-      {#if !ign || favorite.ign !== ign}
-        {@render playerItem(favorite)}
-      {/if}
+    {#each otherFavorites as favorite, index (index)}
+      {@render playerItem(favorite)}
     {/each}
   </Command.Group>
 {/if}

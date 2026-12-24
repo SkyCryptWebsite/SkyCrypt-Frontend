@@ -141,7 +141,7 @@
           out:receive={{ key: "active-tab" }}></div>
       {/if}
       <Avatar.Root class="size-8 after:rounded-none after:border-none">
-        <Avatar.Image loading="lazy" src={tabItem.texture} class="size-8 rounded-none object-contain" />
+        <Avatar.Image loading="lazy" src={tabItem.texture} alt="" class="size-8 rounded-none object-contain" />
         <Avatar.Fallback class="bg-transparent">
           <Image class="size-8" />
         </Avatar.Fallback>

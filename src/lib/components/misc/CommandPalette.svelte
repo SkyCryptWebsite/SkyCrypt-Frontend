@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { getInternalState } from "$ctx";
+  import { getInternalState, getRecentSearches } from "$ctx";
   import { schema } from "$routes/schema";
   import * as Command from "$ui/command";
   import { Spinner } from "$ui/spinner";
@@ -9,6 +9,7 @@
   import { isHttpError } from "@sveltejs/kit";
   import { computeCommandScore } from "bits-ui";
   import { resolveUuidByUsername } from "#lib/shared/api/skycrypt-api.remote";
+  import CommandPagesGroup from "./CommandPagesGroup.svelte";
   import CommandSearchGroup from "./CommandSearchGroup.svelte";
   import CommandSettingsGroup from "./CommandSettingsGroup.svelte";
 
@@ -21,6 +22,7 @@
 
   const searchQueryValidated = $derived(schema.safeParse({ query: searchQuery }));
   const internalState = getInternalState();
+  const recentSearches = getRecentSearches();
 
   function getErrorMessage(err: unknown) {
     const httpError = err as { body?: unknown };
@@ -74,8 +76,9 @@
     submittedSearchError = undefined;
 
     try {
-      const response = await resolveUuidByUsername({ username });
-      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: response.username ?? "" }));
+      const { username: ign = username, uuid } = await resolveUuidByUsername({ username });
+      recentSearches.add({ ign, uuid });
+      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign }));
     } catch (err) {
       submittedSearchError = getErrorMessage(err);
     } finally {
@@ -121,6 +124,8 @@
     {/if}
 
     <CommandSearchGroup {ign} />
+
+    <CommandPagesGroup {closeCommand} />
 
     <CommandSettingsGroup {closeCommand} />
 

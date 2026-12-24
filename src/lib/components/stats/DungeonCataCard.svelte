@@ -29,6 +29,7 @@
                 <Avatar.Image
                   loading="lazy"
                   src={catacomb.texture}
+                  alt=""
                   class="size-8 rounded-none object-contain [image-rendering:pixelated]" />
                 <Avatar.Fallback class="bg-transparent">
                   <Image class="size-8" />

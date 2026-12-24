@@ -4,7 +4,11 @@ import Page from "./+page.svelte";
 
 const unavailable = vi.hoisted(() => () => Promise.reject(new Error("unavailable")));
 
-vi.mock("$ctx", () => ({ getFavorites: () => ({ current: [] }), getInternalState: () => ({}) }));
+vi.mock("$ctx", () => ({
+  getFavorites: () => ({ current: [] }),
+  getInternalState: () => ({}),
+  getRecentSearches: () => ({})
+}));
 vi.mock("$routes/contributors.remote", () => ({ getContributors: () => Promise.resolve([]) }));
 vi.mock("#lib/shared/api/skycrypt-api.remote", () => ({
   getLeaderboard: unavailable,
