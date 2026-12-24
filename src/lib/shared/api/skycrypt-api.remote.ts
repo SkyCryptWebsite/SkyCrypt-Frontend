@@ -176,21 +176,28 @@ export const listEnchantments = prerender(
   { dynamic: true, inputs: () => [__PRERENDER_VERSION__] }
 );
 
+// The homepage waits for leaderboards, and without a limit a stuck backend holds it for fetch's own 5 minutes.
+const leaderboardTimeout = () => AbortSignal.timeout(10_000);
+
 /** List every leaderboard by category */
 export const listLeaderboards = query(async () =>
-  fetchSection(APIEndpointName.LEADERBOARDS, () => listLeaderboardsRequest())
+  fetchSection(APIEndpointName.LEADERBOARDS, () => listLeaderboardsRequest({ signal: leaderboardTimeout() }))
 );
 
 /** Fetch a page of a leaderboard */
 export const getLeaderboard = query(
   GetLeaderboardParams.extend(GetLeaderboardQueryParams.shape),
   async ({ leaderboard, ...params }) =>
-    fetchSection(APIEndpointName.LEADERBOARDS, () => getLeaderboardRequest(leaderboard, undefined, { query: params }))
+    fetchSection(APIEndpointName.LEADERBOARDS, () =>
+      getLeaderboardRequest(leaderboard, undefined, { query: params, signal: leaderboardTimeout() })
+    )
 );
 
 /** Fetch every leaderboard rank of a player's profiles */
 export const getPlayerLeaderboardRanks = query(GetPlayerLeaderboardRanksParams, async ({ player }) =>
-  fetchSection(APIEndpointName.LEADERBOARDS, () => getPlayerLeaderboardRanksRequest(player))
+  fetchSection(APIEndpointName.LEADERBOARDS, () =>
+    getPlayerLeaderboardRanksRequest(player, { signal: leaderboardTimeout() })
+  )
 );
 
 /** Fetch the source information for the currently running backend service. */
