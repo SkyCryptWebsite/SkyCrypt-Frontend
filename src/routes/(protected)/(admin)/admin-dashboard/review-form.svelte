@@ -28,12 +28,23 @@
     /** Queries to refresh in the same request, e.g. the list the request came from. */
     updates: RemoteQueryUpdate[];
     approveBlock: string | null;
+    noteHelp?: string;
     onReviewed: () => void;
     /** The server refused, e.g. because someone else reviewed it first, so what's shown is outdated. */
     onRefused: () => void;
   };
 
-  let { form, id, name, reasons, updates, approveBlock, onReviewed, onRefused }: Props = $props();
+  let {
+    form,
+    id,
+    name,
+    reasons,
+    updates,
+    approveBlock,
+    noteHelp = "The user sees this. Required when you deny, because they can only apply again after three days.",
+    onReviewed,
+    onRefused
+  }: Props = $props();
   const submitting = $derived(!!form.pending);
   // Unsent notes survive looking at other requests or at the user who asked.
   // svelte-ignore state_referenced_locally
@@ -93,7 +104,7 @@
       oninput={(event) => sessionStorage.setItem(draftKey, event.currentTarget.value)} />
     <div id="review-note-error-{id}"><Field.FieldError errors={form.fields.note.issues()} /></div>
     <Field.FieldDescription id="review-note-help-{id}">
-      The user sees this. Required when you deny, because they can only apply again after three days.
+      {noteHelp}
     </Field.FieldDescription>
     <div class="flex flex-wrap gap-2" role="group" aria-label="Common reasons">
       {#each reasons as reason (reason)}

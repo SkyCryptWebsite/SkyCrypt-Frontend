@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { authClient } from "$src/lib/shared/auth-client";
   import * as Avatar from "$ui/avatar";
   import { Button } from "$ui/button";
@@ -7,6 +8,7 @@
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import SvelteSeo from "svelte-seo";
   import Captcha from "#lib/components/Captcha.svelte";
+  import { safeRedirect } from "#lib/shared/safe-redirect";
 
   let turnstileToken: string | undefined = $state();
 
@@ -14,7 +16,7 @@
     if (!turnstileToken) return;
     await authClient.signIn.social({
       provider: "discord",
-      callbackURL: "/dashboard",
+      callbackURL: safeRedirect(page.url),
       fetchOptions: {
         headers: {
           "x-captcha-response": turnstileToken

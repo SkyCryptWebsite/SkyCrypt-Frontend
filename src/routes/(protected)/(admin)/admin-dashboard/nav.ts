@@ -3,6 +3,7 @@ import FlagIcon from "@lucide/svelte/icons/flag";
 import GaugeIcon from "@lucide/svelte/icons/gauge";
 import KeyRoundIcon from "@lucide/svelte/icons/key-round";
 import LayoutDashboardIcon from "@lucide/svelte/icons/layout-dashboard";
+import MessageSquareIcon from "@lucide/svelte/icons/message-square";
 import NewspaperIcon from "@lucide/svelte/icons/newspaper";
 import ScrollTextIcon from "@lucide/svelte/icons/scroll-text";
 import UsersIcon from "@lucide/svelte/icons/users";
@@ -26,6 +27,7 @@ export const navGroups = [
   {
     label: "Content",
     items: [
+      { title: "Comments", url: `${ADMIN_BASE}/comments`, icon: MessageSquareIcon, pending: "comments" },
       { title: "Posts", url: `${ADMIN_BASE}/posts`, icon: NewspaperIcon, requires: "manageContent" },
       { title: "Banners", url: `${ADMIN_BASE}/banners`, icon: FlagIcon, requires: "manageContent" }
     ]

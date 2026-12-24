@@ -31,7 +31,8 @@ export const statement = {
   apiAccess: ["review"],
   apiKey: ["manage"],
   auditLog: ["list"],
-  content: ["manage"]
+  content: ["manage"],
+  comments: ["moderate"]
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -42,12 +43,18 @@ const view = { dashboard: ["view"], user: ["list", "get"], session: ["list"] } a
 export const roles = {
   [UserRole.User]: ac.newRole({}),
   [UserRole.TrialModerator]: ac.newRole(view),
-  [UserRole.Moderator]: ac.newRole({ ...view, session: ["list", "revoke"], apiAccess: ["review"] }),
+  [UserRole.Moderator]: ac.newRole({
+    ...view,
+    session: ["list", "revoke"],
+    apiAccess: ["review"],
+    comments: ["moderate"]
+  }),
   [UserRole.HeadModerator]: ac.newRole({
     ...view,
     user: ["list", "get", "ban", "update"],
     session: ["list", "revoke"],
     apiAccess: ["review"],
+    comments: ["moderate"],
     apiKey: ["manage"],
     auditLog: ["list"]
   }),
@@ -56,6 +63,7 @@ export const roles = {
     user: ["list", "get", "ban", "update", "set-role"],
     session: ["list", "revoke"],
     apiAccess: ["review"],
+    comments: ["moderate"],
     apiKey: ["manage"],
     auditLog: ["list"],
     content: ["manage"]
@@ -81,10 +89,15 @@ type Member = { id: string; role?: string | null };
 export const outranks = (staff: Member, target: Member) =>
   staff.id !== target.id && roleRank(staff.role) > roleRank(target.role);
 
-/** Why this staff member can't review the owner's request, or `null` when they can. Equals may review each other. */
-export function reviewBlockReason(staff: Member, owner: Member) {
-  if (!can(staff.role, { apiAccess: ["review"] })) return "Your role can view requests but not review them.";
-  if (staff.id === owner.id) return "This is your own request, so another staff member has to review it.";
+const REVIEW_PERMISSIONS = {
+  request: { apiAccess: ["review"] },
+  comment: { comments: ["moderate"] }
+} as const satisfies Record<string, Permissions>;
+
+/** Why this staff member can't review what the owner sent, or `null` when they can. Equals may review each other. */
+export function reviewBlockReason(staff: Member, owner: Member, kind: keyof typeof REVIEW_PERMISSIONS = "request") {
+  if (!can(staff.role, REVIEW_PERMISSIONS[kind])) return `Your role can view ${kind}s but not review them.`;
+  if (staff.id === owner.id) return `This is your own ${kind}, so another staff member has to review it.`;
   if (roleRank(owner.role) > roleRank(staff.role)) return "Only staff of the same or a higher rank can review this.";
   return null;
 }

@@ -17,17 +17,19 @@ export const formatLocalDateTime = (value: Date) => localFormat.format(value);
 export const formatNumber = (value: number) => value.toLocaleString("en-US");
 
 const relativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const shortRelativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "narrow" });
 const UNITS = [
   ["day", 86_400_000],
   ["hour", 3_600_000],
   ["minute", 60_000]
 ] as const;
 
-/** "9 days ago"; pair it with the exact date in a title. */
-export function formatAgo(value: Date | string, now = Date.now()) {
+/** "9 days ago", or "9d ago" when `short`; pair it with the exact date in a title. */
+export function formatAgo(value: Date | string, { now = Date.now(), short = false } = {}) {
   const elapsed = new Date(value).getTime() - now;
   for (const [unit, ms] of UNITS) {
-    if (Math.abs(elapsed) >= ms) return relativeFormat.format(Math.trunc(elapsed / ms), unit);
+    if (Math.abs(elapsed) >= ms)
+      return (short ? shortRelativeFormat : relativeFormat).format(Math.trunc(elapsed / ms), unit);
   }
   return "just now";
 }

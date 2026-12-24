@@ -47,6 +47,10 @@ export const variables = defineEnvVars({
     schema,
     description: "OpenRouter key for AI checks of what users submit. Nothing is checked or sent when empty."
   },
+  OPENAI_API_KEY: {
+    schema,
+    description: "OpenAI key for the self-harm check of comments. Without it, every comment waits for staff."
+  },
   HYPERDX_OTLP_ENDPOINT: {
     schema,
     description:

@@ -37,6 +37,14 @@ describe("roles", () => {
     expect(reviewBlockReason({ id: "t", role: "trial-moderator" }, { id: "u" })).toMatch(/not review/);
   });
 
+  it("lets moderators review comments, but never their own", () => {
+    const moderator = { id: "m", role: "moderator" };
+    expect(reviewBlockReason(moderator, { id: "u" }, "comment")).toBeNull();
+    expect(reviewBlockReason(moderator, moderator, "comment")).toMatch(/your own comment/);
+    expect(reviewBlockReason({ id: "t", role: "trial-moderator" }, { id: "u" }, "comment")).toMatch(/not review/);
+    expect(reviewBlockReason({ id: "u" }, { id: "v" }, "comment")).toMatch(/not review/);
+  });
+
   it("only lets staff act on accounts below their rank", () => {
     const admin = { id: "a", role: "admin" };
     expect(outranks(admin, { id: "h", role: "head-moderator" })).toBe(true);

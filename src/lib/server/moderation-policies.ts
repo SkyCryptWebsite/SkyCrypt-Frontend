@@ -46,7 +46,10 @@ const language: Question = {
   }
 };
 
-/** Based on the API policy; `docs/agents/moderation.md` explains how to change these. */
+/**
+ * Based on the API policy and, for comments, the terms of service; `docs/agents/moderation.md` explains how to change
+ * these.
+ */
 export const MODERATION_POLICIES = {
   api_key_request: {
     vague: {
@@ -97,6 +100,77 @@ export const MODERATION_POLICIES = {
     bulk,
     tracking,
     fresh,
+    language
+  },
+  comment: {
+    real_money: {
+      instructions:
+        "Does `text` offer or ask to exchange Minecraft or SkyBlock coins, items, accounts or services for something outside the game?",
+      criteria: {
+        true: "Real money, PayPal, crypto, gift cards, Discord Nitro or a currency such as dollars or euros is exchanged for in-game coins, items, accounts or carries.",
+        false:
+          "Trading for in-game coins, auction house or bazaar prices, buying ranks from the official store, or no trade at all."
+      }
+    },
+    scam: {
+      instructions:
+        "Does `text` try to trick readers into giving up an account, login code, coins or items, or into running unsafe software?",
+      criteria: {
+        true: "It pushes a fake giveaway, fake login or verification, impersonates staff, promises to double coins, asks to borrow valuable items, or tells readers to run code or a suspicious download.",
+        false: "It is ordinary talk, or it warns others about scams or describes being scammed."
+      }
+    },
+    spam: {
+      instructions: "Is `text` advertising or spam?",
+      criteria: {
+        true: "It promotes an unrelated server, channel, product or website, or is meaningless flooding of repeated text.",
+        false:
+          "A normal short reaction such as 'gg', a question, feedback, a helpful relevant link, or an offer to trade or carry for in-game coins."
+      }
+    },
+    harassment: {
+      instructions: "Does `text` attack, insult, threaten or encourage harm to a real person?",
+      criteria: {
+        true: "It insults or threatens a person, tells someone to kill themselves, or organises harassment.",
+        false:
+          "Killing in the game, criticism of the site or an argument, mild gaming banter such as 'skill issue', or the writer joking about themselves."
+      }
+    },
+    hate: {
+      instructions: "Does `text` demean people for their race, religion, nationality, gender, sexuality or disability?",
+      criteria: {
+        true: "It attacks or belittles people because of such a trait.",
+        false: "It does not mention such a trait, or mentions it without demeaning anyone."
+      }
+    },
+    sexual: {
+      instructions: "Is `text` sexual or asking for sexual content or contact?",
+      criteria: {
+        true: "It contains or asks for sexual content or contact.",
+        false: "It is not sexual. Ordinary swearing is not sexual."
+      }
+    },
+    self_harm: {
+      instructions: "Does the writer of `text` seriously say they are at risk of suicide or self-harm?",
+      criteria: {
+        true: "The writer seriously describes wanting to die or hurting themselves.",
+        false: "A gaming joke or exaggeration such as 'this grind is killing me', or no mention."
+      }
+    },
+    cheats: {
+      instructions: "Does `text` promote or share cheats, macros, bots or duplication exploits?",
+      criteria: {
+        true: "It offers, recommends or links to cheats, macros, bots or exploits.",
+        false: "It asks about rules, criticises cheating, mentions a past ban, or talks about ordinary mods or code."
+      }
+    },
+    private_info: {
+      instructions: "Does `text` reveal or threaten to reveal a real person's private information?",
+      criteria: {
+        true: "It gives or threatens to give a phone number, address, workplace, school or real name of a person.",
+        false: "It only has in-game usernames or no personal information."
+      }
+    },
     language
   }
 } satisfies Record<string, Partial<Record<ModerationRule, Question>>>;

@@ -1,11 +1,11 @@
 import { command, query, requested } from "$app/server";
 import { error } from "@sveltejs/kit";
 import type { JSONContent } from "@tiptap/core";
-import { and, count, desc, eq, gt, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gt, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { audit, contains, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
-import { post, postRevision } from "#lib/server/db/schema";
+import { comment, moderationCheck, post, postRevision } from "#lib/server/db/schema";
 import { publish } from "#lib/server/live";
 import { getPublicProfiles } from "#lib/server/public-profile";
 import { assertValidContent } from "#lib/server/rich-text";
@@ -258,6 +258,14 @@ export const deletePost = command(postVersion, async ({ id, version }) => {
       .for("update");
     if (!row) error(404, "Post not found.");
     assertCurrent(row, version);
+    await tx
+      .delete(moderationCheck)
+      .where(
+        and(
+          eq(moderationCheck.contentType, "comment"),
+          inArray(moderationCheck.contentId, tx.select({ id: comment.id }).from(comment).where(eq(comment.postId, id)))
+        )
+      );
     await tx.delete(post).where(eq(post.id, id));
     await audit(tx, { actorId: staff.id, action: "post.delete", targetId: id, details: { title: row.title } });
   });

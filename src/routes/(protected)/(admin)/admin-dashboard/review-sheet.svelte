@@ -36,6 +36,9 @@
     reasons: readonly string[];
     /** Why this request can only be denied. */
     approveBlock?: string | null;
+    /** Shown instead of the title when `request` is `null`. */
+    missing?: { title: string; description: string };
+    noteHelp?: string;
     onSelect: (id: string, options?: { replace: boolean }) => void;
     /** Reloads the open request and the list after the server refused a review. */
     refresh: () => void;
@@ -51,6 +54,8 @@
     updates,
     reasons,
     approveBlock = null,
+    missing = { title: "Request not found", description: "The user may have withdrawn it." },
+    noteHelp,
     onSelect,
     refresh,
     children
@@ -118,7 +123,7 @@
     <Sheet.Header class="gap-2 border-b p-4 pe-14 sm:px-6 sm:pe-14">
       <div class="flex flex-wrap items-center gap-2">
         <Sheet.Title bind:ref={heading} tabindex={-1} class="wrap-anywhere outline-none">
-          {request ? title : "Request not found"}
+          {request ? title : missing.title}
         </Sheet.Title>
         {#if request}<StatusBadge status={request.status} />{/if}
       </div>
@@ -126,7 +131,7 @@
         {#if request}
           Submitted {formatDateTime(request.createdAt)}
         {:else}
-          The user may have withdrawn it.
+          {missing.description}
         {/if}
       </Sheet.Description>
       {#if index >= 0 && rows.length > 1}
@@ -178,6 +183,7 @@
                   {reasons}
                   {updates}
                   {approveBlock}
+                  {noteHelp}
                   onReviewed={advance}
                   onRefused={refresh} />
               {/key}

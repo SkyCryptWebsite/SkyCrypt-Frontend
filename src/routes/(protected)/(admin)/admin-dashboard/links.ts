@@ -9,6 +9,8 @@ export const accessRequestHref = (id: string) =>
 export const rateLimitRequestHref = (id: string) =>
   `${resolve("admin-dashboard/rate-limits")}?request=${encodeURIComponent(id)}`;
 
+export const commentHref = (id: string) => `${resolve("admin-dashboard/comments")}?request=${encodeURIComponent(id)}`;
+
 /** Who or what an audit entry is about; `null` for banner entries from before their text was logged. */
 export function auditTarget({ action, target, targetId, details }: AuditEntry) {
   if (target) return { label: target.name, href: userHref(target.id) };
@@ -26,6 +28,7 @@ export function auditSubjectHref({ action, targetId }: AuditEntry) {
   if (!targetId || action === "api_key.delete") return null;
   if (action.startsWith("api_request.")) return accessRequestHref(targetId);
   if (action.startsWith("rate_limit.")) return rateLimitRequestHref(targetId);
+  if (action.startsWith("comment.")) return commentHref(targetId);
   return action.startsWith("api_key.") ? keyHref(targetId) : null;
 }
 

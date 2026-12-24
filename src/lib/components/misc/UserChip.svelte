@@ -1,15 +1,18 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import type { PublicProfile } from "$types";
   import * as Avatar from "$ui/avatar";
+  import { Button } from "$ui/button";
   import * as HoverCard from "$ui/hover-card";
   import * as Popover from "$ui/popover";
   import { MediaQuery } from "svelte/reactivity";
   import { cn } from "#lib/shared/utils";
+  import PlayerHead from "./PlayerHead.svelte";
 
   type Props = {
     profile: PublicProfile | null;
-    /** `lg` for bylines that stand on their own, like the post header. */
-    size?: "sm" | "lg";
+    /** `md` above a comment, `lg` for bylines that stand on their own, like the post header. */
+    size?: "sm" | "md" | "lg";
     class?: string;
   };
 
@@ -18,23 +21,11 @@
   // Touch screens can't hover, so they open the profile with a tap instead.
   const canHover = new MediaQuery("(hover: hover) and (pointer: fine)", true);
   const label = $derived(profile?.minecraft?.username ?? profile?.name ?? "Deleted user");
+  const stats = $derived(
+    profile?.minecraft && resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: profile.minecraft.username })
+  );
   const initials = (name: string) => name.slice(0, 2).toUpperCase();
 </script>
-
-{#snippet face()}
-  <Avatar.Root
-    class={cn("shrink-0 rounded-none after:rounded-none", size === "sm" ? "size-4" : "size-8")}
-    aria-hidden="true">
-    {#if profile?.minecraft}
-      <Avatar.Image
-        src="https://nmsr.nickac.dev/face/{profile.minecraft.uuid}?width=128"
-        alt=""
-        loading="lazy"
-        class="rounded-none [image-rendering:pixelated]" />
-    {/if}
-    <Avatar.Fallback class="rounded-none text-[0.5rem] font-semibold">{initials(label)}</Avatar.Fallback>
-  </Avatar.Root>
-{/snippet}
 
 {#snippet card()}
   {#if profile}
@@ -54,7 +45,7 @@
 {/snippet}
 
 {#snippet triggerContent()}
-  {@render face()}
+  <PlayerHead {profile} name={label} class={{ sm: "size-4", md: "size-7", lg: "size-8" }[size]} />
   <span class="truncate">{label}</span>
 {/snippet}
 
@@ -64,12 +55,15 @@
   <HoverCard.Root openDelay={300}>
     <HoverCard.Trigger>
       {#snippet child({ props })}
-        <button
-          type="button"
-          {...props}
-          class={cn("relative z-10 inline-flex min-w-0 items-center gap-2 rounded-sm hover:underline", className)}>
-          {@render triggerContent()}
-        </button>
+        {const look = $derived(
+          cn("relative z-10 inline-flex min-w-0 items-center gap-2 rounded-sm hover:underline", className)
+        )}
+        {#if stats}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved above. -->
+          <a {...props} role={undefined} href={stats} class={look}>{@render triggerContent()}</a>
+        {:else}
+          <button type="button" {...props} class={look}>{@render triggerContent()}</button>
+        {/if}
       {/snippet}
     </HoverCard.Trigger>
     <HoverCard.Content class="w-auto max-w-80">{@render card()}</HoverCard.Content>
@@ -81,6 +75,12 @@
       aria-label="{label}, show profile">
       {@render triggerContent()}
     </Popover.Trigger>
-    <Popover.Content class="w-auto max-w-80">{@render card()}</Popover.Content>
+    <Popover.Content collisionPadding={8} class="w-auto max-w-80">
+      {@render card()}
+      {#if stats}
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved above. -->
+        <Button href={stats} variant="outline" class="h-11">View stats</Button>
+      {/if}
+    </Popover.Content>
   </Popover.Root>
 {/if}

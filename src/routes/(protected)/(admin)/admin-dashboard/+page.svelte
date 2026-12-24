@@ -7,17 +7,19 @@
   import { getOverview } from "./admin.remote";
   import { listApiRequests } from "./api-requests/api-requests.remote";
   import AuditList from "./audit-list.svelte";
-  import { accessRequestHref, rateLimitRequestHref } from "./links";
+  import { listComments } from "./comments/comments.remote";
+  import { accessRequestHref, commentHref, rateLimitRequestHref } from "./links";
   import PageHeader from "./page-header.svelte";
   import Person from "./person.svelte";
   import { listRateLimitRequests } from "./rate-limits/rate-limits.remote";
 
   const SHOWN = 10;
-  const [overview, access, limits] = $derived(
+  const [overview, access, limits, comments] = $derived(
     await Promise.all([
       getOverview(),
       listApiRequests({ status: "pending", size: SHOWN }),
-      listRateLimitRequests({ status: "pending", size: SHOWN })
+      listRateLimitRequests({ status: "pending", size: SHOWN }),
+      listComments({ status: "pending", size: SHOWN })
     ])
   );
 
@@ -29,13 +31,21 @@
         project: row.projectName,
         href: rateLimitRequestHref(row.id),
         asks: `${formatNumber(row.requestedMax)} requests${row.currentMax ? `, up from ${formatNumber(row.currentMax)}` : ""}`
+      })),
+      ...comments.rows.map((row) => ({
+        ...row,
+        project: row.text,
+        href: commentHref(row.id),
+        asks: `A comment on ${row.post.title}`
       }))
     ]
       .sort((a, b) => Number(!!a.reviewBlock) - Number(!!b.reviewBlock) || +a.createdAt - +b.createdAt)
       .slice(0, SHOWN)
   );
-  const reviewable = $derived(overview.apiRequests.reviewable + overview.rateLimits.reviewable);
-  const total = $derived(overview.apiRequests.total + overview.rateLimits.total);
+  const reviewable = $derived(
+    overview.apiRequests.reviewable + overview.rateLimits.reviewable + overview.comments.reviewable
+  );
+  const total = $derived(overview.apiRequests.total + overview.rateLimits.total + overview.comments.total);
 
   const keysHref = resolve("admin-dashboard/api-keys");
   const usersHref = resolve("admin-dashboard/users");
@@ -47,8 +57,8 @@
     { label: "Banned", value: overview.users.banned, href: `${usersHref}?filter=banned` }
   ]);
   const title = $derived.by(() => {
-    if (reviewable) return `${formatNumber(reviewable)} ${reviewable === 1 ? "request" : "requests"} to review`;
-    return total ? "Nothing for you to review" : "No requests waiting";
+    if (reviewable) return `${formatNumber(reviewable)} waiting for review`;
+    return total ? "Nothing for you to review" : "Nothing waiting";
   });
 </script>
 
@@ -70,15 +80,15 @@
 </PageHeader>
 
 {#if waiting.length}
-  <section class="flex flex-col gap-3" aria-label="Waiting requests">
+  <section class="flex flex-col gap-3" aria-label="Waiting for review">
     <div class="overflow-hidden rounded-xl border bg-background/50">
       <Table.Root>
-        <Table.Caption class="sr-only">Waiting requests</Table.Caption>
+        <Table.Caption class="sr-only">Waiting for review</Table.Caption>
         <Table.Header class="bg-foreground/5 max-md:sr-only">
           <Table.Row>
-            <Table.Head class="px-4">Project</Table.Head>
+            <Table.Head class="px-4">Project or comment</Table.Head>
             <Table.Head class="px-4">Asks for</Table.Head>
-            <Table.Head class="px-4">Requested by</Table.Head>
+            <Table.Head class="px-4">From</Table.Head>
             <Table.Head class="px-4 text-end">Submitted</Table.Head>
           </Table.Row>
         </Table.Header>
@@ -87,7 +97,7 @@
             <Table.Row class="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-4 max-md:gap-y-1 max-md:p-4">
               <Table.Cell class="whitespace-normal max-md:p-0 md:px-4 md:py-3">
                 <a class="font-semibold wrap-anywhere underline-offset-4 hover:underline" href={row.href}>
-                  {row.project}
+                  <span class="line-clamp-2">{row.project}</span>
                 </a>
                 {#if row.reviewBlock}
                   <span class="block text-xs text-muted-foreground">Needs another reviewer</span>
@@ -114,6 +124,9 @@
         </Button>
         <Button variant="outline" size="sm" href={resolve("admin-dashboard/rate-limits")}>
           All {formatNumber(overview.rateLimits.total)} rate limit requests
+        </Button>
+        <Button variant="outline" size="sm" href={resolve("admin-dashboard/comments")}>
+          All {formatNumber(overview.comments.total)} comments
         </Button>
       </div>
     {/if}

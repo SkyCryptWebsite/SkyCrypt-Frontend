@@ -8,11 +8,12 @@
     /** `null` when the request wasn't checked. */
     flags: ModerationRule[] | null;
     pending: boolean;
+    subject?: "request" | "comment";
     /** Checks the request and reloads it. Left out for staff who can't review. */
     check?: () => Promise<unknown>;
   };
 
-  let { flags, pending, check }: Props = $props();
+  let { flags, pending, subject = "request", check }: Props = $props();
 
   let heading = $state<HTMLElement | null>(null);
   let busy = $state(false);
@@ -35,7 +36,7 @@
   <section class="flex flex-col gap-2 text-sm">
     <h3 bind:this={heading} tabindex="-1" class="font-medium outline-none">AI check</h3>
     {#if !flags}
-      <p class="text-muted-foreground">This request wasn’t checked.</p>
+      <p class="text-muted-foreground">This {subject} wasn’t checked.</p>
       {#if check}
         <ActionButton variant="outline" size="sm" class="w-fit" {busy} onclick={run}>Check with AI</ActionButton>
       {/if}

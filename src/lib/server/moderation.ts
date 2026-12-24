@@ -1,11 +1,12 @@
-import { OPENROUTER_API_KEY } from "$app/env/private";
+import { OPENAI_API_KEY, OPENROUTER_API_KEY } from "$app/env/private";
 import { and, eq } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { log } from "evlog";
 import { z } from "zod";
 import { db } from "#lib/server/db";
-import { moderationCheck, type apiKeyRequest, type rateLimitRequest } from "#lib/server/db/schema";
+import { moderationCheck, type apiKeyRequest, type comment, type rateLimitRequest } from "#lib/server/db/schema";
 import { MODERATION_POLICIES, type ModeratedContent } from "#lib/server/moderation-policies";
+import { hasLink } from "#lib/shared/comments";
 import type { ModerationScores } from "#lib/shared/moderation";
 
 // A pinned version, because the questions and the flag threshold are tuned for it.
@@ -47,17 +48,45 @@ export async function scoreContent(type: ModeratedContent, state: State): Promis
   );
 }
 
+const openAiSchema = z.object({
+  results: z
+    .array(
+      z.object({
+        category_scores: z.object({
+          "self-harm": z.number(),
+          "self-harm/intent": z.number(),
+          "self-harm/instructions": z.number()
+        })
+      })
+    )
+    .length(1)
+});
+
+/** Catches messages Jev misses. Its other categories flag normal game talk, so they're ignored. */
+async function scoreSelfHarm(text: string) {
+  const response = await fetch("https://api.openai.com/v1/moderations", {
+    method: "POST",
+    headers: { authorization: `Bearer ${OPENAI_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ model: "omni-moderation-latest", input: text }),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) throw new Error(`OpenAI moderation failed with status ${response.status}`);
+  const [result] = openAiSchema.parse(await response.json()).results;
+  return Math.max(...Object.values(result.category_scores));
+}
+
 /**
  * Checks saved content and stores the scores for staff. `null` means it wasn't checked: anything that publishes on a
  * clean check must hold the content then. Never send names, IDs or IP addresses in `state`.
  */
 export async function checkContent(
   content: { type: ModeratedContent; id: string; userId: string },
-  state: State
+  state: State,
+  score: () => Promise<ModerationScores> = () => scoreContent(content.type, state)
 ): Promise<ModerationScores | null> {
   if (!OPENROUTER_API_KEY) return null;
   try {
-    const scores = await scoreContent(content.type, state);
+    const scores = await score();
     const check = { model: MODEL, scores, checkedAt: new Date() };
     await db
       .insert(moderationCheck)
@@ -88,3 +117,13 @@ export const checkRateLimitRequest = (request: typeof rateLimitRequest.$inferSel
     { type: "rate_limit_request", id: request.id, userId: request.userId },
     { text: withoutLinks(request.reason) }
   );
+
+export async function checkComment(row: typeof comment.$inferSelect) {
+  if (!OPENAI_API_KEY || !row.userId) return null;
+  const text = withoutLinks(row.text);
+  return checkContent({ type: "comment", id: row.id, userId: row.userId }, { text }, async () => {
+    const [scores, selfHarm] = await Promise.all([scoreContent("comment", { text }), scoreSelfHarm(text)]);
+    // The AI can't open links, so staff look at each one.
+    return { ...scores, self_harm: Math.max(scores.self_harm ?? 0, selfHarm), link: hasLink(row.text) ? 1 : 0 };
+  });
+}
