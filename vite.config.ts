@@ -98,7 +98,11 @@ export default defineConfig(({ command, mode }) => {
         "$utils.js": `${root}/src/lib/shared/utils.ts`
       }
     },
-    build: { sourcemap: true },
+    build: {
+      sourcemap: true,
+      // The supported browsers listed in AGENTS.md and README.md. Pinned because Vite's default moves with each major.
+      target: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"]
+    },
     test: {
       expect: { requireAssertions: true },
       // Measured with `vitest doctor`: more workers queue on the single Vite server. Rerun it if the suite grows a lot.

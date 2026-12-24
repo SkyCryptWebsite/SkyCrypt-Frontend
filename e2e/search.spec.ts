@@ -75,4 +75,12 @@ test.describe("Search Flow", () => {
     await expect(dialog.getByText("Refraction")).toBeVisible();
     await expect(dialog.getByText("zzNonExistent99")).toBeHidden();
   });
+
+  test("the header button opens the search from the keyboard", async ({ page }) => {
+    const button = page.getByRole("banner").getByRole("button", { name: "Search" });
+    await expect(async () => {
+      await button.press("Enter");
+      await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  });
 });

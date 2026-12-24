@@ -13,6 +13,13 @@ Failure: what the agent did instead
 Fix: the rule, lint rule, hook or test that now prevents it (link it)
 -->
 
+## 2026-12-24: UI changes never checked against ads
+
+Prompt: any UI change
+Expected: the changed page is checked with ads showing, so nothing covers an ad or hides under one
+Failure: agents only looked at pages without ads; headless browsers never get any, because NitroPay skips bots. The newsroom toast covered the stats page ad and the rail covered the footer's consent button
+Fix: the Ads steps in [`ui.md`](ui.md#ads), `scripts/ad-overlap.js`, and a reminder in `.claude/hooks/verify-before-stop.sh` when `.svelte` or `.css` files change
+
 ## 2026-12-23: test and comment rules ignored
 
 Prompt: any feature or fix

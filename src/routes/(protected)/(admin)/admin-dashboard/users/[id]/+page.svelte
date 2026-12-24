@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { sessionDevice } from "$routes/(protected)/dashboard/settings/session-device";
   import * as Alert from "$ui/alert";
@@ -7,22 +6,29 @@
   import * as Avatar from "$ui/avatar";
   import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
   import * as Dialog from "$ui/dialog";
   import * as Field from "$ui/field";
-  import * as Item from "$ui/item";
+  import { Label } from "$ui/label";
   import * as Select from "$ui/select";
-  import { Spinner } from "$ui/spinner";
   import { Switch } from "$ui/switch";
   import { Textarea } from "$ui/textarea";
   import BanIcon from "@lucide/svelte/icons/ban";
   import LogOutIcon from "@lucide/svelte/icons/log-out";
   import ShieldIcon from "@lucide/svelte/icons/shield";
+  import UserCheckIcon from "@lucide/svelte/icons/user-check";
   import { toast } from "svelte-sonner";
-  import { AUDIT_ACTIONS, BAN_DURATIONS } from "#lib/shared/admin";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
+  import Fact from "#lib/components/dashboard/Fact.svelte";
+  import { focusInvalid, restoreFocus } from "#lib/components/dashboard/focus";
+  import { formatDate, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
+  import Panel from "#lib/components/dashboard/Panel.svelte";
+  import { BAN_DURATIONS } from "#lib/shared/admin";
+  import { errorMessage } from "#lib/shared/error-message";
   import { roleLabels, roleRank, UserRole } from "#lib/shared/roles";
   import { getStaffContext } from "../../admin.remote";
-  import { formatDate, formatDateTime, formatNumber } from "../../format";
+  import AuditList from "../../audit-list.svelte";
+  import { accessRequestHref, auditActor, keyHref, rateLimitRequestHref } from "../../links";
+  import PageHeader from "../../page-header.svelte";
   import StatusBadge from "../../status-badge.svelte";
   import {
     banUser,
@@ -48,270 +54,274 @@
     Object.values(UserRole).filter((role) => roleRank(role) < roleRank(staff.user.role))
   );
 
+  let unbanOpen = $state(false);
+  let unbanNote = $state("");
   let banOpen = $state(false);
   let roleOpen = $state(false);
   let revokeOpen = $state(false);
   let banDuration = $state<keyof typeof BAN_DURATIONS>("7d");
   let role = $state<UserRole>(UserRole.User);
 
-  const banForm = $derived(banUser.for(id));
+  let bansCancelled = $state(0);
+  // A new instance after Cancel, since a form keeps its errors.
+  const banForm = $derived(banUser.for(`${id}:${bansCancelled}`));
   const roleForm = $derived(setUserRole.for(id));
 
   async function run(action: () => Promise<unknown>, success: string) {
     try {
       await action();
       toast.success(success);
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      toast.error(errorMessage(error, "Something went wrong. Please try again."));
+      return false;
     }
   }
 
   const providerLabels: Record<string, string> = { discord: "Discord", "mc-id": "MC-ID", patreon: "Patreon" };
 </script>
 
-<svelte:head>
-  <title>{user.name} | SkyCrypt Admin</title>
-</svelte:head>
-
-<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-  <div class="flex items-center gap-4">
-    <Avatar.Root class="size-16">
+<PageHeader title={user.name}>
+  {#snippet media()}
+    <Avatar.Root class="size-14">
       {#if user.image}<Avatar.Image src={user.image} alt="" />{/if}
       <Avatar.Fallback>{user.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
     </Avatar.Root>
-    <div class="flex min-w-0 flex-col gap-1">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="truncate text-2xl font-semibold tracking-tight">{user.name}</h1>
-        {#if user.role !== UserRole.User}<Badge variant="secondary">{roleLabels[user.role]}</Badge>{/if}
-        {#if user.banned}<Badge variant="destructive">Banned</Badge>{/if}
-      </div>
+  {/snippet}
+  {#snippet badges()}
+    {#if user.role !== UserRole.User}<Badge variant="outline">{roleLabels[user.role]}</Badge>{/if}
+  {/snippet}
+  {#snippet description()}
+    Discord ID <span class="font-mono">{user.discordId}</span> · Joined {formatDate(user.createdAt)}
+  {/snippet}
+  {#snippet actions()}
+    {#if can.setRole}
+      <Button
+        variant="outline"
+        onclick={() => {
+          role = user.role;
+          roleOpen = true;
+        }}>
+        <ShieldIcon data-icon="inline-start" />Change role
+      </Button>
+    {/if}
+    {#if can.revoke}
+      <Button variant="outline" onclick={() => (revokeOpen = true)}>
+        <LogOutIcon data-icon="inline-start" />Sign out everywhere
+      </Button>
+    {/if}
+    {#if can.ban && user.banned}
+      <Button
+        variant="outline"
+        onclick={() => {
+          unbanNote = "";
+          unbanOpen = true;
+        }}>
+        <UserCheckIcon data-icon="inline-start" />Unban
+      </Button>
+    {:else if can.ban}
+      <Button
+        variant="destructive"
+        onclick={() => {
+          banOpen = true;
+        }}>
+        <BanIcon data-icon="inline-start" />Ban
+      </Button>
+    {/if}
+    {#if !Object.values(can).some(Boolean)}
       <p class="text-sm text-muted-foreground">
-        Discord ID <span class="font-mono">{user.discordId}</span> · Joined {formatDate(user.createdAt)}
-      </p>
-    </div>
-  </div>
-  {#if can.ban || can.revoke || can.setRole}
-    <div class="flex flex-wrap gap-2">
-      {#if can.setRole}
-        <Button
-          variant="outline"
-          onclick={() => {
-            role = user.role;
-            roleOpen = true;
-          }}>
-          <ShieldIcon data-icon="inline-start" />Change role
-        </Button>
-      {/if}
-      {#if can.revoke}
-        <Button variant="outline" disabled={!!revokeUserSessions.pending} onclick={() => (revokeOpen = true)}>
-          <LogOutIcon data-icon="inline-start" />Sign out everywhere
-        </Button>
-      {/if}
-      {#if can.ban}
-        {#if user.banned}
-          <Button
-            variant="outline"
-            disabled={!!unbanUser.pending}
-            aria-busy={!!unbanUser.pending}
-            onclick={() => run(() => unbanUser(id), "User unbanned.")}>
-            {#if unbanUser.pending}<Spinner data-icon="inline-start" />{/if}Unban
-          </Button>
+        {#if user.id === staff.user.id}
+          This is your own account. Someone above your rank has to make changes.
+        {:else if detail.outranked}
+          Your role can view users, not change them.
         {:else}
-          <Button variant="destructive" onclick={() => (banOpen = true)}>
-            <BanIcon data-icon="inline-start" />Ban
-          </Button>
+          Only staff above this user’s rank can make changes.
         {/if}
-      {/if}
-    </div>
-  {/if}
-</div>
+      </p>
+    {/if}
+  {/snippet}
+</PageHeader>
 
 {#if user.banned}
-  <Alert.Root variant="destructive">
-    <BanIcon />
+  {const ban = $derived(detail.history?.find(({ action }) => action === "user.ban" || action === "user.ban_evasion"))}
+  <Alert.Root
+    variant="destructive"
+    role="region"
+    aria-label="Ban"
+    class="rounded-xl border-status-bad/40 bg-status-bad/15 text-status-bad">
+    <BanIcon aria-hidden="true" />
     <Alert.Title>
-      {user.banExpires ? `Banned until ${formatDateTime(user.banExpires)}` : "Permanently banned"}
+      {user.banExpires ? `Banned until ${formatDateTime(user.banExpires)}` : "Banned permanently"}
     </Alert.Title>
-    <Alert.Description>{user.banReason || "No reason given."}</Alert.Description>
+    <Alert.Description class="wrap-anywhere text-foreground!">
+      <p>{user.banReason || "No reason given."}</p>
+      {#if ban}<p class="text-muted-foreground">By {auditActor(ban)} on {formatDateTime(ban.createdAt)}</p>{/if}
+    </Alert.Description>
   </Alert.Root>
 {/if}
 
-<div class="grid gap-4 lg:grid-cols-2">
-  <Card.Root>
-    <Card.Header>
-      <Card.Title>Connections</Card.Title>
-      <Card.Description>Linked sign-in providers and Minecraft accounts.</Card.Description>
-    </Card.Header>
-    <Card.Content class="flex flex-col gap-4">
-      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-        {#each detail.accounts as linked (linked.providerId)}
-          <dt class="text-muted-foreground">{providerLabels[linked.providerId] ?? linked.providerId}</dt>
-          <dd class="truncate">Linked {formatDate(linked.createdAt)}</dd>
+<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
+<div class="grid items-start gap-4 lg:grid-cols-2">
+  <div class="flex min-w-0 flex-col gap-4">
+    <Panel title="API access">
+      {#if detail.requests.length}
+        <ul class="flex flex-col divide-y text-sm">
+          {#each detail.requests as request (request.id)}
+            <li class="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+              <div class="min-w-0">
+                <a
+                  class="font-medium wrap-anywhere underline-offset-4 hover:underline"
+                  href={accessRequestHref(request.id)}>
+                  {request.name}
+                </a>
+                <p class="text-xs text-muted-foreground">
+                  Requested {formatDate(request.createdAt)}
+                  {#if request.keyId}
+                    ·
+                    <a class="font-mono underline underline-offset-4" href={keyHref(request.keyId)}>
+                      {request.keyStart}…
+                    </a>
+                  {/if}
+                </p>
+              </div>
+              <StatusBadge status={request.status} />
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="text-sm text-muted-foreground">Never requested API access.</p>
+      {/if}
+      {#if detail.rateLimits.length}
+        <div class="flex flex-col gap-3 border-t pt-4 text-sm">
+          <h3 class="font-medium">Rate limit requests</h3>
+          <ul class="flex flex-col gap-2">
+            {#each detail.rateLimits as request (request.id)}
+              <li class="flex items-center justify-between gap-4">
+                <a class="tabular-nums underline-offset-4 hover:underline" href={rateLimitRequestHref(request.id)}>
+                  {formatNumber(request.requestedMax)} requests
+                  <span class="text-muted-foreground">· {formatDate(request.createdAt)}</span>
+                </a>
+                <StatusBadge status={request.status} />
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
+    </Panel>
+
+    <Panel title="Account">
+      <dl class="flex flex-col gap-2 text-sm">
+        {#each detail.accounts as linked (linked.providerId + linked.accountId)}
+          <Fact label={providerLabels[linked.providerId] ?? linked.providerId}>
+            Linked {formatDate(linked.createdAt)}
+          </Fact>
         {/each}
-        <dt class="text-muted-foreground"><label for="developer-mode">Developer mode</label></dt>
-        <dd>
-          <Switch
-            id="developer-mode"
-            disabled={!can.edit || !!setDeveloperMode.pending}
-            bind:checked={
-              () => user.developerMode,
-              (enabled) =>
-                run(
-                  () => setDeveloperMode({ userId: id, enabled }),
-                  enabled ? "Developer mode turned on." : "Developer mode turned off."
-                )
-            } />
-        </dd>
-        <dt class="text-muted-foreground">Patreon tier</dt>
-        <dd>
+        <Fact label="Minecraft">
+          {#each detail.minecraft as minecraft (minecraft.uuid)}
+            <Badge variant="outline">{minecraft.username}{minecraft.primary ? " (primary)" : ""}</Badge>
+          {:else}
+            None linked
+          {/each}
+        </Fact>
+        <Fact label="Patreon tier">
           {#if detail.membership}
             Level {detail.membership.entitlementLevel} · {detail.membership.patronStatus ?? "unknown status"}
           {:else}
             None
           {/if}
-        </dd>
-      </dl>
-      {#if detail.minecraft.length}
-        <div class="flex flex-wrap gap-2">
-          {#each detail.minecraft as minecraft (minecraft.uuid)}
-            <Badge variant="outline">
-              {minecraft.username}{#if minecraft.primary}<span class="text-muted-foreground">{" "}· primary</span>{/if}
-            </Badge>
-          {/each}
+        </Fact>
+        <div class="flex items-center gap-3">
+          <dt><Label for="developer-mode" class="font-bold text-muted-foreground">Developer mode:</Label></dt>
+          <dd>
+            <Switch
+              id="developer-mode"
+              disabled={!can.edit}
+              bind:checked={
+                () => user.developerMode,
+                (enabled) =>
+                  !setDeveloperMode.pending &&
+                  run(
+                    () => setDeveloperMode({ userId: id, enabled }),
+                    enabled ? "Developer mode turned on." : "Developer mode turned off."
+                  )
+              } />
+          </dd>
         </div>
-      {:else}
-        <p class="text-sm text-muted-foreground">No Minecraft accounts linked.</p>
-      {/if}
-    </Card.Content>
-  </Card.Root>
+      </dl>
+    </Panel>
 
-  <Card.Root>
-    <Card.Header>
-      <Card.Title>Sessions</Card.Title>
-      <Card.Description>
-        {formatNumber(detail.sessions.length)} active {detail.sessions.length === 1 ? "session" : "sessions"}.
-      </Card.Description>
-    </Card.Header>
-    <Card.Content>
+    <Panel title="Sessions">
       {#if detail.sessions.length}
-        <Item.Group>
+        <ul class="flex flex-col divide-y text-sm">
           {#each detail.sessions as session (session.id)}
-            <Item.Root size="sm" class="px-0">
-              <Item.Content>
-                <Item.Title class="font-normal">
-                  {sessionDevice(session.userAgent).name}
-                  {#if session.impersonated}<Badge variant="outline">Impersonated</Badge>{/if}
-                </Item.Title>
-                <Item.Description>
-                  Signed in {formatDate(session.createdAt)} · expires {formatDate(session.expiresAt)}
-                </Item.Description>
-              </Item.Content>
-            </Item.Root>
+            <li class="py-2.5 first:pt-0 last:pb-0">
+              <p>
+                {sessionDevice(session.userAgent).name}
+                {#if session.impersonated}<Badge variant="outline">Impersonated</Badge>{/if}
+              </p>
+              <p class="text-xs text-muted-foreground">
+                Signed in {formatDate(session.createdAt)} · expires {formatDate(session.expiresAt)}
+              </p>
+            </li>
           {/each}
-        </Item.Group>
+        </ul>
       {:else}
         <p class="text-sm text-muted-foreground">Not signed in anywhere.</p>
       {/if}
-    </Card.Content>
-  </Card.Root>
-
-  <Card.Root>
-    <Card.Header>
-      <Card.Title>API access</Card.Title>
-      <Card.Description>Access and rate limit requests from this user.</Card.Description>
-    </Card.Header>
-    <Card.Content class="flex flex-col gap-4">
-      {#if detail.requests.length}
-        <Item.Group>
-          {#each detail.requests as request (request.id)}
-            <Item.Root size="sm" class="px-0">
-              <Item.Content>
-                <Item.Title>{request.name}</Item.Title>
-                <Item.Description>
-                  {formatDate(request.createdAt)}
-                  {#if request.keyId}
-                    · key
-                    <a
-                      class="font-mono underline-offset-4 hover:underline"
-                      href={resolve("/(protected)/(admin)/admin-dashboard/api-keys/[id]", { id: request.keyId })}>
-                      {request.keyStart}…
-                    </a>
-                    {request.keyEnabled ? "active" : "disabled"}
-                  {/if}
-                </Item.Description>
-              </Item.Content>
-              <Item.Actions><StatusBadge status={request.status} /></Item.Actions>
-            </Item.Root>
-          {/each}
-        </Item.Group>
-      {:else}
-        <p class="text-sm text-muted-foreground">Never requested API access.</p>
-      {/if}
-      {#if detail.rateLimits.length}
-        <div class="flex flex-col gap-2 border-t pt-4">
-          <h3 class="text-sm font-medium">Rate limit requests</h3>
-          {#each detail.rateLimits as request (request.id)}
-            <div class="flex items-center justify-between gap-2 text-sm">
-              <span class="tabular-nums">
-                {formatNumber(request.requestedMax)} requests
-                <span class="text-muted-foreground">· {formatDate(request.createdAt)}</span>
-              </span>
-              <StatusBadge status={request.status} />
-            </div>
-          {/each}
-        </div>
-      {/if}
-    </Card.Content>
-  </Card.Root>
+    </Panel>
+  </div>
 
   {#if detail.history}
-    <Card.Root>
-      <Card.Header>
-        <Card.Title>Staff history</Card.Title>
-        <Card.Description>The last 20 staff actions on this user.</Card.Description>
-      </Card.Header>
-      <Card.Content>
-        {#if detail.history.length}
-          <Item.Group>
-            {#each detail.history as entry (entry.id)}
-              <Item.Root size="sm" class="px-0">
-                <Item.Content>
-                  <Item.Title>{AUDIT_ACTIONS[entry.action]}</Item.Title>
-                  <Item.Description>
-                    {formatDateTime(entry.createdAt)}{#if entry.note}
-                      · {entry.note}
-                    {/if}
-                  </Item.Description>
-                </Item.Content>
-              </Item.Root>
-            {/each}
-          </Item.Group>
-        {:else}
-          <p class="text-sm text-muted-foreground">No staff actions yet.</p>
-        {/if}
-      </Card.Content>
-    </Card.Root>
+    <Panel title="Staff history" description="The last 20 staff actions on this user.">
+      <AuditList entries={detail.history} />
+    </Panel>
   {/if}
 </div>
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
-<p class="text-sm text-muted-foreground">
-  <a class="underline-offset-4 hover:underline" href={resolve("/(protected)/(admin)/admin-dashboard/users")}>
-    ← Back to users
-  </a>
-</p>
+<Dialog.Root bind:open={unbanOpen}>
+  <Dialog.Content class="max-h-[calc(100svh-2rem)] overflow-y-auto" onCloseAutoFocus={restoreFocus}>
+    <form
+      class="flex flex-col gap-6"
+      onsubmit={async (event) => {
+        event.preventDefault();
+        if (await run(() => unbanUser({ userId: id, note: unbanNote }), `${user.name} was unbanned.`))
+          unbanOpen = false;
+      }}>
+      <Dialog.Header>
+        <Dialog.Title>Unban {user.name}?</Dialog.Title>
+        <Dialog.Description>
+          They can sign in again right away. API keys the ban disabled stay off until you enable them, or until a new
+          access request is approved.
+        </Dialog.Description>
+      </Dialog.Header>
+      <Field.Field>
+        <Field.FieldLabel for="unban-note">Staff note (optional)</Field.FieldLabel>
+        <Textarea id="unban-note" bind:value={unbanNote} rows={3} maxlength={1000} />
+        <Field.FieldDescription>Saved in the audit log. The user can’t see it.</Field.FieldDescription>
+      </Field.Field>
+      <Dialog.Footer>
+        <Button type="button" variant="outline" onclick={() => (unbanOpen = false)}>Cancel</Button>
+        <ActionButton type="submit" busy={!!unbanUser.pending}>Unban user</ActionButton>
+      </Dialog.Footer>
+    </form>
+  </Dialog.Content>
+</Dialog.Root>
 
 <Dialog.Root bind:open={banOpen}>
-  <Dialog.Content>
+  <Dialog.Content class="max-h-[calc(100svh-2rem)] overflow-y-auto" onCloseAutoFocus={restoreFocus}>
     <form
       class="flex flex-col gap-6"
       {...banForm.enhance(async ({ submit }) => {
         try {
           if (await submit()) {
             banOpen = false;
+            banForm.fields.reason.set("");
+            banDuration = "7d";
             toast.success(`${user.name} was banned.`);
-          }
-        } catch {
-          toast.error("Unable to ban this user. Please try again.");
+          } else await focusInvalid();
+        } catch (error) {
+          toast.error(errorMessage(error, "Unable to ban this user. Please try again."));
         }
       })}>
       <Dialog.Header>
@@ -336,24 +346,37 @@
         </Field.Field>
         <Field.Field data-invalid={!!banForm.fields.reason.issues()}>
           <Field.FieldLabel for="ban-reason">Reason</Field.FieldLabel>
-          <Textarea id="ban-reason" {...banForm.fields.reason.as("text")} rows={3} maxlength={500} required />
+          <Textarea
+            id="ban-reason"
+            {...banForm.fields.reason.as("text")}
+            aria-describedby="ban-reason-error"
+            rows={3}
+            maxlength={500}
+            required />
           <Field.FieldDescription>Shown to the user when they try to sign in.</Field.FieldDescription>
-          <Field.FieldError errors={banForm.fields.reason.issues()} />
+          <div id="ban-reason-error"><Field.FieldError errors={banForm.fields.reason.issues()} /></div>
         </Field.Field>
         <Field.FieldError errors={banForm.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
       </Field.FieldGroup>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onclick={() => (banOpen = false)}>Cancel</Button>
-        <Button type="submit" variant="destructive" disabled={!!banForm.pending} aria-busy={!!banForm.pending}>
-          {#if banForm.pending}<Spinner data-icon="inline-start" />{/if}Ban user
+        <Button
+          type="button"
+          variant="outline"
+          onclick={() => {
+            banOpen = false;
+            bansCancelled++;
+            banDuration = "7d";
+          }}>
+          Cancel
         </Button>
+        <ActionButton type="submit" variant="destructive" busy={!!banForm.pending}>Ban user</ActionButton>
       </Dialog.Footer>
     </form>
   </Dialog.Content>
 </Dialog.Root>
 
 <Dialog.Root bind:open={roleOpen}>
-  <Dialog.Content>
+  <Dialog.Content class="max-h-[calc(100svh-2rem)] overflow-y-auto">
     <form
       class="flex flex-col gap-6"
       {...roleForm.enhance(async ({ submit }) => {
@@ -362,8 +385,8 @@
             roleOpen = false;
             toast.success("Role updated.");
           }
-        } catch {
-          toast.error("Unable to change the role. Please try again.");
+        } catch (error) {
+          toast.error(errorMessage(error, "Unable to change the role. Please try again."));
         }
       })}>
       <Dialog.Header>
@@ -388,9 +411,7 @@
       <Field.FieldError errors={roleForm.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={() => (roleOpen = false)}>Cancel</Button>
-        <Button type="submit" disabled={!!roleForm.pending || role === user.role} aria-busy={!!roleForm.pending}>
-          {#if roleForm.pending}<Spinner data-icon="inline-start" />{/if}Save role
-        </Button>
+        <ActionButton type="submit" busy={!!roleForm.pending} blocked={role === user.role}>Save role</ActionButton>
       </Dialog.Footer>
     </form>
   </Dialog.Content>

@@ -6,8 +6,9 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 
 | Topic                                                 | Read                                                               |
 | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| UI, pages, charts, popovers, images                   | [`docs/agents/ui.md`](docs/agents/ui.md)                           |
-| Newsroom posts, banners, rich text, Edra editor       | [`docs/agents/newsroom.md`](docs/agents/newsroom.md)               |
+| UI, pages, charts, popovers, images, ads              | [`docs/agents/ui.md`](docs/agents/ui.md)                           |
+| Newsroom posts, comments, banners, Edra editor        | [`docs/agents/newsroom.md`](docs/agents/newsroom.md)               |
+| AI checks of user content                             | [`docs/agents/moderation.md`](docs/agents/moderation.md)           |
 | Cloudflare, nginx, bots, caching, rate limits         | [`docs/agents/cloudflare.md`](docs/agents/cloudflare.md)           |
 | Production logs, traces, HyperDX                      | [`docs/agents/production-logs.md`](docs/agents/production-logs.md) |
 | Generated API clients (`src/lib/shared/api/`)         | `src/lib/shared/api/AGENTS.md`                                     |
@@ -32,6 +33,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 - Svelte 5 runes and snippets only: no `export let`, `$:` or slots in new code.
 - Components compose into `src/lib/layouts/`, layouts into `src/lib/sections/`.
 - Imports use the aliases in `vite.config.ts` (`#lib`, `$ctx`, `$types`, `$ui`, `$utils`). Leave shadcn files in `src/lib/components/ui/` in their generated style.
+- Minimum browsers: Chrome 111, Safari 16.4 (macOS and iOS) and Firefox 128. The build lowers syntax only, so check newer CSS features and web APIs against these versions on MDN. Use a newer one only with feature detection or as an enhancement whose absence breaks nothing.
 - Credentials and database access stay in server-only code. Every `PUBLIC_*` env var reaches the browser. Keep request-specific user state out of module-level server globals.
 - Server code logs with evlog (ESLint blocks `console.*`). Inside a request, add fields to the wide event with `locals.log.set({ ... })` instead of new log lines. Outside one, `log.error({ action: "domain.event", error })` so HyperDX can filter on `action`. Browser code uses `log` from `evlog/client`; its payload hits the unauthenticated `/api/client-logs`, so change `src/lib/server/client-logs.ts` before extending it.
 - `src/routes/api/internal/` is called only by the Go backend and guarded by `requireBackendToken`. The backend rate limits API keys, so Better Auth's API key rate limiter stays off.
@@ -55,6 +57,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 | `pnpm build`                                           | Production build                                        |
 
 - Before reporting code changes done, run `pnpm lint`, the relevant tests and `pnpm build`. After changing UI, routes, CSP, headers or third-party scripts, also run `pnpm check:pages` against the dev server with the touched paths.
+- Whenever you check a UI change in a browser, check it with sample ads too, following [Ads](docs/agents/ui.md#ads). `check:pages` and e2e tests never show ads.
 - If a check needs the backend or dev server, start it yourself (`go run main.go` in SkyCrypt-Backend, `pnpm dev` here) and stop it afterwards. Check profile pages with `tiltedhoney` or `Refraction`.
 - Cloudflare blocks headless browsers on the public sites; check those in the browser preview.
 - Report what you ran, the results, and what you couldn't run. A skipped check is never a pass.

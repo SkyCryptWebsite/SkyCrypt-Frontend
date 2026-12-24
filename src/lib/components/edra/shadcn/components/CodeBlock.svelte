@@ -42,16 +42,20 @@
   <div class="mx-2 flex items-center justify-end gap-2 print:justify-start" contenteditable="false">
     <Popover.Root>
       <Tooltip tooltip="Change Language">
-        <Popover.Trigger
-          contenteditable="false"
-          disabled={!editor.isEditable}
-          class={buttonVariants({
-            variant: "ghost",
-            size: "sm",
-            class: "text-muted-foreground capitalize"
-          })}>
-          {defaultLanguage}
-        </Popover.Trigger>
+        {#snippet children(props)}
+          <Popover.Trigger
+            {...props}
+            aria-label="Language: {defaultLanguage}"
+            contenteditable="false"
+            disabled={!editor.isEditable}
+            class={buttonVariants({
+              variant: "ghost",
+              size: "sm",
+              class: "text-muted-foreground capitalize"
+            })}>
+            {defaultLanguage}
+          </Popover.Trigger>
+        {/snippet}
       </Tooltip>
       <Popover.Content
         class="max-h-96 w-42 p-0! text-primary!"

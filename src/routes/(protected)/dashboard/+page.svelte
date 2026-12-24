@@ -1,55 +1,39 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
-  import { syncMinecraftAccounts } from "$routes/(protected)/dashboard/minecraft.remote";
-  import { authClient } from "$src/lib/shared/auth-client";
   import * as Avatar from "$ui/avatar";
   import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
   import * as Empty from "$ui/empty";
-  import LinkIcon from "@lucide/svelte/icons/link";
-  import PickaxeIcon from "@lucide/svelte/icons/pickaxe";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
-  import SvelteSeo from "svelte-seo";
   import { toast } from "svelte-sonner";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
+  import LinkAccount from "#lib/components/dashboard/LinkAccount.svelte";
+  import { errorMessage } from "#lib/shared/error-message";
   import { getDashboard } from "./dashboard.remote";
+  import GlassCard from "./glass-card.svelte";
   import MinecraftAccounts from "./minecraft-accounts.svelte";
+  import { syncMinecraftAccounts } from "./minecraft.remote";
 
-  const dashboard = $derived(await getDashboard());
-  const minecraft = $derived(dashboard.accounts.some((account) => account.providerId === "mc-id"));
-
-  const discord = $derived(dashboard.discord);
+  const { user, accounts, discord } = $derived(await getDashboard());
+  const linked = $derived(accounts.some((account) => account.providerId === "mc-id"));
+  const avatar = $derived(
+    discord?.avatarHash
+      ? `https://cdn.discordapp.com/avatars/${discord.discordUserId}/${discord.avatarHash}?size=512&animated=true`
+      : user.image
+  );
 
   let needsReconnect = $state(false);
+
   async function sync() {
     try {
-      const result = await syncMinecraftAccounts();
-      needsReconnect = result.reconnect;
-      if (result.reconnect) toast.error("Reconnect MC-ID to renew access, then sync your accounts again.");
+      const { reconnect } = await syncMinecraftAccounts();
+      needsReconnect = reconnect;
+      if (reconnect) toast.error("MC-ID no longer gives us access. Reconnect it to sync your accounts.");
       else toast.success("Minecraft accounts synced.");
     } catch (error) {
-      needsReconnect = true;
-      toast.error(error instanceof Error ? error.message : "Unable to sync Minecraft accounts.");
+      toast.error(errorMessage(error, "Couldn’t sync with MC-ID. Please try again in a moment."));
     }
   }
-
-  function linkAccount() {
-    toast.promise(
-      authClient.linkSocial({
-        provider: "mc-id",
-        callbackURL: resolve("dashboard"),
-        errorCallbackURL: resolve("dashboard")
-      }),
-      {
-        loading: "Reconnecting MC-ID…",
-        success: "MC-ID reconnected.",
-        error: "Unable to reconnect MC-ID. Please try again."
-      }
-    );
-  }
 </script>
-
-<SvelteSeo title="Dashboard | SkyCrypt" noindex={true} nofollow={true} />
 
 <div class="mx-auto flex w-full max-w-xl flex-col gap-y-4">
   <div class="relative isolate flex w-full flex-col overflow-clip rounded-4xl border glass glass-bg-card">
@@ -60,7 +44,7 @@
           <Avatar.Image
             class="size-full rounded-none object-cover"
             src="https://cdn.discordapp.com/banners/{discord?.discordUserId}/{discord?.bannerHash}?size=1024&animated=true"
-            alt="User banner" />
+            alt="" />
         </Avatar.Root>
       {:else}
         <div class="relative z-20 aspect-video size-full max-h-64 bg-black/50"></div>
@@ -74,18 +58,15 @@
               loading="lazy"
               class="size-full origin-center overflow-visible after:border-none"
               src="https://cdn.discordapp.com/avatar-decoration-presets/{discord?.avatarDecorationHash}"
-              alt="User avatar" />
+              alt="" />
           </Avatar.Root>
         {/if}
 
         <Avatar.Root class="relative size-32 overflow-visible bg-transparent after:border-none">
           <Avatar.Root class="absolute z-0 size-32 overflow-hidden rounded-full bg-card">
-            <Avatar.Image
-              loading="lazy"
-              src="https://cdn.discordapp.com/avatars/{discord?.discordUserId}/{discord?.avatarHash}?size=512&animated=true"
-              alt="User avatar" />
+            {#if avatar}<Avatar.Image loading="lazy" src={avatar} alt="" />{/if}
 
-            <Avatar.Fallback>{dashboard.user.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
+            <Avatar.Fallback>{user.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
           </Avatar.Root>
         </Avatar.Root>
       </div>
@@ -93,14 +74,14 @@
     <div class="relative mt-16 flex flex-row items-center gap-4 p-4">
       <div class="flex flex-col gap-1 break-all">
         <div class="flex flex-row items-center-safe gap-2">
-          <p class="text-2xl font-semibold">{dashboard.user.name}</p>
+          <h1 id="page-title" tabindex="-1" class="text-2xl font-semibold outline-none">{user.name}</h1>
           {#if discord?.primaryGuild && discord?.primaryGuild?.identity_enabled}
             <Badge variant="outline" class="px-2 py-3.5 text-base">
               <Avatar.Root class="size-4 rounded-none after:rounded-none after:border-none">
                 <Avatar.Image
                   src="https://cdn.discordapp.com/guild-tag-badges/{discord?.primaryGuild?.identity_guild_id}/{discord
                     ?.primaryGuild?.badge}"
-                  alt="Badge icon" />
+                  alt="" />
                 <Avatar.Fallback>{discord.primaryGuild?.tag?.slice(0, 2).toUpperCase()}</Avatar.Fallback>
               </Avatar.Root>
               {discord.primaryGuild?.tag}
@@ -117,59 +98,44 @@
     </div>
   </div>
 
-  <Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-    <Card.Header>
-      <Card.Title>Connected Minecraft accounts</Card.Title>
-      <Card.Description>
-        Manage your Minecraft accounts on
-        <Button class="h-auto p-0" variant="link" href="https://mc-id.com/dashboard/connections/minecraft">
-          MC-ID
-        </Button>
-      </Card.Description>
-    </Card.Header>
+  {#snippet actions()}
+    {#if needsReconnect}
+      <LinkAccount provider="mc-id" reconnect />
+    {:else if linked}
+      <ActionButton variant="outline" icon={RefreshCwIcon} busy={!!syncMinecraftAccounts.pending} onclick={sync}>
+        {syncMinecraftAccounts.pending ? "Syncing…" : "Sync"}
+      </ActionButton>
+    {/if}
+  {/snippet}
 
-    <Card.Content>
-      {#if minecraft}
-        <div class="contents space-y-4">
-          <div class="flex flex-wrap items-center gap-2 px-4">
-            {#if needsReconnect}
-              <Button size="xs" variant="outline" onclick={linkAccount}>
-                <LinkIcon class="size-4" />
-                Reconnect MC-ID
-              </Button>
-            {:else}
-              <Button
-                variant="outline"
-                onclick={sync}
-                disabled={!!syncMinecraftAccounts.pending}
-                aria-busy={!!syncMinecraftAccounts.pending}>
-                <RefreshCwIcon
-                  data-pending={!!syncMinecraftAccounts.pending}
-                  class="data-[pending=true]:animate-spin" />
-                {syncMinecraftAccounts.pending ? "Syncing…" : "Sync"}
-              </Button>
-            {/if}
-          </div>
-          <MinecraftAccounts />
-        </div>
-      {:else}
-        <Empty.Root class="border">
-          <Empty.Header>
-            <Empty.Media variant="icon" class="border bg-transparent">
-              <PickaxeIcon />
-            </Empty.Media>
-            <Empty.Title>No accounts</Empty.Title>
-            <Empty.Description>
-              Connect your Minecraft account(s) with
-              <Button variant="link" target="_blank" href="https://mc-id.com" class="h-auto min-h-0! p-0">MC-ID</Button>
-              to unlock profile specific features and benefits.
-            </Empty.Description>
-          </Empty.Header>
-          <Empty.Content>
-            <Button onclick={linkAccount}>Connect Account</Button>
-          </Empty.Content>
-        </Empty.Root>
-      {/if}
-    </Card.Content>
-  </Card.Root>
+  {#snippet description()}
+    Manage your Minecraft accounts on
+    <Button
+      class="h-auto p-0"
+      variant="link"
+      href="https://mc-id.com/dashboard/connections/minecraft"
+      target="_blank"
+      rel="noopener">
+      MC-ID<span class="sr-only">{" "}(opens in a new tab)</span>
+    </Button>
+  {/snippet}
+
+  <GlassCard title="Connected Minecraft accounts" {description} action={actions}>
+    {#if linked}
+      <MinecraftAccounts />
+    {:else}
+      <Empty.Root class="border">
+        <Empty.Header>
+          <Empty.Title>Link your Minecraft account</Empty.Title>
+          <Empty.Description>
+            You need one to request an API key, or to show an emoji on your stats page if you donate. You’ll confirm
+            that it’s yours on MC-ID, a separate website.
+          </Empty.Description>
+        </Empty.Header>
+        <Empty.Content>
+          <LinkAccount provider="mc-id" variant="default" />
+        </Empty.Content>
+      </Empty.Root>
+    {/if}
+  </GlassCard>
 </div>

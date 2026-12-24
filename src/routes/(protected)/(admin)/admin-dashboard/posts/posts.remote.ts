@@ -1,17 +1,25 @@
 import { command, query, requested } from "$app/server";
 import { error } from "@sveltejs/kit";
 import type { JSONContent } from "@tiptap/core";
-import { and, count, desc, eq, gt, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gt, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
-import { audit, requireStaff } from "#lib/server/admin";
+import { audit, contains, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
-import { post, postRevision } from "#lib/server/db/schema";
+import { comment, moderationCheck, post, postRevision } from "#lib/server/db/schema";
 import { publish } from "#lib/server/live";
 import { getPublicProfiles } from "#lib/server/public-profile";
 import { assertValidContent } from "#lib/server/rich-text";
 import { presignUpload } from "#lib/server/storage";
 import { listArgs } from "#lib/shared/admin";
-import { POST_FILTERS, postData, UPLOAD_LIMITS, UPLOAD_TYPES, type PostData } from "#lib/shared/newsroom";
+import {
+  livePublishDate,
+  offlinePublishDate,
+  POST_FILTERS,
+  postData,
+  UPLOAD_LIMITS,
+  UPLOAD_TYPES,
+  type PostData
+} from "#lib/shared/newsroom";
 
 const requireEditor = () => requireStaff({ content: ["manage"] });
 
@@ -26,7 +34,7 @@ export const listPosts = query(
       status === "draft" ? eq(post.status, "draft") : undefined,
       status === "scheduled" ? and(eq(post.status, "published"), gt(post.publishedAt, now)) : undefined,
       status === "published" ? and(eq(post.status, "published"), lte(post.publishedAt, now)) : undefined,
-      q ? or(ilike(workingTitle, `%${q}%`), ilike(post.slug, `%${q}%`)) : undefined
+      q ? or(ilike(workingTitle, contains(q)), ilike(post.slug, contains(q))) : undefined
     ];
     const where = and(...filters);
     const [rows, [{ total }]] = await Promise.all([
@@ -106,6 +114,14 @@ export const getPost = query(z.string(), async (id) => {
   };
 });
 
+const postVersion = z.object({ id: z.string(), version: z.date() });
+
+/** Every save sends the whole post, so one based on an outdated version would undo someone else's work. */
+function assertCurrent(row: { updatedAt: Date }, version: Date) {
+  if (row.updatedAt.getTime() !== version.getTime())
+    error(412, "Someone else changed this post while you were editing it.");
+}
+
 async function checkData(id: string, data: PostData) {
   assertValidContent(data.content);
   const [taken] = await db
@@ -116,36 +132,52 @@ async function checkData(id: string, data: PostData) {
 }
 
 /** Autosave. Published posts keep their live version until the changes are published. */
-export const savePost = command(z.object({ id: z.string(), data: postData }), async ({ id, data }) => {
-  await requireEditor();
-  await checkData(id, data);
-  const [row] = await db.select({ status: post.status }).from(post).where(eq(post.id, id));
-  if (!row) error(404, "Post not found.");
-  if (row.status === "published") await db.update(post).set({ draft: data }).where(eq(post.id, id));
-  else
-    await db
-      .update(post)
-      .set({ ...data, draft: null })
-      .where(eq(post.id, id));
-  // The editor reads `hasChanges` from it.
-  await getPost(id).refresh();
-  return { savedAt: new Date() };
-});
+export const savePost = command(
+  z.object({ id: z.string(), version: z.date(), data: postData }),
+  async ({ id, version, data }) => {
+    await requireEditor();
+    await checkData(id, data);
+    const updatedAt = new Date();
+    await db.transaction(async (tx) => {
+      // Locked, so a publish in between can't turn this draft save into a live edit.
+      const [row] = await tx
+        .select({ status: post.status, updatedAt: post.updatedAt })
+        .from(post)
+        .where(eq(post.id, id))
+        .for("update");
+      if (!row) error(404, "Post not found.");
+      assertCurrent(row, version);
+      await tx
+        .update(post)
+        .set({ updatedAt, ...(row.status === "published" ? { draft: data } : { ...data, draft: null }) })
+        .where(eq(post.id, id));
+    });
+    // The editor reads `hasChanges` from it.
+    await getPost(id).refresh();
+    return updatedAt;
+  }
+);
 
-/** Publishes the given data. Without a date, a post keeps its original publish date; a future date schedules it. */
+/** Publishes the given data. Without a date it goes live now; a future date schedules it. */
 export const publishPost = command(
-  z.object({ id: z.string(), data: postData, publishedAt: z.date().nullable() }),
-  async ({ id, data, publishedAt }) => {
+  z.object({ id: z.string(), version: z.date(), data: postData, publishedAt: z.date().nullable() }),
+  async ({ id, version, data, publishedAt }) => {
     const { staff } = await requireEditor();
     if (!data.title) error(400, "Give the post a title before publishing.");
     await checkData(id, data);
-    await db.transaction(async (tx) => {
-      const [row] = await tx.select({ publishedAt: post.publishedAt }).from(post).where(eq(post.id, id));
+    const updatedAt = new Date();
+    const date = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .select({ publishedAt: post.publishedAt, updatedAt: post.updatedAt })
+        .from(post)
+        .where(eq(post.id, id))
+        .for("update");
       if (!row) error(404, "Post not found.");
-      const date = publishedAt ?? row.publishedAt ?? new Date();
+      assertCurrent(row, version);
+      const date = publishedAt ?? livePublishDate(row.publishedAt);
       await tx
         .update(post)
-        .set({ ...data, draft: null, status: "published", publishedAt: date })
+        .set({ ...data, draft: null, status: "published", publishedAt: date, updatedAt })
         .where(eq(post.id, id));
       await tx.insert(postRevision).values({ id: crypto.randomUUID(), postId: id, data, publishedBy: staff.id });
       await audit(tx, {
@@ -154,39 +186,87 @@ export const publishPost = command(
         targetId: id,
         details: { title: data.title, publishedAt: date.toISOString() }
       });
+      return date;
     });
     publish("posts");
-    await requested(listPosts, 1).refreshAll();
+    await Promise.all([requested(listPosts, 1).refreshAll(), getPost(id).refresh()]);
+    return { publishedAt: date, updatedAt };
   }
 );
 
 /** Takes a post offline; any unpublished changes become the working copy. */
-export const unpublishPost = command(z.string(), async (id) => {
+export const unpublishPost = command(postVersion, async ({ id, version }) => {
   const { staff } = await requireEditor();
+  const updatedAt = new Date();
   await db.transaction(async (tx) => {
-    const [row] = await tx.select().from(post).where(eq(post.id, id));
+    const [row] = await tx.select().from(post).where(eq(post.id, id)).for("update");
     if (!row) error(404, "Post not found.");
+    assertCurrent(row, version);
+    const [taken] = row.draft
+      ? await tx
+          .select({ id: post.id })
+          .from(post)
+          .where(and(eq(post.slug, row.draft.slug), sql`${post.id} <> ${id}`))
+      : [];
     await tx
       .update(post)
-      .set({ ...(row.draft ?? {}), draft: null, status: "draft" })
+      .set({
+        ...(row.draft ?? {}),
+        // Another post may have taken the draft's slug since; the live one is still this post's own.
+        ...(taken && { slug: row.slug }),
+        draft: null,
+        status: "draft",
+        publishedAt: offlinePublishDate(row.publishedAt),
+        updatedAt
+      })
       .where(eq(post.id, id));
     await audit(tx, { actorId: staff.id, action: "post.unpublish", targetId: id, details: { title: row.title } });
   });
   publish("posts");
-  await requested(listPosts, 1).refreshAll();
+  await Promise.all([requested(listPosts, 1).refreshAll(), getPost(id).refresh()]);
+  return updatedAt;
 });
 
 /** Drops unpublished changes to a published post. */
-export const discardChanges = command(z.string(), async (id) => {
+export const discardChanges = command(postVersion, async ({ id, version }) => {
   await requireEditor();
-  await db.update(post).set({ draft: null }).where(eq(post.id, id));
+  await db.transaction(async (tx) => {
+    const [row] = await tx.select({ updatedAt: post.updatedAt }).from(post).where(eq(post.id, id)).for("update");
+    if (!row) error(404, "Post not found.");
+    assertCurrent(row, version);
+    await tx.update(post).set({ draft: null }).where(eq(post.id, id));
+  });
 });
 
-export const deletePost = command(z.string(), async (id) => {
+/** Adds a draft to the history, so restoring an older version over it can be undone. */
+export const keepDraft = command(z.object({ id: z.string(), data: postData }), async ({ id, data }) => {
+  const { staff } = await requireEditor();
+  assertValidContent(data.content);
+  await db
+    .insert(postRevision)
+    .values({ id: crypto.randomUUID(), postId: id, data, kind: "draft", publishedBy: staff.id });
+  await listRevisions(id).refresh();
+});
+
+export const deletePost = command(postVersion, async ({ id, version }) => {
   const { staff } = await requireEditor();
   await db.transaction(async (tx) => {
-    const [row] = await tx.delete(post).where(eq(post.id, id)).returning({ title: post.title });
+    const [row] = await tx
+      .select({ title: post.title, updatedAt: post.updatedAt })
+      .from(post)
+      .where(eq(post.id, id))
+      .for("update");
     if (!row) error(404, "Post not found.");
+    assertCurrent(row, version);
+    await tx
+      .delete(moderationCheck)
+      .where(
+        and(
+          eq(moderationCheck.contentType, "comment"),
+          inArray(moderationCheck.contentId, tx.select({ id: comment.id }).from(comment).where(eq(comment.postId, id)))
+        )
+      );
+    await tx.delete(post).where(eq(post.id, id));
     await audit(tx, { actorId: staff.id, action: "post.delete", targetId: id, details: { title: row.title } });
   });
   publish("posts");
@@ -205,6 +285,7 @@ export const listRevisions = query(z.string(), async (postId) => {
   return rows.map((row) => ({
     id: row.id,
     data: row.data,
+    kind: row.kind,
     createdAt: row.createdAt,
     publishedBy: (row.publishedBy && profiles.get(row.publishedBy)) || null
   }));

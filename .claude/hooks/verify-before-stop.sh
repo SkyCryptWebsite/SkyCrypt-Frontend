@@ -66,6 +66,10 @@ if echo "$changed" | grep -qE '^(vite\.config\.ts|src/routes/|src/hooks\.|src/ap
   notes+="- These changes touch UI, routes, CSP or headers: run 'pnpm check:pages <paths>' against the dev server, or tell the user it couldn't run and why."$'\n'
 fi
 
+if echo "$changed" | grep -qE '^src/.*\.(svelte|css)$'; then
+  notes+="- These changes touch UI: check the affected pages with sample ads, following 'Ads' in docs/agents/ui.md, or tell the user it wasn't done and why."$'\n'
+fi
+
 [ -z "$notes" ] && exit 0
 printf 'pnpm lint and related tests passed. Before you finish:\n%s' "$notes" >&2
 exit 2

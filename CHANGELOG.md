@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.11.0-beta.0
+
+### Minor Changes
+
+- Check API access and rate limit requests with AI, so staff see possible problems before they review. Staff still make every decision. The privacy policy explains what is sent. _[`c116e64`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/c116e64172df18035571472431ad3572670a20aa) [@DarthGigi](https://github.com/DarthGigi)_
+- Check that GitHub links open when someone requests an API key, ask for a screenshot, video or code when the link is only a profile, ask mod developers where they keep the key, and explain in the API Policy what a request needs. _[`351db8b`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/351db8b7dcaac956d2a3b78df20ddab3ae1e8ba8) [@DarthGigi](https://github.com/DarthGigi)_
+- Add reactions and comments to newsroom posts. Comments can be replied to, edited and deleted. The best ones come first, or choose the newest or oldest, and replies can be folded. Comments by staff are marked. They appear right away when an automatic check finds nothing, and wait for staff otherwise. After signing in from a post, you return to that post. The terms and privacy policy explain the comment rules and what is checked. _[`acce235`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/acce235f43ce0bd6b22449bc4fc085ff8981bdf5) [@DarthGigi](https://github.com/DarthGigi)_
+- Rebuild the admin dashboard: admins can review each other's requests, denials need a reason, bans take all API access, editors can't overwrite each other's posts and banners, and every page works on phones. Scopes staff remove from a key stay removed when its owner replaces it. Fix unreadable menu items and the header search button in light mode, and report an expired session instead of a saved change. _[`42889a5`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/42889a511c3f73e7ac9aa78661c0872a17de6644) [@DarthGigi](https://github.com/DarthGigi)_
+- Rework the user dashboard. Settings load again when you signed in more than a day ago, errors say what went wrong, a new API key stays on screen until you copy it, hearts can be chosen with the keyboard, and the menu shows where you are. _[`2a8bcec`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/2a8bcec28cf4c0d1faac6b079f3049082d1f983e) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.10.1
 
 ### Patch Changes

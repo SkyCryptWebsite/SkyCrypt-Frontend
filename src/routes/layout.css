@@ -87,6 +87,10 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-status-waiting: var(--status-waiting);
+  --color-status-good: var(--status-good);
+  --color-status-bad: var(--status-bad);
+  --color-status-planned: var(--status-planned);
   --color-accent-2: var(--accent-2);
   --color-accent-3: var(--accent-3);
   --color-accent-4: var(--accent-4);
@@ -217,10 +221,14 @@
     --accent-2: oklch(72.84% 0.1506 75.86);
     --accent-3: oklch(69.69% 0.1423 76.74);
     --accent-4: oklch(82.84% 0.1548 78.27);
-    --destructive: oklch(0.577 0.245 27.325);
+    --destructive: oklch(0.505 0.213 27.518);
     --border: oklch(0 0 0 / 10%);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
+    --status-waiting: oklch(0.5 0.12 70);
+    --status-good: oklch(0.47 0.12 155);
+    --status-bad: oklch(0.5 0.19 27);
+    --status-planned: oklch(0.48 0.12 240);
     --chart-1: oklch(0.871 0.15 154.449);
     --chart-2: oklch(0.723 0.219 149.579);
     --chart-3: oklch(0.627 0.194 149.214);
@@ -231,7 +239,7 @@
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.627 0.194 149.214);
     --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent: --alpha(var(--foreground) / 5%);
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
@@ -262,6 +270,10 @@
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.556 0 0);
+    --status-waiting: oklch(0.86 0.13 85);
+    --status-good: oklch(0.84 0.14 158);
+    --status-bad: oklch(0.8 0.11 20);
+    --status-planned: oklch(0.83 0.09 235);
     --chart-1: oklch(0.871 0.15 154.449);
     --chart-2: oklch(0.723 0.219 149.579);
     --chart-3: oklch(0.627 0.194 149.214);
@@ -271,7 +283,7 @@
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.723 0.219 149.579);
     --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent: --alpha(var(--foreground) / 5%);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
@@ -344,6 +356,17 @@
 
   [data-slot="collapsible-content"] {
     @apply overflow-clip duration-150 ease-out data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down;
+  }
+
+  /* The generated menus pair their light grey highlight with the text color meant for the green accent. */
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"] {
+    --color-accent-foreground: var(--popover-foreground);
+
+    [data-variant="destructive"] {
+      --color-accent-foreground: var(--destructive);
+    }
   }
 
   [data-slot="dialog-overlay"] {

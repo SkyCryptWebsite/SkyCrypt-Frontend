@@ -5,7 +5,7 @@
   import { page } from "$app/state";
   import { getFavorites, getRecentSearches } from "$ctx";
   import { getContributors } from "$routes/contributors.remote";
-  import { Button, buttonVariants } from "$ui/button";
+  import { Button } from "$ui/button";
   import * as ButtonGroup from "$ui/button-group";
   import * as Collapsible from "$ui/collapsible";
   import { Input } from "$ui/input";
@@ -224,10 +224,8 @@
               <ArrowRight class="size-4" />
             </Button>
             <Button
-              class={buttonVariants({
-                variant: "outline",
-                size: "icon"
-              })}
+              variant="outline"
+              size="icon"
               aria-label="Show latest posts"
               aria-expanded={newsroomOpen}
               onclick={() => (newsroomOpen = !newsroomOpen)}>

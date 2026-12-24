@@ -7,7 +7,7 @@ import { renderContent } from "#lib/server/rich-text";
 import type { PostData } from "#lib/shared/newsroom";
 
 // Compared against JS dates rather than now(): the columns are written the same way, so time zones can't drift.
-const isLive = () => and(eq(post.status, "published"), lte(post.publishedAt, new Date()));
+export const isLive = () => and(eq(post.status, "published"), lte(post.publishedAt, new Date()));
 
 // Dropped from list queries.
 const { content, draft, ...listColumns } = getTableColumns(post);

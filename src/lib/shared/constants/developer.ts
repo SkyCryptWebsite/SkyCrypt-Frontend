@@ -15,6 +15,9 @@ export type RateLimitRequestStatus = "pending" | "approved" | "denied";
 // Arbitrary ceiling for self-service requests; raise it if staff regularly grant more.
 export const MAX_REQUESTED_RATE_LIMIT = 10_000;
 
+/** Marks limits staff set directly. Older rows hold a staff-only note, so their note is never shown to the owner. */
+export const STAFF_LIMIT_REASON = "Set by SkyCrypt staff.";
+
 /** Scopes an API key can hold, stored as Better Auth permissions `{ api: [...] }`. New keys get `normal`. */
 export const API_KEY_SCOPES = {
   normal: { label: "Normal", description: "Standard read access to the API." },

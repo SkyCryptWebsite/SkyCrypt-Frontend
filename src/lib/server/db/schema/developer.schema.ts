@@ -1,6 +1,11 @@
 import { sql } from "drizzle-orm";
 import { index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import type { ApiKeyRequestStatus, ApiUseCase, RateLimitRequestStatus } from "#lib/shared/constants/developer";
+import type {
+  ApiKeyRequestStatus,
+  ApiKeyScope,
+  ApiUseCase,
+  RateLimitRequestStatus
+} from "#lib/shared/constants/developer";
 import { apikey, user } from "./auth.schema";
 
 export const apiKeyRequest = pgTable(
@@ -14,6 +19,10 @@ export const apiKeyRequest = pgTable(
     useCase: text("use_case").$type<ApiUseCase>().notNull(),
     description: text("description").notNull(),
     url: text("url").notNull(),
+    // `null` for anything but a mod, and for older requests.
+    keyLocation: text("key_location"),
+    // `null` unless the link is only a GitHub profile, and for older requests.
+    proof: text("proof"),
     // "revoked" closes an approval so the user can request a new key; staff also disable the issued key.
     status: text("status").$type<ApiKeyRequestStatus>().default("pending").notNull(),
     // Shown to the requester, so admins should keep it user-facing.
@@ -21,6 +30,8 @@ export const apiKeyRequest = pgTable(
     reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
     reviewedAt: timestamp("reviewed_at"),
     apiKeyId: text("api_key_id").references(() => apikey.id, { onDelete: "set null" }),
+    // Staff-set scopes, kept here to outlive the key. `null` means the defaults.
+    scopes: text("scopes").array().$type<ApiKeyScope[]>(),
     termsAcceptedAt: timestamp("terms_accepted_at").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

@@ -56,51 +56,63 @@
   class="flex h-fit w-fit items-center gap-1 rounded-lg border bg-popover p-0!">
   {#if !isEditing}
     <Tooltip tooltip={strings.menu.link.open}>
-      <Button
-        variant="ghost"
-        title={strings.menu.link.open}
-        size="icon"
-        href={editorState.current.link}
-        target="_blank">
-        <Link />
-      </Button>
+      {#snippet children(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          title={strings.menu.link.open}
+          size="icon"
+          href={editorState.current.link}
+          target="_blank">
+          <Link />
+        </Button>
+      {/snippet}
     </Tooltip>
     <Tooltip tooltip={strings.menu.link.edit}>
-      <Button
-        variant="ghost"
-        size="icon"
-        title={strings.menu.link.edit}
-        onclick={() => {
-          isEditing = true;
-          editor.commands.blur();
-        }}>
-        <Edit />
-      </Button>
+      {#snippet children(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon"
+          title={strings.menu.link.edit}
+          onclick={() => {
+            isEditing = true;
+            editor.commands.blur();
+          }}>
+          <Edit />
+        </Button>
+      {/snippet}
     </Tooltip>
     <Tooltip tooltip={strings.menu.link.copy}>
-      <Button
-        variant="ghost"
-        title={strings.menu.link.copy}
-        size="icon"
-        onclick={async () => {
-          try {
-            await navigator.clipboard.writeText(editorState.current.link);
-            toast.success("Link copied.");
-          } catch {
-            toast.error("Couldn't copy the link.");
-          }
-        }}>
-        <Copy />
-      </Button>
+      {#snippet children(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          title={strings.menu.link.copy}
+          size="icon"
+          onclick={async () => {
+            try {
+              await navigator.clipboard.writeText(editorState.current.link);
+              toast.success("Link copied.");
+            } catch {
+              toast.error("Couldn't copy the link.");
+            }
+          }}>
+          <Copy />
+        </Button>
+      {/snippet}
     </Tooltip>
     <Tooltip tooltip={strings.menu.link.remove}>
-      <Button
-        variant="ghost"
-        title={strings.menu.link.remove}
-        size="icon"
-        onclick={() => editor.chain().focus().extendMarkRange("link").unsetLink().run()}>
-        <Trash2 />
-      </Button>
+      {#snippet children(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          title={strings.menu.link.remove}
+          size="icon"
+          onclick={() => editor.chain().focus().extendMarkRange("link").unsetLink().run()}>
+          <Trash2 />
+        </Button>
+      {/snippet}
     </Tooltip>
   {:else}
     <form
@@ -109,9 +121,11 @@
       class="flex w-96 items-center gap-0.5">
       <Input bind:value={linkInput} required type="url" placeholder={strings.menu.link.enterLinkPlaceholder} />
       <Tooltip tooltip={strings.menu.link.enterLinkButton}>
-        <Button type="submit" size="icon">
-          <Check />
-        </Button>
+        {#snippet children(props)}
+          <Button {...props} type="submit" size="icon">
+            <Check />
+          </Button>
+        {/snippet}
       </Tooltip>
     </form>
   {/if}

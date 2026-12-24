@@ -6,7 +6,7 @@ import {
   PATREON_CAMPAIGN_ID
 } from "$app/env/private";
 import { PUBLIC_PATREON_COLORED_HEART_CENTS, PUBLIC_PATREON_ANY_EMOJI_CENTS } from "$app/env/public";
-import { and, eq, sql } from "drizzle-orm";
+import { and, DrizzleQueryError, eq, sql } from "drizzle-orm";
 import { db } from "#lib/server/db";
 import { account, patreonCreatorToken, patreonMembership } from "#lib/server/db/schema";
 import { claimPatreonVerification } from "#lib/server/patreon-cooldown";
@@ -314,12 +314,8 @@ export async function verifyPatreonMembership(userId: string): Promise<PatreonMe
       anyEmojiCents
     );
   } catch (error) {
-    if (
-      error &&
-      typeof error === "object" &&
-      "constraint_name" in error &&
-      error.constraint_name === "patreon_membership_memberId_uidx"
-    ) {
+    const cause = error instanceof DrizzleQueryError ? error.cause : null;
+    if (cause && "constraint_name" in cause && cause.constraint_name === "patreon_membership_memberId_uidx") {
       throw new PatreonVerificationError("This Patreon account is already linked to another user.", "already_claimed");
     }
     throw error;

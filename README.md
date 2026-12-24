@@ -32,6 +32,14 @@ This repo is built from the ground up to replace the [original SkyCrypt](https:/
 
 ![Screenshot](static/img/screenshots/desktop.avif)
 
+<h2 align="center">Browser Support</h2>
+
+| Browser                | Minimum version | Released   |
+| ---------------------- | --------------- | ---------- |
+| Chrome                 | 111             | March 2023 |
+| Safari (macOS and iOS) | 16.4            | March 2023 |
+| Firefox                | 128             | July 2024  |
+
 <h2 align="center">Contributing</h2>
 
 You are free to report bugs or contribute to this project. Just open <a href="../../issues">Issues</a> or <a href="../../pulls">Pull Requests</a> and the team will look into them.

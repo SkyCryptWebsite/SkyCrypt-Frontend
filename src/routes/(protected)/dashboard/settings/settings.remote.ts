@@ -1,8 +1,15 @@
 import { command, getRequestEvent, query } from "$app/server";
 import { error } from "@sveltejs/kit";
+import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { deleteAccountData, exportAccountData } from "#lib/server/account-data";
 import { auth } from "#lib/server/auth";
+import { db } from "#lib/server/db";
+import { session as sessionTable } from "#lib/server/db/schema";
+
+// Better Auth's default freshness requirement for destructive account changes.
+const FRESH_FOR = 86_400_000;
+const isFresh = (createdAt: Date) => Date.now() - new Date(createdAt).getTime() < FRESH_FOR;
 
 async function requireSession() {
   const { request } = getRequestEvent();
@@ -12,27 +19,30 @@ async function requireSession() {
 }
 
 export const getSessions = query(async () => {
-  const { session, headers } = await requireSession();
-  const sessions = await auth.api.listSessions({ headers });
+  const { session } = await requireSession();
+  // Not `auth.api.listSessions`: it refuses sessions older than a day.
+  const sessions = await db
+    .select({
+      id: sessionTable.id,
+      userAgent: sessionTable.userAgent,
+      ipAddress: sessionTable.ipAddress,
+      createdAt: sessionTable.createdAt,
+      expiresAt: sessionTable.expiresAt
+    })
+    .from(sessionTable)
+    .where(and(eq(sessionTable.userId, session.userId), gt(sessionTable.expiresAt, new Date())))
+    .orderBy(desc(sessionTable.createdAt));
   return sessions
-    .map(({ id, token, userAgent, ipAddress, createdAt, expiresAt }) => ({
-      id,
-      current: token === session.token,
-      userAgent,
-      ipAddress,
-      createdAt,
-      expiresAt
-    }))
-    .sort(
-      (a, b) =>
-        Number(b.current) - Number(a.current) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    .map((item) => ({ ...item, current: item.id === session.id, fresh: isFresh(item.createdAt) }))
+    .sort((a, b) => Number(b.current) - Number(a.current));
 });
 
 export const revokeSession = command(z.string().min(1), async (id) => {
   const { session, headers } = await requireSession();
-  const sessions = await auth.api.listSessions({ headers });
-  const target = sessions.find((item) => item.id === id);
+  const [target] = await db
+    .select({ token: sessionTable.token })
+    .from(sessionTable)
+    .where(and(eq(sessionTable.id, id), eq(sessionTable.userId, session.userId)));
   if (!target) error(404, "Session not found.");
   if (target.token === session.token) error(400, "Use the account menu to sign out of this session.");
   await auth.api.revokeSession({ headers, body: { token: target.token } });
@@ -51,8 +61,7 @@ export const exportData = command(async () => {
 
 export const deleteAccount = command(z.literal("DELETE"), async () => {
   const { user, session, headers } = await requireSession();
-  // Match Better Auth's default one-day freshness requirement for destructive account changes.
-  if (Date.now() - new Date(session.createdAt).getTime() >= 86_400_000) {
+  if (!isFresh(session.createdAt)) {
     error(403, "Sign out and sign in again before deleting your account.");
   }
   if (session.impersonatedBy) error(403, "You cannot delete an account while impersonating its owner.");

@@ -9,7 +9,7 @@
 
 # Privacy Policy
 
-Last updated: 18 December 2026
+Last updated: 24 December 2026
 
 This policy explains what data SkyCrypt collects when you use [sky.shiiyu.moe](https://sky.shiiyu.moe), why we collect it, who else receives it, and what you can do about it. You can use most of SkyCrypt without an account, and in that case we collect very little.
 
@@ -102,11 +102,23 @@ The sign-in page and the API access form use Cloudflare Turnstile to block bots.
 
 ### Developer API
 
-If you request API access, we store your project name, use case, website and description, the date you accepted the API rules, and any note our staff add when reviewing it. Once a key is issued, we store a hashed version of it, which cannot be turned back into the key, and its first few characters so you can recognize it. We also store its rate limit, how often it has been used and when it was last used.
+If you request API access, we store your project name, use case, website and description, what you show us of a private project, where a mod keeps its key, the date you accepted the API rules, and any note our staff add when reviewing it. Once a key is issued, we store a hashed version of it, which cannot be turned back into the key, and its first few characters so you can recognize it. We also store its rate limit, how often it has been used and when it was last used.
+
+### Comments and reactions
+
+If you comment on a newsroom post, we store your comment, when you wrote or edited it and, if our staff reviewed it, their decision and note. A published comment is public and shows your main Minecraft account or, without one, your Discord display name. A comment that is waiting for review or was removed can only be seen by you and our staff.
+
+If you react to a post or comment, we store which reaction you chose and when. Reactions are public too: anyone can see the names of the people who reacted most recently.
+
+You can take back a reaction or delete a comment at any time, and edit a comment while it is published. If other people replied to a comment you delete, their replies stay, but your text and name are removed.
 
 ### Moderation
 
 SkyCrypt staff can see your account details to review requests and handle abuse. If staff ban you, we store the reason and when the ban ends. Every staff action is recorded in an internal log, which names the staff member and the account affected.
+
+When you request API access or a higher rate limit, an AI model checks what you wrote for things our staff should look at, such as too little information or a project that makes money. We send it your description or reason, the use case and where a mod keeps its key. We remove links and email addresses first, and we don't send your name, account or IP address, but the model does receive anything personal you write in the text itself. We store the result with your request. A staff member reviews every request and the AI does not decide anything.
+
+Every comment is checked by AI too, when you post it and when you edit it. One model looks for things our [comment rules](/terms-of-service#comments-and-reactions) don't allow, and a second one looks for signs that someone may hurt themselves, so our staff can look at it first. They only receive the text of the comment. We remove web links and email addresses first, and we don't send your name, account or IP address. A comment that passes appears right away. If the check flags something, finds a link or doesn't work, the comment waits until a staff member decides. The AI never removes a comment for good. We store the result with your comment.
 
 To stop banned users from coming back on a new account, we compare the Minecraft accounts you link through MC-ID with the Minecraft accounts of banned users. If one matches, your account is banned automatically for as long as the original ban lasts, and the match is recorded in the staff log. Staff can review and lift these bans. A banned account keeps its Discord and Minecraft links while the ban lasts, so it can't be deleted and recreated with the same accounts.
 
@@ -114,8 +126,8 @@ To stop banned users from coming back on a new account, we compare the Minecraft
 
 We use your data for these reasons, which are our legal bases under the GDPR:
 
-- To provide what you asked for, such as your account, linked accounts, Patreon perks and API keys. This is necessary to provide the service you signed up for.
-- To keep SkyCrypt secure and working, to stop abuse and to fix errors. This is our legitimate interest in running a safe and reliable site.
+- To provide what you asked for, such as your account, linked accounts, Patreon perks, API keys, comments and reactions. This is necessary to provide the service you signed up for.
+- To keep SkyCrypt secure and working, to check comments, to stop abuse and to fix errors. This is our legitimate interest in running a safe and reliable site.
 - To understand how the site is used, through Google Analytics. Where the law requires it, such as in the European Economic Area, the United Kingdom and Switzerland, this relies on your consent. Elsewhere it is our legitimate interest in improving SkyCrypt.
 - To show public SkyBlock stats from the Hypixel API. This is our legitimate interest in providing a stats viewer, using data players have made public through Hypixel.
 - To show ads that pay for SkyCrypt. Personalised ads and advertising cookies rely on your consent, which you give or refuse in NitroPay's consent prompt. Delivering ads, preventing ad fraud and recording consent rely on our legitimate interest in funding a free site.
@@ -129,12 +141,18 @@ We use these services to run SkyCrypt. Each one only receives the data it needs 
 - Hetzner hosts our servers and databases in the EU.
 - Cloudflare protects and speeds up the site, runs Turnstile, and stores newsroom images and our database backups.
 - Hypixel and Minecraft username services receive the names and UUIDs of players people look up, but no information about you.
+- GitHub receives the GitHub link in your API access request, so we can check that it opens.
+- OpenRouter passes the text of API access and rate limit requests to TypeSafe, whose AI model checks it as described under Moderation above. We only use the option where neither keeps the text after the check, unless the law requires it.
+- OpenRouter passes the text of comments to TypeSafe in the same way.
+- OpenAI checks the text of comments for signs of self-harm. According to OpenAI, it doesn't keep the text after the check or use it to train its models.
 - Google receives the data described under Analytics above and processes it for us under its terms for Google Analytics.
 - NitroPay and the ad companies it works with receive the data described under Advertising above. They handle it under their own privacy policies.
 
 Discord, MC-ID and Patreon are separate services that you choose to sign in with or connect. They send us the data described above, and they handle your data under their own privacy policies.
 
 Cloudflare and Google are based in the United States. Our agreements with them cover data they handle for us, and both are certified under the EU-US Data Privacy Framework, which lets EU data be transferred to them. If that certification stops being valid, the European Commission's Standard Contractual Clauses apply instead.
+
+OpenRouter, TypeSafe and OpenAI are also based in the United States. OpenRouter and OpenAI handle this data for us under their data processing agreements, which include the Standard Contractual Clauses.
 
 NitroPay and some of the ad companies it works with are based outside the European Union. These transfers rely on an adequacy decision by the European Commission or on its Standard Contractual Clauses.
 
@@ -152,7 +170,7 @@ NitroPay and some of the ad companies it works with are based outside the Europe
 
 ## Your rights
 
-You can download a copy of your data, including your linked accounts and sessions, in Dashboard, Settings. You can delete your account there too. Deleting it removes your account, your linked accounts, sessions, API keys, API requests and profile emojis right away. It can take up to 10 days before your data is also gone from our backups.
+You can download a copy of your data, including your linked accounts, sessions, comments and reactions, in Dashboard, Settings. You can delete your account there too. Deleting it removes your account, your linked accounts, sessions, API keys, API requests, profile emojis, comments and reactions right away. Replies other people wrote to your comments stay, without your text or name. It can take up to 10 days before your data is also gone from our backups.
 
 Under the GDPR you also have the right to correct your data, to restrict or object to how we use it, and to receive it in a portable format. To use any of these rights, email us at [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe). We answer within one month.
 

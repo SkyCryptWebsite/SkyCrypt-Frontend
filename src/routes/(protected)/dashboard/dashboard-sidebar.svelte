@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { page } from "$app/state";
   import * as Avatar from "$ui/avatar";
   import * as DropdownMenu from "$ui/dropdown-menu";
   import * as Sidebar from "$ui/sidebar";
@@ -7,73 +9,36 @@
   import { Spinner } from "$ui/spinner";
   import ChevronsUpDownIcon from "@lucide/svelte/icons/chevrons-up-down";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
-  import HeartIcon from "@lucide/svelte/icons/heart";
-  import HouseIcon from "@lucide/svelte/icons/house";
-  import KeyRoundIcon from "@lucide/svelte/icons/key-round";
   import LogOutIcon from "@lucide/svelte/icons/log-out";
-  import SettingsIcon from "@lucide/svelte/icons/settings";
   import ShieldIcon from "@lucide/svelte/icons/shield";
-  import { toast } from "svelte-sonner";
-  import { authClient } from "#lib/shared/auth-client";
   import { API_DOCS_URL } from "#lib/shared/constants/developer";
+  import { signOut } from "#lib/shared/sign-out";
   import { getDashboard } from "./dashboard.remote";
+  import { developerItems, navItems } from "./nav";
 
   const sidebar = Sidebar.useSidebar();
   let signingOut = $state(false);
 
-  async function signOut() {
+  afterNavigate(() => sidebar.setOpenMobile(false));
+
+  async function handleSignOut() {
     signingOut = true;
-    try {
-      const result = await authClient.signOut();
-      if (result.error) throw new Error(result.error.message ?? "Unable to sign out.");
-
-      window.location.assign(resolve("login"));
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to sign out. Please try again.");
-
-      signingOut = false;
-    }
+    if (!(await signOut())) signingOut = false;
   }
-
-  const BASE_URL_DASHBOARD = "/dashboard";
-
-  type NavItem = { title: string; url: string; icon: typeof HouseIcon; external?: boolean };
-
-  const items = [
-    { title: "Home", url: BASE_URL_DASHBOARD, icon: HouseIcon },
-    {
-      title: "Settings",
-      url: BASE_URL_DASHBOARD + "/settings",
-      icon: SettingsIcon
-    },
-    {
-      title: "Donator Perks",
-      url: BASE_URL_DASHBOARD + "/donator-perks",
-      icon: HeartIcon
-    }
-  ] satisfies NavItem[];
-
-  const developerItems = [
-    { title: "API Keys", url: BASE_URL_DASHBOARD + "/developer", icon: KeyRoundIcon },
-    { title: "API Docs", url: API_DOCS_URL, icon: ExternalLinkIcon, external: true }
-  ] satisfies NavItem[];
 </script>
 
-{#snippet navItem(item: NavItem)}
+{#snippet navItem(item: (typeof navItems)[number])}
+  {const active = $derived(page.url.pathname === item.url)}
   <Sidebar.MenuItem>
     <Sidebar.MenuButton
-      variant="outline"
-      class="my-1 bg-transparent transition-[scale] hover:scale-95 hover:bg-transparent hover:shadow-border active:bg-transparent">
+      isActive={active}
+      tooltipContent={item.title}
+      class="transition-[width,height,padding,scale] max-md:h-11 data-active:bg-foreground/10 data-active:hover:bg-foreground/10 interact:scale-95">
       {#snippet child({ props })}
         <!-- eslint-disable svelte/no-navigation-without-resolve -->
-        <a
-          href={item.url}
-          target={item.external ? "_blank" : undefined}
-          rel={item.external ? "noopener" : undefined}
-          {...props}>
+        <a href={item.url} aria-current={active ? "page" : undefined} {...props}>
           <item.icon />
           <span>{item.title}</span>
-          {#if item.external}<span class="sr-only">(opens in a new tab)</span>{/if}
         </a>
         <!-- eslint-enable svelte/no-navigation-without-resolve -->
       {/snippet}
@@ -81,13 +46,20 @@
   </Sidebar.MenuItem>
 {/snippet}
 
-<Sidebar.Root class="top-12 h-[calc(100svh-3rem)] bg-sidebar standard:glass standard:bg-transparent" collapsible="icon">
-  <Sidebar.Content class="">
+<Sidebar.Root
+  collapsible="icon"
+  class="top-12 h-[calc(100svh-3rem)] bg-sidebar p-2 standard:glass standard:bg-transparent">
+  <Sidebar.Header class="flex-row items-center justify-between ps-4 group-data-[collapsible=icon]:ps-2">
+    <span class="text-xl font-bold group-data-[collapsible=icon]:hidden">Dashboard</span>
+    <Sidebar.Trigger
+      class="transition-[scale] hover:bg-foreground/5 max-md:hidden dark:hover:bg-foreground/5 interact:scale-95" />
+  </Sidebar.Header>
+
+  <Sidebar.Content>
     <Sidebar.Group>
-      <Sidebar.GroupLabel>Dashboard</Sidebar.GroupLabel>
       <Sidebar.GroupContent>
         <Sidebar.Menu>
-          {#each items as item (item.title)}
+          {#each navItems as item (item.url)}
             {@render navItem(item)}
           {/each}
         </Sidebar.Menu>
@@ -99,9 +71,22 @@
           <Sidebar.GroupLabel>Developer</Sidebar.GroupLabel>
           <Sidebar.GroupContent>
             <Sidebar.Menu>
-              {#each developerItems as item (item.title)}
+              {#each developerItems as item (item.url)}
                 {@render navItem(item)}
               {/each}
+              <Sidebar.MenuItem>
+                <Sidebar.MenuButton
+                  tooltipContent="API docs"
+                  class="transition-[width,height,padding,scale] max-md:h-11 interact:scale-95">
+                  {#snippet child({ props })}
+                    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+                    <a href={API_DOCS_URL} target="_blank" rel="noopener" {...props}>
+                      <ExternalLinkIcon />
+                      <span>API docs<span class="sr-only">{" "}(opens in a new tab)</span></span>
+                    </a>
+                  {/snippet}
+                </Sidebar.MenuButton>
+              </Sidebar.MenuItem>
             </Sidebar.Menu>
           </Sidebar.GroupContent>
         </Sidebar.Group>
@@ -110,22 +95,22 @@
       {#snippet failed()}{/snippet}
     </svelte:boundary>
   </Sidebar.Content>
+
   <Sidebar.Footer>
     <svelte:boundary>
       {const { user } = $derived(await getDashboard())}
       <Sidebar.Menu>
         <Sidebar.MenuItem>
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger
-              class="transition-[scale] duration-150 ease-out interact:scale-95 interact:bg-transparent"
-              disabled={signingOut}>
+            <DropdownMenu.Trigger disabled={signingOut}>
               {#snippet child({ props })}
                 <Sidebar.MenuButton
                   {...props}
                   size="lg"
+                  class="transition-[width,height,padding,scale] interact:scale-95"
                   aria-label={`Account menu for ${user.name}`}
                   aria-busy={signingOut}>
-                  <Avatar.Root class="size-8 shrink-0 rounded-xl">
+                  <Avatar.Root class="size-8">
                     {#if user.image}
                       <Avatar.Image src={user.image} alt="" />
                     {/if}
@@ -144,11 +129,6 @@
               sideOffset={4}
               class="min-w-56">
               <DropdownMenu.Group>
-                <DropdownMenu.Item>
-                  {#snippet child({ props })}
-                    <a {...props} href={resolve("dashboard/settings")}><SettingsIcon />Account settings</a>
-                  {/snippet}
-                </DropdownMenu.Item>
                 {#if user.staff}
                   <DropdownMenu.Item>
                     {#snippet child({ props })}
@@ -156,7 +136,7 @@
                     {/snippet}
                   </DropdownMenu.Item>
                 {/if}
-                <DropdownMenu.Item disabled={signingOut} onSelect={() => void signOut()}>
+                <DropdownMenu.Item disabled={signingOut} onSelect={handleSignOut}>
                   {#if signingOut}
                     <Spinner />
                   {:else}
@@ -172,17 +152,8 @@
       {#snippet pending()}
         <Skeleton class="h-14 w-full" role="status" aria-label="Loading account menu" />
       {/snippet}
-      {#snippet failed(_error)}
-        <Sidebar.Menu>
-          <Sidebar.MenuItem>
-            <Sidebar.MenuButton>
-              {#snippet child({ props })}
-                <a {...props} href={resolve("dashboard/settings")}><SettingsIcon /><span>Account settings</span></a>
-              {/snippet}
-            </Sidebar.MenuButton>
-          </Sidebar.MenuItem>
-        </Sidebar.Menu>
-      {/snippet}
+      {#snippet failed()}{/snippet}
     </svelte:boundary>
   </Sidebar.Footer>
+  <Sidebar.Rail />
 </Sidebar.Root>

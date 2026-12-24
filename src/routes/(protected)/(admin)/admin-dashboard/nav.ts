@@ -3,6 +3,7 @@ import FlagIcon from "@lucide/svelte/icons/flag";
 import GaugeIcon from "@lucide/svelte/icons/gauge";
 import KeyRoundIcon from "@lucide/svelte/icons/key-round";
 import LayoutDashboardIcon from "@lucide/svelte/icons/layout-dashboard";
+import MessageSquareIcon from "@lucide/svelte/icons/message-square";
 import NewspaperIcon from "@lucide/svelte/icons/newspaper";
 import ScrollTextIcon from "@lucide/svelte/icons/scroll-text";
 import UsersIcon from "@lucide/svelte/icons/users";
@@ -18,22 +19,25 @@ export const navGroups = [
   {
     label: "API",
     items: [
-      { title: "Access requests", url: `${ADMIN_BASE}/api-requests`, icon: FileKeyIcon, pending: "pendingApiRequests" },
-      { title: "Rate limits", url: `${ADMIN_BASE}/rate-limits`, icon: GaugeIcon, pending: "pendingRateLimits" },
+      { title: "Access requests", url: `${ADMIN_BASE}/api-requests`, icon: FileKeyIcon, pending: "apiRequests" },
+      { title: "Rate limits", url: `${ADMIN_BASE}/rate-limits`, icon: GaugeIcon, pending: "rateLimits" },
       { title: "API keys", url: `${ADMIN_BASE}/api-keys`, icon: KeyRoundIcon }
     ]
   },
   {
     label: "Content",
     items: [
+      { title: "Comments", url: `${ADMIN_BASE}/comments`, icon: MessageSquareIcon, pending: "comments" },
       { title: "Posts", url: `${ADMIN_BASE}/posts`, icon: NewspaperIcon, requires: "manageContent" },
       { title: "Banners", url: `${ADMIN_BASE}/banners`, icon: FlagIcon, requires: "manageContent" }
     ]
   },
-  { label: "Community", items: [{ title: "Users", url: `${ADMIN_BASE}/users`, icon: UsersIcon }] },
   {
-    label: "Staff",
-    items: [{ title: "Audit log", url: `${ADMIN_BASE}/audit-log`, icon: ScrollTextIcon, requires: "viewAuditLog" }]
+    label: "People",
+    items: [
+      { title: "Users", url: `${ADMIN_BASE}/users`, icon: UsersIcon },
+      { title: "Audit log", url: `${ADMIN_BASE}/audit-log`, icon: ScrollTextIcon, requires: "viewAuditLog" }
+    ]
   }
 ] as const;
 

@@ -1,90 +1,83 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import * as Alert from "$ui/alert";
   import * as Breadcrumb from "$ui/breadcrumb";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
-  import { Separator } from "$ui/separator";
   import * as Sidebar from "$ui/sidebar";
-  import Loader2Icon from "@lucide/svelte/icons/loader-2";
+  import { Spinner } from "$ui/spinner";
+  import MenuButton from "#lib/components/dashboard/MenuButton.svelte";
+  import PageError from "#lib/components/dashboard/PageError.svelte";
   import type { LayoutProps } from "./$types";
   import AppSidebar from "./dashboard-sidebar.svelte";
+  import { pageTitles } from "./nav";
 
   let { children }: LayoutProps = $props();
 
-  function generateBreadcrumbs() {
-    const breadcrumbs = [];
-    const pathSegments = page.url.pathname.split("/").filter(Boolean);
-    let accumulatedPath = "";
-
-    for (const segment of pathSegments) {
-      accumulatedPath += `/${segment}`;
-      breadcrumbs.push({
-        name: segment.replace(/-/g, " "),
-        href: accumulatedPath
-      });
-    }
-
-    return breadcrumbs;
-  }
+  const pathname = $derived(page.url.pathname);
+  const linkError = $derived(page.url.searchParams.get("error"));
+  const linkErrors: Record<string, string> = {
+    account_already_linked_to_different_user:
+      "That account is already linked to another SkyCrypt user. Unlink it there first, or link a different one.",
+    access_denied: "You cancelled before the account was linked."
+  };
 </script>
 
 <svelte:head>
+  <title>{pageTitles[pathname] ?? "Dashboard"} | SkyCrypt</title>
   <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <Sidebar.Provider class="min-h-[calc(100svh-3rem)] antialiased">
+  <a
+    href="#dashboard-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-14 focus:z-50 focus:rounded-full focus:bg-background focus:px-4 focus:py-2">
+    Skip to content
+  </a>
   <AppSidebar />
   <main class="min-w-0 flex-1 text-pretty">
     <header
-      class="flex h-16 items-center gap-2 border-b bg-sidebar px-4 sm:px-8 standard:glass standard:bg-transparent">
-      <Sidebar.Trigger class="size-11" />
-      <Separator orientation="vertical" class="me-2 data-vertical:h-4 data-vertical:self-auto" />
-
-      <Breadcrumb.Root>
+      class="flex h-16 items-center gap-4 border-b bg-sidebar px-4 sm:px-8 standard:glass standard:bg-transparent">
+      <div class="md:hidden"><MenuButton label="Menu" /></div>
+      <Breadcrumb.Root class="min-w-0">
         <Breadcrumb.List>
-          {#each generateBreadcrumbs() as breadcrumb, index (breadcrumb.href)}
-            <Breadcrumb.Item>
-              <Breadcrumb.Link href={breadcrumb.href} class="capitalize">
-                {breadcrumb.name}
-              </Breadcrumb.Link>
-            </Breadcrumb.Item>
-            {#if index < generateBreadcrumbs().length - 1}
-              <Breadcrumb.Separator />
-            {/if}
-          {/each}
+          {#if pathname === resolve("dashboard")}
+            <Breadcrumb.Item><Breadcrumb.Page>Dashboard</Breadcrumb.Page></Breadcrumb.Item>
+          {:else}
+            <Breadcrumb.Item><Breadcrumb.Link href={resolve("dashboard")}>Dashboard</Breadcrumb.Link></Breadcrumb.Item>
+            <Breadcrumb.Separator />
+            <Breadcrumb.Item><Breadcrumb.Page>{pageTitles[pathname]}</Breadcrumb.Page></Breadcrumb.Item>
+          {/if}
         </Breadcrumb.List>
       </Breadcrumb.Root>
     </header>
-
-    <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-8 sm:py-10">
-      {#if page.url.searchParams.has("error")}
-        <Alert.Root class="standard:glass standard:bg-transparent">
-          <Alert.Title>Account linking failed</Alert.Title>
+    <div
+      id="dashboard-content"
+      tabindex="-1"
+      class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 outline-none sm:py-10 lg:px-0">
+      {#if linkError}
+        <Alert.Root variant="destructive" class="standard:glass standard:bg-transparent">
+          <Alert.Title>Your account wasn’t linked</Alert.Title>
           <Alert.Description>
-            Account linking could not be completed. Please try linking your account again.
+            {linkErrors[linkError] ?? "Something went wrong. Try linking it again."}
           </Alert.Description>
         </Alert.Root>
       {/if}
-      {#key page.url.pathname}
+      {#key pathname}
         <svelte:boundary>
+          {@render children()}
           {#snippet pending()}
-            <div class="mx-auto h-fit w-fit" role="status" aria-label="Loading dashboard">
-              <Loader2Icon class="size-16 animate-spin text-muted-foreground" />
+            <div class="flex flex-1 items-center justify-center py-24" role="status" aria-label="Loading">
+              <Spinner class="size-6 text-muted-foreground" />
             </div>
           {/snippet}
-          {#snippet failed(_error, reset)}
-            <Card.Root class="standard:glass standard:bg-transparent">
-              <Card.Header>
-                <Card.Title>Dashboard unavailable</Card.Title>
-                <Card.Description>We couldn’t load your account details. Please try again.</Card.Description>
-              </Card.Header>
-              <Card.Footer>
-                <Button onclick={reset}>Try again</Button>
-              </Card.Footer>
-            </Card.Root>
+          {#snippet failed(error, reset)}
+            <PageError {error} {reset} contentId="dashboard-content">
+              {#if pathname !== resolve("dashboard")}
+                <Button variant="outline" href={resolve("dashboard")}>Go to dashboard</Button>
+              {/if}
+            </PageError>
           {/snippet}
-          {@render children()}
         </svelte:boundary>
       {/key}
     </div>

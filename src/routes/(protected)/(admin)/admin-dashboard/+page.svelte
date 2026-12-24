@@ -1,121 +1,145 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import * as Avatar from "$ui/avatar";
-  import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
-  import * as Empty from "$ui/empty";
-  import * as Item from "$ui/item";
-  import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
-  import ScrollTextIcon from "@lucide/svelte/icons/scroll-text";
-  import { AUDIT_ACTIONS } from "#lib/shared/admin";
+  import * as Table from "$ui/table";
+  import Fact from "#lib/components/dashboard/Fact.svelte";
+  import { formatAgo, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
   import { getOverview } from "./admin.remote";
-  import { formatDateTime, formatNumber } from "./format";
+  import { listApiRequests } from "./api-requests/api-requests.remote";
+  import AuditList from "./audit-list.svelte";
+  import { listComments } from "./comments/comments.remote";
+  import { accessRequestHref, commentHref, rateLimitRequestHref } from "./links";
+  import PageHeader from "./page-header.svelte";
+  import Person from "./person.svelte";
+  import { listRateLimitRequests } from "./rate-limits/rate-limits.remote";
 
-  const overview = $derived(await getOverview());
+  const SHOWN = 10;
+  const [overview, access, limits, comments] = $derived(
+    await Promise.all([
+      getOverview(),
+      listApiRequests({ status: "pending", size: SHOWN }),
+      listRateLimitRequests({ status: "pending", size: SHOWN }),
+      listComments({ status: "pending", size: SHOWN })
+    ])
+  );
 
-  const stats = $derived([
-    {
-      label: "Access requests",
-      value: overview.pendingApiRequests,
-      detail: "Waiting for review",
-      href: resolve("admin-dashboard/api-requests"),
-      highlight: overview.pendingApiRequests > 0
-    },
-    {
-      label: "Rate limit requests",
-      value: overview.pendingRateLimits,
-      detail: "Waiting for review",
-      href: resolve("admin-dashboard/rate-limits"),
-      highlight: overview.pendingRateLimits > 0
-    },
-    {
-      label: "Active API keys",
-      value: overview.keys.active,
-      detail: `${formatNumber(overview.keys.total - overview.keys.active)} disabled`,
-      href: resolve("admin-dashboard/api-keys"),
-      highlight: false
-    },
-    {
-      label: "Users",
-      value: overview.users.total,
-      detail: `${formatNumber(overview.users.staff)} staff · ${formatNumber(overview.users.banned)} banned`,
-      href: resolve("admin-dashboard/users"),
-      highlight: false
-    }
+  const waiting = $derived(
+    [
+      ...access.rows.map((row) => ({ ...row, project: row.name, href: accessRequestHref(row.id), asks: "An API key" })),
+      ...limits.rows.map((row) => ({
+        ...row,
+        project: row.projectName,
+        href: rateLimitRequestHref(row.id),
+        asks: `${formatNumber(row.requestedMax)} requests${row.currentMax ? `, up from ${formatNumber(row.currentMax)}` : ""}`
+      })),
+      ...comments.rows.map((row) => ({
+        ...row,
+        project: row.text,
+        href: commentHref(row.id),
+        asks: `A comment on ${row.post.title}`
+      }))
+    ]
+      .sort((a, b) => Number(!!a.reviewBlock) - Number(!!b.reviewBlock) || +a.createdAt - +b.createdAt)
+      .slice(0, SHOWN)
+  );
+  const reviewable = $derived(
+    overview.apiRequests.reviewable + overview.rateLimits.reviewable + overview.comments.reviewable
+  );
+  const total = $derived(overview.apiRequests.total + overview.rateLimits.total + overview.comments.total);
+
+  const keysHref = resolve("admin-dashboard/api-keys");
+  const usersHref = resolve("admin-dashboard/users");
+  const facts = $derived([
+    { label: "Active keys", value: overview.keys.active, href: `${keysHref}?state=enabled` },
+    { label: "Disabled keys", value: overview.keys.total - overview.keys.active, href: `${keysHref}?state=disabled` },
+    { label: "Users", value: overview.users.total, href: usersHref },
+    { label: "Staff", value: overview.users.staff, href: `${usersHref}?filter=staff` },
+    { label: "Banned", value: overview.users.banned, href: `${usersHref}?filter=banned` }
   ]);
+  const title = $derived.by(() => {
+    if (reviewable) return `${formatNumber(reviewable)} waiting for review`;
+    return total ? "Nothing for you to review" : "Nothing waiting";
+  });
 </script>
 
-<svelte:head>
-  <title>Overview | SkyCrypt Admin</title>
-</svelte:head>
+<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved above and in links.ts. -->
+<PageHeader {title}>
+  {#snippet description()}
+    <dl class="flex flex-wrap gap-x-5 gap-y-1">
+      {#each facts as fact (fact.label)}
+        <Fact label={fact.label}>
+          <a
+            class="rounded-sm text-foreground tabular-nums underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+            href={fact.href}>
+            {formatNumber(fact.value)}
+          </a>
+        </Fact>
+      {/each}
+    </dl>
+  {/snippet}
+</PageHeader>
 
-<div class="flex flex-col gap-1">
-  <h1 class="text-2xl font-semibold tracking-tight">Overview</h1>
-  <p class="text-sm text-muted-foreground">What needs attention across SkyCrypt.</p>
-</div>
-
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-  {#each stats as stat (stat.label)}
-    <Card.Root class="@container/card">
-      <Card.Header>
-        <Card.Description>{stat.label}</Card.Description>
-        <Card.Title class="text-3xl font-semibold tabular-nums">{formatNumber(stat.value)}</Card.Title>
-        {#if stat.highlight}
-          <Card.Action><Badge variant="secondary">Needs review</Badge></Card.Action>
-        {/if}
-      </Card.Header>
-      <Card.Footer class="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-        <span>{stat.detail}</span>
-        <Button variant="ghost" size="icon-sm" href={stat.href} aria-label="Open {stat.label.toLowerCase()}">
-          <ArrowRightIcon />
+{#if waiting.length}
+  <section class="flex flex-col gap-3" aria-label="Waiting for review">
+    <div class="overflow-hidden rounded-xl border bg-background/50">
+      <Table.Root>
+        <Table.Caption class="sr-only">Waiting for review</Table.Caption>
+        <Table.Header class="bg-foreground/5 max-md:sr-only">
+          <Table.Row>
+            <Table.Head class="px-4">Project or comment</Table.Head>
+            <Table.Head class="px-4">Asks for</Table.Head>
+            <Table.Head class="px-4">From</Table.Head>
+            <Table.Head class="px-4 text-end">Submitted</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {#each waiting as row (row.id)}
+            <Table.Row class="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-4 max-md:gap-y-1 max-md:p-4">
+              <Table.Cell class="whitespace-normal max-md:p-0 md:px-4 md:py-3">
+                <a class="font-semibold wrap-anywhere underline-offset-4 hover:underline" href={row.href}>
+                  <span class="line-clamp-2">{row.project}</span>
+                </a>
+                {#if row.reviewBlock}
+                  <span class="block text-xs text-muted-foreground">Needs another reviewer</span>
+                {/if}
+              </Table.Cell>
+              <Table.Cell class="whitespace-normal max-md:order-1 max-md:p-0 md:px-4 md:py-3">{row.asks}</Table.Cell>
+              <Table.Cell class="max-md:order-1 max-md:col-span-full max-md:p-0 md:px-4 md:py-3">
+                <Person name={row.user.name} image={row.user.image} />
+              </Table.Cell>
+              <Table.Cell class="text-end text-muted-foreground max-md:p-0 md:px-4 md:py-3">
+                <time datetime={new Date(row.createdAt).toISOString()} title={formatDateTime(row.createdAt)}>
+                  {formatAgo(row.createdAt)}
+                </time>
+              </Table.Cell>
+            </Table.Row>
+          {/each}
+        </Table.Body>
+      </Table.Root>
+    </div>
+    {#if total > waiting.length}
+      <div class="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" href={resolve("admin-dashboard/api-requests")}>
+          All {formatNumber(overview.apiRequests.total)} access requests
         </Button>
-      </Card.Footer>
-    </Card.Root>
-  {/each}
-</div>
+        <Button variant="outline" size="sm" href={resolve("admin-dashboard/rate-limits")}>
+          All {formatNumber(overview.rateLimits.total)} rate limit requests
+        </Button>
+        <Button variant="outline" size="sm" href={resolve("admin-dashboard/comments")}>
+          All {formatNumber(overview.comments.total)} comments
+        </Button>
+      </div>
+    {/if}
+  </section>
+{/if}
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 {#if overview.recent}
-  <Card.Root>
-    <Card.Header>
-      <Card.Title>Recent staff activity</Card.Title>
-      <Card.Description>The latest decisions from the audit log.</Card.Description>
-      <Card.Action>
-        <Button variant="outline" size="sm" href={resolve("admin-dashboard/audit-log")}>View all</Button>
-      </Card.Action>
-    </Card.Header>
-    <Card.Content>
-      {#if overview.recent.length}
-        <Item.Group>
-          {#each overview.recent as entry (entry.id)}
-            <Item.Root size="sm" class="px-0">
-              <Item.Media>
-                <Avatar.Root class="size-8">
-                  <Avatar.Fallback class="text-xs">
-                    {(entry.actorName ?? "?").slice(0, 2).toUpperCase()}
-                  </Avatar.Fallback>
-                </Avatar.Root>
-              </Item.Media>
-              <Item.Content>
-                <Item.Title class="font-normal">
-                  <span class="font-medium">{entry.actorName ?? "Deleted user"}</span>
-                  <span class="text-muted-foreground">{AUDIT_ACTIONS[entry.action].toLowerCase()}</span>
-                  {#if entry.targetName}<span class="font-medium">{entry.targetName}</span>{/if}
-                </Item.Title>
-                <Item.Description>{formatDateTime(entry.createdAt)}</Item.Description>
-              </Item.Content>
-            </Item.Root>
-          {/each}
-        </Item.Group>
-      {:else}
-        <Empty.Root>
-          <Empty.Header>
-            <Empty.Media variant="icon"><ScrollTextIcon /></Empty.Media>
-            <Empty.Title>No staff activity yet</Empty.Title>
-            <Empty.Description>Reviews, bans and other staff actions will show up here.</Empty.Description>
-          </Empty.Header>
-        </Empty.Root>
-      {/if}
-    </Card.Content>
-  </Card.Root>
+  <section class="flex flex-col gap-4" aria-labelledby="staff-activity">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="staff-activity" class="text-xl font-semibold">What staff did</h2>
+      <Button variant="outline" size="sm" href={resolve("admin-dashboard/audit-log")}>Open audit log</Button>
+    </div>
+    <AuditList entries={overview.recent} showTarget />
+  </section>
 {/if}

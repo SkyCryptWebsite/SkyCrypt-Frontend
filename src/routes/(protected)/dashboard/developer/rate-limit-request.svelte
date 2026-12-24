@@ -4,12 +4,13 @@
   import * as Collapsible from "$ui/collapsible";
   import * as Field from "$ui/field";
   import { Input } from "$ui/input";
-  import { Spinner } from "$ui/spinner";
   import { Textarea } from "$ui/textarea";
-  import GaugeIcon from "@lucide/svelte/icons/gauge";
   import { toast } from "svelte-sonner";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
+  import { formatDate, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
   import { rateLimitRequestSchema } from "#lib/shared/api-key-request";
   import { MAX_REQUESTED_RATE_LIMIT } from "#lib/shared/constants/developer";
+  import { errorMessage } from "#lib/shared/error-message";
   import { submitRateLimitRequest, type getApiAccess } from "./developer.remote";
 
   let { access }: { access: Awaited<ReturnType<typeof getApiAccess>> } = $props();
@@ -22,40 +23,37 @@
   const canRequest = $derived(latest?.status !== "pending" && (!reapplyAt || reapplyAt <= new Date()));
   const submitting = $derived(!!submitRateLimitRequest.pending);
   const formIssues = $derived(fields.allIssues()?.filter(({ path }) => path.length === 0));
-
-  const date = (value: Date) =>
-    new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 </script>
 
 <section class="flex flex-col gap-3 border-t pt-4" aria-labelledby="rate-limit-heading">
-  <div class="flex items-center gap-2">
-    <GaugeIcon class="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-    <h3 id="rate-limit-heading" class="font-medium">Rate limit</h3>
-  </div>
+  <h3 id="rate-limit-heading" class="font-medium">Rate limit</h3>
   <p class="text-sm text-muted-foreground tabular-nums">
-    Your key allows {current.toLocaleString("en-US")} requests per {minutes} minutes.
+    Your key allows {formatNumber(current)} requests per {minutes} minutes.
   </p>
 
   {#if latest?.status === "pending"}
-    <Alert.Root class="border bg-transparent">
-      <Alert.Title>Rate limit increase in review</Alert.Title>
+    <Alert.Root role="note" class="bg-transparent">
+      <Alert.Title>We’re reviewing your request for a higher limit</Alert.Title>
       <Alert.Description class="tabular-nums">
-        You asked for {latest.requestedMax.toLocaleString("en-US")} requests per {minutes} minutes on
-        {date(latest.createdAt)}.
+        You asked for {formatNumber(latest.requestedMax)} requests per {minutes} minutes on
+        {formatDate(latest.createdAt)}.
       </Alert.Description>
     </Alert.Root>
   {:else if latest?.status === "denied"}
-    <Alert.Root variant="destructive">
-      <Alert.Title>Your rate limit increase was denied</Alert.Title>
+    <Alert.Root
+      role="note"
+      variant="destructive"
+      class="bg-transparent *:data-[slot=alert-description]:text-foreground">
+      <Alert.Title>Your request for a higher limit was denied</Alert.Title>
       <Alert.Description>
-        {#if latest.reviewNote}<p class="whitespace-pre-line">{latest.reviewNote}</p>{/if}
-        {#if reapplyAt && !canRequest}<p>You can ask again after {date(reapplyAt)}.</p>{/if}
+        {#if latest.reviewNote}<p class="wrap-anywhere whitespace-pre-line">{latest.reviewNote}</p>{/if}
+        {#if reapplyAt && !canRequest}<p>You can ask again after {formatDateTime(reapplyAt)}.</p>{/if}
       </Alert.Description>
     </Alert.Root>
   {:else if latest?.status === "approved" && latest.reviewNote}
-    <Alert.Root class="border bg-transparent">
+    <Alert.Root role="note" class="bg-transparent">
       <Alert.Title>Note from SkyCrypt</Alert.Title>
-      <Alert.Description class="whitespace-pre-line">{latest.reviewNote}</Alert.Description>
+      <Alert.Description class="wrap-anywhere whitespace-pre-line">{latest.reviewNote}</Alert.Description>
     </Alert.Root>
   {/if}
 
@@ -63,7 +61,7 @@
     <Collapsible.Root>
       <Collapsible.Trigger>
         {#snippet child({ props })}
-          <Button variant="outline" size="lg" class="w-fit" {...props}>Request a higher limit</Button>
+          <Button variant="outline" class="w-fit" {...props}>Request a higher limit</Button>
         {/snippet}
       </Collapsible.Trigger>
       <Collapsible.Content class="pt-4">
@@ -71,8 +69,8 @@
           {...submitRateLimitRequest.preflight(rateLimitRequestSchema).enhance(async ({ submit }) => {
             try {
               if (await submit()) toast.success("Rate limit request sent. We’ll review it soon.");
-            } catch {
-              toast.error("Unable to send your request. Please try again.");
+            } catch (error) {
+              toast.error(errorMessage(error, "Unable to send your request. Please try again."));
             }
           })}>
           <Field.FieldGroup>
@@ -80,6 +78,7 @@
               <Field.FieldLabel for="rate-limit-max">Requests per {minutes} minutes</Field.FieldLabel>
               <Input
                 id="rate-limit-max"
+                aria-describedby="rate-limit-max-error"
                 {...fields.requestedMax.as("number")}
                 required
                 min={current + 1}
@@ -87,7 +86,7 @@
                 step={1}
                 class="tabular-nums"
                 disabled={submitting} />
-              <Field.FieldError errors={fields.requestedMax.issues()} />
+              <div id="rate-limit-max-error"><Field.FieldError errors={fields.requestedMax.issues()} /></div>
             </Field.Field>
 
             <Field.Field data-invalid={!!fields.reason.issues()} data-disabled={submitting}>
@@ -99,20 +98,19 @@
                 maxlength={1000}
                 rows={4}
                 disabled={submitting}
-                aria-describedby="rate-limit-reason-help" />
+                aria-describedby="rate-limit-reason-help rate-limit-reason-error" />
               <Field.FieldDescription id="rate-limit-reason-help">
                 Describe your traffic, for example how many users or profiles you look up and how you cache results.
                 <span class="tabular-nums">({fields.reason.value()?.length ?? 0}/1000)</span>
               </Field.FieldDescription>
-              <Field.FieldError errors={fields.reason.issues()} />
+              <div id="rate-limit-reason-error"><Field.FieldError errors={fields.reason.issues()} /></div>
             </Field.Field>
 
             <Field.FieldError errors={formIssues} />
 
-            <Button type="submit" size="lg" class="w-fit" disabled={submitting} aria-busy={submitting}>
-              {#if submitting}<Spinner data-icon="inline-start" />{/if}
-              {submitting ? "Sending request…" : "Send request"}
-            </Button>
+            <ActionButton type="submit" class="w-fit" busy={submitting}>
+              {submitting ? "Sending…" : "Send request"}
+            </ActionButton>
           </Field.FieldGroup>
         </form>
       </Collapsible.Content>
