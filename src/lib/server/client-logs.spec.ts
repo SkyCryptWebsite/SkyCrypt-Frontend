@@ -78,6 +78,20 @@ describe("sanitizeClientLog", () => {
     expect(sanitizeClientLog({ level: "error", message: "ResizeObserver is not defined" })).not.toBeNull();
   });
 
+  it("drops service workers that couldn't be fetched, keeps broken ones", () => {
+    const failed = (reason: string) =>
+      sanitizeClientLog({
+        level: "error",
+        error: {
+          name: "TypeError",
+          message: `Failed to register a ServiceWorker for scope ('https://sky.shiiyu.moe/') with script ('https://sky.shiiyu.moe/service-worker.js'): ${reason}`
+        }
+      });
+    expect(failed("An unknown error occurred when fetching the script.")).toBeNull();
+    expect(failed("A bad HTTP response code (404) was received when fetching the script.")).not.toBeNull();
+    expect(failed("ServiceWorker script evaluation failed")).not.toBeNull();
+  });
+
   it("ignores an invalid timestamp", () => {
     expect(sanitizeClientLog({ level: "info", timestamp: "not a date" })!.client).not.toHaveProperty("timestamp");
   });
