@@ -3,8 +3,8 @@
   import * as InputGroup from "$ui/input-group";
   import { Spinner } from "$ui/spinner";
   import SearchIcon from "@lucide/svelte/icons/search";
-  import { isHttpError } from "@sveltejs/kit";
   import { getPlayerLeaderboardRanks } from "#lib/shared/api/skycrypt-api.remote";
+  import { errorMessage } from "#lib/shared/error-message";
   import { bestRankHref } from "#lib/shared/leaderboards";
 
   type Props = { leaderboard: string };
@@ -28,8 +28,7 @@
       if (href) await goto(href);
       else message = `${name} isn't on this leaderboard.`;
     } catch (err) {
-      message =
-        (isHttpError(err) && err.status < 500 && err.body.message) || "Couldn't look up that player. Try again.";
+      message = errorMessage(err, "Couldn't look up that player. Try again.");
     } finally {
       loading = false;
     }

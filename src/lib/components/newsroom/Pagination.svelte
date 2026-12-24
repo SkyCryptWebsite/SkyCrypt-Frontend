@@ -8,13 +8,16 @@
   interface Props {
     page: number;
     totalPages: number;
-    baseHref: string;
+    /** For pages with their own address. */
+    baseHref?: string;
+    onSelect?: (page: number) => void;
     label?: string;
   }
 
-  let { page, totalPages, baseHref, label = "Pagination" }: Props = $props();
+  let { page, totalPages, baseHref, onSelect, label = "Pagination" }: Props = $props();
 
   const hrefFor = (n: number) => {
+    if (baseHref === undefined) return undefined;
     if (n <= 1) return baseHref;
     const sep = baseHref.includes("?") ? "&" : "?";
     return `${baseHref}${sep}page=${n}`;
@@ -33,6 +36,7 @@
 
     <Button
       href={atFirst ? undefined : hrefFor(1)}
+      onclick={atFirst ? undefined : () => onSelect?.(1)}
       aria-disabled={atFirst}
       aria-label="First page"
       data-sveltekit-preload-data="hover"
@@ -41,6 +45,7 @@
     </Button>
     <Button
       href={atFirst ? undefined : hrefFor(page - 1)}
+      onclick={atFirst ? undefined : () => onSelect?.(page - 1)}
       aria-disabled={atFirst}
       aria-label="Previous page"
       data-sveltekit-preload-data="hover"
@@ -49,6 +54,7 @@
     </Button>
     <Button
       href={atLast ? undefined : hrefFor(page + 1)}
+      onclick={atLast ? undefined : () => onSelect?.(page + 1)}
       aria-disabled={atLast}
       aria-label="Next page"
       data-sveltekit-preload-data="hover"
@@ -57,6 +63,7 @@
     </Button>
     <Button
       href={atLast ? undefined : hrefFor(totalPages)}
+      onclick={atLast ? undefined : () => onSelect?.(totalPages)}
       aria-disabled={atLast}
       aria-label="Last page"
       data-sveltekit-preload-data="hover"

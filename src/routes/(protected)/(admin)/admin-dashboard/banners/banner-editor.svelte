@@ -6,6 +6,7 @@
   import UnderlineIcon from "@lucide/svelte/icons/underline";
   import type { JSONContent } from "@tiptap/core";
   import StarterKit from "@tiptap/starter-kit";
+  import { keepBoldShortcut } from "#lib/components/edra/keep-bold-shortcut";
   import LinkTool from "#lib/components/edra/shadcn/components/tools/Link.svelte";
   import { Tiptap, useEditor, useEditorTransaction } from "#lib/components/edra/tiptap";
 
@@ -29,7 +30,10 @@
         link: { openOnClick: false, autolink: true }
       })
     ],
-    editorProps: { attributes: { class: "min-h-16 px-3 py-2 text-sm outline-none", ...(id ? { id } : {}) } },
+    editorProps: {
+      handleDOMEvents: keepBoldShortcut,
+      attributes: { class: "min-h-16 px-3 py-2 text-sm outline-none", "aria-label": "Message", ...(id ? { id } : {}) }
+    },
     onUpdate: ({ editor }) => onchange(editor.getJSON())
   });
 
@@ -59,7 +63,7 @@
             size="icon-sm"
             aria-label={mark.label}
             aria-pressed={active}
-            class={active ? "bg-muted text-primary" : ""}
+            class={active ? "bg-foreground/10" : ""}
             onclick={() => editor.chain().focus().toggleMark(mark.name).run()}>
             <mark.icon />
           </Button>

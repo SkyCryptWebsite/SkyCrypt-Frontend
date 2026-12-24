@@ -21,16 +21,19 @@
 
 <DropdownMenu.Root bind:open>
   <Tooltip tooltip="Quick Colors">
-    <DropdownMenu.Trigger
-      class={buttonVariants({
-        variant: "ghost",
-        size: "icon",
-        class: cn("gap-0.5")
-      })}
-      style={`color: ${editorState.current.currentColor || ""}; background-color: ${editorState.current.currentHighlight || ""};`}>
-      <span>A</span>
-      <ChevronDown class="size-2! text-muted-foreground" />
-    </DropdownMenu.Trigger>
+    {#snippet children(props)}
+      <DropdownMenu.Trigger
+        {...props}
+        class={buttonVariants({
+          variant: "ghost",
+          size: "icon",
+          class: cn("gap-0.5")
+        })}
+        style={`color: ${editorState.current.currentColor || ""}; background-color: ${editorState.current.currentHighlight || ""};`}>
+        <span>A</span>
+        <ChevronDown class="size-2! text-muted-foreground" />
+      </DropdownMenu.Trigger>
+    {/snippet}
   </Tooltip>
   <DropdownMenu.Content
     class="max-h-96 min-w-48 overflow-auto rounded-lg duration-300"

@@ -112,9 +112,7 @@
     </Popover.Content>
   </Popover.Root>
 
-  <Button
-    class={buttonVariants({ variant: "outline", class: "relative data-open:focus:bg-transparent" })}
-    onpointerdown={() => (internalState.openCommand = true)}>
+  <Button variant="outline" class="relative" aria-label="Search" onclick={() => (internalState.openCommand = true)}>
     <div class="flex items-center-safe gap-1">
       <span class="hidden md:block">Search</span>
       {#if isHover.current}

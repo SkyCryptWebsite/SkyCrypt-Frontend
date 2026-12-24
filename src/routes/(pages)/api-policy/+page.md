@@ -10,7 +10,7 @@
 
 # API Policy
 
-Last updated: 21 October 2026
+Last updated: 24 December 2026
 
 This policy covers everything you build with a SkyCrypt API key. It applies on top of our [Terms of Service](/terms-of-service). If you break it, we can revoke your key and ban your account, and we don't have to warn you first.
 
@@ -45,6 +45,16 @@ Your project must not:
 Wherever your project shows data from the SkyCrypt API, say that it comes from SkyCrypt, for example "Data from SkyCrypt". On a website or in an app, link it to [sky.shiiyu.moe](https://sky.shiiyu.moe).
 
 Your project must also say clearly that it is not affiliated with or endorsed by Hypixel or SkyCrypt, and must not use the Hypixel or SkyCrypt name or logo in a way that suggests otherwise.
+
+## Requesting a key
+
+We read every request ourselves. We can only approve yours if it has:
+
+- a link to your project's website or code that opens without signing in. If your project is private, link your GitHub profile and show us something else, such as a screenshot, a short video or some of your code;
+- a description of what your project does, which data it needs and why, and roughly how many requests it will make;
+- for a mod, the server that will keep your key and call the API.
+
+A link to a page that doesn't exist, to a private repository or to a SkyCrypt profile doesn't show us your project. If we deny your request, you can send a new one after three days.
 
 ## Your key
 

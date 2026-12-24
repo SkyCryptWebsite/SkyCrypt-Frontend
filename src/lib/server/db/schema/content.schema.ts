@@ -39,7 +39,7 @@ export const post = pgTable(
   (table) => [index("post_status_publishedAt_idx").on(table.status, table.publishedAt)]
 );
 
-/** A snapshot of every publish, for history and restoring. */
+/** A snapshot of every publish, and of drafts that were about to be replaced, for history and restoring. */
 export const postRevision = pgTable(
   "post_revision",
   {
@@ -48,6 +48,7 @@ export const postRevision = pgTable(
       .notNull()
       .references(() => post.id, { onDelete: "cascade" }),
     data: jsonb("data").$type<PostData>().notNull(),
+    kind: text("kind").$type<"published" | "draft">().default("published").notNull(),
     publishedBy: text("published_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at").defaultNow().notNull()
   },

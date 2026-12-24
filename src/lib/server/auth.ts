@@ -144,7 +144,8 @@ const options = {
     before: createAuthMiddleware(async (ctx) => {
       if (!ctx.request) return;
       // Keys are only issued after admin approval, so browsers may not create, re-enable or replace keys themselves.
-      if (["/api-key/create", "/api-key/update", "/api-key/delete"].includes(ctx.path)) {
+      // Reads are blocked too: they return the key's metadata, which holds staff notes.
+      if (["create", "update", "delete", "get", "list"].some((name) => ctx.path === `/api-key/${name}`)) {
         throw new APIError("FORBIDDEN", { message: "Request API access from the developer dashboard." });
       }
       // Admin endpoints check permissions but not staff rank, so staff act through the admin dashboard only.

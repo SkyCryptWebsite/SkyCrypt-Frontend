@@ -1,17 +1,22 @@
 import { eq, inArray } from "drizzle-orm";
+import { deleteComments } from "#lib/server/comments";
 import { db } from "#lib/server/db";
 import {
   account,
   apikey,
   apiKeyRequest,
+  comment,
   discordProfile,
   minecraftAccount,
+  moderationCheck,
   patreonMembership,
   profileEmoji,
   rateLimitRequest,
+  reaction,
   session,
   user
 } from "#lib/server/db/schema";
+import { STAFF_LIMIT_REASON } from "#lib/shared/constants/developer";
 
 export async function exportAccountData(userId: string) {
   return db.transaction(
@@ -40,7 +45,18 @@ export async function exportAccountData(userId: string) {
         .innerJoin(account, eq(minecraftAccount.accountId, account.id))
         .where(eq(account.userId, userId));
       const uuids = minecraftAccounts.map(({ uuid }) => uuid);
-      const [discord, membership, sessions, apiKeys, apiKeyRequests, rateLimitRequests, emojis] = await Promise.all([
+      const [
+        discord,
+        membership,
+        sessions,
+        apiKeys,
+        apiKeyRequests,
+        rateLimitRequests,
+        comments,
+        reactions,
+        moderationChecks,
+        emojis
+      ] = await Promise.all([
         tx.select().from(discordProfile).where(eq(discordProfile.userId, userId)),
         tx.select().from(patreonMembership).where(eq(patreonMembership.userId, userId)),
         tx
@@ -64,8 +80,8 @@ export async function exportAccountData(userId: string) {
             createdAt: apikey.createdAt,
             updatedAt: apikey.updatedAt,
             expiresAt: apikey.expiresAt,
+            // No `metadata`: it holds notes staff write for each other.
             permissions: apikey.permissions,
-            metadata: apikey.metadata,
             requestCount: apikey.requestCount,
             lastRequest: apikey.lastRequest,
             remaining: apikey.remaining,
@@ -85,6 +101,8 @@ export async function exportAccountData(userId: string) {
             useCase: apiKeyRequest.useCase,
             description: apiKeyRequest.description,
             url: apiKeyRequest.url,
+            keyLocation: apiKeyRequest.keyLocation,
+            proof: apiKeyRequest.proof,
             status: apiKeyRequest.status,
             reviewNote: apiKeyRequest.reviewNote,
             reviewedAt: apiKeyRequest.reviewedAt,
@@ -109,6 +127,22 @@ export async function exportAccountData(userId: string) {
           })
           .from(rateLimitRequest)
           .where(eq(rateLimitRequest.userId, userId)),
+        tx
+          .select({
+            id: comment.id,
+            postId: comment.postId,
+            parentId: comment.parentId,
+            text: comment.text,
+            status: comment.status,
+            reviewNote: comment.reviewNote,
+            reviewedAt: comment.reviewedAt,
+            editedAt: comment.editedAt,
+            createdAt: comment.createdAt
+          })
+          .from(comment)
+          .where(eq(comment.userId, userId)),
+        tx.select().from(reaction).where(eq(reaction.userId, userId)),
+        tx.select().from(moderationCheck).where(eq(moderationCheck.userId, userId)),
         uuids.length ? tx.select().from(profileEmoji).where(inArray(profileEmoji.uuid, uuids)) : Promise.resolve([])
       ]);
       return {
@@ -122,7 +156,12 @@ export async function exportAccountData(userId: string) {
         sessions,
         apiKeys,
         apiKeyRequests,
-        rateLimitRequests,
+        rateLimitRequests: rateLimitRequests.map((request) =>
+          request.reason === STAFF_LIMIT_REASON ? { ...request, reviewNote: null } : request
+        ),
+        comments,
+        reactions,
+        moderationChecks,
         profileEmojis: emojis
       };
     },
@@ -144,8 +183,9 @@ export async function deleteAccountData(userId: string) {
           linked.map(({ uuid }) => uuid)
         )
       );
+    await deleteComments(tx, eq(comment.userId, userId));
     await tx.delete(apikey).where(eq(apikey.referenceId, userId));
-    // Foreign keys remove sessions, provider accounts, Minecraft links, Discord data, membership, API key and rate limit requests together.
+    // Foreign keys remove sessions, provider accounts, Minecraft links, Discord data, membership, API key and rate limit requests, reactions and moderation checks together.
     await tx.delete(user).where(eq(user.id, userId));
   });
 }

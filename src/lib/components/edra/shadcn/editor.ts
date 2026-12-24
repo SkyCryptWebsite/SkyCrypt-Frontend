@@ -3,6 +3,7 @@ import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import TableOfContents, { getHierarchicalIndexes } from "@tiptap/extension-table-of-contents";
 import { common, createLowlight } from "lowlight";
 import { getDefaultExtensions } from "../extensions";
+import { keepBoldShortcut } from "../keep-bold-shortcut";
 import {
   Callout,
   IFrameExtended,
@@ -30,6 +31,7 @@ export interface EdraEditorProps {
   extensions?: Extensions;
   /** Receives `{ editor, transaction }`; read the document with `editor.getJSON()`. */
   onUpdate?: EditorOptions["onUpdate"];
+  label?: string;
   /**
    * When true, disables StarterKit history (undo/redo) for use with Yjs Collaboration. Required because Collaboration
    * handles its own history.
@@ -49,6 +51,10 @@ export interface EdraEditorProps {
 export const createEditor = (props?: EdraEditorProps) =>
   useEditor({
     content: props?.content ?? "",
+    editorProps: {
+      handleDOMEvents: keepBoldShortcut,
+      ...(props?.label && { attributes: { "aria-label": props.label } })
+    },
     extensions: [
       ...getDefaultExtensions({ undoRedo: !props?.collaborative }),
       ...(props?.extensions || []),

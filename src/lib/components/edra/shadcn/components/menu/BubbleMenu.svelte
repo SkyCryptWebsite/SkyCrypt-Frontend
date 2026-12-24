@@ -120,16 +120,19 @@
         {:else}
           {const Icon = $derived(command.icon)}
           <Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ""}>
-            <Button
-              variant="ghost"
-              size="icon"
-              class={cn(isActive(command) && "bg-muted text-primary")}
-              disabled={!isClickable(command)}
-              onclick={() => {
-                command.onClick?.(editor);
-              }}>
-              <Icon />
-            </Button>
+            {#snippet children(props)}
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon"
+                class={cn(isActive(command) && "bg-muted text-primary")}
+                disabled={!isClickable(command)}
+                onclick={() => {
+                  command.onClick?.(editor);
+                }}>
+                <Icon />
+              </Button>
+            {/snippet}
           </Tooltip>
         {/if}
       {/each}

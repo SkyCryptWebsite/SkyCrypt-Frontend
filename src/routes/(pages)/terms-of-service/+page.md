@@ -9,7 +9,7 @@
 
 # Terms of Service
 
-Last updated: 20 October 2026
+Last updated: 24 December 2026
 
 These terms are the agreement between you and SkyCrypt LLC, registered in Maryland, which runs SkyCrypt at [sky.shiiyu.moe](https://sky.shiiyu.moe). By using SkyCrypt you agree to them. If you don't agree, please don't use the site.
 
@@ -61,7 +61,22 @@ Which perks exist, and what support level unlocks them, can change over time. Pe
 
 ## Content you submit
 
-When you submit something to SkyCrypt, such as an API access request or a profile emoji, you are responsible for it. You give us permission to store and show it as needed to run SkyCrypt. We can remove anything that breaks these terms.
+When you submit something to SkyCrypt, such as a comment, an API access request or a profile emoji, you are responsible for it. You give us permission to store and show it as needed to run SkyCrypt. We can remove anything that breaks these terms.
+
+<h2 id="comments-and-reactions" class="scroll-mt-20">Comments and reactions</h2>
+
+You need an account to comment or react. Write comments in English, so everyone can follow along and our staff can review them. A comment may not contain:
+
+- insults, threats, harassment, or hate based on things like race, religion, gender, sexuality or disability;
+- sexual content, or anything that encourages people to hurt themselves;
+- private information about someone, such as their real name, address or phone number;
+- scams, or trades of coins, items, accounts or services for anything outside the game, such as real money;
+- cheats, macros, bots or exploits;
+- advertising, spam or links that have nothing to do with the post.
+
+Comments with the best share of positive reactions come first, unless you choose another order. Any reaction except a thumbs down counts as positive, and reactions to your own comment don't count. If many people give a comment a thumbs down, its replies start folded, but you can always open them.
+
+An automatic check reads every comment. If it passes, it appears right away. If not, or if it has a link, it waits until our staff have looked at it. Staff can remove a published comment and tell you why. If you think they got it wrong, contact us on [Discord](https://discord.gg/cNgADv2kEQ).
 
 ## SkyCrypt's code
 

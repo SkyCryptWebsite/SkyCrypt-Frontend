@@ -53,7 +53,10 @@
   let commandLoading = $state(false);
 
   const { ign } = $derived(page.params);
-  const showNewsroomToast = $derived(page.url.pathname !== "/" && !page.url.pathname.startsWith("/newsroom"));
+  const isAdminDashboard = $derived(page.url.pathname.startsWith("/admin-dashboard"));
+  const showNewsroomToast = $derived(
+    page.url.pathname !== "/" && !page.url.pathname.startsWith("/newsroom") && !isAdminDashboard
+  );
   const preferences = initPreferences();
   const showSnow = $derived(browser && isHolidaySeason() && preferences.festive && !preferences.performanceMode);
   const enabledPacks = initEnabledPacks();
@@ -330,7 +333,8 @@
     }
   }} />
 
-{#if isBeta || dev}
+<!-- Hidden for staff at work: it would cover the account menu at the bottom of the admin sidebar. -->
+{#if (isBeta || dev) && !isAdminDashboard}
   <svelte:boundary onerror={reportBoundaryError}>
     {#snippet pending()}{/snippet}
     {const { default: BetaNotice } = $derived(await import("#lib/components/notices/BetaNotice.svelte"))}
@@ -373,7 +377,7 @@
   <FestiveLights />
 {/if}
 <!-- The admin dashboard's fixed sidebar would sit on top of them; staff manage banners there instead. -->
-{#if !page.url.pathname.startsWith("/admin-dashboard")}
+{#if !isAdminDashboard}
   <svelte:boundary>
     {#snippet failed()}{/snippet}
     <!-- Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page. -->

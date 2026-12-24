@@ -176,6 +176,8 @@
 <div bind:this={element} class={cn("z-0!", className)} style="visibility: hidden;">
   <Button
     variant="ghost"
+    tabindex={-1}
+    aria-label="Move block"
     class="z-0! size-7! rounded-sm opacity-60 hover:opacity-100 focus-visible:opacity-100 active:opacity-100"
     onclick={() => (open = !open)}>
     <GripVertical />
