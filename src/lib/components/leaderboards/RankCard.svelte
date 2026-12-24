@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import type { LeaderboardRank } from "#lib/shared/api/orval-generated";
-  import { entryAnchor, formatLeaderboardValue, pageForPosition } from "#lib/shared/leaderboards";
+  import { formatLeaderboardValue, rankHref } from "#lib/shared/leaderboards";
   import OutdatedMark from "./OutdatedMark.svelte";
 
   type Props = { rank: LeaderboardRank; uuid?: string; profileId?: string };
@@ -10,14 +9,11 @@
 
   const board = $derived(rank.leaderboard ?? {});
   const formatted = $derived(formatLeaderboardValue(board, rank.value, rank.raw));
-  const pageNumber = $derived(pageForPosition(rank.position));
-  const location = $derived(
-    `${pageNumber > 1 ? `?page=${pageNumber}` : ""}#${entryAnchor(profileId, uuid, board.profile)}`
-  );
 </script>
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in leaderboards.ts. -->
 <a
-  href="{resolve('/leaderboards/[leaderboard]', { leaderboard: board.id ?? '' })}{location}"
+  href={rankHref(rank, profileId, uuid)}
   data-sveltekit-preload-data="tap"
   data-top={(rank.rank ?? Infinity) <= 3}
   title="{board.group ? `${board.group} · ` : ''}{board.name}"

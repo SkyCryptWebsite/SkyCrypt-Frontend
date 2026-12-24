@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bestRankHref,
   entryAnchor,
   formatLeaderboardValue,
   pageForPosition,
@@ -56,6 +57,29 @@ describe("players whose name Mojang didn't return", () => {
   it("still shows a name", () => {
     expect(playerName({ username: "", uuid })).toBe("Unknown player");
     expect(playerName({ username: "Refraction", uuid })).toBe("Refraction");
+  });
+});
+
+describe("bestRankHref", () => {
+  it("links to the highest of the player's profiles on that board", () => {
+    const networth = { id: "networth" };
+    const ranks = {
+      uuid: "u1",
+      profiles: [
+        { profile_id: "p1", ranks: [{ leaderboard: networth, position: 210 }] },
+        {
+          profile_id: "p2",
+          ranks: [
+            { leaderboard: { id: "skill:farming" }, position: 1 },
+            { leaderboard: networth, position: 51 }
+          ]
+        },
+        { profile_id: "p3", ranks: null }
+      ]
+    };
+    expect(bestRankHref(ranks, "networth")).toBe("/leaderboards/networth?page=2#entry-p2-u1");
+    expect(bestRankHref(ranks, "slayer:total")).toBeUndefined();
+    expect(bestRankHref({ uuid: "u1", profiles: null }, "networth")).toBeUndefined();
   });
 });
 

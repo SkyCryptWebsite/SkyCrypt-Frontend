@@ -1,5 +1,11 @@
 import { resolve } from "$app/paths";
-import type { GetLeaderboardMode, LeaderboardInfo, LeaderboardPlayer } from "#lib/shared/api/orval-generated";
+import type {
+  GetLeaderboardMode,
+  LeaderboardInfo,
+  LeaderboardPlayer,
+  LeaderboardPlayerRanks,
+  LeaderboardRank
+} from "#lib/shared/api/orval-generated";
 import { formatNumber, formatRunTime } from "#lib/shared/helper";
 
 export type LeaderboardMode = GetLeaderboardMode;
@@ -79,6 +85,22 @@ export function playerHref(player?: LeaderboardPlayer, profile?: string) {
 /** The page of the all modes board that holds a 1-based position. */
 export function pageForPosition(position = 1, limit = LEADERBOARD_PAGE_SIZE) {
   return Math.min(Math.max(1, Math.ceil(position / limit)), PAGE_MAX);
+}
+
+/** Links to a rank's row on the all modes board. */
+export function rankHref({ leaderboard, position }: LeaderboardRank, profileId?: string, uuid?: string) {
+  const pageNumber = pageForPosition(position);
+  const board = resolve("/leaderboards/[leaderboard]", { leaderboard: leaderboard?.id ?? "" });
+  return `${board}${pageNumber > 1 ? `?page=${pageNumber}` : ""}#${entryAnchor(profileId, uuid, leaderboard?.profile)}`;
+}
+
+/** Links to the row of a player's highest profile on a board, if any of them is on it. */
+export function bestRankHref({ uuid, profiles }: LeaderboardPlayerRanks, leaderboard: string) {
+  const best = (profiles ?? [])
+    .flatMap(({ profile_id, ranks }) => (ranks ?? []).map((rank) => ({ rank, profile_id })))
+    .filter(({ rank }) => rank.leaderboard?.id === leaderboard)
+    .toSorted((a, b) => (a.rank.position ?? Infinity) - (b.rank.position ?? Infinity))[0];
+  return best && rankHref(best.rank, best.profile_id, uuid);
 }
 
 /** Splits boards by their group, keeping the backend's order. Boards without a group share the "" key. */

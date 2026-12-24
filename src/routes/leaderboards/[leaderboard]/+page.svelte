@@ -10,7 +10,7 @@
   import { formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
   import SvelteSeo from "svelte-seo";
-  import { OutdatedMark, PlayerFace } from "#lib/components/leaderboards";
+  import { FindPlayer, OutdatedMark, PlayerFace } from "#lib/components/leaderboards";
   import { JsonLd } from "#lib/components/misc";
   import Pagination from "#lib/components/newsroom/Pagination.svelte";
   import { Notice } from "#lib/components/notices";
@@ -216,6 +216,12 @@
         {/each}
       </ul>
     </nav>
+
+    {#if mode === "all" && entries.length > 0}
+      {#key id}
+        <FindPlayer leaderboard={id} />
+      {/key}
+    {/if}
 
     {#if totalPages > 1}
       <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, top" />
