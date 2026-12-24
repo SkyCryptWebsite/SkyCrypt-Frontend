@@ -28,4 +28,17 @@ test.describe("Search Flow", () => {
 
     await expect(page.getByText("No Minecraft player has that name or UUID.")).toBeVisible({ timeout: 15000 });
   });
+
+  test("opens a page from the search menu and closes the menu", async ({ page }) => {
+    const button = page.getByRole("banner").getByRole("button", { name: "Search" });
+    await expect(async () => {
+      await button.click();
+      await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.getByRole("dialog").getByRole("combobox").fill("leaderboards");
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL("/leaderboards");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
 });

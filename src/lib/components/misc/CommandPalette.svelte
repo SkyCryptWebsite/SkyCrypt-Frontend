@@ -9,6 +9,7 @@
   import { isHttpError } from "@sveltejs/kit";
   import { computeCommandScore } from "bits-ui";
   import { resolveUuidByUsername } from "#lib/shared/api/skycrypt-api.remote";
+  import CommandPagesGroup from "./CommandPagesGroup.svelte";
   import CommandSearchGroup from "./CommandSearchGroup.svelte";
   import CommandSettingsGroup from "./CommandSettingsGroup.svelte";
 
@@ -123,6 +124,8 @@
     {/if}
 
     <CommandSearchGroup {ign} />
+
+    <CommandPagesGroup {closeCommand} />
 
     <CommandSettingsGroup {closeCommand} />
 
