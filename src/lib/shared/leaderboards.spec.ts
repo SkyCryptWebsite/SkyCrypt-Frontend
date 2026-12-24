@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { entryAnchor, formatLeaderboardValue, pageForPosition, parseMode, parsePage } from "./leaderboards";
+import {
+  entryAnchor,
+  formatLeaderboardValue,
+  pageForPosition,
+  parseMode,
+  parsePage,
+  playerHref,
+  playerName
+} from "./leaderboards";
 
 describe("parseMode", () => {
   it("falls back to all for missing or unknown modes", () => {
@@ -33,6 +41,21 @@ describe("entryAnchor", () => {
     expect(entryAnchor("p1", "u1")).toBe("entry-p1-u1");
     expect(entryAnchor("p1", "u1", true)).toBe("entry-p1");
     expect(entryAnchor("p1")).toBe("entry-p1");
+  });
+});
+
+describe("players whose name Mojang didn't return", () => {
+  const uuid = "20934ef9488c465180a78f861586b4cf";
+
+  it("links to the UUID instead of failing the page", () => {
+    expect(playerHref({ username: "", uuid }, "Apple")).toBe(`/stats/${uuid}/Apple`);
+    expect(playerHref({ username: "Refraction", uuid }, "")).toBe("/stats/Refraction");
+    expect(playerHref(undefined, "Apple")).toBeUndefined();
+  });
+
+  it("still shows a name", () => {
+    expect(playerName({ username: "", uuid })).toBe("Unknown player");
+    expect(playerName({ username: "Refraction", uuid })).toBe("Refraction");
   });
 });
 

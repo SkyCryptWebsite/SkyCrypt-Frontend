@@ -1,4 +1,5 @@
-import type { GetLeaderboardMode, LeaderboardInfo } from "#lib/shared/api/orval-generated";
+import { resolve } from "$app/paths";
+import type { GetLeaderboardMode, LeaderboardInfo, LeaderboardPlayer } from "#lib/shared/api/orval-generated";
 import { formatNumber, formatRunTime } from "#lib/shared/helper";
 
 export type LeaderboardMode = GetLeaderboardMode;
@@ -62,6 +63,17 @@ export function formatLeaderboardValue(
 /** Element id of a board row; profile boards rank whole profiles, so the player isn't part of it. */
 export function entryAnchor(profileId = "", uuid = "", profileBoard = false) {
   return profileBoard || !uuid ? `entry-${profileId}` : `entry-${profileId}-${uuid}`;
+}
+
+/** The backend leaves a username empty when Mojang doesn't return it in time. */
+export function playerName(player?: LeaderboardPlayer) {
+  return player?.username || "Unknown player";
+}
+
+export function playerHref(player?: LeaderboardPlayer, profile?: string) {
+  const ign = player?.username || player?.uuid;
+  if (!ign) return undefined;
+  return resolve("/stats/[ign=ign]/[[profile=profile]]", { ign, profile: profile || undefined });
 }
 
 /** The page of the all modes board that holds a 1-based position. */

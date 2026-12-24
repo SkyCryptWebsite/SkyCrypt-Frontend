@@ -25,7 +25,9 @@
     MODE_EMOJI,
     MODE_LABELS,
     parseMode,
-    parsePage
+    parsePage,
+    playerHref,
+    playerName
   } from "#lib/shared/leaderboards";
 
   const id = $derived(page.params.leaderboard ?? "");
@@ -50,9 +52,6 @@
   const description = $derived(
     `The top ${info.profile ? "profiles" : "players"} in Hypixel SkyBlock by ${info.name}${info.group ? ` (${info.group})` : ""}, ranked by SkyCrypt.`
   );
-
-  const statsHref = (username = "", profile?: string) =>
-    resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: username, profile });
 
   const ORIGIN = "https://sky.shiiyu.moe";
   // Each mode and page lists different entries, so each one is its own canonical URL.
@@ -89,15 +88,13 @@
         : "https://schema.org/ItemListOrderDescending",
       itemListElement: entries.map((entry) => {
         const formatted = formatLeaderboardValue(info, entry.value, entry.raw);
-        const username = info.profile ? entry.members?.[0]?.username : entry.username;
-        const name = info.profile
-          ? (entry.members ?? []).map((member) => member.username).join(", ")
-          : (entry.username ?? "");
+        const players = info.profile ? (entry.members ?? []) : [entry];
+        const href = playerHref(players[0], entry.cute_name);
         return {
           "@type": "ListItem",
           position: entry.rank,
-          name: `${name} (${entry.cute_name}): ${formatted.value}`,
-          url: `${ORIGIN}${statsHref(username, entry.cute_name)}`
+          name: `${players.map(playerName).join(", ")} (${entry.cute_name}): ${formatted.value}`,
+          url: href && `${ORIGIN}${href}`
         };
       })
     }
@@ -138,10 +135,10 @@
       <span class="truncate">
         {#each members.slice(0, 3) as member, index (member.uuid)}
           <a
-            href={statsHref(member.username, entry.cute_name)}
+            href={playerHref(member, entry.cute_name)}
             data-sveltekit-preload-data="tap"
             class="underline-offset-4 hover:underline focus-visible:underline">
-            {member.username}
+            {playerName(member)}
           </a>{#if index < Math.min(members.length, 3) - 1},{" "}{/if}
         {/each}
         {#if members.length > 3}
@@ -154,10 +151,10 @@
     <PlayerFace uuid={entry.uuid} class="size-6 rounded-md" />
     <div class="flex min-w-0 flex-col font-bold">
       <a
-        href={statsHref(entry.username, entry.cute_name)}
+        href={playerHref(entry, entry.cute_name)}
         data-sveltekit-preload-data="tap"
         class="truncate underline-offset-4 hover:underline focus-visible:underline">
-        {entry.username}
+        {playerName(entry)}
       </a>
       <span class="truncate text-sm text-muted-foreground @2xl:hidden">{@render profileName(entry)}</span>
     </div>
