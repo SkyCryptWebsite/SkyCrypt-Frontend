@@ -82,7 +82,7 @@
         {/snippet}
         <Tooltip.Provider delayDuration={0}>
           <Tooltip.Root>
-            <Tooltip.Trigger class="flex items-center gap-1">
+            <Tooltip.Trigger class="flex items-center gap-1" aria-label="About Performance Mode">
               <CircleQuestionMark class="size-4 h-lh text-muted-foreground" />
             </Tooltip.Trigger>
 
