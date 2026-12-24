@@ -1,6 +1,15 @@
 import { chromium } from "playwright";
 
-const DEFAULT_PATHS = ["/", "/stats/tiltedhoney", "/stats/tiltedhoney/Kiwi/card", "/about", "/api-policy", "/newsroom"];
+const DEFAULT_PATHS = [
+  "/",
+  "/stats/tiltedhoney",
+  "/stats/tiltedhoney/Kiwi/card",
+  "/about",
+  "/api-policy",
+  "/newsroom",
+  "/leaderboards",
+  "/leaderboards/networth"
+];
 
 const [base = "http://localhost:5173", ...args] = process.argv.slice(2);
 const paths = args.length > 0 ? args : DEFAULT_PATHS;
