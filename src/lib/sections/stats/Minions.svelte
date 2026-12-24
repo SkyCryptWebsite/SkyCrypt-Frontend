@@ -25,7 +25,7 @@
       value: key,
       label: key,
       items: (data.minions ?? []).filter((minion) => minion.tiers),
-      triggerClass: "text-white"
+      triggerClass: "text-foreground"
     }));
   });
 </script>

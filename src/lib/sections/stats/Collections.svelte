@@ -19,7 +19,7 @@
       value: key,
       label: data.name ?? key,
       items: data.items ?? [],
-      triggerClass: "text-white"
+      triggerClass: "text-foreground"
     }));
   });
 </script>

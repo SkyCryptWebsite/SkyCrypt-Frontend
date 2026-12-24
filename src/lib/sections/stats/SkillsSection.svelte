@@ -81,7 +81,7 @@
               {const isActive = $derived(tabValue === tab.name)}
               <Tabs.Trigger
                 value={tab.name}
-                class="relative isolate h-auto px-4 py-2 font-semibold text-white data-[state=active]:bg-transparent!">
+                class="relative isolate h-auto px-4 py-2 font-semibold text-foreground data-[state=active]:bg-transparent!">
                 {#if isActive}
                   <div
                     class="absolute inset-0 rounded-full bg-primary/40"
