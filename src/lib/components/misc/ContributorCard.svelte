@@ -74,28 +74,25 @@
             aria-label={
               options?.favorite ? `Remove ${user.username} from favorites` : `SkyCrypt ${Role[user.role].toLowerCase()}`
             }
-            onclick={() => {
+            onclick={(event) => {
               if (!options?.favorite) {
                 internalState.content = tooltipContent;
               } else {
+                event.preventDefault();
                 favorites.current = favorites.current.filter((favorite) => favorite.uuid !== user.id);
               }
             }}>
-            {#snippet child({ props })}
-              <div {...props} tabindex="0" role="button">
-                {#if typeof Icon === "string"}
-                  <img src={Icon} alt="Technoblade Icon" class="size-4" />
-                {:else}
-                  <Icon
-                    class={cn(
-                      "size-4",
-                      options?.favorite
-                        ? "fill-[oklch(75.25%_0.0023_17.21)] stroke-[oklch(75.25%_0.0023_17.21)]"
-                        : "text-muted-foreground"
-                    )} />
-                {/if}
-              </div>
-            {/snippet}
+            {#if typeof Icon === "string"}
+              <img src={Icon} alt="Technoblade Icon" class="size-4" />
+            {:else}
+              <Icon
+                class={cn(
+                  "size-4",
+                  options?.favorite
+                    ? "fill-[oklch(75.25%_0.0023_17.21)] stroke-[oklch(75.25%_0.0023_17.21)]"
+                    : "text-muted-foreground"
+                )} />
+            {/if}
           </Tooltip.Trigger>
 
           <Tooltip.Content
