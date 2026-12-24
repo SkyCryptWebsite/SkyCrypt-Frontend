@@ -252,12 +252,15 @@
             </Table.Row>
           </Table.Header>
           <Table.Body class="px-0">
+            <!-- data-linked instead of :target, which browsers don't update on client-side navigation. -->
             {#each entries as entry (entryAnchor(entry.profile_id, entry.uuid, info.profile))}
+              {const anchor = $derived(entryAnchor(entry.profile_id, entry.uuid, info.profile))}
               {const formatted = $derived(formatLeaderboardValue(info, entry.value, entry.raw))}
               <Table.Row
-                id={entryAnchor(entry.profile_id, entry.uuid, info.profile)}
+                id={anchor}
+                data-linked={page.url.hash === `#${anchor}`}
                 data-top={(entry.rank ?? Infinity) <= 3}
-                class="group scroll-mt-24 font-bold target:bg-primary/10 interact:bg-foreground/10">
+                class="group scroll-mt-24 font-bold data-[linked=true]:bg-primary/10 interact:bg-foreground/10">
                 <Table.Cell
                   class="py-2 text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">
                   {entry.rank}
