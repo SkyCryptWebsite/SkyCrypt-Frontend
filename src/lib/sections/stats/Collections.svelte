@@ -3,7 +3,7 @@
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import LibraryBigIcon from "@lucide/svelte/icons/library-big";
   import { format } from "numerable";
-  import { Chip, SearchTabs } from "#lib/components/misc";
+  import { Chip, SearchTabs, Username } from "#lib/components/misc";
   import { Section } from "#lib/components/sections";
   import { AdditionStat } from "#lib/components/stats";
   import { cn } from "#lib/shared/utils";
@@ -74,7 +74,7 @@
                   <div class="mb-4">
                     {#each item.amounts as user, index (index)}
                       <div>
-                        <span class="opacity-85">{user.username}:</span>
+                        <span class="opacity-85"><Username username={user.username} uuid={user.uuid} />:</span>
                         <span class="text-foreground">{format(user.amount)}</span>
                       </div>
                     {/each}

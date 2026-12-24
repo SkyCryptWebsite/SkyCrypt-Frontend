@@ -21,7 +21,7 @@
 <script lang="ts">
   import { getCombinedContext, getInternalState, getPreferences } from "$ctx";
   import { Spinner } from "$ui/spinner";
-  import { Notice } from "#lib/components/notices";
+  import { isAppError, Notice } from "#lib/components/notices";
   import type { SectionName } from "#lib/sections/types";
   import { titleCase } from "#lib/shared/helper";
 
@@ -47,6 +47,12 @@
   } satisfies Record<SectionName, () => Promise<{ default: unknown }>>;
   const componentPromise = $derived(loadSection(internalState.tabValue, COMPONENTS[internalState.tabValue]));
 
+  function errorDetails(err: unknown) {
+    // Queries fail with a plain { status, message }, which Notice shows itself.
+    if (isAppError(err)) return err;
+    return err instanceof Error ? err.message : String(err);
+  }
+
   function findIndex(id: SectionName) {
     return preferences.sectionOrder.findIndex((section) => section.name === id);
   }
@@ -64,7 +70,9 @@
       {/snippet}
 
       <div class="mt-4" data-section={sectionName} role="tabpanel">
-        {#if sectionName !== "Inventory" && !combinedCtx.current}
+        {#if sectionName !== "Inventory" && !combinedCtx.current && combinedCtx.error}
+          {@render sectionError(sectionName, combinedCtx.error, () => combinedCtx.retry())}
+        {:else if sectionName !== "Inventory" && !combinedCtx.current}
           {@render loadingState(sectionName)}
         {:else}
           <svelte:boundary>
@@ -99,11 +107,7 @@
 {/snippet}
 
 {#snippet sectionError(sectionName: SectionName, err: unknown, retry: () => void)}
-  <Notice
-    type="error"
-    title={`Failed to load section ${sectionName}`}
-    error={err instanceof Error ? err.message : String(err)}
-    {retry}>
+  <Notice type="error" title={`Failed to load section ${sectionName}`} error={errorDetails(err)} {retry}>
     <p class="text-foreground/80">This section may not be available or there was an error loading it.</p>
   </Notice>
 {/snippet}

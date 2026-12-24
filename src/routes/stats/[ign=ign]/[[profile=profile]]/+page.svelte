@@ -4,6 +4,7 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { getInternalState, getPreferences } from "$ctx";
+  import { untrack } from "svelte";
   import { SEO } from "#lib/components/misc";
   import { isAppError, Notice } from "#lib/components/notices";
   import Main from "#lib/layouts/stats/Main.svelte";
@@ -35,20 +36,23 @@
   async function loadProfileView(uuid: string, requestedProfileId: string | undefined) {
     const allStatsPromise = getAllStats(__PRERENDER_VERSION__);
     const enchantmentsPromise = listEnchantments(__PRERENDER_VERSION__);
-    const profile = requestedProfileId
-      ? await getProfileStats({ uuid, profileId: requestedProfileId })
-      : await getSelectedProfileStats({ uuid });
-    const combinedPromise =
-      profile.uuid && profile.profile_id
-        ? getCombinedProfileStats({ uuid: profile.uuid, profileId: profile.profile_id })
-        : Promise.resolve(null);
-    const [allStats, combined, enchantments] = await Promise.all([
-      allStatsPromise,
-      combinedPromise,
-      enchantmentsPromise
-    ]);
+    const profilePromise = requestedProfileId
+      ? getProfileStats({ uuid, profileId: requestedProfileId })
+      : getSelectedProfileStats({ uuid });
+    // Loads beside the stats and isn't awaited: the sections show their own loading state and errors. Without a profile
+    // in the URL, only the stats say which one is selected.
+    let combined = requestedProfileId ? startCombined(uuid, requestedProfileId) : null;
+    const [profile, allStats, enchantments] = await Promise.all([profilePromise, allStatsPromise, enchantmentsPromise]);
+    if (!combined && profile.uuid && profile.profile_id) combined = startCombined(profile.uuid, profile.profile_id);
 
     return { profile, allStats, combined, enchantments };
+  }
+
+  function startCombined(uuid: string, profileId: string) {
+    const combined = getCombinedProfileStats({ uuid, profileId });
+    // A query only starts once something reads it.
+    untrack(() => combined.catch(() => {}));
+    return combined;
   }
 
   function rewriteURL(profile: StatsOutput) {

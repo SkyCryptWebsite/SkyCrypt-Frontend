@@ -215,6 +215,7 @@ export interface ClassData {
 export interface CollectionCategoryItemAmount {
   amount?: number;
   username?: string;
+  uuid?: string;
 }
 
 export interface CollectionCategoryItem {
