@@ -2,7 +2,7 @@
   import { PUBLIC_DISCORD_INVITE, PUBLIC_PATREON } from "$app/env/public";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { getFavorites } from "$ctx";
+  import { getFavorites, getRecentSearches } from "$ctx";
   import { getContributors } from "$routes/contributors.remote";
   import { Button, buttonVariants } from "$ui/button";
   import * as ButtonGroup from "$ui/button-group";
@@ -32,6 +32,7 @@
   import { schema } from "./schema";
 
   const favorites = getFavorites();
+  const recentSearches = getRecentSearches();
 
   let searchQuery = $state<string>(null!);
   const searchQueryValidated = $derived(schema.safeParse({ query: searchQuery }));
@@ -109,8 +110,9 @@
     submittedSearchError = undefined;
 
     try {
-      const response = await resolveUuidByUsername({ username });
-      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign: response.username ?? "" }));
+      const { username: ign = username, uuid } = await resolveUuidByUsername({ username });
+      recentSearches.add({ ign, uuid });
+      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign }));
     } catch (err) {
       submittedSearchError = getErrorMessage(err);
     } finally {
