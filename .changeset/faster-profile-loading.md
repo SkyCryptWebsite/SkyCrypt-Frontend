@@ -2,4 +2,4 @@
 "skycrypt-frontend": patch
 ---
 
-Show profiles sooner: pages no longer wait for link preview data, and sections load alongside the stats instead of after them.
+Show profiles sooner: stats no longer wait for coop member names, and sections load alongside the stats instead of after them.
