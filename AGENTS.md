@@ -6,7 +6,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 
 | Topic                                                 | Read                                                               |
 | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| UI, pages, charts, popovers, images                   | [`docs/agents/ui.md`](docs/agents/ui.md)                           |
+| UI, pages, charts, popovers, images, ads              | [`docs/agents/ui.md`](docs/agents/ui.md)                           |
 | Newsroom posts, banners, rich text, Edra editor       | [`docs/agents/newsroom.md`](docs/agents/newsroom.md)               |
 | AI checks of user content                             | [`docs/agents/moderation.md`](docs/agents/moderation.md)           |
 | Cloudflare, nginx, bots, caching, rate limits         | [`docs/agents/cloudflare.md`](docs/agents/cloudflare.md)           |
@@ -57,6 +57,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 | `pnpm build`                                           | Production build                                        |
 
 - Before reporting code changes done, run `pnpm lint`, the relevant tests and `pnpm build`. After changing UI, routes, CSP, headers or third-party scripts, also run `pnpm check:pages` against the dev server with the touched paths.
+- Whenever you check a UI change in a browser, check it with sample ads too, following [Ads](docs/agents/ui.md#ads). `check:pages` and e2e tests never show ads.
 - If a check needs the backend or dev server, start it yourself (`go run main.go` in SkyCrypt-Backend, `pnpm dev` here) and stop it afterwards. Check profile pages with `tiltedhoney` or `Refraction`.
 - Cloudflare blocks headless browsers on the public sites; check those in the browser preview.
 - Report what you ran, the results, and what you couldn't run. A skipped check is never a pass.
