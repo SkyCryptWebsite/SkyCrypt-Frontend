@@ -2,6 +2,7 @@
   import { PUBLIC_DISCORD_INVITE, PUBLIC_PATREON } from "$app/env/public";
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { page } from "$app/state";
   import { getFavorites, getRecentSearches } from "$ctx";
   import { getContributors } from "$routes/contributors.remote";
   import { Button, buttonVariants } from "$ui/button";
@@ -112,7 +113,9 @@
     try {
       const { username: ign = username, uuid } = await resolveUuidByUsername({ username });
       recentSearches.add({ ign, uuid });
-      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign }));
+      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign }), {
+        replaceState: page.url.searchParams.has("search")
+      });
     } catch (err) {
       submittedSearchError = getErrorMessage(err);
     } finally {
@@ -122,6 +125,13 @@
 
   onMount(() => {
     selectedCta = ctas[Math.floor(Math.random() * ctas.length)];
+
+    // Enter pressed before hydration submits the form natively, which lands here as /?search=<name>.
+    const search = page.url.searchParams.get("search");
+    if (search) {
+      searchQuery = search;
+      void submitSearch();
+    }
   });
 </script>
 
@@ -147,6 +157,7 @@
             <ButtonGroup.Root class="h-16 w-full">
               <Input
                 id="search"
+                name="search"
                 type="search"
                 required
                 autofocus

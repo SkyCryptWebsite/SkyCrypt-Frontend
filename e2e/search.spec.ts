@@ -29,6 +29,23 @@ test.describe("Search Flow", () => {
     await expect(page.getByText("No Minecraft player has that name or UUID.")).toBeVisible({ timeout: 15000 });
   });
 
+  test("keeps a search submitted before the page is interactive", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    const searchInput = page.getByPlaceholder("Enter username");
+    await searchInput.fill("zzNotExist12345");
+    await searchInput.press("Enter");
+    await expect(page).toHaveURL("/?search=zzNotExist12345");
+    await context.close();
+  });
+
+  test("runs the search from the URL", async ({ page }) => {
+    await page.goto("/?search=zzNotExist12345");
+
+    await expect(page.getByText("No Minecraft player has that name or UUID.")).toBeVisible();
+  });
+
   test("opens a page from the search menu and closes the menu", async ({ page }) => {
     const button = page.getByRole("banner").getByRole("button", { name: "Search" });
     await expect(async () => {
