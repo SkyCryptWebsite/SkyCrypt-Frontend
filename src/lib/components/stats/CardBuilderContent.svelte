@@ -288,7 +288,7 @@
           <LoaderCircleIcon class="size-8 animate-spin text-foreground/40" />
         </div>
       {/if}
-      <Avatar.Image src={debouncedUrl.current} class="aspect-auto rounded-none object-contain" />
+      <Avatar.Image src={debouncedUrl.current} alt="Card preview" class="aspect-auto rounded-none object-contain" />
       <Avatar.Fallback
         class="flex aspect-75/17 w-full items-center justify-center rounded-xl text-sm text-foreground/40">
         Card Preview

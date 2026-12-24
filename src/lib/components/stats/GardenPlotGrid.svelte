@@ -7,7 +7,7 @@
   import Image from "@lucide/svelte/icons/image";
   import { AdditionStat } from "#lib/components/stats";
   import { type PlotLayout } from "#lib/shared/api/orval-generated";
-  import { renderLore } from "#lib/shared/helper";
+  import { removeFormatting, renderLore } from "#lib/shared/helper";
   import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
 
   let { plot }: { plot: PlotLayout | undefined } = $props();
@@ -51,7 +51,10 @@
             <Tooltip.Trigger onclick={() => (internalState.content = tooltipContent)}>
               <Avatar.Root
                 class="flex aspect-square size-auto h-auto w-14 items-center justify-center rounded-xl border bg-foreground/5 p-1 after:border-none">
-                <Avatar.Image src={plotItem.texture_path} class="h-auto w-14 select-none [image-rendering:pixelated]" />
+                <Avatar.Image
+                  src={plotItem.texture_path}
+                  alt={removeFormatting(plotItem.display_name ?? "")}
+                  class="h-auto w-14 select-none [image-rendering:pixelated]" />
                 <Avatar.Fallback>
                   <Image class="size-full" />
                 </Avatar.Fallback>

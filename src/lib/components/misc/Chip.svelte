@@ -88,6 +88,7 @@
               <Avatar.Image
                 loading="lazy"
                 src={image.src}
+                alt=""
                 class={cn("size-full rounded-none object-contain [image-rendering:pixelated]", image.class)} />
               <Avatar.Fallback>
                 <Image class="size-full" />

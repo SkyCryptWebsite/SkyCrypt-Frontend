@@ -46,6 +46,7 @@
                       <Avatar.Image
                         loading="lazy"
                         src={value.texture}
+                        alt=""
                         class="size-8 rounded-2xl object-contain [image-rendering:pixelated]" />
                       <Avatar.Fallback class="rounded-none bg-transparent">
                         <Image class="size-8" />
