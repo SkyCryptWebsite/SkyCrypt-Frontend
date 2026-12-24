@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.0-beta.2
+
+### Patch Changes
+
+- Show profiles sooner: stats no longer wait for coop member names, and sections load alongside the stats instead of after them. _[`#421`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/421) [`edf4ad8`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/edf4ad83d13201a15dbc2f2cc409c4bf13030eba) [@DuckySoLucky](https://github.com/DuckySoLucky)_
+
 ## 4.11.0-beta.1
 
 ### Minor Changes
