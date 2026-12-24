@@ -17,6 +17,7 @@
   import Link from "@lucide/svelte/icons/link";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
   import { toast } from "svelte-sonner";
+  import { Username } from "#lib/components/misc";
   import FestiveHat from "#lib/components/misc/FestiveHat.svelte";
   import { APINotice } from "#lib/components/notices";
   import { isHolidaySeason } from "#lib/shared/holiday";
@@ -128,7 +129,7 @@
             {#snippet child({ props })}
               <a
                 href={resolve("/stats/[ign=ign]/[[profile=profile]]", {
-                  ign: member.username ?? "",
+                  ign: member.username || member.uuid || "",
                   profile: member?.profile_id
                 })}
                 data-sveltekit-preload-data="hover"
@@ -150,7 +151,9 @@
                   </Avatar.Root>
                 </Item.Media>
                 <Item.Content>
-                  <Item.Title class="text-3xl font-semibold light:invert">{member.username}</Item.Title>
+                  <Item.Title class="text-3xl font-semibold light:invert">
+                    <Username username={member.username} uuid={member.uuid} />
+                  </Item.Title>
                 </Item.Content>
                 {#if member.removed}
                   <Item.Media>

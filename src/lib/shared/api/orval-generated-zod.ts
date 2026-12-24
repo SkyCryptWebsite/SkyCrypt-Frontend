@@ -219,7 +219,8 @@ export const GetCombinedProfileStatsResponse = zod.object({
                     .array(
                       zod.object({
                         amount: zod.int().optional(),
-                        username: zod.string().optional()
+                        username: zod.string().optional(),
+                        uuid: zod.string().optional()
                       })
                     )
                     .nullish(),

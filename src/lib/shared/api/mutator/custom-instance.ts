@@ -15,6 +15,12 @@ const getUrl = (contextUrl: string, query: CustomFetchOptions["query"]): string 
   return requestUrl.toString();
 };
 
+const backendHeaders = {
+  "X-API-Token": SERVER_API_TOKEN,
+  // Answer without the coop member names that still need a Mojang lookup; Username.svelte loads them.
+  "X-Defer-Names": "true"
+};
+
 // NOTE: Add headers
 const getHeaders = (headers?: HeadersInit): HeadersInit => {
   try {
@@ -29,14 +35,14 @@ const getHeaders = (headers?: HeadersInit): HeadersInit => {
     const mergedHeaders: HeadersInit = {
       ...requestHeadersObj,
       ...headers,
-      "X-API-Token": SERVER_API_TOKEN
+      ...backendHeaders
     };
 
     return mergedHeaders;
   } catch {
     return {
       ...headers,
-      "X-API-Token": SERVER_API_TOKEN
+      ...backendHeaders
     };
   }
 };

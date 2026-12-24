@@ -1,3 +1,4 @@
+import type { RemoteQuery } from "$app/server";
 import { createContext } from "svelte";
 import type { z } from "zod";
 import type { IsHover } from "#lib/hooks/is-hover.svelte.js";
@@ -50,15 +51,28 @@ export class EnchantmentsContext {
   }
 }
 
-export class CombinedContext {
-  #source: () => CombinedOutput | null;
+export type CombinedQuery = Pick<RemoteQuery<CombinedOutput>, "current" | "error" | "refresh">;
 
-  constructor(source: () => CombinedOutput | null = () => null) {
+export class CombinedContext {
+  #source: () => CombinedQuery | null;
+
+  constructor(source: () => CombinedQuery | null = () => null) {
     this.#source = source;
   }
 
+  /** Null until the query has loaded. */
   get current() {
-    return this.#source();
+    return this.#source()?.current ?? null;
+  }
+
+  get error() {
+    return this.#source()?.error;
+  }
+
+  retry() {
+    this.#source()
+      ?.refresh()
+      .catch(() => {});
   }
 }
 

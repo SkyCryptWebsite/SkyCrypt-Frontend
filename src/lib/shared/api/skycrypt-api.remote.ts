@@ -148,6 +148,11 @@ export const resolveUuidByUsername = query(ResolveUuidByUsernameParams, async ({
   return fetchSection(APIEndpointName.SEARCH, () => resolveUuidByUsernameRequest(username));
 });
 
+/** The current username of a player, unlike resolveUsernameByUuid, whose answer is kept for the whole build */
+export const getUsername = query(ResolveUsernameByUuidParams, async ({ uuid }) => {
+  return fetchSection(APIEndpointName.USERNAME, () => resolveUsernameByUuidRequest(uuid));
+});
+
 /** Resolve a UUID to a username */
 export const resolveUsernameByUuid = prerender(
   ResolveUsernameByUuidParams.extend({ version: z.string() }),

@@ -12,3 +12,4 @@ Each rule below exists because breaking it broke production:
 - These must stay reachable without a browser; check them after any rule change: `logs`, `dokploy`, `u`, `arcane`, `drizzle`, `tinyauth` (MCP clients send no Referer), and the Google tag gateway measurement path on sky (`PUBLIC_GA_SCRIPT_URL`), which carries every analytics hit.
 - nginx must never route `/api/internal` publicly.
 - `getHeaders` in `src/lib/shared/api/mutator/custom-instance.ts` forwards every request header to the backend on purpose.
+- Profile pages only fetch the embed (social tags) for crawlers, told apart by `isBrowserVisit` in `src/lib/server/visitor.ts`. The HTML therefore differs per visitor: never cache `/stats/*` pages at the edge.

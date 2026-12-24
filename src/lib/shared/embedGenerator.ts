@@ -188,7 +188,7 @@ function getGenericDescription(embedData: EmbedData): string {
   return `View ${name}'s Hypixel SkyBlock stats, skills, networth, dungeons, and gear on SkyCrypt.`;
 }
 
-function getGenericTitle(embedData: EmbedData): string {
+function getGenericTitle(embedData: Pick<EmbedData, "username" | "profile_cute_name" | "game_mode">): string {
   if (!embedData || !embedData.username) {
     return "SkyBlock Stats | SkyCrypt";
   }

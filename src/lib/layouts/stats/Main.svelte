@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     CombinedContext,
+    type CombinedQuery,
     AllStatsContext,
     EnchantmentsContext,
     type Enchantments,
@@ -27,7 +28,7 @@
   import Skills from "#lib/layouts/stats/Skills.svelte";
   import Stats from "#lib/layouts/stats/Stats.svelte";
   import Sections from "#lib/sections/Sections.svelte";
-  import type { CombinedOutput, StatData, StatsOutput } from "#lib/shared/api/orval-generated";
+  import type { StatData, StatsOutput } from "#lib/shared/api/orval-generated";
   // Re-enable with the paneforge layout below (see its TODO).
   // import { Pane } from "paneforge";
 
@@ -39,7 +40,7 @@
   }: {
     data: StatsOutput;
     allStats: StatData[];
-    combined: CombinedOutput | null;
+    combined: CombinedQuery | null;
     enchantments: Enchantments;
   } = $props();
 
@@ -62,7 +63,7 @@
   setProfileContext(new ProfileContext(() => profile));
   setAllStatsContext(new AllStatsContext(() => allStats));
   setEnchantmentsContext(new EnchantmentsContext(() => enchantments));
-  setCombinedContext(new CombinedContext(() => combined ?? null));
+  setCombinedContext(new CombinedContext(() => combined));
   $effect.pre(() => {
     if (!ctx) return;
 
