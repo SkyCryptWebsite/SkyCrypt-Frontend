@@ -58,4 +58,21 @@ test.describe("Search Flow", () => {
     await expect(page).toHaveURL("/leaderboards");
     await expect(page.getByRole("dialog")).toBeHidden();
   });
+
+  test("lists the other favorites on a favorite's profile", async ({ page }) => {
+    const favorites = [
+      { uuid: "20934ef9488c465180a78f861586b4cf", ign: "Refraction" },
+      { uuid: "debb9e1f6dcb4f5b83c291fd5388bb56", ign: "zzNonExistent99" }
+    ];
+    await page.evaluate((f) => localStorage.setItem("skycryptFavorites", JSON.stringify(f)), favorites);
+    await page.goto("/stats/zzNonExistent99");
+    const dialog = page.getByRole("dialog");
+    await expect(async () => {
+      await page.getByRole("button", { name: "Search again" }).click({ timeout: 1000 });
+      await expect(dialog).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await expect(dialog.getByText("Refraction")).toBeVisible();
+    await expect(dialog.getByText("zzNonExistent99")).toBeHidden();
+  });
 });
