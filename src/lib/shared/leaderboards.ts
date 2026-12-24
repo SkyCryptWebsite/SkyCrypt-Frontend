@@ -46,24 +46,30 @@ export function parsePage(value: string | null): number {
 export function formatLeaderboardValue(
   board: LeaderboardInfo = {},
   value = 0,
-  raw = 0
+  raw = 0,
+  amount: (n: number) => string = integer.format
 ): { value: string; detail?: string } {
   switch (board.unit) {
     case "level":
       // Capped levels tie at the top, so their XP is what ranks them.
       if (board.id !== "skyblock_level") {
-        return { value: `${integer.format(raw)} XP`, detail: `Level ${level.format(value)}` };
+        return { value: `${amount(raw)} XP`, detail: `Level ${level.format(value)}` };
       }
       return { value: level.format(value), detail: `${integer.format(raw)} XP` };
     case "xp":
-      return { value: `${integer.format(value)} XP` };
+      return { value: `${amount(value)} XP` };
     case "coins":
       return { value: formatNumber(value), detail: `${integer.format(value)} coins` };
     case "time":
       return { value: formatRunTime(value) };
     default:
-      return { value: integer.format(value) };
+      return { value: amount(value) };
   }
+}
+
+/** Shortens millions and up, for narrow screens where the full amount leaves no room for the name. */
+export function shortAmount(n: number) {
+  return n < 1_000_000 ? integer.format(n) : formatNumber(n);
 }
 
 /** Element id of a board row; profile boards rank whole profiles, so the player isn't part of it. */

@@ -7,7 +7,8 @@ import {
   parseMode,
   parsePage,
   playerHref,
-  playerName
+  playerName,
+  shortAmount
 } from "./leaderboards";
 
 describe("parseMode", () => {
@@ -95,5 +96,12 @@ describe("formatLeaderboardValue", () => {
     });
     expect(formatLeaderboardValue({ unit: "time" }, 323_000).value).toMatch(/05:23$/);
     expect(formatLeaderboardValue({ unit: "amount" }, 1234567)).toEqual({ value: "1,234,567" });
+  });
+
+  it("shortens long amounts on request", () => {
+    const farming = { id: "skill:farming", unit: "level" } as const;
+    expect(formatLeaderboardValue(farming, 60, 1_323_223_966, shortAmount).value).toBe("1.32B XP");
+    expect(formatLeaderboardValue(farming, 60, 999_999, shortAmount).value).toBe("999,999 XP");
+    expect(formatLeaderboardValue({ unit: "amount" }, 1234567, 0, shortAmount).value).toBe("1.23M");
   });
 });

@@ -27,7 +27,8 @@
     parseMode,
     parsePage,
     playerHref,
-    playerName
+    playerName,
+    shortAmount
   } from "#lib/shared/leaderboards";
 
   const id = $derived(page.params.leaderboard ?? "");
@@ -261,7 +262,8 @@
             <!-- data-linked instead of :target, which browsers don't update on client-side navigation. -->
             {#each entries as entry (entryAnchor(entry.profile_id, entry.uuid, info.profile))}
               {const anchor = $derived(entryAnchor(entry.profile_id, entry.uuid, info.profile))}
-              {const formatted = $derived(formatLeaderboardValue(info, entry.value, entry.raw))}
+              {const full = $derived(formatLeaderboardValue(info, entry.value, entry.raw).value)}
+              {const short = $derived(formatLeaderboardValue(info, entry.value, entry.raw, shortAmount).value)}
               <Table.Row
                 id={anchor}
                 data-linked={page.url.hash === `#${anchor}`}
@@ -278,7 +280,8 @@
                   {@render profileName(entry)}
                 </Table.Cell>
                 <Table.Cell class="py-2 text-right tabular-nums group-data-[top=true]:text-accent-2">
-                  {formatted.value}{#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}
+                  <span class="@lg:hidden">{short}</span><span class="hidden @lg:inline">{full}</span>
+                  {#if entry.outdated}<OutdatedMark updatedAt={entry.updated_at} />{/if}
                 </Table.Cell>
                 <Table.Cell class="hidden py-2 text-right text-sm text-muted-foreground @3xl:table-cell">
                   {#if entry.updated_at}
