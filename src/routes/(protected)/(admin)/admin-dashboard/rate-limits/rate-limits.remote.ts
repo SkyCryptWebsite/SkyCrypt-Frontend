@@ -5,8 +5,10 @@ import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { audit, contains, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
-import { apikey, apiKeyRequest, rateLimitRequest, user } from "#lib/server/db/schema";
+import { apikey, apiKeyRequest, moderationCheck, rateLimitRequest, user } from "#lib/server/db/schema";
+import { checkOf } from "#lib/server/moderation";
 import { listArgs, reviewSchema } from "#lib/shared/admin";
+import { flaggedRules } from "#lib/shared/moderation";
 import { reviewBlockReason } from "#lib/shared/roles";
 import { getOverview } from "../admin.remote";
 
@@ -23,6 +25,7 @@ const selectRequests = () =>
       createdAt: rateLimitRequest.createdAt,
       reviewedAt: rateLimitRequest.reviewedAt,
       reviewerName: reviewer.name,
+      scores: moderationCheck.scores,
       projectName: apiKeyRequest.name,
       accessRequestId: apiKeyRequest.id,
       keyId: apikey.id,
@@ -38,7 +41,16 @@ const selectRequests = () =>
     .innerJoin(apiKeyRequest, eq(apiKeyRequest.id, rateLimitRequest.apiKeyRequestId))
     .leftJoin(apikey, eq(apikey.id, apiKeyRequest.apiKeyId))
     .leftJoin(reviewer, eq(reviewer.id, rateLimitRequest.reviewedBy))
+    .leftJoin(moderationCheck, checkOf("rate_limit_request", rateLimitRequest.id))
     .$dynamic();
+
+type Row = Awaited<ReturnType<typeof selectRequests>>[number];
+
+const withReviewInfo = (staff: Parameters<typeof reviewBlockReason>[0], { scores, ...row }: Row) => ({
+  ...row,
+  flags: scores && flaggedRules(scores),
+  reviewBlock: reviewBlockReason(staff, row.user)
+});
 
 export const listRateLimitRequests = query(
   listArgs.extend({ status: z.enum(["pending", "approved", "denied", "all"]).default("pending") }),
@@ -61,7 +73,7 @@ export const listRateLimitRequests = query(
         .innerJoin(apiKeyRequest, eq(apiKeyRequest.id, rateLimitRequest.apiKeyRequestId))
         .where(where)
     ]);
-    return { total, rows: rows.map((row) => ({ ...row, reviewBlock: reviewBlockReason(staff, row.user) })) };
+    return { total, rows: rows.map((row) => withReviewInfo(staff, row)) };
   }
 );
 
@@ -69,7 +81,7 @@ export const listRateLimitRequests = query(
 export const getRateLimitRequest = query(z.string().min(1), async (id) => {
   const { staff } = await requireStaff({ user: ["list"] });
   const [row] = await selectRequests().where(eq(rateLimitRequest.id, id));
-  return row ? { ...row, reviewBlock: reviewBlockReason(staff, row.user) } : null;
+  return row ? withReviewInfo(staff, row) : null;
 });
 
 export const reviewRateLimitRequest = form(reviewSchema, async ({ id, decision, note }) => {

@@ -10,8 +10,11 @@
   import FilterPills from "#lib/components/data-table/FilterPills.svelte";
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES } from "#lib/shared/admin";
+  import { MODERATION_RULES } from "#lib/shared/moderation";
   import { getOverview, getStaffContext } from "../admin.remote";
   import { accessRequestHref, keyHref, userHref } from "../links";
+  import ModerationFlags from "../moderation-flags.svelte";
+  import { checkRequest } from "../moderation.remote";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";
   import ReviewSheet from "../review-sheet.svelte";
@@ -42,6 +45,12 @@
     openId ? (data.rows.find((row) => row.id === openId) ?? (await getRateLimitRequest(openId))) : null
   );
   const select = (request: string, options?: { replace: boolean }) => params.set({ request }, options);
+  const refresh = () =>
+    Promise.all([
+      listRateLimitRequests(args).refresh(),
+      getRateLimitRequest(openId).refresh(),
+      getOverview().refresh()
+    ]);
 
   const column = createColumnHelper<DataTableFeatures, Row>();
   const allColumns = column.columns([
@@ -80,6 +89,11 @@
   </Button>
   {#if staff.permissions.reviewRequests && row.status === "pending" && row.reviewBlock}
     <span class="block text-xs text-muted-foreground">Needs another reviewer</span>
+  {/if}
+  {#if row.status === "pending" && row.flags?.length}
+    <span class="block text-xs whitespace-normal text-muted-foreground">
+      Flagged: {row.flags.map((rule) => MODERATION_RULES[rule]).join(", ")}
+    </span>
   {/if}
 {/snippet}
 
@@ -137,9 +151,7 @@
   form={(id) => reviewRateLimitRequest.for(id)}
   updates={[listRateLimitRequests(args)]}
   {reasons}
-  refresh={() =>
-    Promise.all([listRateLimitRequests(args).refresh(), getRateLimitRequest(openId).refresh(), getOverview().refresh()])
-  }
+  {refresh}
   onSelect={select}>
   {#if selected}
     <div class="flex items-center justify-between gap-3 rounded-xl border p-4">
@@ -159,6 +171,16 @@
       <h3 class="text-sm font-medium">Why they need it</h3>
       <p class="text-sm leading-relaxed wrap-anywhere whitespace-pre-line">{selected.reason}</p>
     </section>
+    {#key selected.id}
+      <ModerationFlags
+        flags={selected.flags}
+        pending={selected.status === "pending"}
+        check={
+          staff.permissions.reviewRequests
+            ? () => checkRequest({ type: "rate_limit_request", id: openId }).then(refresh)
+            : undefined
+        } />
+    {/key}
     <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Requested by">

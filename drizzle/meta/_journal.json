@@ -29,6 +29,13 @@
       "when": 1798136968904,
       "tag": "0003_odd_praxagora",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798138529753,
+      "tag": "0004_foamy_dagger",
+      "breakpoints": true
     }
   ]
 }

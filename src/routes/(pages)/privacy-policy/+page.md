@@ -108,6 +108,8 @@ If you request API access, we store your project name, use case, website and des
 
 SkyCrypt staff can see your account details to review requests and handle abuse. If staff ban you, we store the reason and when the ban ends. Every staff action is recorded in an internal log, which names the staff member and the account affected.
 
+When you request API access or a higher rate limit, an AI model checks what you wrote for things our staff should look at, such as too little information or a project that makes money. We send it your description or reason, the use case and where a mod keeps its key. We remove links and email addresses first, and we don't send your name, account or IP address, but the model does receive anything personal you write in the text itself. We store the result with your request. A staff member reviews every request and the AI does not decide anything.
+
 To stop banned users from coming back on a new account, we compare the Minecraft accounts you link through MC-ID with the Minecraft accounts of banned users. If one matches, your account is banned automatically for as long as the original ban lasts, and the match is recorded in the staff log. Staff can review and lift these bans. A banned account keeps its Discord and Minecraft links while the ban lasts, so it can't be deleted and recreated with the same accounts.
 
 ## Why we use your data
@@ -130,12 +132,15 @@ We use these services to run SkyCrypt. Each one only receives the data it needs 
 - Cloudflare protects and speeds up the site, runs Turnstile, and stores newsroom images and our database backups.
 - Hypixel and Minecraft username services receive the names and UUIDs of players people look up, but no information about you.
 - GitHub receives the GitHub link in your API access request, so we can check that it opens.
+- OpenRouter passes the text of API access and rate limit requests to TypeSafe, whose AI model checks it as described under Moderation above. We only use the option where neither keeps the text after the check, unless the law requires it.
 - Google receives the data described under Analytics above and processes it for us under its terms for Google Analytics.
 - NitroPay and the ad companies it works with receive the data described under Advertising above. They handle it under their own privacy policies.
 
 Discord, MC-ID and Patreon are separate services that you choose to sign in with or connect. They send us the data described above, and they handle your data under their own privacy policies.
 
 Cloudflare and Google are based in the United States. Our agreements with them cover data they handle for us, and both are certified under the EU-US Data Privacy Framework, which lets EU data be transferred to them. If that certification stops being valid, the European Commission's Standard Contractual Clauses apply instead.
+
+OpenRouter and TypeSafe are also based in the United States. OpenRouter handles this data for us under its data processing agreement, which includes the Standard Contractual Clauses.
 
 NitroPay and some of the ad companies it works with are based outside the European Union. These transfers rely on an adequacy decision by the European Commission or on its Standard Contractual Clauses.
 

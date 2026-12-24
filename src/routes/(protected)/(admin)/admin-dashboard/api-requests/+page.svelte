@@ -11,8 +11,11 @@
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES } from "#lib/shared/admin";
   import { API_USE_CASES } from "#lib/shared/constants/developer";
+  import { MODERATION_RULES } from "#lib/shared/moderation";
   import { getOverview, getStaffContext } from "../admin.remote";
   import { keyHref, userHref } from "../links";
+  import ModerationFlags from "../moderation-flags.svelte";
+  import { checkRequest } from "../moderation.remote";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";
   import ReviewSheet from "../review-sheet.svelte";
@@ -45,6 +48,8 @@
   );
   const useCaseLabel = (value: string) => API_USE_CASES.find((useCase) => useCase.value === value)?.label ?? value;
   const select = (request: string, options?: { replace: boolean }) => params.set({ request }, options);
+  const refresh = () =>
+    Promise.all([listApiRequests(args).refresh(), getApiRequest(openId).refresh(), getOverview().refresh()]);
 
   const column = createColumnHelper<DataTableFeatures, Row>();
   const allColumns = column.columns([
@@ -76,6 +81,11 @@
   </Button>
   {#if staff.permissions.reviewRequests && row.status === "pending" && row.reviewBlock}
     <span class="block text-xs text-muted-foreground">Needs another reviewer</span>
+  {/if}
+  {#if row.status === "pending" && row.flags?.length}
+    <span class="block text-xs whitespace-normal text-muted-foreground">
+      Flagged: {row.flags.map((rule) => MODERATION_RULES[rule]).join(", ")}
+    </span>
   {/if}
 {/snippet}
 
@@ -133,9 +143,7 @@
   form={(id) => reviewApiRequest.for(id)}
   updates={[listApiRequests(args)]}
   {reasons}
-  refresh={() =>
-    Promise.all([listApiRequests(args).refresh(), getApiRequest(openId).refresh(), getOverview().refresh()])
-  }
+  {refresh}
   onSelect={select}>
   {#if selected}
     <section class="flex flex-col gap-2">
@@ -156,6 +164,16 @@
         </p>
       </section>
     {/if}
+    {#key selected.id}
+      <ModerationFlags
+        flags={selected.flags}
+        pending={selected.status === "pending"}
+        check={
+          staff.permissions.reviewRequests
+            ? () => checkRequest({ type: "api_key_request", id: openId }).then(refresh)
+            : undefined
+        } />
+    {/key}
     <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts, or a user's external link. -->
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Link">

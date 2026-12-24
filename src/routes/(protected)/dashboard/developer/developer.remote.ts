@@ -10,9 +10,10 @@ import {
 } from "#lib/server/api-key-requests";
 import { auth } from "#lib/server/auth";
 import { db } from "#lib/server/db";
-import { apikey, apiKeyRequest, rateLimitRequest } from "#lib/server/db/schema";
+import { apikey, apiKeyRequest, moderationCheck, rateLimitRequest } from "#lib/server/db/schema";
 import { getGitHubLinkIssue } from "#lib/server/github-link";
 import { getStoredMinecraftAccounts } from "#lib/server/minecraft-accounts";
+import { checkApiKeyRequest, checkOf, checkRateLimitRequest } from "#lib/server/moderation";
 import { verifyTurnstile } from "#lib/server/turnstile";
 import { apiKeyRequestSchema, rateLimitRequestSchema } from "#lib/shared/api-key-request";
 import { STAFF_LIMIT_REASON, type ApiKeyScope } from "#lib/shared/constants/developer";
@@ -161,11 +162,12 @@ export const submitApiKeyRequest = form(
         .values({ id: crypto.randomUUID(), userId: user.id, ...fields, termsAcceptedAt: new Date() })
         // The partial unique index rejects a second open request from a concurrent submission.
         .onConflictDoNothing()
-        .returning({ id: apiKeyRequest.id });
+        .returning();
       return row;
     });
     if (!created) invalid("You already have an open API access request.");
     locals.log.set({ apiKeyRequest: { action: "submitted", id: created.id, useCase: fields.useCase } });
+    await checkApiKeyRequest(created);
     await getApiAccess().refresh();
   }
 );
@@ -177,6 +179,7 @@ export const withdrawApiKeyRequest = command(async () => {
     .where(and(eq(apiKeyRequest.userId, user.id), eq(apiKeyRequest.status, "pending")))
     .returning({ id: apiKeyRequest.id });
   if (!withdrawn) error(404, "There is no pending request to withdraw.");
+  await db.delete(moderationCheck).where(checkOf("api_key_request", withdrawn.id));
   await getApiAccess().refresh();
 });
 
@@ -276,8 +279,9 @@ export const submitRateLimitRequest = form(rateLimitRequestSchema, async ({ requ
     .values({ id: crypto.randomUUID(), userId: user.id, apiKeyRequestId: request.id, requestedMax, reason })
     // The partial unique index rejects a second pending request from a concurrent submission.
     .onConflictDoNothing()
-    .returning({ id: rateLimitRequest.id });
+    .returning();
   if (!created) invalid("Your rate limit request is still being reviewed.");
   locals.log.set({ rateLimitRequest: { action: "submitted", id: created.id, requestedMax } });
+  await checkRateLimitRequest(created);
   await getApiAccess().refresh();
 });

@@ -43,6 +43,10 @@ export const variables = defineEnvVars({
   PATREON_CAMPAIGN_ID: { schema },
   DATABASE_URL: { schema },
   TURNSTILE_SECRET_KEY: { schema },
+  OPENROUTER_API_KEY: {
+    schema,
+    description: "OpenRouter key for AI checks of what users submit. Nothing is checked or sent when empty."
+  },
   HYPERDX_OTLP_ENDPOINT: {
     schema,
     description:

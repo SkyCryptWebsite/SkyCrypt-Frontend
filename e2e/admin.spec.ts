@@ -119,6 +119,32 @@ test.describe("admin dashboard", () => {
     expect(row).toMatchObject({ status: "approved", reviewed_by: admin });
   });
 
+  test("staff see what the AI check flagged, and when a request wasn’t checked", async ({ page, context, baseURL }) => {
+    const [admin, owner, other] = await Promise.all([addUser("admin"), addUser("user"), addUser("user")]);
+    const [flagged, unchecked] = await Promise.all([addRequest(owner, "pending"), addRequest(other, "pending")]);
+    await sql`insert into moderation_check (content_type, content_id, user_id, model, scores)
+      values ('api_key_request', ${flagged}, ${owner}, 'test', ${sql.json({ commercial: 0.9, vague: 0.2 })})`;
+    await signIn(context, baseURL!, admin);
+
+    await page.goto(`/admin-dashboard/api-requests?request=${flagged}`);
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByText("Makes money")).toBeVisible();
+    await expect(sheet.getByText("Too little information")).toHaveCount(0);
+
+    await page.goto(`/admin-dashboard/api-requests?request=${unchecked}`);
+    await expect(sheet.getByText("This request wasn’t checked.")).toBeVisible();
+
+    await page.route("**/checkRequest", (route) => route.abort());
+    const check = sheet.getByRole("button", { name: "Check with AI" });
+    await check.click();
+    await expect(page.getByText("The AI check didn’t work. Please try again later.")).toBeVisible();
+
+    await page.unroute("**/checkRequest");
+    await sql`update "user" set role = 'trial-moderator' where id = ${admin}`;
+    await check.click();
+    await expect(page.getByText("Your role doesn’t allow this action.")).toBeVisible();
+  });
+
   test("disabling an old key leaves the rate limit request of a newer approval open", async ({
     page,
     context,

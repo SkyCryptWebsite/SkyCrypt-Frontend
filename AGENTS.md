@@ -8,6 +8,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 | ----------------------------------------------------- | ------------------------------------------------------------------ |
 | UI, pages, charts, popovers, images                   | [`docs/agents/ui.md`](docs/agents/ui.md)                           |
 | Newsroom posts, banners, rich text, Edra editor       | [`docs/agents/newsroom.md`](docs/agents/newsroom.md)               |
+| AI checks of user content                             | [`docs/agents/moderation.md`](docs/agents/moderation.md)           |
 | Cloudflare, nginx, bots, caching, rate limits         | [`docs/agents/cloudflare.md`](docs/agents/cloudflare.md)           |
 | Production logs, traces, HyperDX                      | [`docs/agents/production-logs.md`](docs/agents/production-logs.md) |
 | Generated API clients (`src/lib/shared/api/`)         | `src/lib/shared/api/AGENTS.md`                                     |
