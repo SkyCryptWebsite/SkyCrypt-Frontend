@@ -18,8 +18,8 @@ export const navGroups = [
   {
     label: "API",
     items: [
-      { title: "Access requests", url: `${ADMIN_BASE}/api-requests`, icon: FileKeyIcon, pending: "pendingApiRequests" },
-      { title: "Rate limits", url: `${ADMIN_BASE}/rate-limits`, icon: GaugeIcon, pending: "pendingRateLimits" },
+      { title: "Access requests", url: `${ADMIN_BASE}/api-requests`, icon: FileKeyIcon, pending: "apiRequests" },
+      { title: "Rate limits", url: `${ADMIN_BASE}/rate-limits`, icon: GaugeIcon, pending: "rateLimits" },
       { title: "API keys", url: `${ADMIN_BASE}/api-keys`, icon: KeyRoundIcon }
     ]
   },
@@ -30,10 +30,12 @@ export const navGroups = [
       { title: "Banners", url: `${ADMIN_BASE}/banners`, icon: FlagIcon, requires: "manageContent" }
     ]
   },
-  { label: "Community", items: [{ title: "Users", url: `${ADMIN_BASE}/users`, icon: UsersIcon }] },
   {
-    label: "Staff",
-    items: [{ title: "Audit log", url: `${ADMIN_BASE}/audit-log`, icon: ScrollTextIcon, requires: "viewAuditLog" }]
+    label: "People",
+    items: [
+      { title: "Users", url: `${ADMIN_BASE}/users`, icon: UsersIcon },
+      { title: "Audit log", url: `${ADMIN_BASE}/audit-log`, icon: ScrollTextIcon, requires: "viewAuditLog" }
+    ]
   }
 ] as const;
 

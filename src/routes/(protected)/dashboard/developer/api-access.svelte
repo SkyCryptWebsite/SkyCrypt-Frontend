@@ -15,6 +15,7 @@
   import PickaxeIcon from "@lucide/svelte/icons/pickaxe";
   import { toast } from "svelte-sonner";
   import { API_USE_CASES } from "#lib/shared/constants/developer";
+  import { errorMessage } from "#lib/shared/error-message";
   import ApiKeyRequestForm from "./api-key-request-form.svelte";
   import {
     deleteApiKey,
@@ -73,7 +74,7 @@
       toast.success(success);
       return result;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : failure);
+      toast.error(errorMessage(error, failure));
     }
   }
 

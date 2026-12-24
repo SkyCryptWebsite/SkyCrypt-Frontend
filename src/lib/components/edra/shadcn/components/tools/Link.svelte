@@ -28,23 +28,27 @@
 </script>
 
 <Popover.Root bind:open>
-  <Popover.Trigger>
-    <Tooltip tooltip="Link">
-      <div class={[buttonVariants({ variant: "ghost", size: "icon" }), isActive() && "bg-muted"]}>
+  <Tooltip tooltip="Link">
+    {#snippet children(props)}
+      <Popover.Trigger
+        {...props}
+        class={buttonVariants({ variant: "ghost", size: "icon", class: isActive() ? "bg-muted" : "" })}>
         <Link />
         <ChevronDown class="size-2! text-muted-foreground" />
-      </div>
-    </Tooltip>
-  </Popover.Trigger>
+      </Popover.Trigger>
+    {/snippet}
+  </Tooltip>
   <Popover.Content
     portalProps={{ to: document.getElementById("nota-editor") ?? undefined }}
     class="h-fit w-80 rounded-lg p-0!">
     <form class="flex items-center gap-0.5" onsubmit={handleSubmit}>
       <Input placeholder="Type or paste a link..." bind:value required type="url" />
       <Tooltip tooltip="Insert link">
-        <Button type="submit" size="icon">
-          <Check />
-        </Button>
+        {#snippet children(props)}
+          <Button {...props} type="submit" size="icon">
+            <Check />
+          </Button>
+        {/snippet}
       </Tooltip>
     </form>
   </Popover.Content>

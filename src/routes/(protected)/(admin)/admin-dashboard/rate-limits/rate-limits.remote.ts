@@ -1,48 +1,55 @@
 import { form, query, requested } from "$app/server";
 import { invalid } from "@sveltejs/kit";
-import { and, asc, count, desc, eq, ilike, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import { audit, requireStaff } from "#lib/server/admin";
+import { audit, contains, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
 import { apikey, apiKeyRequest, rateLimitRequest, user } from "#lib/server/db/schema";
 import { listArgs, reviewSchema } from "#lib/shared/admin";
-import { roleRank } from "#lib/shared/roles";
+import { reviewBlockReason } from "#lib/shared/roles";
 import { getOverview } from "../admin.remote";
 
 const reviewer = alias(user, "reviewer");
 
+const selectRequests = () =>
+  db
+    .select({
+      id: rateLimitRequest.id,
+      requestedMax: rateLimitRequest.requestedMax,
+      reason: rateLimitRequest.reason,
+      status: rateLimitRequest.status,
+      reviewNote: rateLimitRequest.reviewNote,
+      createdAt: rateLimitRequest.createdAt,
+      reviewedAt: rateLimitRequest.reviewedAt,
+      reviewerName: reviewer.name,
+      projectName: apiKeyRequest.name,
+      accessRequestId: apiKeyRequest.id,
+      keyId: apikey.id,
+      keyStart: apikey.start,
+      accessRevoked: sql<boolean>`${apiKeyRequest.status} <> 'approved' or ${apikey.enabled} is false`,
+      currentMax: apikey.rateLimitMax,
+      timeWindow: apikey.rateLimitTimeWindow,
+      requestCount: apikey.requestCount,
+      user: { id: user.id, name: user.name, image: user.image, role: user.role }
+    })
+    .from(rateLimitRequest)
+    .innerJoin(user, eq(user.id, rateLimitRequest.userId))
+    .innerJoin(apiKeyRequest, eq(apiKeyRequest.id, rateLimitRequest.apiKeyRequestId))
+    .leftJoin(apikey, eq(apikey.id, apiKeyRequest.apiKeyId))
+    .leftJoin(reviewer, eq(reviewer.id, rateLimitRequest.reviewedBy))
+    .$dynamic();
+
 export const listRateLimitRequests = query(
   listArgs.extend({ status: z.enum(["pending", "approved", "denied", "all"]).default("pending") }),
   async ({ page, size, q, status }) => {
-    await requireStaff({ user: ["list"] });
-    const filters: (SQL | undefined)[] = [
+    const { staff } = await requireStaff({ user: ["list"] });
+    const where = and(
       status === "all" ? undefined : eq(rateLimitRequest.status, status),
-      q ? ilike(user.name, `%${q}%`) : undefined
-    ];
-    const where = and(...filters);
+      q ? or(ilike(user.name, contains(q)), ilike(apiKeyRequest.name, contains(q))) : undefined
+    );
     const [rows, [{ total }]] = await Promise.all([
-      db
-        .select({
-          id: rateLimitRequest.id,
-          requestedMax: rateLimitRequest.requestedMax,
-          reason: rateLimitRequest.reason,
-          status: rateLimitRequest.status,
-          reviewNote: rateLimitRequest.reviewNote,
-          createdAt: rateLimitRequest.createdAt,
-          reviewedAt: rateLimitRequest.reviewedAt,
-          reviewerName: reviewer.name,
-          projectName: apiKeyRequest.name,
-          currentMax: apikey.rateLimitMax,
-          timeWindow: apikey.rateLimitTimeWindow,
-          requestCount: apikey.requestCount,
-          user: { id: user.id, name: user.name, image: user.image }
-        })
-        .from(rateLimitRequest)
-        .innerJoin(user, eq(user.id, rateLimitRequest.userId))
-        .innerJoin(apiKeyRequest, eq(apiKeyRequest.id, rateLimitRequest.apiKeyRequestId))
-        .leftJoin(apikey, eq(apikey.id, apiKeyRequest.apiKeyId))
-        .leftJoin(reviewer, eq(reviewer.id, rateLimitRequest.reviewedBy))
+      selectRequests()
         .where(where)
         .orderBy(status === "pending" ? asc(rateLimitRequest.createdAt) : desc(rateLimitRequest.createdAt))
         .limit(size)
@@ -51,11 +58,19 @@ export const listRateLimitRequests = query(
         .select({ total: count() })
         .from(rateLimitRequest)
         .innerJoin(user, eq(user.id, rateLimitRequest.userId))
+        .innerJoin(apiKeyRequest, eq(apiKeyRequest.id, rateLimitRequest.apiKeyRequestId))
         .where(where)
     ]);
-    return { total, rows };
+    return { total, rows: rows.map((row) => ({ ...row, reviewBlock: reviewBlockReason(staff, row.user) })) };
   }
 );
+
+/** One request by link, whatever the list is filtered to. */
+export const getRateLimitRequest = query(z.string().min(1), async (id) => {
+  const { staff } = await requireStaff({ user: ["list"] });
+  const [row] = await selectRequests().where(eq(rateLimitRequest.id, id));
+  return row ? { ...row, reviewBlock: reviewBlockReason(staff, row.user) } : null;
+});
 
 export const reviewRateLimitRequest = form(reviewSchema, async ({ id, decision, note }) => {
   const { staff } = await requireStaff({ apiAccess: ["review"] });
@@ -64,17 +79,25 @@ export const reviewRateLimitRequest = form(reviewSchema, async ({ id, decision, 
       userId: rateLimitRequest.userId,
       role: user.role,
       requestedMax: rateLimitRequest.requestedMax,
-      keyId: apiKeyRequest.apiKeyId
+      keyId: apiKeyRequest.apiKeyId,
+      accessStatus: apiKeyRequest.status,
+      keyEnabled: apikey.enabled
     })
     .from(rateLimitRequest)
     .innerJoin(user, eq(user.id, rateLimitRequest.userId))
     .innerJoin(apiKeyRequest, eq(apiKeyRequest.id, rateLimitRequest.apiKeyRequestId))
+    .leftJoin(apikey, eq(apikey.id, apiKeyRequest.apiKeyId))
     .where(eq(rateLimitRequest.id, id));
   if (!request) invalid("This request no longer exists.");
-  if (request.userId === staff.id) invalid("Ask another staff member to review your own request.");
-  if (roleRank(request.role) >= roleRank(staff.role)) invalid("Only higher-ranked staff can review this request.");
+  const blocked = reviewBlockReason(staff, { id: request.userId, role: request.role });
+  if (blocked) invalid(blocked);
+  if (decision === "approve" && (request.accessStatus !== "approved" || request.keyEnabled === false)) {
+    invalid("This user’s API access was revoked, so there is no key to raise the limit for. Deny the request instead.");
+  }
 
   const reviewed = await db.transaction(async (tx) => {
+    // Same order as a ban, which locks the user before their requests and keys; another order could deadlock.
+    await tx.select({ id: user.id }).from(user).where(eq(user.id, request.userId)).for("no key update");
     const [row] = await tx
       .update(rateLimitRequest)
       .set({

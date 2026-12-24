@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STAFF_ROLES } from "#lib/shared/roles";
+import { roleLabels, STAFF_ROLES, type UserRole } from "#lib/shared/roles";
 
 export const AUDIT_ACTIONS = {
   "api_request.approve": "Approved API access",
@@ -28,6 +28,39 @@ export const AUDIT_ACTIONS = {
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;
 
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+export function auditDetail(action: AuditAction, details: Record<string, unknown> | null, createdAt: Date) {
+  if (!details) return null;
+  const role = (value: unknown) => roleLabels[value as UserRole] ?? String(value);
+  switch (action) {
+    case "user.set_role":
+      return `${role(details.from)} → ${role(details.to)}`;
+    case "user.ban":
+      return BAN_DURATIONS[details.duration as keyof typeof BAN_DURATIONS]?.label ?? null;
+    case "user.update":
+      return `Developer mode ${details.developerMode ? "on" : "off"}`;
+    case "post.publish": {
+      const date = new Date(String(details.publishedAt));
+      // "Publish now" gets its date moments before or after the entry itself.
+      return date.getTime() - createdAt.getTime() > 60_000 ? `Scheduled for ${dateFormat.format(date)}` : null;
+    }
+    case "api_key.rate_limit":
+      return `${Number(details.max).toLocaleString("en-US")} requests`;
+    case "rate_limit.approve":
+    case "rate_limit.deny":
+      return `${Number(details.requestedMax).toLocaleString("en-US")} requests`;
+    case "api_key.update":
+      return `${details.name} · Scopes: ${Array.isArray(details.scopes) && details.scopes.length ? details.scopes.join(", ") : "none"}`;
+    default:
+      return null;
+  }
+}
+
+/** Better Auth only clears an expired ban at the next sign-in, so the flag alone isn't enough. */
+export const isBanned = (user: { banned: boolean | null; banExpires: Date | null }, now = new Date()) =>
+  !!user.banned && (!user.banExpires || user.banExpires > now);
+
 export const PAGE_SIZES = [10, 25, 50, 100] as const;
 
 /** Shared list arguments; pages are 1-based to match the URL. */
@@ -43,11 +76,16 @@ export const listArgs = z.object({
 
 export const reviewNote = z.string().trim().max(1000, "Keep the note under 1000 characters.").default("");
 
-export const reviewSchema = z.object({
-  id: z.string().min(1),
-  decision: z.enum(["approve", "deny"]),
-  note: reviewNote
-});
+export const reviewSchema = z
+  .object({
+    id: z.string().min(1),
+    decision: z.enum(["approve", "deny"]),
+    note: reviewNote
+  })
+  .refine(({ decision, note }) => decision === "approve" || note.length > 0, {
+    message: "Tell the user why, so they know what to change.",
+    path: ["note"]
+  });
 
 export const USER_FILTERS = ["all", "staff", "banned", ...STAFF_ROLES] as const;
 

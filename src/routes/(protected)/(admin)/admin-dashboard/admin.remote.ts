@@ -1,9 +1,9 @@
 import { query } from "$app/server";
-import { count, desc, eq, sql } from "drizzle-orm";
-import { requireStaff } from "#lib/server/admin";
+import { asc, count, eq, inArray, sql } from "drizzle-orm";
+import { activeBan, auditEntries, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
-import { adminAuditLog, apikey, apiKeyRequest, rateLimitRequest, user } from "#lib/server/db/schema";
-import { can, primaryRole } from "#lib/shared/roles";
+import { apikey, apiKeyRequest, rateLimitRequest, user } from "#lib/server/db/schema";
+import { can, primaryRole, reviewBlockReason, STAFF_ROLES } from "#lib/shared/roles";
 
 /** What the signed-in staff member may do. The UI hides controls with it; the server checks again. */
 export const getStaffContext = query(async () => {
@@ -26,35 +26,31 @@ export const getStaffContext = query(async () => {
 
 export const getOverview = query(async () => {
   const { staff } = await requireStaff();
-  const pending = sql`count(*) filter (where ${apiKeyRequest.status} = 'pending')`.mapWith(Number);
-  const [[users], [requests], [rateLimits], [keys], recent] = await Promise.all([
+  const pending = (table: typeof apiKeyRequest | typeof rateLimitRequest) =>
+    db
+      .select({ createdAt: table.createdAt, owner: { id: user.id, role: user.role } })
+      .from(table)
+      .innerJoin(user, eq(user.id, table.userId))
+      .where(eq(table.status, "pending"))
+      .orderBy(asc(table.createdAt));
+  const now = new Date();
+  const [[users], requests, rateLimits, [keys], recent] = await Promise.all([
     db
       .select({
         total: count(),
-        banned: sql`count(*) filter (where ${user.banned})`.mapWith(Number),
-        staff: sql`count(*) filter (where ${user.role} is not null and ${user.role} <> 'user')`.mapWith(Number)
+        banned: sql`count(*) filter (where ${activeBan(now)})`.mapWith(Number),
+        staff: sql`count(*) filter (where ${inArray(user.role, [...STAFF_ROLES])})`.mapWith(Number)
       })
       .from(user),
-    db.select({ pending }).from(apiKeyRequest),
-    db.select({ pending: count() }).from(rateLimitRequest).where(eq(rateLimitRequest.status, "pending")),
+    pending(apiKeyRequest),
+    pending(rateLimitRequest),
     db.select({ active: sql`count(*) filter (where ${apikey.enabled})`.mapWith(Number), total: count() }).from(apikey),
-    can(staff.role, { auditLog: ["list"] })
-      ? db
-          .select({
-            id: adminAuditLog.id,
-            action: adminAuditLog.action,
-            createdAt: adminAuditLog.createdAt,
-            actorName: sql<
-              string | null
-            >`(select ${user.name} from ${user} where ${user.id} = ${adminAuditLog.actorId})`,
-            targetName: sql<
-              string | null
-            >`(select ${user.name} from ${user} where ${user.id} = ${adminAuditLog.targetUserId})`
-          })
-          .from(adminAuditLog)
-          .orderBy(desc(adminAuditLog.createdAt))
-          .limit(6)
-      : Promise.resolve(null)
+    can(staff.role, { auditLog: ["list"] }) ? auditEntries(undefined, 8) : null
   ]);
-  return { users, pendingApiRequests: requests.pending, pendingRateLimits: rateLimits.pending, keys, recent };
+  // Counts only what this staff member can act on, so a queue they cleared doesn't keep asking for attention.
+  const queue = (rows: typeof requests) => {
+    const reviewable = rows.filter(({ owner }) => !reviewBlockReason(staff, owner));
+    return { total: rows.length, reviewable: reviewable.length, oldest: reviewable[0]?.createdAt ?? null };
+  };
+  return { users, apiRequests: queue(requests), rateLimits: queue(rateLimits), keys, recent };
 });

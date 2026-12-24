@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, primaryRole, roleRank, UserRole } from "./roles";
+import { can, outranks, primaryRole, reviewBlockReason, roleRank, UserRole } from "./roles";
 
 describe("roles", () => {
   it("follows the staff permission matrix", () => {
@@ -25,5 +25,22 @@ describe("roles", () => {
     expect(roleRank("admin")).toBe(4);
     expect(primaryRole("moderator,head-moderator")).toBe(UserRole.HeadModerator);
     expect(can("user,moderator", { apiAccess: ["review"] })).toBe(true);
+  });
+
+  it("lets staff review requests of equals, but never their own or a superior’s", () => {
+    const admin = { id: "a", role: "admin" };
+    const head = { id: "h", role: "head-moderator" };
+    expect(reviewBlockReason(admin, { id: "b", role: "admin" })).toBeNull();
+    expect(reviewBlockReason(admin, { id: "u", role: null })).toBeNull();
+    expect(reviewBlockReason(admin, admin)).toMatch(/your own/);
+    expect(reviewBlockReason(head, admin)).toMatch(/higher rank/);
+    expect(reviewBlockReason({ id: "t", role: "trial-moderator" }, { id: "u" })).toMatch(/not review/);
+  });
+
+  it("only lets staff act on accounts below their rank", () => {
+    const admin = { id: "a", role: "admin" };
+    expect(outranks(admin, { id: "h", role: "head-moderator" })).toBe(true);
+    expect(outranks(admin, { id: "b", role: "admin" })).toBe(false);
+    expect(outranks(admin, { id: "a", role: "user" })).toBe(false);
   });
 });

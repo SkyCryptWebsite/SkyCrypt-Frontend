@@ -1,6 +1,11 @@
 import { sql } from "drizzle-orm";
 import { index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import type { ApiKeyRequestStatus, ApiUseCase, RateLimitRequestStatus } from "#lib/shared/constants/developer";
+import type {
+  ApiKeyRequestStatus,
+  ApiKeyScope,
+  ApiUseCase,
+  RateLimitRequestStatus
+} from "#lib/shared/constants/developer";
 import { apikey, user } from "./auth.schema";
 
 export const apiKeyRequest = pgTable(
@@ -21,6 +26,8 @@ export const apiKeyRequest = pgTable(
     reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
     reviewedAt: timestamp("reviewed_at"),
     apiKeyId: text("api_key_id").references(() => apikey.id, { onDelete: "set null" }),
+    // Staff-set scopes, kept here to outlive the key. `null` means the defaults.
+    scopes: text("scopes").array().$type<ApiKeyScope[]>(),
     termsAcceptedAt: timestamp("terms_accepted_at").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

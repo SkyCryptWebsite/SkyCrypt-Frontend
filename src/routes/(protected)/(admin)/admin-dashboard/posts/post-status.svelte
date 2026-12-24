@@ -1,20 +1,23 @@
 <script lang="ts">
-  import { Badge } from "$ui/badge";
-  import { formatDateTime } from "../format";
+  import { formatLocalDateTime } from "../format";
+  import StatusBadge from "../status-badge.svelte";
 
-  type Props = { status: "draft" | "published"; publishedAt: Date | null; hasChanges: boolean };
-  let { status, publishedAt, hasChanges }: Props = $props();
+  type Props = { status: "draft" | "published"; publishedAt: Date | null; hasChanges: boolean; showDate?: boolean };
+  let { status, publishedAt, hasChanges, showDate = false }: Props = $props();
 
   const scheduled = $derived(status === "published" && !!publishedAt && publishedAt > new Date());
 </script>
 
 <div class="flex flex-wrap items-center gap-1.5">
   {#if status === "draft"}
-    <Badge variant="outline">Draft</Badge>
+    <StatusBadge status="draft" />
   {:else if scheduled && publishedAt}
-    <Badge variant="secondary" title="Goes live {formatDateTime(publishedAt)}">Scheduled</Badge>
+    <StatusBadge status="scheduled" title="Goes live {formatLocalDateTime(publishedAt)}" />
   {:else}
-    <Badge>Published</Badge>
+    <StatusBadge status="published" />
   {/if}
-  {#if hasChanges}<Badge variant="outline">Unpublished changes</Badge>{/if}
+  {#if showDate && scheduled && publishedAt}
+    <span class="basis-full text-xs text-muted-foreground">{formatLocalDateTime(publishedAt)}</span>
+  {/if}
+  {#if hasChanges}<StatusBadge status="changes" title="Has changes that aren’t published yet" />{/if}
 </div>

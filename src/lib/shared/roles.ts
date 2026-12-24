@@ -76,6 +76,19 @@ export function roleRank(role: string | null | undefined) {
   return Math.max(0, ...parseRoles(role).map((name) => (STAFF_ROLES as readonly string[]).indexOf(name) + 1));
 }
 
+type Member = { id: string; role?: string | null };
+
+export const outranks = (staff: Member, target: Member) =>
+  staff.id !== target.id && roleRank(staff.role) > roleRank(target.role);
+
+/** Why this staff member can't review the owner's request, or `null` when they can. Equals may review each other. */
+export function reviewBlockReason(staff: Member, owner: Member) {
+  if (!can(staff.role, { apiAccess: ["review"] })) return "Your role can view requests but not review them.";
+  if (staff.id === owner.id) return "This is your own request, so another staff member has to review it.";
+  if (roleRank(owner.role) > roleRank(staff.role)) return "Only staff of the same or a higher rank can review this.";
+  return null;
+}
+
 /** The highest-ranked role, for display. */
 export function primaryRole(role: string | null | undefined) {
   const rank = roleRank(role);

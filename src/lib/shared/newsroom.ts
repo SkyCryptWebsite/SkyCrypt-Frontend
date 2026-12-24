@@ -35,7 +35,7 @@ export const postData = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes."),
   excerpt: z.string().trim().max(280, "Keep the excerpt under 280 characters."),
   type: z.enum(POST_TYPES),
-  tags: z.array(z.string().trim().min(1).max(32)).max(10, "Use at most 10 tags."),
+  tags: z.array(z.string().trim().min(1).max(32, "Keep each tag under 32 characters.")).max(10, "Use at most 10 tags."),
   featured: z.boolean(),
   heroImage: mediaImage.nullable(),
   content: tiptapDoc,
@@ -44,6 +44,15 @@ export const postData = z.object({
 });
 
 export type PostData = z.infer<typeof postData>;
+
+const hasText = (node: JSONContent): boolean => !!node.text?.trim() || !!node.content?.some(hasText);
+
+export function excerpt(node: JSONContent, max = 80) {
+  // Only blocks and line breaks separate words; formatting splits text in the middle of one.
+  const collect = (child: JSONContent): string => child.text ?? `${child.content?.map(collect).join("") ?? ""} `;
+  const text = collect(node).replace(/\s+/g, " ").trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
 
 export const bannerData = z
   .object({
@@ -54,12 +63,24 @@ export const bannerData = z
     startsAt: z.date().nullable(),
     endsAt: z.date().nullable()
   })
+  .refine(({ content }) => hasText(content), { message: "Write a message first.", path: ["content"] })
   .refine(({ startsAt, endsAt }) => !startsAt || !endsAt || endsAt > startsAt, {
     message: "The end has to be after the start.",
+    path: ["endsAt"]
+  })
+  .refine(({ enabled, endsAt }) => !enabled || !endsAt || endsAt > new Date(), {
+    message: "This time has passed, so nobody would see the banner. Pick a later one.",
     path: ["endsAt"]
   });
 
 export type BannerData = z.infer<typeof bannerData>;
+
+/** When a post goes live if published right now: posts that were live keep their date, a scheduled one moves up. */
+export const livePublishDate = (current: Date | null, now = new Date()) => (current && current <= now ? current : now);
+
+/** What an unpublished post keeps: a date still ahead belonged to the cancelled schedule. */
+export const offlinePublishDate = (current: Date | null, now = new Date()) =>
+  current && current <= now ? current : null;
 
 export const POST_FILTERS = ["all", "draft", "scheduled", "published"] as const;
 

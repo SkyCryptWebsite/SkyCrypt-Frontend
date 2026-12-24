@@ -1,86 +1,107 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import { Button } from "$ui/button";
-  import * as Sheet from "$ui/sheet";
-  import * as Tabs from "$ui/tabs";
+  import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
+  import FilterPills from "#lib/components/data-table/FilterPills.svelte";
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
-  import { getStaffContext } from "../admin.remote";
-  import { formatDate, formatDateTime, formatNumber } from "../format";
-  import ReviewForm from "../review-form.svelte";
+  import { PAGE_SIZES } from "#lib/shared/admin";
+  import { getOverview, getStaffContext } from "../admin.remote";
+  import Fact from "../fact.svelte";
+  import { formatAgo, formatDateTime, formatNumber } from "../format";
+  import { accessRequestHref, keyHref, userHref } from "../links";
+  import PageHeader from "../page-header.svelte";
+  import Person from "../person.svelte";
+  import ReviewSheet from "../review-sheet.svelte";
   import StatusBadge from "../status-badge.svelte";
-  import { listRateLimitRequests, reviewRateLimitRequest } from "./rate-limits.remote";
+  import { getRateLimitRequest, listRateLimitRequests, reviewRateLimitRequest } from "./rate-limits.remote";
 
   const statuses = ["pending", "approved", "denied", "all"] as const;
-  const params = useSearchParams({ page: 1, size: 25, q: "", status: "pending" as (typeof statuses)[number] });
-  const args = $derived(params.current);
-  // One async derived for both, so they load in parallel without an await waterfall.
-  const [data, { permissions }] = $derived(await Promise.all([listRateLimitRequests(args), getStaffContext()]));
+  const reasons = [
+    "Your current usage is well below your limit. Ask again when you get closer to it.",
+    "Cache responses on your side first, and ask again if you still reach the limit.",
+    "Tell us how many requests you need and why."
+  ];
+
+  const params = useSearchParams(
+    { page: 1, size: 25, q: "", status: "pending" as (typeof statuses)[number], request: "" },
+    { size: PAGE_SIZES, status: statuses }
+  );
+  const openId = $derived(params.current.request);
+  const args = $derived.by(() => {
+    const { request: _, ...rest } = params.current;
+    return rest;
+  });
+  const [data, staff] = $derived(await Promise.all([listRateLimitRequests(args), getStaffContext()]));
   const loading = $derived($effect.pending() > 0);
 
   type Row = (typeof data.rows)[number];
-  let selectedId = $state<string | null>(null);
-  const selected = $derived(data.rows.find((row) => row.id === selectedId));
-  const perWindow = (row: Row) => (row.timeWindow ? ` / ${row.timeWindow / 60_000} min` : "");
+  const selected = $derived(
+    openId ? (data.rows.find((row) => row.id === openId) ?? (await getRateLimitRequest(openId))) : null
+  );
+  const select = (request: string, options?: { replace: boolean }) => params.set({ request }, options);
 
   const column = createColumnHelper<DataTableFeatures, Row>();
-  const columns = column.columns([
+  const allColumns = column.columns([
+    column.accessor("projectName", { header: "Project", cell: ({ row }) => renderSnippet(projectCell, row.original) }),
     column.accessor((row) => row.user.name, {
       id: "user",
-      header: "User",
-      cell: ({ row }) => renderSnippet(userCell, row.original)
+      header: "Requested by",
+      cell: ({ row }) => renderComponent(Person, { name: row.original.user.name, image: row.original.user.image })
     }),
-    column.accessor("projectName", { header: "Project" }),
     column.accessor("currentMax", {
-      header: "Current",
-      cell: ({ row }) =>
-        row.original.currentMax ? formatNumber(row.original.currentMax) + perWindow(row.original) : "No key"
+      header: "Current limit",
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return value ? formatNumber(value) : "No key";
+      }
     }),
-    column.accessor("requestedMax", {
-      header: "Requested",
-      cell: ({ row }) => formatNumber(row.original.requestedMax) + perWindow(row.original)
-    }),
+    column.accessor("requestedMax", { header: "Requested", cell: ({ getValue }) => formatNumber(getValue()) }),
     column.accessor("status", {
+      id: "status",
       header: "Status",
       cell: ({ getValue }) => renderComponent(StatusBadge, { status: getValue() })
     }),
-    column.accessor("createdAt", { header: "Submitted", cell: ({ getValue }) => formatDate(getValue()) })
+    column.accessor("createdAt", { header: "Submitted", cell: ({ getValue }) => renderSnippet(dateCell, getValue()) })
   ]);
+  // Every row has the same status unless all of them are shown.
+  const columns = $derived(args.status === "all" ? allColumns : allColumns.filter(({ id }) => id !== "status"));
 </script>
 
-{#snippet userCell(row: Row)}
-  <Button variant="link" class="h-auto p-0 font-medium text-foreground" onclick={() => (selectedId = row.id)}>
-    {row.user.name}
+{#snippet projectCell(row: Row)}
+  <Button
+    id="request-{row.id}"
+    variant="link"
+    class="h-auto justify-start p-0 text-start font-medium whitespace-normal text-foreground"
+    onclick={() => select(row.id)}>
+    {row.projectName}
   </Button>
+  {#if staff.permissions.reviewRequests && row.status === "pending" && row.reviewBlock}
+    <span class="block text-xs text-muted-foreground">Needs another reviewer</span>
+  {/if}
 {/snippet}
 
-<svelte:head>
-  <title>Rate limits | SkyCrypt Admin</title>
-</svelte:head>
+{#snippet dateCell(value: Date)}
+  <span title={formatDateTime(value)}>{formatAgo(value)}</span>
+{/snippet}
 
-<div class="flex flex-col gap-1">
-  <h1 class="text-2xl font-semibold tracking-tight">Rate limit requests</h1>
-  <p class="text-sm text-muted-foreground">
-    Approving updates the user’s current key right away and carries over when they regenerate it.
-  </p>
-</div>
+<PageHeader
+  title="Rate limits"
+  description="Approving raises the limit on the user’s current key right away, and on keys they generate later." />
 
 <div class="flex flex-col gap-4">
-  <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-    <Tabs.Root value={args.status} onValueChange={(status) => params.set({ status: status as typeof args.status })}>
-      <Tabs.List>
-        {#each statuses as status (status)}
-          <Tabs.Trigger value={status} class="capitalize">{status}</Tabs.Trigger>
-        {/each}
-      </Tabs.List>
-    </Tabs.Root>
+  <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
+    <FilterPills
+      options={statuses}
+      value={args.status}
+      onSelect={(status) => params.set({ status })}
+      label="Filter by status" />
     <DataTableSearch
       value={args.q}
-      onSearch={(q) => params.set({ q })}
-      placeholder="Search users…"
+      onSearch={(q) => params.set({ q }, { replace: true })}
+      placeholder="Search projects or users…"
       label="Search rate limit requests" />
   </div>
 
@@ -92,82 +113,72 @@
     page={args.page}
     size={args.size}
     {loading}
+    numeric={["currentMax", "requestedMax"]}
     getRowId={(row) => row.id}
-    onPageChange={(page, size) => params.set({ page, size })}
-    onRowClick={(row) => (selectedId = row.id)}
-    empty={args.status === "pending" ? "No requests are waiting for review." : "No requests match these filters."} />
+    corner="createdAt"
+    onPageChange={(page, size, options) => params.set({ page, size }, options)}
+    onRowClick={(row) => select(row.id)}
+    empty={
+      args.status === "pending" && !args.q
+        ? "All caught up. No requests are waiting for review."
+        : "No requests match these filters."
+    }
+    onClearFilters={args.q || args.status !== "pending" ? () => params.set({ q: "", status: "pending" }) : undefined} />
 </div>
 
-<Sheet.Root
-  open={!!selected}
-  onOpenChange={(open) => {
-    if (!open) selectedId = null;
-  }}>
-  <Sheet.Content class="w-full gap-0 overflow-y-auto sm:max-w-lg">
-    {#if selected}
-      <Sheet.Header class="border-b">
-        <div class="flex items-center gap-2">
-          <Sheet.Title>Rate limit for {selected.projectName}</Sheet.Title>
-          <StatusBadge status={selected.status} />
-        </div>
-        <Sheet.Description>Submitted {formatDateTime(selected.createdAt)}</Sheet.Description>
-      </Sheet.Header>
-      <div class="flex flex-col gap-6 p-4">
-        <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-lg border p-3">
-            <p class="text-xs text-muted-foreground">Current limit</p>
-            <p class="text-xl font-semibold tabular-nums">
-              {selected.currentMax ? formatNumber(selected.currentMax) : "—"}
-            </p>
-          </div>
-          <div class="rounded-lg border p-3">
-            <p class="text-xs text-muted-foreground">Requested</p>
-            <p class="text-xl font-semibold tabular-nums">{formatNumber(selected.requestedMax)}</p>
-          </div>
-        </div>
-        <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
-          <dt class="text-muted-foreground">User</dt>
-          <dd>
-            <a
-              class="font-medium underline-offset-4 hover:underline"
-              href={resolve("/(protected)/(admin)/admin-dashboard/users/[id]", { id: selected.user.id })}>
-              {selected.user.name}
-            </a>
-          </dd>
-          <dt class="text-muted-foreground">Window</dt>
-          <dd>{selected.timeWindow ? `${selected.timeWindow / 60_000} minutes` : "No active key"}</dd>
-          <dt class="text-muted-foreground">Requests made</dt>
-          <dd class="tabular-nums">{formatNumber(selected.requestCount ?? 0)} total with the current key</dd>
-          {#if selected.reviewedAt}
-            <dt class="text-muted-foreground">Reviewed</dt>
-            <dd>{formatDateTime(selected.reviewedAt)} by {selected.reviewerName ?? "a deleted user"}</dd>
-          {/if}
-        </dl>
-        <section class="flex flex-col gap-2">
-          <h3 class="text-sm font-medium">Reason</h3>
-          <p class="text-sm leading-relaxed wrap-break-word whitespace-pre-line text-muted-foreground">
-            {selected.reason}
-          </p>
-        </section>
-        {#if selected.reviewNote}
-          <section class="flex flex-col gap-2">
-            <h3 class="text-sm font-medium">Note to the user</h3>
-            <p class="text-sm wrap-break-word whitespace-pre-line text-muted-foreground">{selected.reviewNote}</p>
-          </section>
-        {/if}
-        {#if selected.status === "pending" && permissions.reviewRequests}
-          <section class="flex flex-col gap-3 border-t pt-6">
-            <h3 class="text-sm font-medium">Review</h3>
-            <ReviewForm
-              form={reviewRateLimitRequest.for(selected.id)}
-              id={selected.id}
-              updates={[listRateLimitRequests(args)]}
-              onReviewed={() => (selectedId = null)} />
-          </section>
-        {:else if selected.status === "pending"}
-          <p class="border-t pt-6 text-sm text-muted-foreground">Your role can view requests but not review them.</p>
-        {/if}
+<ReviewSheet
+  id={openId}
+  request={selected}
+  title={selected?.projectName ?? ""}
+  approveBlock={
+    selected?.accessRevoked ? "This user’s API access was revoked, so this request can only be denied." : null
+  }
+  rows={data.rows}
+  form={(id) => reviewRateLimitRequest.for(id)}
+  updates={[listRateLimitRequests(args)]}
+  {reasons}
+  refresh={() =>
+    Promise.all([listRateLimitRequests(args).refresh(), getRateLimitRequest(openId).refresh(), getOverview().refresh()])
+  }
+  onSelect={select}>
+  {#if selected}
+    <div class="flex items-center justify-between gap-3 rounded-xl border p-4">
+      <div>
+        <p class="text-xs text-muted-foreground">Current limit</p>
+        <p class="text-2xl font-semibold tabular-nums">
+          {selected.currentMax ? formatNumber(selected.currentMax) : "No key"}
+        </p>
       </div>
-    {/if}
-  </Sheet.Content>
-</Sheet.Root>
+      <ArrowRightIcon class="size-5 text-muted-foreground" aria-hidden="true" />
+      <div class="text-end">
+        <p class="text-xs text-muted-foreground">Requested</p>
+        <p class="text-2xl font-semibold tabular-nums">{formatNumber(selected.requestedMax)}</p>
+      </div>
+    </div>
+    <section class="flex flex-col gap-2">
+      <h3 class="text-sm font-medium">Why they need it</h3>
+      <p class="text-sm leading-relaxed wrap-anywhere whitespace-pre-line">{selected.reason}</p>
+    </section>
+    <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
+    <dl class="flex flex-col gap-2 text-sm">
+      <Fact label="Requested by">
+        <a class="underline underline-offset-4" href={userHref(selected.user.id)}>{selected.user.name}</a>
+      </Fact>
+      <Fact label="Project">
+        <a class="underline underline-offset-4" href={accessRequestHref(selected.accessRequestId)}>
+          {selected.projectName}
+        </a>
+      </Fact>
+      {#if selected.keyId}
+        <Fact label="API key">
+          <a class="font-mono underline underline-offset-4" href={keyHref(selected.keyId)}>{selected.keyStart}…</a>
+        </Fact>
+        <Fact label="Requests made" class="tabular-nums">{formatNumber(selected.requestCount ?? 0)}</Fact>
+        {#if selected.timeWindow}
+          <Fact label="Limit applies per">{selected.timeWindow / 60_000} minutes</Fact>
+        {/if}
+      {/if}
+    </dl>
+    <!-- eslint-enable svelte/no-navigation-without-resolve -->
+  {/if}
+</ReviewSheet>

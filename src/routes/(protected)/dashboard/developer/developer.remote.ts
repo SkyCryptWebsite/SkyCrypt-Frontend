@@ -13,6 +13,7 @@ import { apikey, apiKeyRequest, rateLimitRequest } from "#lib/server/db/schema";
 import { getStoredMinecraftAccounts } from "#lib/server/minecraft-accounts";
 import { verifyTurnstile } from "#lib/server/turnstile";
 import { apiKeyRequestSchema, rateLimitRequestSchema } from "#lib/shared/api-key-request";
+import { STAFF_LIMIT_REASON, type ApiKeyScope } from "#lib/shared/constants/developer";
 
 async function requireDeveloper() {
   const { request } = getRequestEvent();
@@ -47,6 +48,10 @@ async function getAccessState(userId: string, headers: Headers) {
   };
 }
 
+/** Staff may change the scopes while a key is being made, which must not hand out the old ones. */
+const sameScopes = (scopes: ApiKeyScope[] | null) =>
+  scopes ? eq(apiKeyRequest.scopes, scopes) : isNull(apiKeyRequest.scopes);
+
 type KeySettings = {
   name?: string | null;
   metadata?: Record<string, unknown> | null;
@@ -54,10 +59,16 @@ type KeySettings = {
 };
 
 /**
- * Creates a key for an approved request, carrying over any rate limit increase staff approved for it and, when
- * regenerating, the name, metadata and scopes of the key it replaces.
+ * Creates a key for an approved request, carrying over the scopes and rate limit staff set for it and, when
+ * regenerating, the name and metadata of the key it replaces.
  */
-async function createKey(userId: string, requestId: string, name: string, previous?: KeySettings) {
+async function createKey(
+  userId: string,
+  { id: requestId, name, scopes }: Pick<typeof apiKeyRequest.$inferSelect, "id" | "name" | "scopes">,
+  previous?: KeySettings
+) {
+  // Keys edited before the request stored scopes only have them on the key.
+  const permissions = scopes ? { api: scopes } : previous?.permissions;
   const [approved] = await db
     .select({ requestedMax: rateLimitRequest.requestedMax })
     .from(rateLimitRequest)
@@ -72,7 +83,7 @@ async function createKey(userId: string, requestId: string, name: string, previo
       metadata: { ...previous?.metadata, requestId },
       // The plugin-wide rate limit is off (see auth.ts), which would otherwise be the default for new keys.
       rateLimitEnabled: true,
-      ...(previous?.permissions && { permissions: previous.permissions }),
+      ...(permissions && { permissions }),
       ...(approved && { rateLimitMax: approved.requestedMax })
     }
   });
@@ -90,7 +101,7 @@ export const getApiAccess = query(async () => {
     rateLimitRequest: rateLimit && {
       requestedMax: rateLimit.requestedMax,
       status: rateLimit.status,
-      reviewNote: rateLimit.reviewNote,
+      reviewNote: rateLimit.reason === STAFF_LIMIT_REASON ? null : rateLimit.reviewNote,
       createdAt: rateLimit.createdAt
     },
     rateLimitReapplyAt: getReapplyAt(rateLimit),
@@ -166,11 +177,18 @@ export const generateApiKey = command(async () => {
   if (request?.status !== "approved") error(403, "Your API access request hasn’t been approved.");
   if (request.apiKeyId) error(409, "Delete your current key before generating a new one.");
 
-  const created = await createKey(user.id, request.id, request.name);
+  const created = await createKey(user.id, request);
   const [claimed] = await db
     .update(apiKeyRequest)
     .set({ apiKeyId: created.id })
-    .where(and(eq(apiKeyRequest.id, request.id), eq(apiKeyRequest.status, "approved"), isNull(apiKeyRequest.apiKeyId)))
+    .where(
+      and(
+        eq(apiKeyRequest.id, request.id),
+        eq(apiKeyRequest.status, "approved"),
+        isNull(apiKeyRequest.apiKeyId),
+        sameScopes(request.scopes)
+      )
+    )
     .returning({ id: apiKeyRequest.id });
   if (!claimed) {
     await db.delete(apikey).where(eq(apikey.id, created.id));
@@ -198,7 +216,7 @@ export const regenerateApiKey = command(async () => {
   const { request, key } = await getAccessState(user.id, headers);
   if (request?.status !== "approved" || !key) error(404, "You don’t have an active API key to regenerate.");
 
-  const created = await createKey(user.id, request.id, request.name, key);
+  const created = await createKey(user.id, request, key);
   try {
     await db.transaction(async (tx) => {
       const [swapped] = await tx
@@ -208,7 +226,8 @@ export const regenerateApiKey = command(async () => {
           and(
             eq(apiKeyRequest.id, request.id),
             eq(apiKeyRequest.status, "approved"),
-            eq(apiKeyRequest.apiKeyId, key.id)
+            eq(apiKeyRequest.apiKeyId, key.id),
+            sameScopes(request.scopes)
           )
         )
         .returning({ id: apiKeyRequest.id });

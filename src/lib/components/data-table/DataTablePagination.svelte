@@ -22,57 +22,62 @@
     {rowCount.toLocaleString("en-US")}
     {rowCount === 1 ? "result" : "results"}
   </p>
-  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-    <div class="flex items-center gap-2">
-      <Label for="{id}-size" class="text-sm font-medium">Rows per page</Label>
-      <Select.Root
-        type="single"
-        value={String(pagination.pageSize)}
-        onValueChange={(value) => table.setPageSize(Number(value))}>
-        <Select.Trigger id="{id}-size" size="sm" class="w-20">{pagination.pageSize}</Select.Trigger>
-        <Select.Content side="top">
-          {#each PAGE_SIZES as size (size)}
-            <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
-          {/each}
-        </Select.Content>
-      </Select.Root>
+  {#if rowCount > PAGE_SIZES[0]}
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div class="flex items-center gap-2">
+        <Label for="{id}-size" class="text-sm font-medium max-sm:sr-only">Rows per page</Label>
+        <Select.Root
+          type="single"
+          value={String(pagination.pageSize)}
+          onValueChange={(value) => table.setPageSize(Number(value))}>
+          <Select.Trigger id="{id}-size" size="sm" class="w-20">{pagination.pageSize}</Select.Trigger>
+          <Select.Content side="top">
+            {#each PAGE_SIZES as size (size)}
+              <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+      </div>
+      <p class="text-sm font-medium tabular-nums">Page {pagination.pageIndex + 1} of {pageCount}</p>
+      <!-- `aria-disabled`, so reaching the last page by keyboard keeps the focus here. -->
+      <div class="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="icon-sm"
+          class="hidden aria-disabled:opacity-50 lg:inline-flex"
+          aria-label="First page"
+          aria-disabled={!table.getCanPreviousPage()}
+          onclick={() => table.getCanPreviousPage() && table.firstPage()}>
+          <ChevronsLeftIcon />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          class="aria-disabled:opacity-50"
+          aria-label="Previous page"
+          aria-disabled={!table.getCanPreviousPage()}
+          onclick={() => table.getCanPreviousPage() && table.previousPage()}>
+          <ChevronLeftIcon />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          class="aria-disabled:opacity-50"
+          aria-label="Next page"
+          aria-disabled={!table.getCanNextPage()}
+          onclick={() => table.getCanNextPage() && table.nextPage()}>
+          <ChevronRightIcon />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          class="hidden aria-disabled:opacity-50 lg:inline-flex"
+          aria-label="Last page"
+          aria-disabled={!table.getCanNextPage()}
+          onclick={() => table.getCanNextPage() && table.lastPage()}>
+          <ChevronsRightIcon />
+        </Button>
+      </div>
     </div>
-    <p class="text-sm font-medium tabular-nums">Page {pagination.pageIndex + 1} of {pageCount}</p>
-    <div class="flex items-center gap-2">
-      <Button
-        variant="outline"
-        size="icon-sm"
-        class="hidden lg:inline-flex"
-        aria-label="First page"
-        disabled={!table.getCanPreviousPage()}
-        onclick={() => table.firstPage()}>
-        <ChevronsLeftIcon />
-      </Button>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        aria-label="Previous page"
-        disabled={!table.getCanPreviousPage()}
-        onclick={() => table.previousPage()}>
-        <ChevronLeftIcon />
-      </Button>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        aria-label="Next page"
-        disabled={!table.getCanNextPage()}
-        onclick={() => table.nextPage()}>
-        <ChevronRightIcon />
-      </Button>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        class="hidden lg:inline-flex"
-        aria-label="Last page"
-        disabled={!table.getCanNextPage()}
-        onclick={() => table.lastPage()}>
-        <ChevronsRightIcon />
-      </Button>
-    </div>
-  </div>
+  {/if}
 </div>

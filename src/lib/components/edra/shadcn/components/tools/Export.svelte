@@ -57,7 +57,7 @@
 </script>
 
 <DropdownMenu.Root>
-  <DropdownMenu.Trigger class={buttonVariants({ variant: "ghost", size: "icon" })}>
+  <DropdownMenu.Trigger class={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Export">
     <Download />
     <ChevronDown class="size-2! text-muted-foreground" />
   </DropdownMenu.Trigger>

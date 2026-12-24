@@ -6,6 +6,7 @@
   import { fromDate, getLocalTimeZone, toCalendarDate, today, type DateValue } from "@internationalized/date";
   import CalendarIcon from "@lucide/svelte/icons/calendar";
   import { cn } from "#lib/shared/utils";
+  import { formatLocalDateTime } from "./format";
 
   type Props = {
     /** In the viewer's local time zone; `null` when unset. */
@@ -14,18 +15,30 @@
     placeholder?: string;
     /** Disallow days before today, e.g. when scheduling. */
     future?: boolean;
+    "aria-describedby"?: string;
     class?: string;
   };
 
-  let { value = $bindable(), id, placeholder = "Pick a date", future = false, class: className }: Props = $props();
+  let {
+    value = $bindable(),
+    id,
+    placeholder = "Pick a date",
+    future = false,
+    "aria-describedby": describedBy,
+    class: className
+  }: Props = $props();
 
   const zone = getLocalTimeZone();
   const pad = (n: number) => String(n).padStart(2, "0");
   const day = $derived<DateValue | undefined>(value ? toCalendarDate(fromDate(value, zone)) : undefined);
   const time = $derived(value ? `${pad(value.getHours())}:${pad(value.getMinutes())}` : "12:00");
-  const label = $derived(
-    value ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(value) : placeholder
-  );
+
+  /** Noon, unless that has passed: picking today shouldn't mean a moment that's already over. */
+  function defaultTime(picked: DateValue | undefined) {
+    const now = new Date();
+    if (value || !picked || picked.compare(today(zone)) || now.getHours() < 12) return time;
+    return now.getHours() === 23 ? "23:59" : `${pad(now.getHours() + 1)}:00`;
+  }
 
   function update(nextDay: DateValue | undefined, nextTime: string) {
     if (!nextDay) {
@@ -45,20 +58,24 @@
       <Button
         variant="outline"
         {...props}
+        aria-describedby={describedBy}
         class={cn("w-full justify-start font-normal", !value && "text-muted-foreground", className)}>
         <CalendarIcon data-icon="inline-start" />
-        {label}
+        {value ? formatLocalDateTime(value) : placeholder}
       </Button>
     {/snippet}
   </Popover.Trigger>
-  <Popover.Content class="w-auto p-0" align="start">
+  <Popover.Content
+    class="max-h-(--bits-popover-content-available-height) w-auto gap-0 overflow-y-auto p-0"
+    align="start">
     <Calendar
       type="single"
       value={day}
-      onValueChange={(next) => update(next, time)}
+      onValueChange={(next) => update(next, defaultTime(next))}
       minValue={future ? today(zone) : undefined}
       captionLayout="dropdown" />
-    <div class="flex items-center gap-2 border-t p-3">
+    <!-- `w-0 min-w-full` keeps this from making the popover wider than the calendar. -->
+    <div class="sticky bottom-0 flex w-0 min-w-full items-center gap-2 border-t bg-popover p-3">
       <Input
         type="time"
         aria-label="Time"
@@ -66,6 +83,6 @@
         onchange={(event) => update(day ?? today(zone), event.currentTarget.value)} />
       <Button variant="ghost" size="sm" onclick={() => (value = null)} disabled={!value}>Clear</Button>
     </div>
-    <p class="px-3 pb-3 text-xs text-muted-foreground">Times are in your time zone ({zone}).</p>
+    <p class="w-0 min-w-full px-3 pb-3 text-xs text-muted-foreground">Times are in your time zone ({zone}).</p>
   </Popover.Content>
 </Popover.Root>

@@ -3,7 +3,7 @@ import { HYPERDX_API_KEY, HYPERDX_OTLP_ENDPOINT } from "$app/env/private";
 import { PUBLIC_RELEASE_CHANNEL } from "$app/env/public";
 import { runMigrations } from "$src/lib/server/db/migrate";
 import { isSpanContextValid } from "@opentelemetry/api";
-import { redirect } from "@sveltejs/kit";
+import { error, redirect } from "@sveltejs/kit";
 import { sequence, type Handle, type HandleServerError, type ServerInit } from "@sveltejs/kit/hooks";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { initLogger, log, toLoggerConfig, toMiddlewareOptions, type DrainContext } from "evlog";
@@ -13,6 +13,7 @@ import { createHyperDXDrain } from "evlog/hyperdx";
 import { createDrainPipeline } from "evlog/pipeline";
 import { createEvlogHooks } from "evlog/sveltekit";
 import { auth } from "#lib/server/auth";
+import { SESSION_EXPIRED } from "#lib/shared/error-message";
 import { can } from "#lib/shared/roles";
 import evlogConfig from "../evlog.config";
 
@@ -150,6 +151,8 @@ const protectedHandler = (async ({ event, resolve }) => {
   const { locals, route } = event;
   if (!locals.user) {
     if (route.id?.includes(protectedRouteGroupName)) {
+      // The client takes a redirected remote call for an empty success, so forms would report unsaved work as saved.
+      if (event.isRemoteRequest) error(401, SESSION_EXPIRED);
       locals.log.set({ redirect: { to: signInPath, reason: "unauthenticated" } });
       redirect(307, signInPath);
     }
@@ -157,6 +160,7 @@ const protectedHandler = (async ({ event, resolve }) => {
   if (locals.user) {
     // Coarse gate only; every admin remote function checks its own permission and staff rank.
     if (route.id?.includes(protectedAdminRouteGroupName) && !can(locals.user.role, { dashboard: ["view"] })) {
+      if (event.isRemoteRequest) error(403, "You don’t have access to the admin dashboard.");
       locals.log.set({ redirect: { to: "/dashboard", reason: "missing_staff_role" } });
       redirect(307, "/dashboard");
     }

@@ -4,6 +4,7 @@
   import { cn } from "$utils";
   import { commands } from "../../commands";
   import { getEditor, useEditorTransaction } from "../../tiptap";
+  import { toolbarFocus } from "./toolbar-focus";
   import Colors from "./tools/Colors.svelte";
   import Export from "./tools/Export.svelte";
   import Tooltip from "./Tooltip.svelte";
@@ -27,22 +28,30 @@
   }
 </script>
 
-<div class={cn("flex h-full w-fit items-center gap-2", className)}>
+<div
+  class={cn("flex h-full w-fit items-center gap-2", className)}
+  role="toolbar"
+  aria-label="Formatting"
+  {@attach toolbarFocus}>
   {#each commandsKeys as key (key)}
     {const group = $derived(commands[key])}
     {#each group as command, idx (idx)}
       {const Icon = $derived(command.icon)}
       <Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ""}>
-        <Button
-          variant="ghost"
-          size="icon"
-          class={cn(isActive(command) && "bg-muted text-primary")}
-          disabled={!isClickable(command)}
-          onclick={() => {
-            command.onClick?.(editor);
-          }}>
-          <Icon />
-        </Button>
+        {#snippet children(props)}
+          <Button
+            {...props}
+            variant="ghost"
+            size="icon"
+            class={cn("aria-disabled:opacity-50", isActive(command) && "bg-foreground/10 text-foreground")}
+            aria-pressed={command.isActive ? isActive(command) : undefined}
+            aria-disabled={!isActive(command) && !isClickable(command)}
+            onclick={() => {
+              if (isClickable(command)) command.onClick?.(editor);
+            }}>
+            <Icon />
+          </Button>
+        {/snippet}
       </Tooltip>
     {/each}
     <Separator orientation="vertical" class="h-6!" />

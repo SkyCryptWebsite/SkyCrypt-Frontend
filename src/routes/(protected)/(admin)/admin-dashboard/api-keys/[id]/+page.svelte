@@ -2,249 +2,191 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import * as Avatar from "$ui/avatar";
   import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
+  import { Checkbox } from "$ui/checkbox";
   import * as Dialog from "$ui/dialog";
   import * as Field from "$ui/field";
   import { Input } from "$ui/input";
-  import * as Item from "$ui/item";
-  import { Spinner } from "$ui/spinner";
   import { Textarea } from "$ui/textarea";
+  import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
+  import GaugeIcon from "@lucide/svelte/icons/gauge";
   import PencilIcon from "@lucide/svelte/icons/pencil";
+  import PowerIcon from "@lucide/svelte/icons/power";
+  import PowerOffIcon from "@lucide/svelte/icons/power-off";
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
   import { toast } from "svelte-sonner";
-  import { AUDIT_ACTIONS } from "#lib/shared/admin";
-  import { API_KEY_SCOPES, API_USE_CASES } from "#lib/shared/constants/developer";
+  import { API_KEY_SCOPES, API_USE_CASES, type ApiKeyScope } from "#lib/shared/constants/developer";
+  import { errorMessage } from "#lib/shared/error-message";
+  import ActionButton from "../../action-button.svelte";
+  import AuditList from "../../audit-list.svelte";
+  import Fact from "../../fact.svelte";
+  import { focusInvalid } from "../../focus";
   import { formatDate, formatDateTime, formatNumber } from "../../format";
+  import { accessRequestHref, userHref } from "../../links";
+  import PageHeader from "../../page-header.svelte";
+  import Panel from "../../panel.svelte";
+  import Person from "../../person.svelte";
   import StatusBadge from "../../status-badge.svelte";
-  import {
-    deleteApiKey,
-    getApiKeyDetail,
-    setApiKeyEnabled,
-    setApiKeyRateLimit,
-    updateApiKey
-  } from "../api-keys.remote";
+  import { getApiKeyDetail, updateApiKey } from "../api-keys.remote";
+  import KeyActionDialog, { type KeyAction } from "../key-action-dialog.svelte";
 
+  const listHref = resolve("/(protected)/(admin)/admin-dashboard/api-keys");
   const id = $derived(page.params.id ?? "");
   const detail = $derived(await getApiKeyDetail(id));
   const key = $derived(detail.key);
-  const editForm = $derived(updateApiKey.for(id));
+  let cancelled = $state(0);
+  // A new instance after Cancel, since a form keeps its errors.
+  const editForm = $derived(updateApiKey.for(`${id}:${cancelled}`));
 
   let editOpen = $state(false);
-  let action = $state<"toggle" | "limit" | "delete" | null>(null);
-  let note = $state("");
-  let limit = $state(0);
-  let busy = $state(false);
+  let action = $state.raw<KeyAction | null>(null);
+  const open = (kind: KeyAction["kind"]) => (action = { kind, key, ownerName: detail.owner.name });
 
-  const windowMinutes = $derived((key.rateLimitTimeWindow ?? 300_000) / 60_000);
+  const scopes = Object.keys(API_KEY_SCOPES) as ApiKeyScope[];
   const useCaseLabel = (value: string) => API_USE_CASES.find((useCase) => useCase.value === value)?.label ?? value;
 
+  /** The form as it was opened, to keep edits when the dialog is closed by accident. */
+  let opened = "";
+  const formState = () => JSON.stringify(editForm.fields.value());
+
   function openEdit() {
+    if (opened && formState() !== opened) {
+      editOpen = true;
+      return;
+    }
     editForm.fields.set({
       id,
       name: key.name ?? "",
       scopes: key.scopes,
       metadata: Object.keys(key.metadata).length ? JSON.stringify(key.metadata, null, 2) : "",
-      note: ""
+      note: "",
+      revision: key.revision
     });
+    opened = formState();
     editOpen = true;
-  }
-
-  function open(kind: NonNullable<typeof action>) {
-    action = kind;
-    note = "";
-    limit = key.rateLimitMax ?? 0;
-  }
-
-  async function confirm(event: SubmitEvent) {
-    event.preventDefault();
-    if (!action || busy) return;
-    busy = true;
-    try {
-      if (action === "delete") {
-        await deleteApiKey({ id, note });
-        toast.success("Key deleted.");
-        action = null;
-        await goto(resolve("/(protected)/(admin)/admin-dashboard/api-keys"));
-        return;
-      }
-      const patch = (changes: Partial<typeof key>) =>
-        getApiKeyDetail(id).withOverride((current) => ({ ...current, key: { ...current.key, ...changes } }));
-      if (action === "toggle") {
-        const enabled = !key.enabled;
-        action = null;
-        await setApiKeyEnabled({ id, enabled, note }).updates(patch({ enabled }));
-        toast.success(enabled ? "Key enabled." : "Key disabled.");
-      } else {
-        const max = limit;
-        action = null;
-        await setApiKeyRateLimit({ id, max, note }).updates(patch({ rateLimitMax: max }));
-        toast.success("Rate limit updated.");
-      }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to update the key.");
-    } finally {
-      busy = false;
-    }
   }
 </script>
 
-<svelte:head>
-  <title>{key.name ?? key.start} | SkyCrypt Admin</title>
-</svelte:head>
-
-<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-  <div class="flex min-w-0 flex-col gap-1">
-    <div class="flex flex-wrap items-center gap-2">
-      <h1 class="truncate text-2xl font-semibold tracking-tight">{key.name ?? "Unnamed key"}</h1>
-      <Badge variant={key.enabled ? "secondary" : "destructive"}>{key.enabled ? "Enabled" : "Disabled"}</Badge>
-    </div>
-    <p class="text-sm text-muted-foreground">
-      <code class="font-mono">{key.start}…</code> · Created {formatDate(key.createdAt)}
-    </p>
-  </div>
-  {#if detail.manageable}
-    <div class="flex flex-wrap gap-2">
+<PageHeader title={key.name ?? "Unnamed key"}>
+  {#snippet badges()}<StatusBadge status={key.enabled ? "enabled" : "disabled"} />{/snippet}
+  {#snippet description()}
+    <code class="font-mono">{key.start}…</code> ·
+    <span class="whitespace-nowrap">Created {formatDate(key.createdAt)}</span>
+  {/snippet}
+  {#snippet actions()}
+    {#if detail.manageable}
       <Button variant="outline" onclick={openEdit}><PencilIcon data-icon="inline-start" />Edit</Button>
-      <Button variant="outline" onclick={() => open("limit")}>Set rate limit</Button>
-      <Button variant="outline" onclick={() => open("toggle")}>{key.enabled ? "Disable" : "Enable"}</Button>
+      <Button variant="outline" onclick={() => open("limit")}>
+        <GaugeIcon data-icon="inline-start" />Set rate limit
+      </Button>
+      {#if key.enabled}
+        <Button variant="outline" onclick={() => open("disable")}>
+          <PowerOffIcon data-icon="inline-start" />Disable
+        </Button>
+      {:else if detail.canEnable}
+        <Button variant="outline" onclick={() => open("enable")}><PowerIcon data-icon="inline-start" />Enable</Button>
+      {/if}
       <Button variant="destructive" onclick={() => open("delete")}>
         <Trash2Icon data-icon="inline-start" />Delete
       </Button>
-    </div>
-  {/if}
-</div>
+    {:else}
+      <p class="text-sm text-muted-foreground">
+        Only head moderators and admins who outrank the owner can manage this key.
+      </p>
+    {/if}
+  {/snippet}
+</PageHeader>
 
-<div class="grid gap-4 lg:grid-cols-2">
-  <Card.Root>
-    <Card.Header>
-      <Card.Title>Key</Card.Title>
-      <Card.Description>Limits, scopes and usage.</Card.Description>
-    </Card.Header>
-    <Card.Content class="flex flex-col gap-4">
-      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-        <dt class="text-muted-foreground">Owner</dt>
-        <dd>
+<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts, or the owner's external link. -->
+<div class="grid items-start gap-4 lg:grid-cols-2">
+  <div class="flex min-w-0 flex-col gap-4">
+    <Panel title="Usage and limits">
+      <dl class="flex flex-col gap-2 text-sm">
+        <Fact label="Owner">
           <a
-            class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline"
-            href={resolve("/(protected)/(admin)/admin-dashboard/users/[id]", { id: detail.owner.id })}>
-            <Avatar.Root class="size-5">
-              {#if detail.owner.image}<Avatar.Image src={detail.owner.image} alt="" />{/if}
-              <Avatar.Fallback class="text-[10px]">{detail.owner.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
-            </Avatar.Root>
-            {detail.owner.name}
+            class="inline-flex max-w-full font-medium underline-offset-4 hover:underline"
+            href={userHref(detail.owner.id)}>
+            <Person name={detail.owner.name} image={detail.owner.image} />
           </a>
-        </dd>
-        <dt class="text-muted-foreground">Rate limit</dt>
-        <dd class="tabular-nums">
+        </Fact>
+        <Fact label="Rate limit" class="tabular-nums">
           {key.rateLimitEnabled && key.rateLimitMax
-            ? `${formatNumber(key.rateLimitMax)} per ${windowMinutes} min`
+            ? `${formatNumber(key.rateLimitMax)} per ${(key.rateLimitTimeWindow ?? 300_000) / 60_000} minutes`
             : "None"}
-        </dd>
-        <dt class="text-muted-foreground">Requests</dt>
-        <dd class="tabular-nums">{formatNumber(key.requestCount)}</dd>
-        <dt class="text-muted-foreground">Last used</dt>
-        <dd>{key.lastRequest ? formatDateTime(key.lastRequest) : "Never"}</dd>
-        <dt class="text-muted-foreground">Expires</dt>
-        <dd>{key.expiresAt ? formatDate(key.expiresAt) : "Never"}</dd>
-        <dt class="text-muted-foreground">Scopes</dt>
-        <dd class="flex flex-wrap gap-1">
+        </Fact>
+        <Fact label="Requests" class="tabular-nums">{formatNumber(key.requestCount)}</Fact>
+        <Fact label="Last used">{key.lastRequest ? formatDateTime(key.lastRequest) : "Never"}</Fact>
+        <Fact label="Expires">{key.expiresAt ? formatDate(key.expiresAt) : "Never"}</Fact>
+        <Fact label="Scopes">
           {#each key.scopes as scope (scope)}
             <Badge variant="outline">{API_KEY_SCOPES[scope].label}</Badge>
           {:else}
-            <span class="text-muted-foreground">None</span>
+            None
           {/each}
-        </dd>
-      </dl>
-      <div class="flex flex-col gap-2 border-t pt-4">
-        <h3 class="text-sm font-medium">Metadata</h3>
+        </Fact>
         {#if Object.keys(key.metadata).length}
-          <pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{
-            JSON.stringify(key.metadata, null, 2)
-          }</pre>
-        {:else}
-          <p class="text-sm text-muted-foreground">No metadata.</p>
+          <Fact label="Metadata">
+            <pre class="overflow-x-auto rounded-lg bg-foreground/5 p-3 font-mono text-xs">{
+              JSON.stringify(key.metadata, null, 2)
+            }</pre>
+          </Fact>
         {/if}
-      </div>
-    </Card.Content>
-  </Card.Root>
+      </dl>
+    </Panel>
 
-  <Card.Root>
-    <Card.Header>
-      <Card.Title>Access request</Card.Title>
-      <Card.Description>What the owner told us when they asked for access.</Card.Description>
-    </Card.Header>
-    <Card.Content>
+    <Panel title="Access request">
+      {#snippet actions()}
+        {#if detail.request}
+          <Button variant="outline" size="sm" href={accessRequestHref(detail.request.id)}>Open request</Button>
+        {/if}
+      {/snippet}
       {#if detail.request}
-        <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-          <dt class="text-muted-foreground">Project</dt>
-          <dd class="flex items-center gap-2">{detail.request.name} <StatusBadge status={detail.request.status} /></dd>
-          <dt class="text-muted-foreground">Use case</dt>
-          <dd>{useCaseLabel(detail.request.useCase)}</dd>
-          <dt class="text-muted-foreground">Link</dt>
-          <dd class="truncate">
-            <!-- eslint-disable svelte/no-navigation-without-resolve -->
-            <a class="underline-offset-4 hover:underline" href={detail.request.url} target="_blank" rel="noreferrer">
-              {detail.request.url}
+        <dl class="flex flex-col gap-2 text-sm">
+          <Fact label="Project">{detail.request.name} <StatusBadge status={detail.request.status} /></Fact>
+          <Fact label="Use case">{useCaseLabel(detail.request.useCase)}</Fact>
+          <Fact label="Link">
+            <a
+              class="wrap-anywhere underline underline-offset-4"
+              href={detail.request.url}
+              target="_blank"
+              rel="noopener noreferrer nofollow">
+              {detail.request.url}<ExternalLinkIcon class="ms-1 inline size-3.5" aria-hidden="true" />
             </a>
-            <!-- eslint-enable svelte/no-navigation-without-resolve -->
-          </dd>
+          </Fact>
         </dl>
-        <p class="mt-4 text-sm whitespace-pre-line text-muted-foreground">{detail.request.description}</p>
+        <p class="text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">{detail.request.description}</p>
       {:else}
         <p class="text-sm text-muted-foreground">This key isn’t linked to an access request.</p>
       {/if}
-    </Card.Content>
-  </Card.Root>
+    </Panel>
+  </div>
 
-  <Card.Root class="lg:col-span-2">
-    <Card.Header>
-      <Card.Title>Staff history</Card.Title>
-      <Card.Description>The last 20 staff actions on this key.</Card.Description>
-    </Card.Header>
-    <Card.Content>
-      {#if detail.history.length}
-        <Item.Group>
-          {#each detail.history as entry (entry.id)}
-            <Item.Root size="sm" class="px-0">
-              <Item.Content>
-                <Item.Title>{AUDIT_ACTIONS[entry.action]}</Item.Title>
-                <Item.Description>
-                  {formatDateTime(entry.createdAt)}{#if entry.note}
-                    · {entry.note}
-                  {/if}
-                </Item.Description>
-              </Item.Content>
-            </Item.Root>
-          {/each}
-        </Item.Group>
-      {:else}
-        <p class="text-sm text-muted-foreground">No staff actions yet.</p>
-      {/if}
-    </Card.Content>
-  </Card.Root>
+  {#if detail.history}
+    <Panel title="Staff history" description="The last 20 staff actions on this key.">
+      <AuditList entries={detail.history} />
+    </Panel>
+  {/if}
 </div>
-
-<p class="text-sm text-muted-foreground">
-  <a class="underline-offset-4 hover:underline" href={resolve("/(protected)/(admin)/admin-dashboard/api-keys")}>
-    ← Back to API keys
-  </a>
-</p>
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 <Dialog.Root bind:open={editOpen}>
-  <Dialog.Content>
+  <Dialog.Content class="max-h-[calc(100svh-2rem)] overflow-y-auto">
     <form
       class="flex flex-col gap-6"
       {...editForm.enhance(async ({ submit }) => {
         try {
           if (await submit()) {
             editOpen = false;
+            opened = "";
             toast.success("Key updated.");
+            return;
           }
-        } catch {
-          toast.error("Unable to update the key. Please try again.");
+          await focusInvalid();
+          // Refused as outdated, so opening it again has to show the new values.
+          if (editForm.fields.allIssues()?.some(({ path }) => path.length === 0)) await getApiKeyDetail(id).refresh();
+        } catch (error) {
+          toast.error(errorMessage(error, "Unable to update the key. Please try again."));
         }
       })}>
       <Dialog.Header>
@@ -254,23 +196,38 @@
         </Dialog.Description>
       </Dialog.Header>
       <input {...editForm.fields.id.as("hidden", id)} />
+      <input {...editForm.fields.revision.as("hidden", editForm.fields.revision.value() ?? key.revision)} />
       <Field.FieldGroup>
         <Field.Field data-invalid={!!editForm.fields.name.issues()}>
           <Field.FieldLabel for="key-name">Name</Field.FieldLabel>
-          <Input id="key-name" {...editForm.fields.name.as("text")} maxlength={32} required />
-          <Field.FieldError errors={editForm.fields.name.issues()} />
+          <Input
+            id="key-name"
+            {...editForm.fields.name.as("text")}
+            aria-describedby="key-name-error"
+            maxlength={32}
+            required />
+          <div id="key-name-error"><Field.FieldError errors={editForm.fields.name.issues()} /></div>
         </Field.Field>
         <Field.FieldSet>
           <Field.FieldLegend variant="label">Scopes</Field.FieldLegend>
-          {#each Object.entries(API_KEY_SCOPES) as [scope, info] (scope)}
+          {#each scopes as scope (scope)}
             <Field.Field orientation="horizontal">
-              <input
+              <Checkbox
                 id="key-scope-{scope}"
-                {...editForm.fields.scopes.as("checkbox", scope)}
-                class="mt-0.5 size-4 shrink-0 accent-primary" />
+                name={editForm.fields.scopes.as("checkbox", scope).name}
+                value={scope}
+                bind:checked={
+                  () => !!editForm.fields.scopes.value()?.includes(scope),
+                  (checked) => {
+                    const others = (editForm.fields.scopes.value() ?? []).filter((other) => other !== scope);
+                    editForm.fields.scopes.set(checked ? [...others, scope] : others);
+                  }
+                } />
               <Field.FieldContent>
-                <Field.FieldLabel for="key-scope-{scope}" class="font-normal">{info.label}</Field.FieldLabel>
-                <Field.FieldDescription>{info.description}</Field.FieldDescription>
+                <Field.FieldLabel for="key-scope-{scope}" class="font-normal">
+                  {API_KEY_SCOPES[scope].label}
+                </Field.FieldLabel>
+                <Field.FieldDescription>{API_KEY_SCOPES[scope].description}</Field.FieldDescription>
               </Field.FieldContent>
             </Field.Field>
           {/each}
@@ -282,96 +239,36 @@
             id="key-metadata"
             class="font-mono text-xs"
             {...editForm.fields.metadata.as("text")}
+            aria-describedby="key-metadata-error"
             rows={5}
             placeholder={'{ "notes": "…" }'} />
           <Field.FieldDescription>
             A JSON object for staff notes or project details. The owner can’t see it.
           </Field.FieldDescription>
-          <Field.FieldError errors={editForm.fields.metadata.issues()} />
+          <div id="key-metadata-error"><Field.FieldError errors={editForm.fields.metadata.issues()} /></div>
         </Field.Field>
         <Field.Field>
-          <Field.FieldLabel for="key-edit-note">Note</Field.FieldLabel>
+          <Field.FieldLabel for="key-edit-note">Staff note (optional)</Field.FieldLabel>
           <Textarea id="key-edit-note" {...editForm.fields.note.as("text")} rows={2} maxlength={1000} />
-          <Field.FieldDescription>Saved in the audit log for other staff.</Field.FieldDescription>
+          <Field.FieldDescription>Saved in the audit log. The owner can’t see it.</Field.FieldDescription>
         </Field.Field>
         <Field.FieldError errors={editForm.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
       </Field.FieldGroup>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onclick={() => (editOpen = false)}>Cancel</Button>
-        <Button type="submit" disabled={!!editForm.pending} aria-busy={!!editForm.pending}>
-          {#if editForm.pending}<Spinner data-icon="inline-start" />{/if}Save changes
+        <Button
+          type="button"
+          variant="outline"
+          onclick={() => {
+            editOpen = false;
+            opened = "";
+            cancelled++;
+          }}>
+          Cancel
         </Button>
+        <ActionButton type="submit" busy={!!editForm.pending}>Save changes</ActionButton>
       </Dialog.Footer>
     </form>
   </Dialog.Content>
 </Dialog.Root>
 
-<Dialog.Root
-  open={!!action}
-  onOpenChange={(open) => {
-    if (!open && !busy) action = null;
-  }}>
-  <Dialog.Content>
-    {#if action}
-      <form class="flex flex-col gap-6" onsubmit={confirm}>
-        <Dialog.Header>
-          <Dialog.Title>
-            {#if action === "limit"}
-              Set rate limit
-            {:else if action === "delete"}
-              Delete this key?
-            {:else if key.enabled}
-              Disable this key?
-            {:else}
-              Enable this key?
-            {/if}
-          </Dialog.Title>
-          <Dialog.Description>
-            {#if action === "limit"}
-              Applies immediately and to keys {detail.owner.name} generates later.
-            {:else if action === "delete"}
-              Apps using this key stop working, and {detail.owner.name}’s access request is revoked, so they have to
-              request access again. This can’t be undone.
-            {:else if key.enabled}
-              Apps using this key stop working immediately. {detail.owner.name} can request a new key afterwards.
-            {:else}
-              The key starts working again right away.
-            {/if}
-          </Dialog.Description>
-        </Dialog.Header>
-        <Field.FieldGroup>
-          {#if action === "limit"}
-            <Field.Field>
-              <Field.FieldLabel for="detail-limit">Requests per {windowMinutes} minutes</Field.FieldLabel>
-              <Input id="detail-limit" type="number" min={1} max={1_000_000} step={1} required bind:value={limit} />
-            </Field.Field>
-          {/if}
-          <Field.Field>
-            <Field.FieldLabel for="detail-note">Note</Field.FieldLabel>
-            <Textarea id="detail-note" bind:value={note} rows={3} maxlength={1000} />
-            <Field.FieldDescription>Saved in the audit log for other staff.</Field.FieldDescription>
-          </Field.Field>
-        </Field.FieldGroup>
-        <Dialog.Footer>
-          <Button type="button" variant="outline" disabled={busy} onclick={() => (action = null)}>Cancel</Button>
-          <Button
-            type="submit"
-            variant={action === "delete" || (action === "toggle" && key.enabled) ? "destructive" : "default"}
-            disabled={busy}
-            aria-busy={busy}>
-            {#if busy}<Spinner data-icon="inline-start" />{/if}
-            {#if action === "limit"}
-              Save limit
-            {:else if action === "delete"}
-              Delete key
-            {:else if key.enabled}
-              Disable key
-            {:else}
-              Enable key
-            {/if}
-          </Button>
-        </Dialog.Footer>
-      </form>
-    {/if}
-  </Dialog.Content>
-</Dialog.Root>
+<KeyActionDialog bind:action updates={[getApiKeyDetail(id)]} ondeleted={() => goto(listHref)} />
