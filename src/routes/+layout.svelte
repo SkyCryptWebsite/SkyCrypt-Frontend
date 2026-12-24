@@ -77,6 +77,7 @@
   const adPageKey = $derived(`${page.route.id}${JSON.stringify(page.params)}`);
   const showAds = $derived(!/^\/((admin-)?dashboard|login)(\/|$)/.test(page.url.pathname));
   const noEmbedUrls = ["/stats/", "/newsroom", "/login", "/dashboard"];
+  const ownSeoUrls = [...noEmbedUrls, "/leaderboards"];
   let resourcePacks = $state.raw<ResourcePackConfig[]>([]);
   const packs = new PacksContext(() => resourcePacks);
   const siteTitle = "SkyCrypt | Hypixel SkyBlock Profile Viewer";
@@ -274,7 +275,7 @@
   {/if}
 </svelte:head>
 
-{#if !noEmbedUrls.some((url) => page.url.pathname.startsWith(url))}
+{#if !ownSeoUrls.some((url) => page.url.pathname.startsWith(url))}
   <SvelteSeo
     title={siteTitle}
     description={siteDescription}

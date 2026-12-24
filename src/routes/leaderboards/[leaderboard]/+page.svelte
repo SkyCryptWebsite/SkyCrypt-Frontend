@@ -112,9 +112,16 @@
     title,
     description,
     url: canonicalUrl,
-    site_name: "SkyCrypt"
+    site_name: "SkyCrypt",
+    images: [{ url: "https://sky.shiiyu.moe/img/skycrypt-logo.avif", width: 500, height: 500, alt: "SkyCrypt Logo" }]
   }}
-  twitter={{ card: "summary", title, description }} />
+  twitter={{
+    card: "summary",
+    title,
+    description,
+    image: "https://sky.shiiyu.moe/img/skycrypt-logo.avif",
+    imageAlt: "SkyCrypt Logo"
+  }} />
 
 <JsonLd data={jsonLd} />
 
