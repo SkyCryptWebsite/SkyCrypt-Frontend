@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.0-beta.3
+
+### Patch Changes
+
+- Show profiles as soon as the page arrives instead of after the site's code has loaded, load less code on every page, and load each profile tab's data when the tab is opened. _[`#422`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/422) [`798ec3a`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/798ec3a87dd6724884e92b8dabcfd18fbd51b279) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.0-beta.2
 
 ### Patch Changes
