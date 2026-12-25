@@ -15,7 +15,7 @@ function readCookie(name: string): string | null {
   return cookie?.slice(name.length + 1) ?? null;
 }
 
-export function parsePackIds(value: string | null): string[] | null {
+function parsePackIds(value: string | null): string[] | null {
   if (value === null) return null;
 
   try {

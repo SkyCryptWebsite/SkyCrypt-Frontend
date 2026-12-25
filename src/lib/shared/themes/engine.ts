@@ -142,21 +142,6 @@ export class ThemeEngine {
     updateRuntimeStyleElement();
   }
 
-  static upsertRuntimeTheme(theme: ThemeV5): void {
-    if (typeof document === "undefined") return;
-    if (theme.metadata.id === DEFAULT_THEME.metadata.id) return;
-
-    runtimeThemeRules.set(theme.metadata.id, ThemeEngine.themeToCssRule(theme));
-    updateRuntimeStyleElement();
-  }
-
-  static removeRuntimeTheme(id: string): void {
-    if (typeof document === "undefined") return;
-
-    runtimeThemeRules.delete(id);
-    updateRuntimeStyleElement();
-  }
-
   static setActiveTheme(id: string): void {
     setTheme(id);
   }

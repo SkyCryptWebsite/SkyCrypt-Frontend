@@ -25,7 +25,7 @@ export const roleLabels: Record<UserRole, string> = {
   [UserRole.Admin]: "Admin"
 };
 
-export const statement = {
+const statement = {
   ...defaultStatements,
   dashboard: ["view"],
   apiAccess: ["review"],

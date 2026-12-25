@@ -1,6 +1,6 @@
 import { describe, it } from "vitest";
 import { DEFAULT_THEME } from "./defaults";
-import { legacyThemeV4Schema, migrateThemeV4ToV5, partialThemeV5Schema, themeV5Schema } from "./schema";
+import { legacyThemeV4Schema, migrateThemeV4ToV5, themeV5Schema } from "./schema";
 
 describe.concurrent("Theme V5 Schema Validation", () => {
   describe.concurrent("themeV5Schema", () => {
@@ -120,57 +120,6 @@ describe.concurrent("Theme V5 Schema Validation", () => {
           dark: {
             cssVars: {}
           }
-        }
-      });
-
-      expect(result.success).toBe(false);
-    });
-  });
-
-  describe.concurrent("partialThemeV5Schema", () => {
-    it("accepts partial css vars", ({ expect }) => {
-      const result = partialThemeV5Schema.safeParse({
-        schema: 5,
-        modes: {
-          dark: {
-            cssVars: {
-              primary: "oklch(0.5 0.1 100)",
-              accent2: "oklch(0.7 0.1 80)",
-              accent3: "oklch(0.6 0.1 80)",
-              accent4: "oklch(0.8 0.1 80)"
-            }
-          }
-        }
-      });
-
-      expect(result.success).toBe(true);
-    });
-
-    it("accepts partial extras", ({ expect }) => {
-      const result = partialThemeV5Schema.safeParse({
-        schema: 5,
-        modes: {
-          light: {
-            extras: {
-              minecraft: {
-                palette: "true-colors",
-                overrides: {
-                  a: "oklch(0.5 0.1 100)"
-                }
-              }
-            }
-          }
-        }
-      });
-
-      expect(result.success).toBe(true);
-    });
-
-    it("rejects V3-style color fields", ({ expect }) => {
-      const result = partialThemeV5Schema.safeParse({
-        schema: 5,
-        colors: {
-          icon: "oklch(0.5 0.1 100)"
         }
       });
 

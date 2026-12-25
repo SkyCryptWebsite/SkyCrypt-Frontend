@@ -16,7 +16,6 @@ type ColorCodes =
   | "§d"
   | "§e"
   | "§f";
-type AllFormattingCodes = FormattingCodes | ColorCodes;
 
 /**
  * Mapping of Minecraft formatting style codes to (Tailwind) CSS classes. This mapper provides a mapping of Minecraft
@@ -54,4 +53,4 @@ const colorCodes: { [K in ColorCodes]: `var(--${K})` } = {
   "§f": "var(--§f)"
 } as const;
 
-export { colorCodes, extras, type AllFormattingCodes, type ColorCodes, type FormattingCodes };
+export { colorCodes, extras, type ColorCodes, type FormattingCodes };

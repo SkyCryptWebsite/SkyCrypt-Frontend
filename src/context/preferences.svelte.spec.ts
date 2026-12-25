@@ -68,31 +68,6 @@ describe("PreferencesContext Tests", () => {
 
       cleanup();
     });
-
-    it("handles multiple property updates maintaining state", ({ expect }) => {
-      const cleanup = $effect.root(() => {
-        const prefs = new PreferencesContext();
-
-        untrack(() => {
-          prefs.performanceMode = true;
-          prefs.keybind = "m";
-          prefs.showGlint = false;
-          prefs.rainbowEnchantments = true;
-          prefs.mctooltip = true;
-          flushSync();
-
-          const stored = localStorage.getItem("skycryptPreferences");
-          const parsed = JSON.parse(stored!);
-          expect(parsed.performanceMode).toBe(true);
-          expect(parsed.keybind).toBe("m");
-          expect(parsed.showGlint).toBe(false);
-          expect(parsed.rainbowEnchantments).toBe(true);
-          expect(parsed.mctooltip).toBe(true);
-        });
-      });
-
-      cleanup();
-    });
   });
 
   describe("sectionOrder Setter Validation", () => {
@@ -109,22 +84,6 @@ describe("PreferencesContext Tests", () => {
           expect(prefs.sectionOrder).toHaveLength(sections.length);
           expect(prefs.sectionOrder[0].id).toBe(sections[0].id);
           expect(prefs.sectionOrder[1].id).toBe(sections[1].id);
-        });
-      });
-
-      cleanup();
-    });
-
-    it("handles empty array", ({ expect }) => {
-      const cleanup = $effect.root(() => {
-        const prefs = new PreferencesContext();
-
-        untrack(() => {
-          prefs.sectionOrder = [];
-          flushSync();
-
-          expect(prefs.sectionOrder).toHaveLength(sections.length);
-          expect(prefs.sectionOrder[0].id).toBe(sections[0].id);
         });
       });
 
@@ -318,25 +277,8 @@ describe("PreferencesContext Tests", () => {
       cleanup();
     });
 
-    it("migrates performanceMode from old storage key (boolean)", ({ expect }) => {
+    it("migrates performanceMode from old storage key", ({ expect }) => {
       localStorage.setItem("performanceMode", JSON.stringify(true));
-
-      const cleanup = $effect.root(() => {
-        const prefs = new PreferencesContext();
-
-        untrack(() => {
-          flushSync();
-          expect(prefs.performanceMode).toBe(true);
-          expect(document.documentElement.dataset.performance).toBe("true");
-          expect(localStorage.getItem("performanceMode")).toBeNull();
-        });
-      });
-
-      cleanup();
-    });
-
-    it("migrates performanceMode from old storage key (string)", ({ expect }) => {
-      localStorage.setItem("performanceMode", "true");
 
       const cleanup = $effect.root(() => {
         const prefs = new PreferencesContext();

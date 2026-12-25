@@ -25,7 +25,7 @@ export const defaultPreset: CardPreset = {
   schema: cardConfigSchema
 };
 
-export const leaderboardsPreset: CardPreset = {
+const leaderboardsPreset: CardPreset = {
   id: "leaderboards",
   name: "Leaderboards",
   description: "The profile's best leaderboard ranks",

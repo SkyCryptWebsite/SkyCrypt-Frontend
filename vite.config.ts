@@ -84,10 +84,7 @@ export default defineConfig(({ command, mode }) => {
       alias: {
         // Mirrors the `#lib` import map in package.json, but lets Vite resolve imports without file extensions.
         "#lib": `${root}/src/lib`,
-        $params: `${root}/src/params`,
         $types: `${root}/src/lib/types`,
-        $db: `${root}/src/db`,
-        $constants: `${root}/src/lib/server/constants`,
         $ctx: `${root}/src/context`,
         $routes: `${root}/src/routes`,
         $src: `${root}/src`,

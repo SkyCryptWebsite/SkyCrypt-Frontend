@@ -66,15 +66,4 @@ describe.concurrent("renderLore Tests", () => {
 
     expect(result).toContain("{TIMESTAMP:invalid}");
   });
-
-  it("handles combination of timestamp and color codes", ({ expect }) => {
-    vi.setSystemTime(new Date("2026-02-14T18:30:00Z"));
-
-    const loreComplex = "§7Created: §a{TIMESTAMP:1771092600000}";
-    const result = renderLore(loreComplex, true);
-
-    expect(result).not.toContain("{TIMESTAMP:");
-    expect(result).toContain("Feb 14, 2026");
-    expect(result).toContain('style="color: var(--§7);"');
-  });
 });

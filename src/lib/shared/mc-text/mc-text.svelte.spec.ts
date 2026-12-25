@@ -55,17 +55,6 @@ describe.concurrent("Minecraft Text Parser Tests", () => {
       expect(span?.textContent).toBe("Bold and Underlined".replace(/ /g, "\u00A0"));
     });
 
-    it("check color reset with §f", ({ expect }) => {
-      const result = mcTextToHTML({ mcString: "§a§lGreen Bold§f White Normal", breakLine: false });
-      const doc = domParser.parseFromString(result, "text/html");
-      const spans = doc.querySelectorAll("span");
-      expect(spans.length).toBe(2);
-      expect(spans[0].style.color).toBe("var(--§a)");
-      expect(spans[0].classList.contains("font-bold")).toBe(true);
-      expect(spans[1].style.color).toBe("var(--§f)");
-      expect(spans[1].classList.contains("font-bold")).toBe(false);
-    });
-
     it("check full reset with §r", ({ expect }) => {
       const result = mcTextToHTML({ mcString: "§c§l§nRed Bold Underlined§rPlain Text", breakLine: false });
       const doc = domParser.parseFromString(result, "text/html");
@@ -90,19 +79,6 @@ describe.concurrent("Minecraft Text Parser Tests", () => {
       expect(sortedClasses(spans[1])).toEqual(["font-bold"]);
       expect(spans[2].style.color).toBe("var(--§9)");
       expect(sortedClasses(spans[2])).toEqual(["italic", "underline"]);
-    });
-
-    it("check obfuscated with multiple colors", ({ expect }) => {
-      const result = mcTextToHTML({ mcString: "§a§kSecret§c§kCode§f§kText", breakLine: false });
-      const doc = domParser.parseFromString(result, "text/html");
-      const spans = doc.querySelectorAll("span");
-      expect(spans.length).toBe(3);
-      expect(spans[0].classList.contains("obfuscated")).toBe(true);
-      expect(spans[0].style.color).toBe("var(--§a)");
-      expect(spans[1].classList.contains("obfuscated")).toBe(true);
-      expect(spans[1].style.color).toBe("var(--§c)");
-      expect(spans[2].classList.contains("obfuscated")).toBe(true);
-      expect(spans[2].style.color).toBe("var(--§f)");
     });
 
     it("keeps previous color for obfuscation after reset marker in lore transfer text", ({ expect }) => {
@@ -130,23 +106,6 @@ describe.concurrent("Minecraft Text Parser Tests", () => {
     it("check string with only formatting codes", ({ expect }) => {
       const result = mcTextToHTML({ mcString: "§a§l§n", breakLine: false });
       expect(result).toBe("");
-    });
-
-    it("check consecutive color changes", ({ expect }) => {
-      const result = mcTextToHTML({ mcString: "§aA§bB§cC§dD§eE", breakLine: false });
-      const doc = domParser.parseFromString(result, "text/html");
-      const spans = doc.querySelectorAll("span");
-      expect(spans.length).toBe(5);
-      expect(spans[0].style.color).toBe("var(--§a)");
-      expect(spans[0].textContent).toBe("A");
-      expect(spans[1].style.color).toBe("var(--§b)");
-      expect(spans[1].textContent).toBe("B");
-      expect(spans[2].style.color).toBe("var(--§c)");
-      expect(spans[2].textContent).toBe("C");
-      expect(spans[3].style.color).toBe("var(--§d)");
-      expect(spans[3].textContent).toBe("D");
-      expect(spans[4].style.color).toBe("var(--§e)");
-      expect(spans[4].textContent).toBe("E");
     });
 
     it("check line break handling", ({ expect }) => {

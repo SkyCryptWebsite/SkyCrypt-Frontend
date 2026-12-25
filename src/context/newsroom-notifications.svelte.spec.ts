@@ -28,15 +28,13 @@ describe("NewsroomNotificationsContext", () => {
     localStorage.clear();
   });
 
-  it("marks latest posts as unseen until they are seen", ({ expect }) => {
+  it("lists unseen posts newest first, with undated ones last", ({ expect }) => {
     const cleanup = $effect.root(() => {
       const notifications = new NewsroomNotificationsContext();
-      const posts = [post("1"), post("2")];
+      const posts = [post("undated", null), post("1"), post("2")];
 
       untrack(() => {
-        notifications.setLatestPosts(posts);
-        expect(notifications.unreadCount).toBe(2);
-        expect(notifications.unseenPosts.map((item) => item.id)).toEqual(["2", "1"]);
+        expect(notifications.getUnseenPosts(posts).map((item) => item.id)).toEqual(["2", "1", "undated"]);
       });
     });
 
@@ -49,31 +47,11 @@ describe("NewsroomNotificationsContext", () => {
       const posts = [post("1"), post("2")];
 
       untrack(() => {
-        notifications.setLatestPosts(posts);
         notifications.markPostSeen(posts[0]);
         flushSync();
 
-        expect(notifications.unreadCount).toBe(1);
-        expect(notifications.unseenPosts[0].id).toBe("2");
+        expect(notifications.getUnseenPosts(posts).map((item) => item.id)).toEqual(["2"]);
         expect(notifications.current.seenPostIds).toEqual(["1"]);
-      });
-    });
-
-    cleanup();
-  });
-
-  it("markAllSeen clears all currently tracked posts", ({ expect }) => {
-    const cleanup = $effect.root(() => {
-      const notifications = new NewsroomNotificationsContext();
-      const posts = [post("1"), post("2")];
-
-      untrack(() => {
-        notifications.setLatestPosts(posts);
-        notifications.markAllSeen();
-        flushSync();
-
-        expect(notifications.unreadCount).toBe(0);
-        expect(notifications.current.seenPostIds).toEqual(["1", "2"]);
       });
     });
 
@@ -122,12 +100,9 @@ describe("NewsroomNotificationsContext", () => {
       const newerPost = post("3", "2026-02-01T00:00:00.000Z");
 
       untrack(() => {
-        notifications.setLatestPosts(firstPosts);
-        notifications.markAllSeen();
-        notifications.setLatestPosts([newerPost, ...firstPosts]);
+        notifications.markAllSeen(firstPosts);
 
-        expect(notifications.unreadCount).toBe(1);
-        expect(notifications.newestUnseen?.id).toBe("3");
+        expect(notifications.getUnseenPosts([newerPost, ...firstPosts]).map((item) => item.id)).toEqual(["3"]);
       });
     });
 

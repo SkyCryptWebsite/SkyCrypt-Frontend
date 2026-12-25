@@ -96,13 +96,13 @@ export async function storeMinecraftAccounts(link: McIdLink, profile: McIdProfil
   );
 }
 
-export const BAN_EVASION_REASON = "Ban evasion: this account linked a Minecraft account from a banned account.";
+const BAN_EVASION_REASON = "Ban evasion: this account linked a Minecraft account from a banned account.";
 
 /**
  * Bans a user who links a Minecraft account that also belongs to a currently banned user, for as long as that ban
  * lasts. Returns whether the user was banned.
  */
-export async function banIfEvading(userId: string, uuids: string[]) {
+async function banIfEvading(userId: string, uuids: string[]) {
   if (!uuids.length) return false;
   const [[target], [source]] = await Promise.all([
     db

@@ -10,22 +10,6 @@ function round(n: number, decimals: number): number {
   return Math.round(n * factor) / factor;
 }
 
-/**
- * Parse an oklch(...) string into { L, C, H, alpha? } components. Accepts both absolute L (0-1) and percentage L
- * (0%-100%).
- */
-export function parseOklch(oklch: string): { L: number; C: number; H: number; alpha?: number } | null {
-  const color = parse(oklch);
-  if (!color || color.mode !== "oklch") return null;
-
-  return {
-    L: color.l,
-    C: color.c,
-    H: color.h ?? 0,
-    alpha: color.alpha
-  };
-}
-
 /** Convert hex color (#rrggbb or #rgb) to oklch(L C H) string. Uses absolute L format (0-1 range), NOT percentage. */
 export function hexToOklch(hex: string): string {
   const color = toOklch(hex);

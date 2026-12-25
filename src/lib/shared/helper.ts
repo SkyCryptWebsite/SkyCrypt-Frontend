@@ -69,25 +69,9 @@ export function titleCase(string: string): string {
  * @param {"bg" | "text"} type The type of color to get
  * @returns {string} The tailwind css color class
  */
-export function getRarityClass(rarity: string, type: "bg" | "text" | "raw", important?: true): string {
-  const rarityColor = RARITY_COLORS[rarity.toLowerCase() as keyof typeof RARITY_COLORS];
-  // minecraft colors are safelisted in the tailwind config, so they are always generated
-  // return rarityColor ? `${type}-minecraft-${rarityColor}${important ? "!" : ""}` : "";
-  let finalString: string = "";
-  if (!rarityColor) return finalString;
-  switch (type) {
-    case "bg":
-    case "text":
-      finalString = type + "-minecraft-";
-      break;
-
-    default:
-      break;
-  }
-
-  finalString += rarityColor;
-  finalString += important ? "!" : "";
-  return finalString;
+export function getRarityClass(rarity: string, type: "bg" | "text", important?: true): string {
+  const rarityColor = RARITY_COLORS[rarity.toLowerCase()];
+  return rarityColor ? `${type}-minecraft-${rarityColor}${important ? "!" : ""}` : "";
 }
 
 /**
@@ -119,21 +103,12 @@ export function renderLore(
   }
 
   if (formatTime) {
-    const timestampRegex = /{TIMESTAMP:(\d+)}/g;
-    const hasTimestamp = lore.match(timestampRegex);
-
-    if (hasTimestamp) {
-      const timestampValue = hasTimestamp[0];
-      const hasTimestampMatch = timestampValue.match(/{TIMESTAMP:(\d+)}/);
-      if (!hasTimestampMatch) return lore;
-      const timestampNumber = hasTimestampMatch[1];
-
-      if (isNaN(parseInt(timestampNumber, 10))) return lore;
-
-      const formattedTime = format(parseInt(timestampNumber, 10), "MMM dd, yyyy, h:mm a", {
+    const timestamp = lore.match(/{TIMESTAMP:(\d+)}/)?.[1];
+    if (timestamp) {
+      const formattedTime = format(Number(timestamp), "MMM dd, yyyy, h:mm a", {
         in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
       });
-      lore = lore.replace(timestampRegex, formattedTime);
+      lore = lore.replace(/{TIMESTAMP:\d+}/g, formattedTime);
     }
   }
 
@@ -166,43 +141,11 @@ export function uniqBy<T>(arr: T[], key: string): T[] {
   });
 }
 
-/**
- * Validates a URL and returns the path to the stats page
- *
- * @param {string} url
- * @returns {string} The path to the stats page
- */
+const PROFILE_PATH = /^(?:[\da-f]{8}(?:-?[\da-f]{4}){3}-?[\da-f]{12}|[\w ]{1,16})(?:\/(?:[a-z][^/]*|[\da-f]{32}))?$/i;
+
+/** Whether a search is a username or UUID, optionally followed by `/` and a profile name or ID. */
 export function validateURL(url: string): boolean {
-  if (!url || url.trim() === "") return false;
-  const urlSegments = url.trim().split("/");
-  if (urlSegments.length < 1) {
-    return false;
-  } else if (urlSegments.length > 2) {
-    return false;
-  } else {
-    if (urlSegments.length === 2) {
-      if (urlSegments[1].match(/^[A-Za-z]+/)) {
-        urlSegments[1] = urlSegments[1].charAt(0).toUpperCase() + urlSegments[1].substring(1).toLowerCase();
-      } else if (!urlSegments[1].match(/^([0-9a-fA-F]{32})$/)) {
-        if (urlSegments[1] === "") {
-          return false;
-        }
-        return false;
-      }
-    }
-    if (
-      urlSegments[0].match(
-        /^([0-9a-fA-F]{8})-?([0-9a-fA-F]{4})-?([0-9a-fA-F]{4})-?([0-9a-fA-F]{4})-?([0-9a-fA-F]{12})$/
-      )
-    ) {
-      urlSegments[0] = urlSegments[0].replaceAll("-", "");
-    } else if (urlSegments[0].match(/^[\w ]{1,16}$/)) {
-      urlSegments[0] = urlSegments[0].replace(" ", "_");
-    } else {
-      return false;
-    }
-    return true;
-  }
+  return PROFILE_PATH.test(url.trim());
 }
 
 export function calculatePercentage(value: number, total: number): string {

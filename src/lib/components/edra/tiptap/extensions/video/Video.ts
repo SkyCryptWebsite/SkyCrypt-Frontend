@@ -51,7 +51,7 @@ export interface VideoOptions {
     | false;
 }
 
-export interface SetVideoOptions {
+interface SetVideoOptions {
   src: string;
   alt?: string;
   title?: string;
@@ -76,7 +76,7 @@ declare module "@tiptap/core" {
 }
 
 /** Matches a Video to a ![Video](src "title") on input. */
-export const inputRegex = /(?:^|\s)(!\[(.+|:?)]\((\S+)(?:(?:\s+)["'](\S+)["'])?\))$/;
+const inputRegex = /(?:^|\s)(!\[(.+|:?)]\((\S+)(?:(?:\s+)["'](\S+)["'])?\))$/;
 
 export const Video = Node.create<VideoOptions>({
   name: "video",

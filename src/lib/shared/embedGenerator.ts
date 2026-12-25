@@ -39,7 +39,6 @@ const miscEmojis = {
   bank: "<:bank:1558225205909000202>",
   slayyyter: "<:slayyyter:1558225235713593354>",
   skills: "<:skills:1558225234547580948>",
-  crank: "<:crank:1558225232030994614>",
   purse: "<:purse:1558225230613450814>",
   networth: "<:networth:1558225229418074112>",
   level: "<:level:1558225225768767530>"
@@ -99,12 +98,9 @@ function getLongDescription(embedData: EmbedData): string {
   }
 
   // Dungeons
-  if (embedData.dungeons && embedData.dungeons.classAverage && embedData.dungeons.classAverage) {
-    const classAverage = embedData.dungeons.classAverage;
-    if (classAverage) {
-      lines.push(`\n${skillEmojis.dungeons} **Class Average: ${classAverage}**`);
-      lines.push("-# ~~                                              ~~");
-    }
+  if (embedData.dungeons?.classAverage) {
+    lines.push(`\n${skillEmojis.dungeons} **Class Average: ${embedData.dungeons.classAverage}**`);
+    lines.push("-# ~~                                              ~~");
 
     const dungeonEntries: string[] = [`${skillEmojis.dungeoneering} ${embedData.dungeons.dungeoneering ?? 0}`];
 

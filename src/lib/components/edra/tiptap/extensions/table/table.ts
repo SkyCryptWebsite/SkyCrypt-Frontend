@@ -5,5 +5,3 @@ export const Table = TiptapTable.configure({
   lastColumnResizable: true,
   allowTableNodeSelection: true
 });
-
-export default Table;

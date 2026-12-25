@@ -29,16 +29,5 @@ export default defineConfig({
     hooks: {
       afterAllFilesWrite: "oxfmt ./src/lib/shared/api/orval-generated-zod.ts"
     }
-  },
-  patreon: {
-    input: "https://raw.githubusercontent.com/ghostrider-05/patreon-api-spec/refs/heads/main/specs/openapi.json",
-    output: {
-      target: "./src/lib/shared/api/patreon-generated.ts",
-      client: "fetch",
-      tsconfig: "./tsconfig.json"
-    },
-    hooks: {
-      afterAllFilesWrite: "oxfmt ./src/lib/shared/api/patreon-generated.ts"
-    }
   }
 });

@@ -61,7 +61,7 @@ const themeIdSchema = z
     )
   );
 
-export const shadcnThemeVarsSchema = z.object({
+const shadcnThemeVarsSchema = z.object({
   radius: z.optional(cssLengthSchema),
   background: z.optional(cssColorSchema),
   foreground: z.optional(cssColorSchema),
@@ -99,7 +99,7 @@ export const shadcnThemeVarsSchema = z.object({
   sidebarRing: z.optional(cssColorSchema)
 });
 
-export const skyCryptThemeExtrasSchema = z.object({
+const skyCryptThemeExtrasSchema = z.object({
   minecraft: z.optional(
     z.object({
       palette: z.enum(paletteNames),
@@ -119,7 +119,7 @@ const metadataSchema = z.object({
   version: z._default(z.int().check(z.positive()), 1)
 });
 
-export const themeModeNameSchema = z.enum(["dark", "light"]);
+const themeModeNameSchema = z.enum(["dark", "light"]);
 
 export const legacyThemeV4Schema = z.strictObject({
   schema: z.literal(4),
@@ -137,7 +137,7 @@ export const partialThemeV4Schema = z.strictObject({
   metadata: z.optional(z.partial(metadataSchema))
 });
 
-export const themeModeDefinitionSchema = z.strictObject({
+const themeModeDefinitionSchema = z.strictObject({
   cssVars: z._default(shadcnThemeVarsSchema, {}),
   extras: z.optional(skyCryptThemeExtrasSchema)
 });

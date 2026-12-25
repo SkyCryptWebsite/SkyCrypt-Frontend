@@ -6,18 +6,18 @@ import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 const selectAcrossAtomsKey = new PluginKey("selectAcrossAtoms");
 
 /** Penetration depth below this threshold is treated as a "slight graze" and won't be merged into the selection */
-export const ATOM_SLIGHT_PENETRATION_PX = 12;
+const ATOM_SLIGHT_PENETRATION_PX = 12;
 
 /**
  * Returns the effective penetration threshold for a given atom element, clamped to the atom's dimensions. This prevents
  * small atoms (whose smaller dimension is below ~24px) from never reaching the fixed threshold.
  */
-export function effectivePenetrationThreshold(rect: DOMRectReadOnly): number {
+function effectivePenetrationThreshold(rect: DOMRectReadOnly): number {
   const maxPossible = Math.min(rect.width, rect.height) / 2;
   return Math.min(ATOM_SLIGHT_PENETRATION_PX, maxPossible);
 }
 
-export type AtomVerticalSide = "above" | "below";
+type AtomVerticalSide = "above" | "below";
 
 /** Block-level leaf / atom: should be merged as a whole block into TextSelection during drag-selection */
 function isAcrossSelectableNode(node: ProseMirrorNode): boolean {
@@ -34,7 +34,7 @@ function isAcrossSelectableNode(node: ProseMirrorNode): boolean {
  * TextSelection.between(anchor, nodeEnd) because nodeEnd is often in a doc gap, and `between` would pull the head back
  * before the image/formula, preventing the node from being truly included in the selection.
  */
-export function selectionCoveringNode(
+function selectionCoveringNode(
   doc: ProseMirrorNode,
   anchor: number,
   nodeStart: number,
@@ -58,7 +58,7 @@ export function selectionCoveringNode(
 }
 
 /** Mouse penetration depth relative to an element (distance to nearest edge); 0 if outside */
-export function atomPenetrationDepth(clientX: number, clientY: number, rect: DOMRectReadOnly): number {
+function atomPenetrationDepth(clientX: number, clientY: number, rect: DOMRectReadOnly): number {
   if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
     return 0;
   }
@@ -66,7 +66,7 @@ export function atomPenetrationDepth(clientX: number, clientY: number, rect: DOM
 }
 
 /** Determine whether the drag-selection enters the atom node from above or below, based on selection position */
-export function entrySideFromSelection(sel: Selection, nodeStart: number, nodeEnd: number): AtomVerticalSide | null {
+function entrySideFromSelection(sel: Selection, nodeStart: number, nodeEnd: number): AtomVerticalSide | null {
   const from = Math.min(sel.anchor, sel.head);
   const to = Math.max(sel.anchor, sel.head);
   if (to <= nodeStart) return "above";
@@ -78,7 +78,7 @@ export function entrySideFromSelection(sel: Selection, nodeStart: number, nodeEn
 }
 
 /** Determine the exit side based on the pointer position relative to the node's bounding rect when leaving */
-export function leaveSideFromPoint(clientY: number, rect: DOMRectReadOnly): AtomVerticalSide {
+function leaveSideFromPoint(clientY: number, rect: DOMRectReadOnly): AtomVerticalSide {
   const mid = (rect.top + rect.bottom) / 2;
   return clientY < mid ? "above" : "below";
 }
@@ -101,7 +101,7 @@ function clampPosToSide(
 }
 
 /** Merge an atom node into the current drag TextSelection (preserving the anchor) */
-export function includeAtomInDragSelection(view: EditorView, nodeStart: number, nodeEnd: number): boolean {
+function includeAtomInDragSelection(view: EditorView, nodeStart: number, nodeEnd: number): boolean {
   const { state } = view;
   const sel = state.selection;
 
@@ -125,7 +125,7 @@ export function includeAtomInDragSelection(view: EditorView, nodeStart: number, 
  * accidentally entering). savedAnchor is the anchor before entry, used to restore the original selection intent as
  * closely as possible.
  */
-export function excludeAtomFromDragSelection(
+function excludeAtomFromDragSelection(
   view: EditorView,
   nodeStart: number,
   nodeEnd: number,
@@ -161,7 +161,7 @@ export function excludeAtomFromDragSelection(
 }
 
 /** Settle when leaving an atom node: exit on same side → exclude the node; exit on opposite side → keep it included. */
-export function resolveAtomLeave(
+function resolveAtomLeave(
   view: EditorView,
   opts: {
     nodeStart: number;

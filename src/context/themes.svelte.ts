@@ -154,27 +154,6 @@ export class ThemeContext {
     }
   }
 
-  duplicateTheme(id: string): ThemeV5 | null {
-    const original = this.#resolveTheme(id);
-    if (!original) return null;
-
-    const duplicateId = `${id}-copy-${Date.now()}`;
-    const duplicate: ThemeV5 = {
-      ...original,
-      metadata: {
-        ...original.metadata,
-        id: duplicateId,
-        name: `${original.metadata.name} (Copy)`,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-        version: 1
-      }
-    };
-
-    this.saveTheme(duplicate);
-    return duplicate;
-  }
-
   isFirstParty(id: string): boolean {
     return id === "default" || FIRST_PARTY_THEMES.some((t) => t.metadata.id === id);
   }

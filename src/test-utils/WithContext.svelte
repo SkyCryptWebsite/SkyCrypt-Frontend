@@ -3,51 +3,29 @@
   import { initInternalState } from "$ctx/internal.svelte";
   import { initTheme } from "$ctx/themes.svelte";
   import { Tooltip } from "bits-ui";
-  import type { Component, Snippet } from "svelte";
-  import type { StatData } from "#lib/shared/api/orval-generated";
-  import { MockIsHover } from "./test-wrapper.svelte";
+  import type { Component } from "svelte";
+  import type { IsHover } from "#lib/hooks/is-hover.svelte.js";
 
   interface Props {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     component: Component<any>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     componentProps?: Record<string, any>;
-    hoverEnabled?: boolean;
     withTooltipProvider?: boolean;
-    allStats?: StatData[];
-    children?: Snippet;
   }
 
-  let {
-    component: TestComponent,
-    componentProps = {},
-    hoverEnabled = true,
-    withTooltipProvider = false,
-    allStats = [],
-    children
-  }: Props = $props();
+  let { component: TestComponent, componentProps = {}, withTooltipProvider = false }: Props = $props();
 
-  // svelte-ignore state_referenced_locally
-  const mockHover = new MockIsHover(hoverEnabled);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setHoverContext(mockHover as any);
-  setAllStatsContext(new AllStatsContext(() => allStats));
+  setHoverContext({ current: true } as IsHover);
+  setAllStatsContext(new AllStatsContext());
   initInternalState();
   initTheme();
 </script>
 
 {#if withTooltipProvider}
   <Tooltip.Provider>
-    <TestComponent {...componentProps}>
-      {#if children}
-        {@render children()}
-      {/if}
-    </TestComponent>
+    <TestComponent {...componentProps} />
   </Tooltip.Provider>
 {:else}
-  <TestComponent {...componentProps}>
-    {#if children}
-      {@render children()}
-    {/if}
-  </TestComponent>
+  <TestComponent {...componentProps} />
 {/if}

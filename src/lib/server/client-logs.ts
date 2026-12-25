@@ -1,4 +1,4 @@
-export type ClientLogLevel = "info" | "warn" | "error";
+type ClientLogLevel = "info" | "warn" | "error";
 export type ClientLogEntry = { level: ClientLogLevel; client: Record<string, unknown> };
 
 const MAX_STRING = 500;

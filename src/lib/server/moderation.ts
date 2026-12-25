@@ -21,7 +21,7 @@ type State = { text: string } & Record<string, string | undefined>;
 /** Links and email addresses often identify the writer. */
 export const withoutLinks = (text: string) => text.replace(/\b(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+/gi, "[link]");
 
-export async function scoreContent(type: ModeratedContent, state: State): Promise<ModerationScores> {
+async function scoreContent(type: ModeratedContent, state: State): Promise<ModerationScores> {
   const policy = MODERATION_POLICIES[type];
   const response = await fetch("https://openrouter.ai/api/v1/decisions", {
     method: "POST",

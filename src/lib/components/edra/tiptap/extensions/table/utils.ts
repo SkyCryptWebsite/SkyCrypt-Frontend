@@ -1,11 +1,11 @@
-import { type Editor, findParentNode, findParentNodeClosestToPos } from "@tiptap/core";
-import type { Node, ResolvedPos } from "@tiptap/pm/model";
+import { type Editor, findParentNode } from "@tiptap/core";
+import type { Node } from "@tiptap/pm/model";
 import type { EditorState, Selection, Transaction } from "@tiptap/pm/state";
 import { CellSelection, type Rect, TableMap } from "@tiptap/pm/tables";
 import type { EditorView } from "@tiptap/pm/view";
-import Table from "./table";
+import { Table } from "./table";
 
-export const isRectSelected = (rect: Rect) => (selection: CellSelection) => {
+const isRectSelected = (rect: Rect) => (selection: CellSelection) => {
   const map = TableMap.get(selection.$anchorCell.node(-1));
   const start = selection.$anchorCell.start(-1);
   const cells = map.cellsInRect(rect);
@@ -22,10 +22,10 @@ export const isRectSelected = (rect: Rect) => (selection: CellSelection) => {
   return true;
 };
 
-export const findTable = (selection: Selection) =>
+const findTable = (selection: Selection) =>
   findParentNode((node) => node.type.spec.tableRole && node.type.spec.tableRole === "table")(selection);
 
-export const isCellSelection = (selection: Selection): selection is CellSelection => selection instanceof CellSelection;
+const isCellSelection = (selection: Selection): selection is CellSelection => selection instanceof CellSelection;
 
 export const isColumnSelected = (columnIndex: number) => (selection: Selection) => {
   if (isCellSelection(selection)) {
@@ -57,7 +57,7 @@ export const isRowSelected = (rowIndex: number) => (selection: Selection) => {
   return false;
 };
 
-export const isTableSelected = (selection: Selection) => {
+const isTableSelected = (selection: Selection) => {
   if (isCellSelection(selection)) {
     const map = TableMap.get(selection.$anchorCell.node(-1));
 
@@ -164,32 +164,6 @@ export const getCellsInTable = (selection: Selection) => {
   return null;
 };
 
-// export const findParentNodeClosestToPos = (
-// 	$pos: ResolvedPos,
-// 	predicate: (node: Node) => boolean
-// ) => {
-// 	for (let i = $pos.depth; i > 0; i -= 1) {
-// 		const node = $pos.node(i);
-
-// 		if (predicate(node)) {
-// 			return {
-// 				pos: i > 0 ? $pos.before(i) : 0,
-// 				start: $pos.start(i),
-// 				depth: i,
-// 				node
-// 			};
-// 		}
-// 	}
-
-// 	return null;
-// };
-
-export const findCellClosestToPos = ($pos: ResolvedPos) => {
-  const predicate = (node: Node) => node.type.spec.tableRole && /cell/i.test(node.type.spec.tableRole);
-
-  return findParentNodeClosestToPos($pos, predicate);
-};
-
 const select = (type: "row" | "column") => (index: number) => (tr: Transaction) => {
   const table = findTable(tr.selection);
   const isRowSelection = type === "row";
@@ -236,174 +210,28 @@ export const selectColumn = select("column");
 
 export const selectRow = select("row");
 
-export const selectTable = (tr: Transaction) => {
-  const table = findTable(tr.selection);
+const isGripSelected =
+  (selector: string) =>
+  ({ editor, view, state, from }: { editor: Editor; view: EditorView; state: EditorState; from: number }) => {
+    const domAtPos = view.domAtPos(from).node as HTMLElement;
+    const nodeDOM = view.nodeDOM(from) as HTMLElement;
+    const node = nodeDOM || domAtPos;
 
-  if (table) {
-    const { map } = TableMap.get(table.node);
-
-    if (map && map.length) {
-      const head = table.start + map[0];
-      const anchor = table.start + map[map.length - 1];
-      const $head = tr.doc.resolve(head);
-      const $anchor = tr.doc.resolve(anchor);
-
-      return tr.setSelection(new CellSelection($anchor, $head));
+    if (!editor.isActive(Table.name) || !node || isTableSelected(state.selection)) {
+      return false;
     }
-  }
 
-  return tr;
-};
+    let container = node;
 
-export const isColumnGripSelected = ({
-  editor,
-  view,
-  state,
-  from
-}: {
-  editor: Editor;
-  view: EditorView;
-  state: EditorState;
-  from: number;
-}) => {
-  const domAtPos = view.domAtPos(from).node as HTMLElement;
-  const nodeDOM = view.nodeDOM(from) as HTMLElement;
-  const node = nodeDOM || domAtPos;
+    while (container && !["TD", "TH"].includes(container.tagName)) {
+      container = container.parentElement!;
+    }
 
-  if (!editor.isActive(Table.name) || !node || isTableSelected(state.selection)) {
-    return false;
-  }
+    return !!container?.querySelector?.(selector);
+  };
 
-  let container = node;
-
-  while (container && !["TD", "TH"].includes(container.tagName)) {
-    container = container.parentElement!;
-  }
-
-  const gripColumn = container && container.querySelector && container.querySelector("a.grip-column.selected");
-
-  return !!gripColumn;
-};
-
-export const isRowGripSelected = ({
-  editor,
-  view,
-  state,
-  from
-}: {
-  editor: Editor;
-  view: EditorView;
-  state: EditorState;
-  from: number;
-}) => {
-  const domAtPos = view.domAtPos(from).node as HTMLElement;
-  const nodeDOM = view.nodeDOM(from) as HTMLElement;
-  const node = nodeDOM || domAtPos;
-
-  if (!editor.isActive(Table.name) || !node || isTableSelected(state.selection)) {
-    return false;
-  }
-
-  let container = node;
-
-  while (container && !["TD", "TH"].includes(container.tagName)) {
-    container = container.parentElement!;
-  }
-
-  const gripRow = container && container.querySelector && container.querySelector("a.grip-row.selected");
-
-  return !!gripRow;
-};
-
-// Show row menu when a cell in that row is selected (DOM-based)
-export const isRowActiveFromSelection = ({
-  editor,
-  view,
-  state,
-  from
-}: {
-  editor: Editor;
-  view: EditorView;
-  state: EditorState;
-  from: number;
-}) => {
-  if (!editor.isActive(Table.name)) return false;
-
-  // Container at the BubbleMenu anchor
-  const domAtPos = view.domAtPos(from).node as HTMLElement;
-  const nodeDOM = view.nodeDOM(from) as HTMLElement;
-  let container = nodeDOM || domAtPos;
-
-  while (container && !["TD", "TH"].includes(container.tagName)) {
-    container = container.parentElement!;
-  }
-  if (!container) return false;
-
-  const rowEl = container.closest("tr");
-  if (!rowEl) return false;
-
-  // Current selection anchor cell
-  const anchorDom = view.domAtPos(state.selection.$from.pos).node as HTMLElement;
-  let anchorCell = anchorDom;
-  while (anchorCell && !["TD", "TH"].includes(anchorCell.tagName)) {
-    anchorCell = anchorCell.parentElement!;
-  }
-  if (!anchorCell) return false;
-
-  const anchorRow = anchorCell.closest("tr");
-  return !!anchorRow && anchorRow === rowEl;
-};
-
-// Show column menu when a cell in that column is selected (DOM-based)
-export const isColumnActiveFromSelection = ({
-  editor,
-  view,
-  state,
-  from
-}: {
-  editor: Editor;
-  view: EditorView;
-  state: EditorState;
-  from: number;
-}) => {
-  if (!editor.isActive(Table.name)) return false;
-
-  // Container at the BubbleMenu anchor (header cell)
-  const domAtPos = view.domAtPos(from).node as HTMLElement;
-  const nodeDOM = view.nodeDOM(from) as HTMLElement;
-  let container = nodeDOM || domAtPos;
-
-  while (container && !["TD", "TH"].includes(container.tagName)) {
-    container = container.parentElement!;
-  }
-  if (!container) return false;
-
-  const headerRow = container.closest("tr");
-  if (!headerRow) return false;
-
-  const headerCells = Array.from(headerRow.children).filter(
-    (el) => (el as HTMLElement).tagName === "TD" || (el as HTMLElement).tagName === "TH"
-  );
-  const containerIndex = headerCells.indexOf(container);
-  if (containerIndex < 0) return false;
-
-  // Current selection anchor cell DOM index in its row
-  const anchorDom = view.domAtPos(state.selection.$from.pos).node as HTMLElement;
-  let anchorCell = anchorDom;
-  while (anchorCell && !["TD", "TH"].includes(anchorCell.tagName)) {
-    anchorCell = anchorCell.parentElement!;
-  }
-  if (!anchorCell) return false;
-
-  const anchorRow = anchorCell.closest("tr");
-  if (!anchorRow) return false;
-  const anchorCells = Array.from(anchorRow.children).filter(
-    (el) => (el as HTMLElement).tagName === "TD" || (el as HTMLElement).tagName === "TH"
-  );
-  const anchorIndex = anchorCells.indexOf(anchorCell);
-
-  return anchorIndex === containerIndex;
-};
+export const isColumnGripSelected = isGripSelected("a.grip-column.selected");
+export const isRowGripSelected = isGripSelected("a.grip-row.selected");
 
 const getCurrentCellRect = (tr: Transaction) => {
   const table = findTable(tr.selection);
@@ -437,17 +265,18 @@ const hasSpans = (cellsA: CellInfo[] | null, cellsB: CellInfo[] | null) => {
   return false;
 };
 
-export const moveColumnLeft = (tr: Transaction) => {
+const moveCells = (axis: "column" | "row", offset: 1 | -1) => (tr: Transaction) => {
   const ctx = getCurrentCellRect(tr);
   if (!ctx) return tr;
-  const { cell } = ctx;
-  const source = cell.left;
-  const target = source - 1;
-  if (target < 0) return tr;
+  const { map, cell } = ctx;
+  const isColumn = axis === "column";
+  const source = isColumn ? cell.left : cell.top;
+  const target = source + offset;
+  if (target < 0 || target >= (isColumn ? map.width : map.height)) return tr;
 
-  const sel = tr.selection as CellSelection;
-  const sourceCells = getCellsInColumn(source)(sel);
-  const targetCells = getCellsInColumn(target)(sel);
+  const getCells = isColumn ? getCellsInColumn : getCellsInRow;
+  const sourceCells = getCells(source)(tr.selection);
+  const targetCells = getCells(target)(tr.selection);
   if (hasSpans(sourceCells, targetCells)) return tr;
 
   for (let i = 0; i < sourceCells!.length; i++) {
@@ -466,85 +295,7 @@ export const moveColumnLeft = (tr: Transaction) => {
   return tr;
 };
 
-export const moveColumnRight = (tr: Transaction) => {
-  const ctx = getCurrentCellRect(tr);
-  if (!ctx) return tr;
-  const { map, cell } = ctx;
-  const source = cell.left;
-  const target = source + 1;
-  if (target >= map.width) return tr;
-
-  const sel = tr.selection as CellSelection;
-  const sourceCells = getCellsInColumn(source)(sel);
-  const targetCells = getCellsInColumn(target)(sel);
-  if (hasSpans(sourceCells, targetCells)) return tr;
-
-  for (let i = 0; i < sourceCells!.length; i++) {
-    const a = sourceCells![i];
-    const b = targetCells![i];
-    const posA = tr.mapping.map(a.pos);
-    const posB = tr.mapping.map(b.pos);
-    const nodeA = tr.doc.nodeAt(posA);
-    const nodeB = tr.doc.nodeAt(posB);
-    if (!nodeA || !nodeB) continue;
-    tr = tr.replaceWith(posA, posA + nodeA.nodeSize, (nodeB as Node).copy((nodeB as Node).content));
-    const mappedB = tr.mapping.map(posB);
-    const newNodeA = nodeA as Node;
-    tr = tr.replaceWith(mappedB, mappedB + (nodeB as Node).nodeSize, newNodeA.copy(newNodeA.content));
-  }
-  return tr;
-};
-
-export const moveRowUp = (tr: Transaction) => {
-  const ctx = getCurrentCellRect(tr);
-  if (!ctx) return tr;
-  const { cell } = ctx;
-  const source = cell.top;
-  const target = source - 1;
-  if (target < 0) return tr;
-  const sel = tr.selection as CellSelection;
-  const sourceRow = getCellsInRow(source)(sel);
-  const targetRow = getCellsInRow(target)(sel);
-  if (hasSpans(sourceRow, targetRow)) return tr;
-  for (let i = 0; i < sourceRow!.length; i++) {
-    const a = sourceRow![i];
-    const b = targetRow![i];
-    const posA = tr.mapping.map(a.pos);
-    const posB = tr.mapping.map(b.pos);
-    const nodeA = tr.doc.nodeAt(posA);
-    const nodeB = tr.doc.nodeAt(posB);
-    if (!nodeA || !nodeB) continue;
-    tr = tr.replaceWith(posA, posA + nodeA.nodeSize, (nodeB as Node).copy((nodeB as Node).content));
-    const mappedB = tr.mapping.map(posB);
-    const newNodeA = nodeA as Node;
-    tr = tr.replaceWith(mappedB, mappedB + (nodeB as Node).nodeSize, newNodeA.copy(newNodeA.content));
-  }
-  return tr;
-};
-
-export const moveRowDown = (tr: Transaction) => {
-  const ctx = getCurrentCellRect(tr);
-  if (!ctx) return tr;
-  const { map, cell } = ctx;
-  const source = cell.top;
-  const target = source + 1;
-  if (target >= map.height) return tr;
-  const sel = tr.selection as CellSelection;
-  const sourceRow = getCellsInRow(source)(sel);
-  const targetRow = getCellsInRow(target)(sel);
-  if (hasSpans(sourceRow, targetRow)) return tr;
-  for (let i = 0; i < sourceRow!.length; i++) {
-    const a = sourceRow![i];
-    const b = targetRow![i];
-    const posA = tr.mapping.map(a.pos);
-    const posB = tr.mapping.map(b.pos);
-    const nodeA = tr.doc.nodeAt(posA);
-    const nodeB = tr.doc.nodeAt(posB);
-    if (!nodeA || !nodeB) continue;
-    tr = tr.replaceWith(posA, posA + nodeA.nodeSize, (nodeB as Node).copy((nodeB as Node).content));
-    const mappedB = tr.mapping.map(posB);
-    const newNodeA = nodeA as Node;
-    tr = tr.replaceWith(mappedB, mappedB + (nodeB as Node).nodeSize, newNodeA.copy(newNodeA.content));
-  }
-  return tr;
-};
+export const moveColumnLeft = moveCells("column", -1);
+export const moveColumnRight = moveCells("column", 1);
+export const moveRowUp = moveCells("row", -1);
+export const moveRowDown = moveCells("row", 1);

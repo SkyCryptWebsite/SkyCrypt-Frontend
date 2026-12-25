@@ -14,7 +14,7 @@ export function slugify(value: string) {
 }
 
 /** Tiptap document JSON; the server checks it against the editor schema before saving. */
-export const tiptapDoc = z.custom<JSONContent>(
+const tiptapDoc = z.custom<JSONContent>(
   (value) => typeof value === "object" && value !== null && (value as JSONContent).type === "doc",
   "Invalid document."
 );

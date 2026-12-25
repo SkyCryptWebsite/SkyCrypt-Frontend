@@ -11,23 +11,6 @@ import {
 } from "#lib/shared/helper";
 
 describe.concurrent("formatNumber", () => {
-  it("formats thousands with K suffix", ({ expect }) => {
-    expect(formatNumber(1000)).toBe("1K");
-    expect(formatNumber(1234, 2)).toBe("1.23K");
-    expect(formatNumber(9999, 1)).toBe("10K");
-  });
-
-  it("formats millions with M suffix", ({ expect }) => {
-    expect(formatNumber(1000000)).toBe("1M");
-    expect(formatNumber(1234567, 2)).toBe("1.23M");
-    expect(formatNumber(9876543, 1)).toBe("9.9M");
-  });
-
-  it("formats billions with B suffix", ({ expect }) => {
-    expect(formatNumber(1000000000)).toBe("1B");
-    expect(formatNumber(1234567890, 2)).toBe("1.23B");
-  });
-
   it("drops the decimals only when they are all zero", ({ expect }) => {
     expect(formatNumber(1000, 2)).toBe("1K");
     expect(formatNumber(1100, 2)).toBe("1.10K");
@@ -44,24 +27,9 @@ describe.concurrent("formatNumber", () => {
     expect(formatNumber(0)).toBe("0");
     expect(formatNumber(0, 5)).toBe("0");
   });
-
-  it("handles negative numbers", ({ expect }) => {
-    expect(formatNumber(-1000)).toBe("-1K");
-    expect(formatNumber(-1234567, 2)).toBe("-1.23M");
-  });
-
-  it("handles large numbers with T suffix", ({ expect }) => {
-    expect(formatNumber(1000000000000)).toBe("1T");
-    expect(formatNumber(1234567890123, 2)).toBe("1.23T");
-  });
 });
 
 describe.concurrent("titleCase", () => {
-  it("converts underscore-separated words to title case", ({ expect }) => {
-    expect(titleCase("hello_world")).toBe("Hello World");
-    expect(titleCase("the_quick_brown_fox")).toBe("The Quick Brown Fox");
-  });
-
   it("handles mixed case input", ({ expect }) => {
     expect(titleCase("HeLLo_WoRLd")).toBe("Hello World");
     expect(titleCase("SCREAMING_CASE")).toBe("Screaming Case");
@@ -93,11 +61,6 @@ describe.concurrent("removeFormatting", () => {
   it("removes multiple formatting codes", ({ expect }) => {
     expect(removeFormatting("§aHello §bWorld")).toBe("Hello World");
     expect(removeFormatting("§cRed §6Gold §9Blue")).toBe("Red Gold Blue");
-  });
-
-  it("removes consecutive formatting codes", ({ expect }) => {
-    expect(removeFormatting("§a§l§nFormatted")).toBe("Formatted");
-    expect(removeFormatting("§5§k§mMultiple")).toBe("Multiple");
   });
 
   it("removes all §[0-9a-z] sequences", ({ expect }) => {

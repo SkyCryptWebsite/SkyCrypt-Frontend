@@ -1,4 +1,5 @@
 import * as devalue from "devalue";
+import { log } from "evlog/client";
 import { flushSync, untrack } from "svelte";
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { DEFAULT_THEME, type ThemeV5 } from "#lib/shared/themes";
@@ -170,7 +171,7 @@ describe("ThemeContext", () => {
         skipTransition: vi.fn()
       };
     });
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(log, "warn").mockImplementation(() => {});
 
     Object.defineProperty(document, "startViewTransition", {
       configurable: true,
@@ -191,7 +192,7 @@ describe("ThemeContext", () => {
     await Promise.resolve();
 
     expect(startViewTransition).toHaveBeenCalledTimes(1);
-    expect(warn).not.toHaveBeenCalledWith("Theme transition failed", expect.anything());
+    expect(warn).not.toHaveBeenCalled();
 
     warn.mockRestore();
     cleanup();

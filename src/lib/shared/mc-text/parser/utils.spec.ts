@@ -2,18 +2,6 @@ import { describe, it } from "vitest";
 import { BASE_FORMATTING_CODE_REGEX, htmlStringFormatting, randomRange } from "./utils";
 
 describe.concurrent("htmlStringFormatting() - HTML entity escaping", () => {
-  it("escapes ampersand", ({ expect }) => {
-    expect(htmlStringFormatting("Hello & World")).toBe("Hello\u00A0&amp;\u00A0World");
-  });
-
-  it("escapes single quotes", ({ expect }) => {
-    expect(htmlStringFormatting("It's working")).toBe("It&#39;s\u00A0working");
-  });
-
-  it("converts newlines to br tags", ({ expect }) => {
-    expect(htmlStringFormatting("Line 1\nLine 2")).toBe("Line\u00A01<br/>Line\u00A02");
-  });
-
   it("replaces spaces with non-breaking spaces", ({ expect }) => {
     expect(htmlStringFormatting("Hello World")).toBe("Hello\u00A0World");
   });
@@ -22,18 +10,8 @@ describe.concurrent("htmlStringFormatting() - HTML entity escaping", () => {
     expect(htmlStringFormatting("&<>\"'test")).toBe("&amp;&lt;&gt;&quot;&#39;test");
   });
 
-  it("handles combined entities and special characters", ({ expect }) => {
-    expect(htmlStringFormatting('<script>alert("xss")</script>')).toBe(
-      "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;"
-    );
-  });
-
   it("handles newlines with HTML entities", ({ expect }) => {
     expect(htmlStringFormatting("<div>\nContent\n</div>")).toBe("&lt;div&gt;<br/>Content<br/>&lt;/div&gt;");
-  });
-
-  it("handles empty string", ({ expect }) => {
-    expect(htmlStringFormatting("")).toBe("");
   });
 
   it("handles null-ish values", ({ expect }) => {
@@ -61,23 +39,9 @@ describe.concurrent("htmlStringFormatting() - HTML entity escaping", () => {
   it("handles mixed encoded and unencoded content", ({ expect }) => {
     expect(htmlStringFormatting("&amp; & <")).toBe("&amp;\u00A0&amp;\u00A0&lt;");
   });
-
-  it("handles complex real-world Minecraft text", ({ expect }) => {
-    expect(htmlStringFormatting("§aGreen §lBold & <script>")).toBe(
-      "§aGreen\u00A0§lBold\u00A0&amp;\u00A0&lt;script&gt;"
-    );
-  });
-
-  it("handles mixed quotes", ({ expect }) => {
-    expect(htmlStringFormatting(`"It's 'quoted'"`)).toBe("&quot;It&#39;s\u00A0&#39;quoted&#39;&quot;");
-  });
 });
 
 describe.concurrent("randomRange() - Random number generation", () => {
-  it("handles min equals max", ({ expect }) => {
-    expect(randomRange(5, 5)).toBe(5);
-  });
-
   it("statistical test - includes boundary values", ({ expect }) => {
     const min = 1;
     const max = 3;

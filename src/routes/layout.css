@@ -452,12 +452,6 @@
   --glass-performance-bg: --alpha(--value(--color-*, [color]) / --modifier([percentage]));
 }
 
-@utility glass-standard-bg-* {
-  --glass-bg: --value(--color-*, [color]);
-  --glass-bg: --alpha(--value(--color-*, [color]) / calc(--modifier(integer) * 1%));
-  --glass-bg: --alpha(--value(--color-*, [color]) / --modifier([percentage]));
-}
-
 @utility glass-brightness-* {
   --glass-brightness: calc(--value(integer) * 1%);
   --glass-brightness: --value([percentage]);
@@ -477,10 +471,6 @@
 
 @utility enchanted {
   filter: url(#enchanted-glint);
-}
-
-@utility enchanted-item {
-  filter: url(#enchanted-glint) drop-shadow(2px 2px 2px oklch(0 0 0 / 0.4));
 }
 
 @utility true-colors {
@@ -520,26 +510,6 @@
   --§d: oklch(0.55 0.16 0.51);
   --§e: oklch(0.73 0.2 351.99);
   --§f: oklch(0.97 0.01 350.09);
-}
-
-@utility nice-colors-light {
-  /* these colors look nice and have significant contrast with black */
-  --§0: oklch(0.54 0 0);
-  --§1: oklch(0.5 0.28 269.85);
-  --§2: oklch(0.66 0.23 142.5);
-  --§3: oklch(0.71 0.12 185.91);
-  --§4: oklch(0.5 0.19 27.28);
-  --§5: oklch(0.66 0.3 328.31);
-  --§6: oklch(0.8 0.17 73.27);
-  --§7: oklch(0.78 0 0);
-  --§8: oklch(0.68 0 0);
-  --§9: oklch(0.66 0.16 273.97);
-  --§a: oklch(0.79 0.2 143.36);
-  --§b: oklch(0.81 0.11 211.69);
-  --§c: oklch(0.68 0.2 24.09);
-  --§d: oklch(0.74 0.23 336.42);
-  --§e: oklch(0.94 0.16 109.12);
-  --§f: oklch(1 0 0);
 }
 
 @utility chroma-gradient {

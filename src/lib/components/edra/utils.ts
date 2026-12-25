@@ -9,21 +9,6 @@ export const ISMAC = isBrowser
   ? navigator.userAgent.includes("Macintosh") || navigator.userAgent.includes("Mac OS X")
   : false;
 
-export const getKeyboardShortcut = (key: string, ctrl = false, shift = false, alt = false) => {
-  const modifiers: string[] = [];
-  if (ISMAC) {
-    if (ctrl) modifiers.push("⌘");
-    if (shift) modifiers.push("⇧");
-    if (alt) modifiers.push("⌥");
-  } else {
-    if (ctrl) modifiers.push("Ctrl");
-    if (shift) modifiers.push("Shift");
-    if (alt) modifiers.push("Alt");
-  }
-
-  return [...modifiers, key].join(" ");
-};
-
 /**
  * Find colors in the document
  *
@@ -74,15 +59,6 @@ export const duplicateContent = (editor: Editor, node: Node) => {
     })
     .focus(selection.to)
     .run();
-};
-
-export const isURL = (str: string): boolean => {
-  try {
-    new URL(str);
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 export const quickcolors = [

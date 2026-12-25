@@ -66,7 +66,7 @@ export async function getStoredPatreonMembership(userId: string): Promise<Patreo
   return (membership as PatreonMembershipStatus | undefined) ?? null;
 }
 
-export async function refreshCreatorAccessToken(campaignId: string, staleAccessToken?: string) {
+async function refreshCreatorAccessToken(campaignId: string, staleAccessToken?: string) {
   const clientId = PATREON_CLIENT_ID?.trim();
   const clientSecret = PATREON_CLIENT_SECRET?.trim();
   if (!clientId || !clientSecret) {
@@ -214,7 +214,7 @@ async function fetchCampaignMembership(campaignId: string, patreonUserId: string
   return undefined;
 }
 
-export async function storePatreonMembership(
+async function storePatreonMembership(
   userId: string,
   patreonUserId: string,
   campaignId: string,
