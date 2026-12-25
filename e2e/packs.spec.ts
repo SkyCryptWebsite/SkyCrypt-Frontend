@@ -1,6 +1,7 @@
 import { devices, expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
-const defaultPackOrder = ["HYPIXEL_PLUS", "FSR", "HYPIXEL_PACK"];
+/** The packs a test doesn't move, in order. The backend adds packs, so the tests don't list them. */
+const otherPacks = (order: string[]) => order.filter((id) => id !== "HYPIXEL_PLUS" && id !== "FSR");
 
 function packRow(page: Page, packId: string): Locator {
   return page.locator(`[data-slot="resource-pack-row"][data-pack-id="${packId}"]`);
@@ -22,31 +23,34 @@ async function enabledPacksCookie(context: BrowserContext): Promise<string[]> {
 }
 
 test.describe("Resource pack settings", () => {
-  test.beforeEach(async ({ page }) => {
+  let defaultOrder: string[];
+
+  test.beforeEach(async ({ context, page }) => {
     await page.goto("/");
     await page.locator('header [data-slot="dialog-trigger"]').click();
     await page.getByRole("tab", { name: "Packs" }).click();
-    await expect(page.locator('[data-slot="enabled-packs"]')).toBeVisible();
+    await expect(packRow(page, "HYPIXEL_PLUS")).toBeVisible();
+    defaultOrder = await enabledPacksCookie(context);
   });
 
   test("shows default priority and moves toggled packs between groups", async ({ context, page }) => {
     const enabledSection = page.locator('[data-slot="enabled-packs"]');
     const disabledSection = page.locator('[data-slot="disabled-packs"]');
 
-    await expect.poll(() => packIds(enabledSection)).toEqual(defaultPackOrder);
-    expect(await enabledPacksCookie(context)).toEqual(defaultPackOrder);
+    expect(defaultOrder.slice(0, 2)).toEqual(["HYPIXEL_PLUS", "FSR"]);
+    await expect.poll(() => packIds(enabledSection)).toEqual(defaultOrder);
 
     await packRow(page, "FSR").locator('[data-slot="switch"]').click();
 
     await expect(packRow(page, "FSR")).toHaveAttribute("data-enabled", "false");
     await expect(disabledSection).toContainText("FurSky Reborn");
-    expect(await enabledPacksCookie(context)).toEqual(["HYPIXEL_PLUS", "HYPIXEL_PACK"]);
+    expect(await enabledPacksCookie(context)).toEqual(["HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
     await expect(page.getByRole("button", { name: "Reload to apply changes" })).toBeVisible();
 
     await packRow(page, "FSR").locator('[data-slot="switch"]').click();
 
-    await expect.poll(() => packIds(enabledSection)).toEqual(["HYPIXEL_PLUS", "HYPIXEL_PACK", "FSR"]);
-    expect(await enabledPacksCookie(context)).toEqual(["HYPIXEL_PLUS", "HYPIXEL_PACK", "FSR"]);
+    await expect.poll(() => packIds(enabledSection)).toEqual(["HYPIXEL_PLUS", ...otherPacks(defaultOrder), "FSR"]);
+    expect(await enabledPacksCookie(context)).toEqual(["HYPIXEL_PLUS", ...otherPacks(defaultOrder), "FSR"]);
   });
 
   test("reorders enabled packs with the keyboard", async ({ context, page }) => {
@@ -58,8 +62,8 @@ test.describe("Resource pack settings", () => {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Space");
 
-    await expect.poll(() => packIds(enabledSection)).toEqual(["FSR", "HYPIXEL_PLUS", "HYPIXEL_PACK"]);
-    expect(await enabledPacksCookie(context)).toEqual(["FSR", "HYPIXEL_PLUS", "HYPIXEL_PACK"]);
+    await expect.poll(() => packIds(enabledSection)).toEqual(["FSR", "HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
+    expect(await enabledPacksCookie(context)).toEqual(["FSR", "HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
   });
 
   test("reorders enabled packs with a pointer drag", async ({ context, page }) => {
@@ -77,15 +81,15 @@ test.describe("Resource pack settings", () => {
     await page.mouse.move(targetBox!.x + targetBox!.width / 2, targetBox!.y + targetBox!.height - 4, { steps: 10 });
     await page.mouse.up();
 
-    await expect.poll(() => packIds(enabledSection)).toEqual(["FSR", "HYPIXEL_PLUS", "HYPIXEL_PACK"]);
-    expect(await enabledPacksCookie(context)).toEqual(["FSR", "HYPIXEL_PLUS", "HYPIXEL_PACK"]);
+    await expect.poll(() => packIds(enabledSection)).toEqual(["FSR", "HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
+    expect(await enabledPacksCookie(context)).toEqual(["FSR", "HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
   });
 
   test("supports vanilla-only and keeps links independent from dragging", async ({ context, page }) => {
     const hypixelPlusLink = packRow(page, "HYPIXEL_PLUS").getByRole("link", { name: "Hypixel Plus" });
     await expect(hypixelPlusLink).toHaveAttribute("href", "https://modrinth.com/resourcepack/hypixel-plus");
 
-    for (const packId of defaultPackOrder) {
+    for (const packId of defaultOrder) {
       await packRow(page, packId).locator('[data-slot="switch"]').click();
     }
 
@@ -106,12 +110,8 @@ test.describe("Mobile resource pack settings", () => {
 
   test("opens in a drawer and reorders with touch", async ({ context, page }) => {
     await page.goto("/");
-    await expect
-      .poll(async () => {
-        const cookie = (await context.cookies()).find(({ name }) => name === "enabledPacks");
-        return cookie ? (JSON.parse(decodeURIComponent(cookie.value)) as string[]) : null;
-      })
-      .toEqual(defaultPackOrder);
+    await expect.poll(async () => (await context.cookies()).some(({ name }) => name === "enabledPacks")).toBe(true);
+    const defaultOrder = await enabledPacksCookie(context);
 
     const trigger = page.locator('header [data-slot="drawer-trigger"]');
     await trigger.click();
@@ -170,8 +170,8 @@ test.describe("Mobile resource pack settings", () => {
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await session.detach();
 
-    await expect.poll(() => packIds(enabledSection)).toEqual(["FSR", "HYPIXEL_PLUS", "HYPIXEL_PACK"]);
-    expect(await enabledPacksCookie(context)).toEqual(["FSR", "HYPIXEL_PLUS", "HYPIXEL_PACK"]);
+    await expect.poll(() => packIds(enabledSection)).toEqual(["FSR", "HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
+    expect(await enabledPacksCookie(context)).toEqual(["FSR", "HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
 
     await packRow(page, "FSR").locator('[data-slot="switch"]').tap();
     await expect(packRow(page, "FSR")).toHaveAttribute("data-enabled", "false");
