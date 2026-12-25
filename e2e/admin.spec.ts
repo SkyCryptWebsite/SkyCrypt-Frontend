@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { expect, test, type BrowserContext } from "@playwright/test";
 import postgres from "postgres";
+import { closeNewsroomToast } from "./newsroom-toast";
 import { addSessionCookie } from "./session";
 
 // CI sets the secret in the environment, which wins over the file.
@@ -21,6 +22,7 @@ test.describe("admin dashboard", () => {
   test.beforeAll(() => {
     sql = postgres(DATABASE_URL!, { max: 2 });
   });
+  test.beforeEach(({ page }) => closeNewsroomToast(page));
   test.afterAll(async () => {
     if (posts.length) await sql`delete from post where id in ${sql(posts)}`;
     if (banners.length) await sql`delete from banner where id in ${sql(banners)}`;
