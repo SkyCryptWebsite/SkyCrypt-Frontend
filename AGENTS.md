@@ -6,6 +6,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 
 | Topic                                                 | Read                                                               |
 | ----------------------------------------------------- | ------------------------------------------------------------------ |
+| Any feature or fix visitors can see                   | [`docs/agents/surfaces.md`](docs/agents/surfaces.md)               |
 | UI, pages, charts, popovers, images, ads              | [`docs/agents/ui.md`](docs/agents/ui.md)                           |
 | Newsroom posts, comments, banners, Edra editor        | [`docs/agents/newsroom.md`](docs/agents/newsroom.md)               |
 | AI checks of user content                             | [`docs/agents/moderation.md`](docs/agents/moderation.md)           |
@@ -14,13 +15,29 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 | Generated API clients (`src/lib/shared/api/`)         | `src/lib/shared/api/AGENTS.md`                                     |
 | Database schema and migrations (`src/lib/server/db/`) | `src/lib/server/db/AGENTS.md`                                      |
 
+## Priorities
+
+1. **Fast profiles.** The profile page is the product. Show what is ready and let slow or optional data (embeds, co-op names, leaderboards, news) load on its own, without holding up the page or failing it. Avoid request waterfalls, large client payloads and animations that keep repainting.
+2. **Every visitor.** Phones, touch, keyboards, screen readers, light mode and weak GPUs are normal use, not follow-ups.
+3. **Simple systems.** Find the real constraint, then build the smallest thing that makes the correct behavior unsurprising. Don't keep complexity because it exists, or add machinery for needs nobody has. Leave unrelated cleanup out of the change and mention it instead.
+
 ## Working with the user
 
 - Ask before starting non-trivial work when the request leaves a real choice open.
+- If a rule here gets in the way of the task, say so and get the user's approval before breaking it.
 - Never stage (`git add`, `git mv`, `git rm`) unless asked; the user stages after reviewing. Use plain `mv`/`rm`.
 - Before committing or pushing, ask whether it goes on `dev` or a new branch. Never pick yourself.
 - Never add `Co-Authored-By` or other AI attribution to commits or PRs.
 - Gather evidence yourself instead of asking the user to paste it: `gh run view <id> --log-failed`, the Dokploy MCP for containers and logs, the HyperDX (clickstack) MCP for errors and traces, the preview tools for browser console. Use `gh`, not the GitHub MCP, which may be signed in to another account.
+
+## Protect the user's machine
+
+Other agents, dev servers and checkouts of this repo often run at the same time.
+
+- Stop only processes you started, by the PID or task you recorded. Never use `pkill -f`, `killall`, or kill whatever holds a port: it may be the user's server or another agent.
+- Before using a server that is already on port 5173, check that it runs from your checkout (`lsof -a -p <pid> -d cwd`). Playwright reuses any server there and `check:pages` defaults to it, so both can pass against another checkout's code. If it isn't yours, start `pnpm dev --port <free port> --strictPort` and pass that URL to `check:pages`; report e2e as not run if you can't free 5173.
+- The local database is shared between checkouts and holds the user's data. Don't reset it, delete its volume or run `pnpm db:push` without asking.
+- Put a limit on scripts that loop over builds, pages or players: a fixed item count and a timeout. Player lookups also spend Hypixel and Mojang rate limits.
 
 ## Toolchain
 
@@ -56,6 +73,7 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 | `pnpm check:pages [baseUrl] [paths...]`                | Load pages in Chromium, fail on console/CSP/HTTP errors |
 | `pnpm build`                                           | Production build                                        |
 
+- Before calling a visitor-facing change done, go through [`docs/agents/surfaces.md`](docs/agents/surfaces.md) and report any line you left out.
 - Before reporting code changes done, run `pnpm lint`, the relevant tests and `pnpm build`. After changing UI, routes, CSP, headers or third-party scripts, also run `pnpm check:pages` against the dev server with the touched paths.
 - Whenever you check a UI change in a browser, check it with sample ads too, following [Ads](docs/agents/ui.md#ads). `check:pages` and e2e tests never show ads.
 - If a check needs the backend or dev server, start it yourself (`go run main.go` in SkyCrypt-Backend, `pnpm dev` here) and stop it afterwards. Check profile pages with `tiltedhoney` or `Refraction`.
@@ -65,8 +83,8 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 
 ## Commits and releases
 
-Conventional Commits (commitlint enforces them). PRs follow `.github/PULL_REQUEST_TEMPLATE.md`. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE`, `REUSE.toml` and the README.
+Conventional Commits (commitlint enforces them). PRs follow `.github/PULL_REQUEST_TEMPLATE.md`. Open a PR only when asked. Write titles in plain language about the effect (`fix(leaderboards): keep player names readable on phones`), and start the description with the problem, then the fix, then how you proved it. UI changes need before and after screenshots, attached to the PR and never committed. When handling review comments, check each finding against the code, fix the real ones and give a reason for dismissing the rest. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE`, `REUSE.toml` and the README.
 
 ## Maintaining these files
 
-Agent instructions live here and in the files linked above, not in an agent's private memory. When the user corrects you in a way that should apply to future work, add or update the rule and mention it in your report. Log agent failures that cost real time in [`docs/agents/failures.md`](docs/agents/failures.md). Every rule must name a failure it prevents: prefer a lint rule, hook or test over prose, put local rules in the nearest nested `AGENTS.md` or topic doc, and delete rules that are no longer true. No machine-specific paths.
+Agent instructions live here and in the files linked above, not in an agent's private memory. When the user corrects you in a way that should apply to future work, add or update the rule and mention it in your report. Log agent failures that cost real time in [`docs/agents/failures.md`](docs/agents/failures.md). Every rule must name a failure it prevents: prefer a lint rule, hook or test over prose, put local rules in the nearest nested `AGENTS.md` or topic doc, and delete rules that are no longer true. No machine-specific paths. Document decisions, constraints and traps that the code can't show, not features, file lists or control flow. When something changes, rewrite the old text instead of adding a second account.

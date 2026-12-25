@@ -7,7 +7,7 @@
 - Links always hold a comment (`hasLink`), because the models can't open them.
 - On 209 made-up comments (24 December 2026) the comment rules caught 118 of 119 bad ones and held 4 of 90 good ones.
 - Decided for guides, not built yet: staff approve every guide at first. No automatic removal until staff agree with the flags. Jev's image input isn't production-ready.
-- The model reads questions literally and can't count, compare dates or open links; do those in code. Describe both answers, then try the question on made-up clean and bad examples before shipping. Switching models needs the same retest.
+- The model reads questions literally and can't count, compare dates or open links; do those in code. Describe both answers, then try the question on made-up clean and bad examples before shipping. Switching models needs the same retest. It also needs the new model added to the "SkyCrypt moderation" guardrail on OpenRouter first: the production key can use only the current model, so every check would fail.
 - The request rules follow the API policy (`src/routes/(pages)/api-policy/+page.md`) and the comment rules the terms of service, so change both together. Don't send the policy itself or ask "does this break the policy?": on 90 real requests the policy text didn't improve the rules, and that one question flagged 15 of 42 approved requests instead of 4.
 - Staff can check a pending request that wasn't checked with "Check with AI" (`checkRequest`). Checks of the same text barely differ, so there's no button to repeat one.
 - Never send names, IDs or IP addresses, and keep `provider.zdr`: the privacy policy promises both. Update the policy before a new kind of content is sent.
