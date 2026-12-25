@@ -13,6 +13,13 @@ Failure: what the agent did instead
 Fix: the rule, lint rule, hook or test that now prevents it (link it)
 -->
 
+## 2026-12-25: checks slowed down by waiting and by each other
+
+Prompt: any change verified with builds, e2e tests or a dev server
+Expected: one heavy run at a time, and waits that end when the server or job is ready
+Failure: agents ran builds and e2e tests at the same time, so `pnpm lint` took 11 to 55 seconds, and spent about 37 minutes in a month in fixed sleeps
+Fix: the build and polling rules under "Protect the user's machine" in [`AGENTS.md`](../../AGENTS.md)
+
 ## 2026-12-24: UI changes never checked against ads
 
 Prompt: any UI change

@@ -38,6 +38,8 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 - Before using a server that is already on port 5173, check that it runs from your checkout (`lsof -a -p <pid> -d cwd`). Playwright reuses any server there and `check:pages` defaults to it, so both can pass against another checkout's code. If it isn't yours, start `pnpm dev --port <free port> --strictPort` and pass that URL to `check:pages`; report e2e as not run if you can't free 5173.
 - The local database is shared between checkouts and holds the user's data. Don't reset it, delete its volume or run `pnpm db:push` without asking.
 - Put a limit on scripts that loop over builds, pages or players: a fixed item count and a timeout. Player lookups also spend Hypixel and Mojang rate limits.
+- Before `pnpm build` or the e2e tests, look for another run with `pgrep -fl 'playwright.*test|vite.* build'`. If there is one, do other work or wait for it, with a timeout; if it is still running then, say so in your report instead of starting a second. Parallel runs slow each other several times over and cause false test timeouts.
+- Wait for a server or job by polling for it with a limit (`timeout 60 sh -c 'until curl -sf -o /dev/null <url>; do sleep 0.5; done'`), never with a fixed `sleep`.
 
 ## Toolchain
 
