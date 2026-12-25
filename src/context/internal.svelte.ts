@@ -5,8 +5,6 @@ import { sections } from "#lib/sections/constants";
 import type { SectionName } from "#lib/sections/types";
 import type { StrippedItem } from "#lib/shared/api/orval-generated";
 
-export const DEFAULT_SKIN_SIZE = 30;
-
 interface InternalStateData {
   tabValue: SectionName;
   showItem: boolean;
@@ -17,7 +15,6 @@ interface InternalStateData {
   settingsOpen: boolean;
   settingsTab: SettingsTab;
   navbarPinned: boolean;
-  skinSize: number;
   skinResizing: boolean;
 }
 
@@ -32,7 +29,6 @@ export class InternalStateContext {
     settingsOpen: false,
     settingsTab: SettingsTab.Packs,
     navbarPinned: false,
-    skinSize: DEFAULT_SKIN_SIZE,
     skinResizing: false
   });
   // Raw: items are only ever replaced, and deep state would proxy every item inside a backpack.
@@ -132,15 +128,6 @@ export class InternalStateContext {
 
   set navbarPinned(value: boolean) {
     this.#data.navbarPinned = value;
-  }
-
-  /** Percentage of the page width. */
-  get skinSize() {
-    return this.#data.skinSize;
-  }
-
-  set skinSize(value: number) {
-    this.#data.skinSize = value;
   }
 
   get skinResizing() {

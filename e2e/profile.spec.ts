@@ -141,8 +141,20 @@ test("resizes, hides and restores the player skin, and remembers its size", { ta
 
   await resizer.press("ArrowRight");
   await expect.poll(contentStart).toBeCloseTo(0.35);
+  await page.addInitScript(() => {
+    const starts = ((window as unknown as { starts: number[] }).starts = []) as number[];
+    requestAnimationFrame(function sample() {
+      const main = document.querySelector("main");
+      if (main) starts.push(main.getBoundingClientRect().left / innerWidth);
+      requestAnimationFrame(sample);
+    });
+  });
   await page.reload();
-  await expect.poll(contentStart).toBeCloseTo(0.35);
+  await expect(resizer).toHaveAttribute("aria-valuenow", "35");
+  const starts = await page.evaluate(() => (window as unknown as { starts: number[] }).starts);
+  expect(starts.length).toBeGreaterThan(1);
+  // The saved size is there from the first frame.
+  expect(starts.every((start) => Math.abs(start - 0.35) < 0.005)).toBe(true);
 
   // The header's blur extends behind the pinned navigation, but not over the skin.
   const pinnedNavigation = page.locator('[data-pinned="true"]');

@@ -21,9 +21,10 @@
 
   const packageVersion = __NPM_PACKAGE_VERSION__;
 
-  const pinnedClipPath = "polygon(0% 0%, 100% 0%, 100% 100%, var(--skin-edge) 100%, var(--skin-edge) 47.5%, 0% 47.5%)";
+  const pinnedClipPath =
+    "polygon(0% 0%, 100% 0%, 100% 100%, calc(var(--skin-size)*1%) 100%, calc(var(--skin-size)*1%) 47.5%, 0% 47.5%)";
   const normalClipPath =
-    "polygon(0% 0%, 100% 0%, 100% 47.5%, var(--skin-edge) 47.5%, var(--skin-edge) 47.5%, 0% 47.5%)";
+    "polygon(0% 0%, 100% 0%, 100% 47.5%, calc(var(--skin-size)*1%) 47.5%, calc(var(--skin-size)*1%) 47.5%, 0% 47.5%)";
   const skinHiddenClipPath = $derived(
     internalState.navbarPinned
       ? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
@@ -63,7 +64,6 @@
 <div
   class="pointer-events-auto fixed top-0 left-0 z-30 h-25.25 w-full glass transition-[clip-path] duration-150 ease-out [clip-path:var(--clip-wide)] glass-bg-popover data-resizing:transition-none max-[1210px]:[clip-path:var(--clip-narrow)]"
   data-resizing={internalState.skinResizing || undefined}
-  style:--skin-edge="{internalState.skinSize}%"
   style:--clip-wide={wideClipPath}
   style:--clip-narrow={skinHiddenClipPath}></div>
 <header

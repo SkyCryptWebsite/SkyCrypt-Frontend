@@ -3,7 +3,7 @@
   import { afterNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { DEFAULT_SKIN_SIZE, getInternalState, getPreferences } from "$ctx";
+  import { getInternalState, getPreferences } from "$ctx";
   import { Pane, PaneGroup, PaneResizer } from "paneforge";
   import { untrack } from "svelte";
   import { SEO } from "#lib/components/misc";
@@ -37,6 +37,7 @@
   const allStats = browser ? getAllStats(__PRERENDER_VERSION__) : null;
   const enchantments = browser ? listEnchantments(__PRERENDER_VERSION__) : null;
   let paneGroup = $state<PaneGroup>();
+  const skinSize = $derived(paneGroup?.getLayout()[0]);
   const profileViewPromise = $derived(loadProfileView(ign, profileId, data.statsLoaded));
 
   function currentStats(uuid: string, profileId: string | undefined) {
@@ -99,7 +100,7 @@
 
   // paneforge doesn't call `onLayoutChange` when Enter toggles the skin.
   $effect(() => {
-    internalState.skinSize = paneGroup?.getLayout()[0] ?? DEFAULT_SKIN_SIZE;
+    if (skinSize !== undefined) document.documentElement.style.setProperty("--skin-size", String(skinSize));
   });
 
   $effect.pre(() => {
@@ -157,7 +158,7 @@
   </svelte:boundary>
 {/key}
 
-<div class="@container/parent relative" style:--skin-size={internalState.skinSize}>
+<div class="@container/parent relative">
   <PaneGroup
     direction="horizontal"
     autoSaveId="skycryptStats"
@@ -166,12 +167,12 @@
     class="overflow-visible!">
     <Pane
       order={0}
-      defaultSize={DEFAULT_SKIN_SIZE}
+      defaultSize={30}
       minSize={15}
       maxSize={40}
       collapsible
-      class="hidden @[75rem]/parent:block">
-      {#if internalState.skinSize > 0}
+      class="hidden flex-[0_0_calc(var(--skin-size)*1%)]! @[75rem]/parent:block">
+      {#if skinSize !== 0}
         <SkinColumn profileView={profileViewPromise} {ign} />
       {/if}
     </Pane>
@@ -182,12 +183,12 @@
       <div
         class="pointer-events-none absolute top-[min(calc(50dvh-1.5rem),calc(100%-2rem))] h-12 w-1.5 -translate-y-1/2 rounded-full bg-foreground/60 ring-1 ring-background/40 transition-[height,background-color] duration-150 ease-out group-hover/resizer:h-16 group-hover/resizer:bg-foreground group-focus-visible/resizer:h-16 group-focus-visible/resizer:bg-foreground group-focus-visible/resizer:ring-3 group-focus-visible/resizer:ring-ring group-data-active/resizer:h-16 group-data-active/resizer:bg-foreground motion-reduce:transition-none"></div>
     </PaneResizer>
-    {#if internalState.skinSize > 0}
+    {#if skinSize !== 0}
       <!-- Outside the resizer, whose z-index would lift it over the video ad. -->
       <div
         class="pointer-events-none fixed top-12 bottom-0 left-[calc(var(--skin-size)*1vw-1px)] hidden w-px bg-foreground/50 opacity-0 transition-opacity duration-150 ease-out peer-hover/resizer:opacity-100 peer-focus-visible/resizer:opacity-100 peer-data-active/resizer:opacity-100 @[75rem]/parent:block"></div>
     {/if}
-    <Pane order={1} defaultSize={100 - DEFAULT_SKIN_SIZE} class="min-w-0 overflow-visible!">
+    <Pane order={1} defaultSize={70} class="min-w-0 flex-1! overflow-visible!">
       {#key routeKey}
         <!-- During SSR a pending snippet replaces the content. -->
         <svelte:boundary pending={browser || !data.statsLoaded ? statsPending : undefined}>

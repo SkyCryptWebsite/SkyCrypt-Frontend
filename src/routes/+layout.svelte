@@ -355,7 +355,7 @@
 
   <div
     class="absolute inset-0 z-20 size-full [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat blur-lg group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
-    style="--percent: {internalState.skinSize}%; clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);"></div>
+    style="--percent: calc(var(--skin-size) * 1%); clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);"></div>
   {#if showSnow}
     <svelte:boundary onerror={reportBoundaryError}>
       {#snippet pending()}{/snippet}
@@ -370,7 +370,6 @@
   {/if}
   <Separator
     class="absolute inset-0 top-12 left-[calc(var(--skin-size)*1%-1px)] z-50 h-full group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
-    style="--skin-size: {internalState.skinSize}"
     orientation="vertical" />
 </div>
 

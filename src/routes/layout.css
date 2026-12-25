@@ -179,6 +179,8 @@
   }
 
   :root {
+    /* Percentage of the stats page; app.html and the resizer override it. */
+    --skin-size: 30;
     --font-montserrat: "Montserrat Variable", sans-serif;
     --font-geist-mono: "Geist Mono Variable", monospace;
     --bg-url: url(/img/bg-light.avif);
