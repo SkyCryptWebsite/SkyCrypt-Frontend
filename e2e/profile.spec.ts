@@ -65,7 +65,7 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
 }
 
 test.describe("Profile Page", { tag: "@live" }, () => {
-  test("sends the profile in the HTML and doesn't request it again", async ({ page, request }) => {
+  test("sends the profile in the HTML and requests current data once", async ({ page, request }) => {
     expect(await (await request.get("/stats/tiltedhoney")).text()).toContain('data-id="Gear"');
 
     const requests: string[] = [];
@@ -76,9 +76,29 @@ test.describe("Profile Page", { tag: "@live" }, () => {
     await page.goto("/stats/tiltedhoney");
     await expect(page.locator('[data-section="Gear"]')).toBeVisible({ timeout: 30000 });
 
-    expect(requests).not.toContain("getSelectedProfileStats");
+    expect(requests).not.toContain("getSavedProfileStats");
+    expect(requests.filter((name) => name === "getSelectedProfileStats")).toHaveLength(1);
     expect(requests.filter((name) => name === "getProfileNetworth")).toHaveLength(1);
     expect(requests.filter((name) => name === "getProfileEmoji")).toHaveLength(1);
+  });
+
+  test("replaces the saved stats in the HTML with current ones", async ({ page }) => {
+    await page.route("**/getSelectedProfileStats**", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replaceAll("tiltedhoney", "currenthoney") });
+    });
+    await page.goto("/stats/tiltedhoney");
+    await expect(page.locator("main").getByText("currenthoney").first()).toBeVisible({ timeout: 30000 });
+    await expect(page.locator("section#Gear")).toBeVisible({ timeout: 30000 });
+  });
+
+  test("keeps the saved stats when the current ones fail", async ({ page }) => {
+    await page.route("**/getSelectedProfileStats**", (route) => route.fulfill({ status: 500 }));
+    const failed = page.waitForResponse(/getSelectedProfileStats/);
+    await page.goto("/stats/tiltedhoney");
+    await failed;
+    await expect(page.locator("section#Gear")).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText("An unexpected error has occurred")).toHaveCount(0);
   });
 
   test("loads each tab's data once, when the tab is first opened", async ({ page }) => {

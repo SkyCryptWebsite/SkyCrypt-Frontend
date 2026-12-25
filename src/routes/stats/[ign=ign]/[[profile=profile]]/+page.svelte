@@ -18,6 +18,7 @@
     getProfileNetworth,
     getProfileSection,
     getProfileStats,
+    getSavedProfileStats,
     getSelectedProfileStats,
     listEnchantments
   } from "#lib/shared/api/skycrypt-api.remote";
@@ -34,14 +35,22 @@
   // On the server, prerendered queries fetch this site's own public URL.
   const allStats = browser ? getAllStats(__PRERENDER_VERSION__) : null;
   const enchantments = browser ? listEnchantments(__PRERENDER_VERSION__) : null;
-  const profileViewPromise = $derived(loadProfileView(ign, profileId));
+  const profileViewPromise = $derived(loadProfileView(ign, profileId, data.statsLoaded));
 
-  async function loadProfileView(uuid: string, requestedProfileId: string | undefined) {
+  function currentStats(uuid: string, profileId: string | undefined) {
+    return profileId ? getProfileStats({ uuid, profileId }) : getSelectedProfileStats({ uuid });
+  }
+
+  async function loadProfileView(uuid: string, requestedProfileId: string | undefined, inHTML: boolean) {
+    const current = browser ? start(currentStats(uuid, requestedProfileId)) : null;
+    // Reading `current` here swaps out the saved stats once it loads; if it fails, they stay.
+    const stats =
+      current && !inHTML
+        ? current
+        : (current?.current ?? getSavedProfileStats({ uuid, profileId: requestedProfileId }));
     // Without a profile in the URL, only the stats say which one is selected.
     let sections = requestedProfileId ? openSections({ uuid, profileId: requestedProfileId }) : null;
-    const profile = await (requestedProfileId
-      ? getProfileStats({ uuid, profileId: requestedProfileId })
-      : getSelectedProfileStats({ uuid }));
+    const profile = await stats;
     if (browser && profile.uuid) {
       // A query first read while hydrating is requested several times.
       start(getProfileEmoji(profile.uuid));
@@ -114,7 +123,8 @@
 
     const navigationKey = routeKey;
     try {
-      const { profile } = await profileViewPromise;
+      // Saved stats may still have another profile selected.
+      const profile = await currentStats(ign, profileId);
       if (navigationKey === routeKey) {
         rewriteURL(profile);
       }

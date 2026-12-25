@@ -3,9 +3,8 @@ import { load } from "./+page.server";
 
 const api = vi.hoisted(() => ({
   getProfileEmbed: vi.fn(),
-  getProfileStats: vi.fn(),
-  getSelectedProfileEmbed: vi.fn(),
-  getSelectedProfileStats: vi.fn()
+  getSavedProfileStats: vi.fn(),
+  getSelectedProfileEmbed: vi.fn()
 }));
 
 vi.mock("#lib/shared/api/skycrypt-api.remote", () => api);
@@ -17,22 +16,22 @@ const open = (isDataRequest: boolean) =>
 beforeEach(() => {
   vi.resetAllMocks();
   api.getSelectedProfileEmbed.mockResolvedValue(embed);
-  api.getSelectedProfileStats.mockResolvedValue({});
+  api.getSavedProfileStats.mockResolvedValue({});
 });
 
 it("fetches the stats beside the embed, not after it", async () => {
   api.getSelectedProfileEmbed.mockReturnValue(new Promise(() => {}));
   void open(false);
   await Promise.resolve();
-  expect(api.getSelectedProfileStats).toHaveBeenCalledWith({ uuid: "tiltedhoney" });
+  expect(api.getSavedProfileStats).toHaveBeenCalledWith({ uuid: "tiltedhoney" });
 });
 
 it("still opens the page when only the stats fail", async () => {
-  api.getSelectedProfileStats.mockRejectedValue(new Error("backend down"));
+  api.getSavedProfileStats.mockRejectedValue(new Error("backend down"));
   expect(await open(false)).toEqual({ embed, statsLoaded: false });
 });
 
 it("leaves the stats to the browser on in-app navigation", async () => {
   await open(true);
-  expect(api.getSelectedProfileStats).not.toHaveBeenCalled();
+  expect(api.getSavedProfileStats).not.toHaveBeenCalled();
 });

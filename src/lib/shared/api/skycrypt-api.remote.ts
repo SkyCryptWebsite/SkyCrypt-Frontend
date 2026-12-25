@@ -95,6 +95,17 @@ export const getSelectedProfileStats = query(GetSelectedProfileStatsParams, asyn
   return fetchSection(APIEndpointName.PROFILE, () => getSelectedProfileStatsRequest(uuid));
 });
 
+/** May return old stats, so the page's HTML doesn't wait for Hypixel */
+export const getSavedProfileStats = query(
+  GetSelectedProfileStatsParams.extend({ profileId: GetProfileStatsParams.shape.profileId.optional() }),
+  async ({ uuid, profileId }) => {
+    const options = { headers: { "X-Accept-Stored": "true" } };
+    return fetchSection(APIEndpointName.PROFILE, () =>
+      profileId ? getProfileStatsRequest(uuid, profileId, options) : getSelectedProfileStatsRequest(uuid, options)
+    );
+  }
+);
+
 /** Fetch combined section data for a specific profile */
 export const getCombinedProfileStats = query(GetCombinedProfileStatsParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.COMBINED, () => getCombinedProfileStatsRequest(uuid, profileId));
