@@ -1,22 +1,45 @@
 #!/usr/bin/env bash
-# Stop: checks uncommitted changes against AGENTS.md. Runs pnpm lint and the tests related to changed source files,
-# then asks the agent to review missing specs, added comments and pages. Each set of changes is checked once.
+# Stop: checks the uncommitted changes this session made against AGENTS.md. Runs pnpm lint and the tests related to changed
+# source files, then asks the agent to review missing specs, added comments and pages. Each set of changes is checked once.
 set -uo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
+input=$(cat)
 # A second stop after this hook blocked lets the turn end, so a check that can't pass never loops.
-if [ "$(jq -r '.stop_hook_active // false')" = "true" ]; then exit 0; fi
-
-changed=$(git status --porcelain --untracked-files=all | cut -c4-)
-[ -z "$changed" ] && exit 0
+if [ "$(jq -r '.stop_hook_active // false' <<<"$input")" = "true" ]; then exit 0; fi
 
 gitdir=$(git rev-parse --git-dir)
+session=$(jq -r '.session_id // empty' <<<"$input")
+transcript=$(jq -r '.transcript_path // empty' <<<"$input")
+[ -r "$transcript" ] || transcript=""
+before="$gitdir/claude-sessions/$session"
+[ -n "$session" ] && [ -r "$before" ] || before=/dev/null
+
+mentioned() { [ -z "$transcript" ] || grep -rqF -- "$1" "$transcript" "${transcript%.jsonl}" 2>/dev/null; }
+ran() { [ -n "$transcript" ] && grep -rqE "\"(command|url|code|expression)\":\"([^\"\\\\]|\\\\.)*($1)" "$transcript" "${transcript%.jsonl}" 2>/dev/null; }
+
+# The user and other agents edit this checkout too. Skip files that haven't changed since the session started, and files
+# it never mentioned.
+own=()
+while IFS= read -r line; do
+  file=${line:42}
+  if ! grep -qxF -- "$line" "$before" && mentioned "$(basename "$file")"; then own+=("$file"); fi
+done < <({ git diff HEAD --name-only --diff-filter=d -z; git ls-files -o --exclude-standard -z; } | xargs -0 shasum 2>/dev/null)
+[ ${#own[@]} -eq 0 ] && exit 0
+changed=$(printf '%s\n' "${own[@]}")
+
 state="$gitdir/claude-verified"
-hash=$({ git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 shasum 2>/dev/null; } | shasum | cut -d' ' -f1)
+hash=$(shasum "${own[@]}" | shasum | cut -d' ' -f1)
 [ "$(cat "$state" 2>/dev/null)" = "$hash" ] && exit 0
 
+report="Then end with your full report to the user: what changed, what you checked and what is left. It replaces your last message, so don't refer to that message or to this check."
+
 if ! output=$(pnpm lint 2>&1); then
-  echo "pnpm lint failed on the uncommitted changes. Fix it, or tell the user why it can't pass:" >&2
+  if grep -qF -f <(printf '%s\n' "${own[@]}") <<<"$output"; then
+    echo "pnpm lint failed on your changes. Fix it, or tell the user why it can't pass. $report" >&2
+  else
+    echo "pnpm lint failed in files you didn't change. Fix it if your changes caused it. If it's someone else's unfinished work, leave it and tell the user. $report" >&2
+  fi
   echo "$output" | tail -40 >&2
   exit 2
 fi
@@ -29,10 +52,10 @@ while IFS= read -r -d '' file; do
     src/lib/components/ui/* | src/lib/shared/api/*-generated*) ;;
     src/*.ts | src/*.svelte) sources+=("$file") ;;
   esac
-done < <(git diff HEAD --name-only --diff-filter=d -z; git ls-files -o --exclude-standard -z)
+done < <(printf '%s\0' "${own[@]}")
 
 if [ ${#sources[@]} -gt 0 ] && ! output=$(pnpm exec vitest related --run --passWithNoTests "${sources[@]}" 2>&1); then
-  echo "Tests related to the uncommitted changes failed. Fix the cause, or tell the user why they can't pass:" >&2
+  echo "Tests related to your changes failed. Fix the cause, or tell the user why they can't pass. $report" >&2
   echo "$output" | tail -60 >&2
   exit 2
 fi
@@ -44,9 +67,13 @@ if [ ${#sources[@]} -gt 0 ] && [ $specs = 0 ]; then
 fi
 
 comments=$({
-  git diff HEAD -U0 --no-color --no-ext-diff -- src scripts
-  git ls-files -o --exclude-standard -z -- src scripts | while IFS= read -r -d '' file; do
-    git diff --no-index -U0 --no-color --no-ext-diff -- /dev/null "$file"
+  for file in "${own[@]}"; do
+    case "$file" in (src/* | scripts/*) ;; (*) continue ;; esac
+    if git ls-files --error-unmatch -- "$file" >/dev/null 2>&1; then
+      git diff HEAD -U0 --no-color --no-ext-diff -- "$file"
+    else
+      git diff --no-index -U0 --no-color --no-ext-diff -- /dev/null "$file"
+    fi
   done
 } | awk '
   /^\+\+\+ / { file = substr($0, 7); skip = file !~ /\.(ts|js|mjs|svelte|css)$/ || file ~ /components\/ui\/|-generated/; next }
@@ -62,14 +89,14 @@ if [ -n "$comments" ] && [ "$(cat "$gitdir/claude-comments" 2>/dev/null)" != "$c
   notes+="- Reread the comments these changes add. Delete each one that restates the code, describes the change or the old code, or uses a plugin's 'shortcut:' format. Shorten the rest:"$'\n'"$(echo "$comments" | head -60)"$'\n'
 fi
 
-if echo "$changed" | grep -qE '^(vite\.config\.ts|src/routes/|src/hooks\.|src/app\.html|static/)'; then
+if echo "$changed" | grep -qE '^(vite\.config\.ts|src/routes/|src/hooks\.|src/app\.html|static/)' && ! ran 'check:pages|check-pages'; then
   notes+="- These changes touch UI, routes, CSP or headers: run 'pnpm check:pages <paths>' against the dev server, or tell the user it couldn't run and why."$'\n'
 fi
 
-if echo "$changed" | grep -qE '^src/.*\.(svelte|css)$'; then
+if echo "$changed" | grep -qE '^src/.*\.(svelte|css)$' && ! ran 'nitro_demo|coveredAds'; then
   notes+="- These changes touch UI: check the affected pages with sample ads, following 'Ads' in docs/agents/ui.md, or tell the user it wasn't done and why."$'\n'
 fi
 
 [ -z "$notes" ] && exit 0
-printf 'pnpm lint and related tests passed. Before you finish:\n%s' "$notes" >&2
+printf 'pnpm lint and related tests passed. Before you finish:\n%s%s\n' "$notes" "$report" >&2
 exit 2
