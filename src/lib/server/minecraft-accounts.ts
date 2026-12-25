@@ -147,6 +147,13 @@ export async function banIfEvading(userId: string, uuids: string[]) {
   return true;
 }
 
+/** Whether a failed `getAccessToken` needs a reconnect, rather than MC-ID being unreachable. */
+export function needsMcIdReconnect(error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined;
+  if (!cause) return true;
+  return typeof cause === "object" && "status" in cause && [400, 401, 403].includes(Number(cause.status));
+}
+
 /** `null` means MC-ID has to be reconnected. */
 export async function fetchMcIdProfile(accessToken: string) {
   const response = await fetch("https://mc-id.com/api/auth/oauth2/userinfo", {
