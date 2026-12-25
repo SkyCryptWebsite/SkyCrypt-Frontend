@@ -29,8 +29,6 @@
   import Stats from "#lib/layouts/stats/Stats.svelte";
   import Sections from "#lib/sections/Sections.svelte";
   import type { StatData, StatsOutput } from "#lib/shared/api/orval-generated";
-  // Re-enable with the paneforge layout below (see its TODO).
-  // import { Pane } from "paneforge";
 
   const {
     data: ctx,
@@ -49,18 +47,7 @@
   const recentSearches = getRecentSearches();
   const internalState = getInternalState();
 
-  const profile = $derived(ctx);
-
-  // let _rightSize = $state(0);
-  // let _leftSize = $state(0);
-  // let _skinCollapsed = $state(false);
-  // let _leftPane = $state<Pane>(null!);
-  // let innerWidth = $state(window.innerWidth);
-  // let _defaultLeftPanel = $derived(Math.ceil((300 / innerWidth) * 100));
-  // let _defaultRightPanel = $derived(Math.ceil((700 / innerWidth) * 100));
-
-  // Initialize the profile context
-  setProfileContext(new ProfileContext(() => profile));
+  setProfileContext(new ProfileContext(() => ctx));
   setAllStatsContext(new AllStatsContext(() => allStats));
   setEnchantmentsContext(new EnchantmentsContext(() => enchantments));
   setCombinedContext(new CombinedContext(() => combined));
@@ -88,105 +75,23 @@
   });
 </script>
 
-<!-- <svelte:window bind:innerWidth /> -->
+<div
+  class="fixed top-12 right-0 min-h-dvh w-full @[75rem]/parent:w-[calc(100%-var(--skin-size)*1%)] dark:bg-background/50"></div>
+<main data-vaul-drawer-wrapper class="@container relative mx-auto">
+  {#if getProfileContext().current}
+    <div class="space-y-5 p-4 @[75rem]/parent:p-8">
+      <PlayerProfile />
+      <Skills />
+      <Stats />
+      <AdditionalStats />
+      <ContentAd id="skycrypt-stats-content" />
+    </div>
 
-<div class="@container/parent relative">
-  <!-- TODO: Re-enable paneforge once this is fixed: https://github.com/svecosystem/paneforge/issues/89 -->
-  <!-- <PaneGroup id="panes" direction="horizontal" autoSaveId="paneConfig" class="relative w-full !overflow-x-clip !overflow-y-visible">
-    {#if innerWidth >= 1024}
-      <div class="group/pane contents">
-        <Pane
-          id="skinPane"
-          defaultSize={defaultLeftPanel}
-          collapsedSize={0}
-          collapsible={true}
-          order={0}
-          onResize={(size) => {
-            leftSize = size;
-            if (size < 15) {
-              leftPane.collapse();
-              skinCollapsed = true;
-            } else {
-              leftPane.expand();
-              skinCollapsed = false;
-            }
-          }}
-          bind:this={leftPane}>
-          <div class="relative flex h-full items-center justify-center">
-            <div class="fixed top-1/2 z-10 -translate-y-1/2">
-              {#if !skinCollapsed}
-                {#if preferences.performanceMode}
-                  <Avatar.Root>
-                    {#snippet child({ props })}
-                      <div transition:fade={{ duration: 300, easing: cubicOut }} {...props}>
-                        <Avatar.Image loading="lazy" src="https://nmsr.nickac.dev/fullbody/{profile.uuid}?no=shadow" alt="{profile.username}'s avatar" class="max-h-[32rem] object-cover" />
-                        <Avatar.Fallback>
-                          <Image class="size-24 object-cover text-foreground" />
-                        </Avatar.Fallback>
-                      </div>
-                    {/snippet}
-                  </Avatar.Root>
-                {:else if browser && innerWidth >= 1024}
-                   {#await import('#lib/components/misc/Skin3D.svelte') then { default: Skin3D }}
-                    <Skin3D class="h-full" />
-                  {/await}
-                {/if}
-              {/if}
-            </div>
-          </div>
-        </Pane>
-
-        <PaneResizer class="fixed top-1/2 left-(--size) z-20 flex w-2 -translate-x-1 -translate-y-[calc(50%-1.5rem)] items-center justify-center rounded-xs opacity-30 transition-opacity duration-300 ease-out group-hover/pane:opacity-100" style="--size: {leftSize}%">
-          <div class="absolute h-[50dvh] w-2 rounded-xs bg-primary transition-[clip-path] duration-300 ease-out [clip-path:inset(50%_0_50%_0)] group-hover/pane:[clip-path:inset(0_0_0_0)]"></div>
-
-          <div class="z-10 flex h-7 min-w-5 items-center justify-center rounded-xl bg-muted transition-colors duration-300 ease-out group-hover/pane:bg-primary">
-            <GripVertical class="size-4 text-foreground/80" />
-          </div>
-        </PaneResizer>
-      </div>
-    {/if}
-
-    <Pane
-      id="statsPane"
-      defaultSize={defaultRightPanel}
-      class="relative z-10 !overflow-x-clip !overflow-y-visible"
-      order={1}
-      onResize={(size) => {
-        rightSize = size;
-      }}>
-      <div class="fixed top-0 right-0 h-dvh w-(--width) glass dark:glass-brightness-50 light:glass-brightness-100" style="--width: {skinCollapsed ? 100 : rightSize}%"></div>
-      <main data-vaul-drawer-wrapper class="@container relative mx-auto mt-12">
-        <div class="space-y-5 p-4 @[75rem]/parent:p-8">
-          <PlayerProfile />
-          <Skills />
-          <Stats />
-          <AdditionalStats />
-        </div>
-
-        <Navbar>
-          <Sections />
-        </Navbar>
-      </main>
-    </Pane>
-  </PaneGroup> -->
-  <!-- TODO: See the paneforge todo above  -->
-  <div class="fixed top-12 right-0 min-h-dvh w-full @[75rem]/parent:w-[70%] dark:bg-background/50"></div>
-  <main data-vaul-drawer-wrapper class="@container relative mx-auto @[75rem]/parent:ml-[30%]">
-    {#if getProfileContext().current}
-      <div class="space-y-5 p-4 @[75rem]/parent:p-8">
-        <PlayerProfile />
-        <Skills />
-        <Stats />
-        <AdditionalStats />
-        <ContentAd id="skycrypt-stats-content" />
-      </div>
-
-      <Navbar>
-        <Sections />
-      </Navbar>
-    {/if}
-  </main>
-</div>
+    <Navbar>
+      <Sections />
+    </Navbar>
+  {/if}
+</main>
 
 {#if isHover.current}
   <Dialog.Root bind:open={internalState.showItem}>

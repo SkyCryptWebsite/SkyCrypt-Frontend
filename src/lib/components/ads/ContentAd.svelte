@@ -9,6 +9,7 @@
 
   // Unfilled and blocked placements fire no render event, so the holder stays collapsed until an ad arrives.
   let filled = $state(false);
+  let outgrown = $state(0);
 
   // NitroPay picks from these by the holder's rendered width. Capped at 100px tall to match the stats layout.
   function createAd(node: HTMLElement) {
@@ -29,7 +30,16 @@
       report: AD_REPORT,
       demo: dev
     });
-    return () => document.removeEventListener("nitroAds.rendered", onRendered);
+    // Widening the skin can leave too little room for the chosen ad.
+    const createdWidth = node.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (filled && node.clientWidth < createdWidth && node.scrollWidth > node.clientWidth) outgrown += 1;
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("nitroAds.rendered", onRendered);
+    };
   }
 </script>
 
@@ -37,7 +47,7 @@
   {#snippet failed()}{/snippet}
   {#if !(await getAdFree())}
     <!-- Recreated per profile, as NitroPay asks of SPAs; params rather than the URL so shallow rewrites don't count. -->
-    {#key `${page.route.id}${JSON.stringify(page.params)}`}
+    {#key `${page.route.id}${JSON.stringify(page.params)}${outgrown}`}
       <div
         {id}
         class={cn("flex items-center justify-center", filled ? "min-h-24" : "h-0 min-h-0! overflow-hidden")}

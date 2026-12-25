@@ -1,4 +1,5 @@
 import { devices, expect, test, type Page } from "@playwright/test";
+import { closeNewsroomToast } from "./newsroom-toast";
 
 const inventoryRemotePattern = /\/_app\/remote\/.*\/getProfileInventory(?:\?|$)/;
 
@@ -32,10 +33,8 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
     }
   });
 
+  await closeNewsroomToast(page);
   await page.goto("/stats/tiltedhoney#Gear");
-
-  const dismissNewsroom = page.getByRole("button", { name: "Close newsroom notifications" });
-  await dismissNewsroom.click({ timeout: 1000 }).catch(() => undefined);
   await page.evaluate(async () => {
     await Promise.all((await caches.keys()).map((cacheName) => caches.delete(cacheName)));
   });
@@ -44,9 +43,12 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
   const petsButton = page.locator('button[data-id="Pets"]');
   await expect(inventoryButton).toBeVisible({ timeout: 30000 });
 
-  await inventoryButton.click();
+  // A click before the page is interactive is lost.
+  await expect(async () => {
+    await inventoryButton.click();
+    await expect(page).toHaveURL(/#Inventory$/, { timeout: 500 });
+  }).toPass();
   await expect.poll(() => inventoryRequestSeen).toBe(true);
-  await expect(page).toHaveURL(/#Inventory$/);
   await expect(page.getByText("Loading Inventory Data")).toBeVisible();
 
   await petsButton.click();
@@ -129,6 +131,36 @@ test.describe("Profile Page", { tag: "@live" }, () => {
   });
 });
 
+test("resizes, hides and restores the player skin, and remembers its size", { tag: "@live" }, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/stats/tiltedhoney");
+  const resizer = page.getByRole("separator", { name: "Resize player skin" });
+  const contentStart = () => page.locator("main").evaluate((main) => main.getBoundingClientRect().left / innerWidth);
+  // Set in the browser only, so the keys below aren't pressed too early.
+  await expect(resizer).toHaveAttribute("aria-valuenow", "30");
+
+  await resizer.press("ArrowRight");
+  await expect.poll(contentStart).toBeCloseTo(0.35);
+  await page.reload();
+  await expect.poll(contentStart).toBeCloseTo(0.35);
+
+  // The header's blur extends behind the pinned navigation, but not over the skin.
+  const pinnedNavigation = page.locator('[data-pinned="true"]');
+  await expect(async () => {
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await expect(pinnedNavigation).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const headerBlur = page.locator("div:has(+ header)");
+  await expect(headerBlur).toHaveCSS("clip-path", /, 35% 100%, 35% 47\.5%/);
+
+  await resizer.press("Enter");
+  await expect.poll(contentStart).toBe(0);
+  await expect(resizer).toBeInViewport({ ratio: 1 });
+  await resizer.press("Enter");
+  await expect.poll(contentStart).toBeCloseTo(0.15);
+  await expect.poll(async () => (await resizer.boundingBox())!.x / 1440).toBeGreaterThan(0.1);
+});
+
 test.describe("Mobile Profile Page", { tag: "@live" }, () => {
   test.use({
     viewport: devices["iPhone 12"].viewport,
@@ -139,21 +171,19 @@ test.describe("Mobile Profile Page", { tag: "@live" }, () => {
   });
 
   test("should show item drawer on touch devices", async ({ page }) => {
+    await closeNewsroomToast(page);
     await page.goto("/stats/tiltedhoney#Gear");
-
-    const dismissNewsroom = page.getByRole("button", { name: "Close newsroom notifications" });
-    await dismissNewsroom.click({ timeout: 1000 }).catch(() => undefined);
 
     const item = page
       .locator("main [data-tooltip-trigger]")
       .filter({ has: page.locator("img[alt]") })
       .first();
     await expect(item).toBeVisible({ timeout: 30000 });
-    await item.click();
-
     const drawer = page.locator('[data-slot="drawer-content"]').filter({ has: page.locator("[data-mctooltip]") });
-
-    await expect(drawer).toBeVisible();
+    await expect(async () => {
+      await item.click({ timeout: 2000 });
+      await expect(drawer).toBeVisible({ timeout: 2000 });
+    }).toPass();
     await expect(drawer).toHaveCSS("position", "fixed");
     await expect(drawer).toBeInViewport();
     await expect(drawer.locator("[data-mctooltip]")).toBeVisible();
