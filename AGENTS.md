@@ -83,7 +83,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 
 ## Commits and releases
 
-Conventional Commits (commitlint enforces them). PRs follow `.github/PULL_REQUEST_TEMPLATE.md`. Open a PR only when asked. Write titles in plain language about the effect (`fix(leaderboards): keep player names readable on phones`), and start the description with the problem, then the fix, then how you proved it. UI changes need before and after screenshots, attached to the PR and never committed. When handling review comments, check each finding against the code, fix the real ones and give a reason for dismissing the rest. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE`, `REUSE.toml` and the README.
+Conventional Commits (commitlint enforces them). Open a PR only when asked. Write titles in plain language about the effect (`fix(leaderboards): keep player names readable on phones`), and start the description with the problem, then the fix, then how you proved it. UI changes need before and after screenshots, attached to the PR and never committed. When handling review comments, check each finding against the code, fix the real ones and give a reason for dismissing the rest. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE`, `REUSE.toml` and the README.
 
 ## Maintaining these files
 
