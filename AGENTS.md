@@ -23,10 +23,13 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 
 ## Working with the user
 
-- Ask before starting non-trivial work when the request leaves a real choice open.
+- Ask before starting non-trivial work when the request leaves a real choice open: who can use it, limits, what happens to existing data. Don't settle those alone, and don't add visitor-facing text or features nobody asked for.
+- "Everything" and "all" mean every one. List the items first (`git ls-files`), go through the whole list, and name anything you left out.
 - If a rule here gets in the way of the task, say so and get the user's approval before breaking it.
 - Never stage (`git add`, `git mv`, `git rm`) unless asked; the user stages after reviewing. Use plain `mv`/`rm`.
-- Before committing or pushing, ask whether it goes on `dev` or a new branch. Never pick yourself.
+- Commit or push only when asked. If the request names a branch, use it. If it doesn't, ask whether it goes on `dev` or a new branch. When nobody asked for a commit, leave the subject out of your report.
+- Commit only the paths your task changed (`git commit <paths>`), never `git add -A`, `-u` or `.`: other uncommitted work is the user's. If a hook rejects a commit, fix that commit before making the next one, or its files end up in the wrong one.
+- The branches are `dev` (beta) and `prod` (stable). There is no `main`: when the user says `main`, ask which one they mean before you open a PR.
 - Never add `Co-Authored-By` or other AI attribution to commits or PRs.
 - Gather evidence yourself instead of asking the user to paste it: `gh run view <id> --log-failed`, the Dokploy MCP for containers and logs, the HyperDX (clickstack) MCP for errors and traces, the preview tools for browser console. Use `gh`, not the GitHub MCP, which may be signed in to another account.
 
@@ -34,17 +37,18 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, 
 
 Other agents, dev servers and checkouts of this repo often run at the same time.
 
-- Stop only processes you started, by the PID or task you recorded. Never use `pkill -f`, `killall`, or kill whatever holds a port: it may be the user's server or another agent.
+- Stop only processes you started, by the PID or task you recorded. A hook blocks `pkill`, `killall`, killing whatever holds a port, `git stash` and `git reset --hard`: they have hit the user's server and other agents' work.
 - Before using a server that is already on port 5173, check that it runs from your checkout (`lsof -a -p <pid> -d cwd`). Playwright reuses any server there and `check:pages` defaults to it, so both can pass against another checkout's code. If it isn't yours, start `pnpm dev --port <free port> --strictPort` and pass that URL to `check:pages`. For e2e, stop your own dev server first (Vite allows one per checkout) and run `E2E_PORT=<free port> pnpm test:e2e`, which starts its own server and fails if the port is taken.
 - The local database is shared between checkouts and holds the user's data. Don't reset it, delete its volume or run `pnpm db:push` without asking.
 - Put a limit on scripts that loop over builds, pages or players: a fixed item count and a timeout. Player lookups also spend Hypixel and Mojang rate limits.
 - Before `pnpm build` or the e2e tests, look for another run with `pgrep -fl 'playwright.*test|vite.* build'`. If there is one, do other work or wait for it, with a timeout; if it is still running then, say so in your report instead of starting a second. Parallel runs slow each other several times over and cause false test timeouts.
-- Wait for a server or job by polling for it with a limit (`timeout 60 sh -c 'until curl -sf -o /dev/null <url>; do sleep 0.5; done'`), never with a fixed `sleep`.
+- Wait for a server or job by polling for it with a limit (`timeout 60 sh -c 'until curl -sf -o /dev/null <url>; do sleep 0.5; done'`), never with a fixed `sleep`. A hook blocks those too.
 
 ## Toolchain
 
 - Node 26 and pnpm 12 only. Keep `pnpm-lock.yaml` in sync.
-- Check official docs before implementing: the Svelte MCP for Svelte/SvelteKit (pass `--async`; this project compiles async Svelte), the library's own docs, the Node 26 docs. Prefer SvelteKit features, then Node built-ins, then installed libraries, then hand-written code. Say which docs you checked.
+- Check official docs before implementing: the Svelte MCP for Svelte/SvelteKit (pass `--async`; this project compiles async Svelte), the library's own docs, the Node 26 docs. Prefer SvelteKit features, then Node built-ins, then installed libraries, then hand-written code.
+- For every `.svelte` change, however small: read the matching Svelte docs page before the first edit, run `svelte-autofixer` on each changed file after the last edit, and name the docs you read in your report.
 
 ## Code conventions
 
@@ -53,6 +57,8 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 - Components compose into `src/lib/layouts/`, layouts into `src/lib/sections/`.
 - Imports use the aliases in `vite.config.ts` (`#lib`, `$ctx`, `$types`, `$ui`, `$utils`). Leave shadcn files in `src/lib/components/ui/` in their generated style.
 - Minimum browsers: Chrome 111, Safari 16.4 (macOS and iOS) and Firefox 128. The build lowers syntax only, so check newer CSS features and web APIs against these versions on MDN. Use a newer one only with feature detection or as an enhancement whose absence breaks nothing.
+- A value that moves to an env variable leaves the code completely: no default or fallback, also not in `src/env.ts`, and no copy in tests. Declare it in `src/env.ts` as required, put the value in `.env.example`, and tell the user to set it before deploying.
+- Never print secret values. To see which settings exist, print names only: `sed 's/=.*//' .env`.
 - Credentials and database access stay in server-only code. Every `PUBLIC_*` env var reaches the browser. Keep request-specific user state out of module-level server globals.
 - Server code logs with evlog (ESLint blocks `console.*`). Inside a request, add fields to the wide event with `locals.log.set({ ... })` instead of new log lines. Outside one, `log.error({ action: "domain.event", error })` so HyperDX can filter on `action`. Browser code uses `log` from `evlog/client`; its payload hits the unauthenticated `/api/client-logs`, so change `src/lib/server/client-logs.ts` before extending it.
 - `src/routes/api/internal/` is called only by the Go backend and guarded by `requireBackendToken`. The backend rate limits API keys, so Better Auth's API key rate limiter stays off.
@@ -61,7 +67,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 
 ## Tests
 
-- When behavior changes, add a regression test beside the code, or extend the existing spec, and check that it fails without the change. No behavior change, no new test. `*.spec.ts` runs in Node, `*.svelte.spec.ts` in Chromium. Reuse `src/test-utils/`. Tag e2e tests that need live player data `@live`: CI has no Hypixel key and skips them, so run them locally.
+- When behavior changes, add a regression test beside the code, or extend the existing spec. Write it first and watch it fail, then make the change. No behavior change, no new test. `*.spec.ts` runs in Node, `*.svelte.spec.ts` in Chromium. Reuse `src/test-utils/`. Tag e2e tests that need live player data `@live`: CI has no Hypixel key and skips them, so run them locally.
 - Test logic, parsing, edge cases, security checks, persistence and flows that broke before. Don't test that markup renders, a class is applied or a constant has its current value; delete such tests when you find them.
 
 ## Commands and verification
@@ -81,7 +87,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 - If a check needs the backend or dev server, start it yourself (`go run main.go` in SkyCrypt-Backend, `pnpm dev` here) and stop it afterwards. Check profile pages with `tiltedhoney` or `Refraction`.
 - Cloudflare blocks headless browsers on the public sites; check those in the browser preview.
 - Report what you ran, the results, and what you couldn't run. A skipped check is never a pass.
-- A Claude Code Stop hook (`.claude/settings.json`) runs `pnpm lint` and the related tests on uncommitted changes before a turn ends, and lists added comments and missing specs to review.
+- A Claude Code Stop hook (`.claude/settings.json`) runs `pnpm lint` and the related tests on the uncommitted changes your session made, and lists added comments and missing specs to review. When it stops you, end with the full report again: the user reads only your last message.
 
 ## Commits and releases
 

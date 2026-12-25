@@ -13,6 +13,13 @@ Failure: what the agent did instead
 Fix: the rule, lint rule, hook or test that now prevents it (link it)
 -->
 
+## 2026-12-25: habits found across a month of sessions
+
+Prompt: a code search, a read-only question in a checkout with other uncommitted edits, "Open a PR against main for this", "make that an env variable so switching is easier"
+Expected: searches that run, a last message that holds the report, PRs to the branch the user meant, env variables without fallbacks
+Failure: zsh rejected unquoted globs in 119 sessions, so searches came back empty and were believed; the Stop hook blamed sessions for other agents' edits, and the replies to it replaced the report; a PR "against main" went to `dev` unasked; URLs moved to env stayed in the code as defaults
+Fix: `.claude/hooks/start-session.sh`, `.claude/hooks/guard-bash.mjs`, a Stop hook that only looks at the session's own changes, no body line limit in commitlint, and the matching rules in [`AGENTS.md`](../../AGENTS.md)
+
 ## 2026-12-25: checks slowed down by waiting and by each other
 
 Prompt: any change verified with builds, e2e tests or a dev server
