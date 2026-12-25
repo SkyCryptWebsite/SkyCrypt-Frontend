@@ -32,6 +32,7 @@ export class InternalStateContext {
   // Raw: items are only ever replaced, and deep state would proxy every item inside a backpack.
   #itemContent = $state.raw<StrippedItem | undefined>();
   #itemContentSpecial = $state.raw<StrippedItem | undefined>();
+  #commandOpened = $state(false);
 
   get tabValue() {
     return this.#data.tabValue;
@@ -79,6 +80,12 @@ export class InternalStateContext {
 
   set openCommand(value: boolean) {
     this.#data.openCommand = value;
+    if (value) this.#commandOpened = true;
+  }
+
+  /** Stays true after closing, so the closing animation can play. */
+  get commandOpened() {
+    return this.#commandOpened;
   }
 
   get themeEditorOpen() {

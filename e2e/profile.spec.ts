@@ -65,6 +65,45 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
 }
 
 test.describe("Profile Page", { tag: "@live" }, () => {
+  test("sends the profile in the HTML and doesn't request it again", async ({ page, request }) => {
+    expect(await (await request.get("/stats/tiltedhoney")).text()).toContain('data-id="Gear"');
+
+    const requests: string[] = [];
+    page.on("request", (r) => {
+      const name = /\/_app\/remote\/[^/]+\/(\w+)/.exec(r.url())?.[1];
+      if (name) requests.push(name);
+    });
+    await page.goto("/stats/tiltedhoney");
+    await expect(page.locator('[data-section="Gear"]')).toBeVisible({ timeout: 30000 });
+
+    expect(requests).not.toContain("getSelectedProfileStats");
+    expect(requests.filter((name) => name === "getProfileNetworth")).toHaveLength(1);
+    expect(requests.filter((name) => name === "getProfileEmoji")).toHaveLength(1);
+  });
+
+  test("loads each tab's data once, when the tab is first opened", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/getProfileSection")) requests.push(r.url());
+    });
+    const openTab = async (name: string) => {
+      await page.locator(`button[data-id="${name}"]`).click();
+      await expect(page.locator(`section#${name}`)).toBeVisible({ timeout: 30000 });
+    };
+
+    await page.goto("/stats/tiltedhoney");
+    await expect(page.locator("section#Gear")).toBeVisible({ timeout: 30000 });
+    expect(requests).toHaveLength(1);
+
+    await openTab("Pets");
+    expect(requests).toHaveLength(2);
+
+    await openTab("Inventory");
+    await openTab("Gear");
+    await openTab("Pets");
+    expect(requests).toHaveLength(2);
+  });
+
   test("should switch away from inventory while it is loading", async ({ page }) => {
     await expectRapidInventorySwitchToStayResponsive(page);
   });

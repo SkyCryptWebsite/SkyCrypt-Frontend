@@ -22,6 +22,7 @@
   import { getCombinedContext, getInternalState, getPreferences } from "$ctx";
   import { Spinner } from "$ui/spinner";
   import { isAppError, Notice } from "#lib/components/notices";
+  import { isDataSection } from "#lib/sections/constants";
   import type { SectionName } from "#lib/sections/types";
   import { titleCase } from "#lib/shared/helper";
 
@@ -46,6 +47,8 @@
     Leaderboards: () => import("#lib/sections/stats/Leaderboards.svelte")
   } satisfies Record<SectionName, () => Promise<{ default: unknown }>>;
   const componentPromise = $derived(loadSection(internalState.tabValue, COMPONENTS[internalState.tabValue]));
+  // The template only reads it once the data has arrived.
+  $effect.pre(() => void componentPromise);
 
   function errorDetails(err: unknown) {
     // Queries fail with a plain { status, message }, which Notice shows itself.
@@ -70,9 +73,9 @@
       {/snippet}
 
       <div class="mt-4" data-section={sectionName} role="tabpanel">
-        {#if sectionName !== "Inventory" && !combinedCtx.current && combinedCtx.error}
+        {#if isDataSection(sectionName) && !combinedCtx.current && combinedCtx.error}
           {@render sectionError(sectionName, combinedCtx.error, () => combinedCtx.retry())}
-        {:else if sectionName !== "Inventory" && !combinedCtx.current}
+        {:else if isDataSection(sectionName) && !combinedCtx.current}
           {@render loadingState(sectionName)}
         {:else}
           <svelte:boundary>

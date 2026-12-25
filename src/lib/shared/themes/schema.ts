@@ -1,28 +1,31 @@
-import { z } from "zod";
+import { z } from "zod/v4-mini";
 import { paletteNames } from "./presets";
 
-const cssColorSchema = z.string().refine((value) => {
-  if (typeof CSS === "undefined" || typeof CSS.supports !== "function") {
-    return /^(oklch|hsl|rgb|color|lab|lch)\(/.test(value) || /^#[\da-f]{3,8}$/i.test(value) || /^[a-z]+$/i.test(value);
-  }
+const cssColorSchema = z.string().check(
+  z.refine((value) => {
+    if (typeof CSS === "undefined" || typeof CSS.supports !== "function") {
+      return (
+        /^(oklch|hsl|rgb|color|lab|lch)\(/.test(value) || /^#[\da-f]{3,8}$/i.test(value) || /^[a-z]+$/i.test(value)
+      );
+    }
 
-  return CSS.supports("color", value);
-}, "Must be a valid CSS color");
+    return CSS.supports("color", value);
+  }, "Must be a valid CSS color")
+);
 
-const cssLengthSchema = z.string().refine((value) => {
-  if (typeof CSS === "undefined" || typeof CSS.supports !== "function") {
-    return /^-?[\d.]+(px|rem|em|ch|vw|vh|vmin|vmax|%)$/.test(value) || value === "0";
-  }
+const cssLengthSchema = z.string().check(
+  z.refine((value) => {
+    if (typeof CSS === "undefined" || typeof CSS.supports !== "function") {
+      return /^-?[\d.]+(px|rem|em|ch|vw|vh|vmin|vmax|%)$/.test(value) || value === "0";
+    }
 
-  return CSS.supports("border-radius", value);
-}, "Must be a valid CSS length");
+    return CSS.supports("border-radius", value);
+  }, "Must be a valid CSS length")
+);
 
 const httpsUrlSchema = z
-  .string()
   .url()
-  .refine((url) => url.startsWith("https://"), {
-    message: "URL must use HTTPS protocol"
-  });
+  .check(z.refine((url) => url.startsWith("https://"), { message: "URL must use HTTPS protocol" }));
 
 const minecraftOverrideKeySchema = z.enum([
   "0",
@@ -42,144 +45,127 @@ const minecraftOverrideKeySchema = z.enum([
   "e",
   "f"
 ]);
-const minecraftOverridesSchema = z
-  .record(z.string(), cssColorSchema)
-  .refine((data) => Object.keys(data).every((key) => minecraftOverrideKeySchema.safeParse(key).success), {
+const minecraftOverridesSchema = z.record(z.string(), cssColorSchema).check(
+  z.refine((data) => Object.keys(data).every((key) => minecraftOverrideKeySchema.safeParse(key).success), {
     message: "Override keys must be single hex characters (0-9, a-f)"
-  });
+  })
+);
 const themeIdSchema = z
   .string()
-  .min(1, "Theme ID is required")
-  .max(64, "Theme ID must be 64 characters or fewer")
-  .regex(
-    /^[a-z0-9][a-z0-9_-]*$/,
-    "Theme ID must start with a lowercase letter or number and contain only lowercase letters, numbers, underscores, and dashes"
+  .check(
+    z.minLength(1, "Theme ID is required"),
+    z.maxLength(64, "Theme ID must be 64 characters or fewer"),
+    z.regex(
+      /^[a-z0-9][a-z0-9_-]*$/,
+      "Theme ID must start with a lowercase letter or number and contain only lowercase letters, numbers, underscores, and dashes"
+    )
   );
 
 export const shadcnThemeVarsSchema = z.object({
-  radius: cssLengthSchema.optional(),
-  background: cssColorSchema.optional(),
-  foreground: cssColorSchema.optional(),
-  card: cssColorSchema.optional(),
-  cardForeground: cssColorSchema.optional(),
-  popover: cssColorSchema.optional(),
-  popoverForeground: cssColorSchema.optional(),
-  primary: cssColorSchema.optional(),
-  primaryForeground: cssColorSchema.optional(),
-  secondary: cssColorSchema.optional(),
-  secondaryForeground: cssColorSchema.optional(),
-  muted: cssColorSchema.optional(),
-  mutedForeground: cssColorSchema.optional(),
-  accent: cssColorSchema.optional(),
-  accentForeground: cssColorSchema.optional(),
-  accent2: cssColorSchema.optional(),
-  accent3: cssColorSchema.optional(),
-  accent4: cssColorSchema.optional(),
-  destructive: cssColorSchema.optional(),
-  border: cssColorSchema.optional(),
-  input: cssColorSchema.optional(),
-  ring: cssColorSchema.optional(),
-  chart1: cssColorSchema.optional(),
-  chart2: cssColorSchema.optional(),
-  chart3: cssColorSchema.optional(),
-  chart4: cssColorSchema.optional(),
-  chart5: cssColorSchema.optional(),
-  sidebar: cssColorSchema.optional(),
-  sidebarForeground: cssColorSchema.optional(),
-  sidebarPrimary: cssColorSchema.optional(),
-  sidebarPrimaryForeground: cssColorSchema.optional(),
-  sidebarAccent: cssColorSchema.optional(),
-  sidebarAccentForeground: cssColorSchema.optional(),
-  sidebarBorder: cssColorSchema.optional(),
-  sidebarRing: cssColorSchema.optional()
+  radius: z.optional(cssLengthSchema),
+  background: z.optional(cssColorSchema),
+  foreground: z.optional(cssColorSchema),
+  card: z.optional(cssColorSchema),
+  cardForeground: z.optional(cssColorSchema),
+  popover: z.optional(cssColorSchema),
+  popoverForeground: z.optional(cssColorSchema),
+  primary: z.optional(cssColorSchema),
+  primaryForeground: z.optional(cssColorSchema),
+  secondary: z.optional(cssColorSchema),
+  secondaryForeground: z.optional(cssColorSchema),
+  muted: z.optional(cssColorSchema),
+  mutedForeground: z.optional(cssColorSchema),
+  accent: z.optional(cssColorSchema),
+  accentForeground: z.optional(cssColorSchema),
+  accent2: z.optional(cssColorSchema),
+  accent3: z.optional(cssColorSchema),
+  accent4: z.optional(cssColorSchema),
+  destructive: z.optional(cssColorSchema),
+  border: z.optional(cssColorSchema),
+  input: z.optional(cssColorSchema),
+  ring: z.optional(cssColorSchema),
+  chart1: z.optional(cssColorSchema),
+  chart2: z.optional(cssColorSchema),
+  chart3: z.optional(cssColorSchema),
+  chart4: z.optional(cssColorSchema),
+  chart5: z.optional(cssColorSchema),
+  sidebar: z.optional(cssColorSchema),
+  sidebarForeground: z.optional(cssColorSchema),
+  sidebarPrimary: z.optional(cssColorSchema),
+  sidebarPrimaryForeground: z.optional(cssColorSchema),
+  sidebarAccent: z.optional(cssColorSchema),
+  sidebarAccentForeground: z.optional(cssColorSchema),
+  sidebarBorder: z.optional(cssColorSchema),
+  sidebarRing: z.optional(cssColorSchema)
 });
 
 export const skyCryptThemeExtrasSchema = z.object({
-  minecraft: z
-    .object({
+  minecraft: z.optional(
+    z.object({
       palette: z.enum(paletteNames),
-      overrides: minecraftOverridesSchema.optional()
+      overrides: z.optional(minecraftOverridesSchema)
     })
-    .optional(),
-  pageBackground: z
-    .object({
-      url: httpsUrlSchema
-    })
-    .optional(),
-  enchantedGlint: httpsUrlSchema.optional()
+  ),
+  pageBackground: z.optional(z.object({ url: httpsUrlSchema })),
+  enchantedGlint: z.optional(httpsUrlSchema)
 });
 
 const metadataSchema = z.object({
   id: themeIdSchema,
-  name: z.string().min(1, "Theme name is required"),
-  author: z.string().min(1, "Author is required"),
-  createdAt: z.number().int().positive(),
-  updatedAt: z.number().int().positive(),
-  version: z.number().int().positive().default(1)
+  name: z.string().check(z.minLength(1, "Theme name is required")),
+  author: z.string().check(z.minLength(1, "Author is required")),
+  createdAt: z.int().check(z.positive()),
+  updatedAt: z.int().check(z.positive()),
+  version: z._default(z.int().check(z.positive()), 1)
 });
 
 export const themeModeNameSchema = z.enum(["dark", "light"]);
 
-export const legacyThemeV4Schema = z
-  .object({
-    schema: z.literal(4),
-    mode: themeModeNameSchema,
-    cssVars: shadcnThemeVarsSchema.default({}),
-    extras: skyCryptThemeExtrasSchema.optional(),
-    metadata: metadataSchema
-  })
-  .strict();
+export const legacyThemeV4Schema = z.strictObject({
+  schema: z.literal(4),
+  mode: themeModeNameSchema,
+  cssVars: z._default(shadcnThemeVarsSchema, {}),
+  extras: z.optional(skyCryptThemeExtrasSchema),
+  metadata: metadataSchema
+});
 
-export const partialThemeV4Schema = z
-  .object({
-    schema: z.literal(4).optional(),
-    mode: themeModeNameSchema.optional(),
-    cssVars: shadcnThemeVarsSchema.optional(),
-    extras: skyCryptThemeExtrasSchema.optional(),
-    metadata: metadataSchema.partial().optional()
-  })
-  .strict();
+export const partialThemeV4Schema = z.strictObject({
+  schema: z.optional(z.literal(4)),
+  mode: z.optional(themeModeNameSchema),
+  cssVars: z.optional(shadcnThemeVarsSchema),
+  extras: z.optional(skyCryptThemeExtrasSchema),
+  metadata: z.optional(z.partial(metadataSchema))
+});
 
-export const themeModeDefinitionSchema = z
-  .object({
-    cssVars: shadcnThemeVarsSchema.default({}),
-    extras: skyCryptThemeExtrasSchema.optional()
-  })
-  .strict();
+export const themeModeDefinitionSchema = z.strictObject({
+  cssVars: z._default(shadcnThemeVarsSchema, {}),
+  extras: z.optional(skyCryptThemeExtrasSchema)
+});
 
-export const themeV5Schema = z
-  .object({
-    schema: z.literal(5),
-    modes: z
-      .object({
-        dark: themeModeDefinitionSchema,
-        light: themeModeDefinitionSchema
-      })
-      .strict(),
-    metadata: metadataSchema
-  })
-  .strict();
+export const themeV5Schema = z.strictObject({
+  schema: z.literal(5),
+  modes: z.strictObject({
+    dark: themeModeDefinitionSchema,
+    light: themeModeDefinitionSchema
+  }),
+  metadata: metadataSchema
+});
 
-const partialThemeModeDefinitionSchema = z
-  .object({
-    cssVars: shadcnThemeVarsSchema.optional(),
-    extras: skyCryptThemeExtrasSchema.optional()
-  })
-  .strict();
+const partialThemeModeDefinitionSchema = z.strictObject({
+  cssVars: z.optional(shadcnThemeVarsSchema),
+  extras: z.optional(skyCryptThemeExtrasSchema)
+});
 
-export const partialThemeV5Schema = z
-  .object({
-    schema: z.literal(5).optional(),
-    modes: z
-      .object({
-        dark: partialThemeModeDefinitionSchema.optional(),
-        light: partialThemeModeDefinitionSchema.optional()
-      })
-      .strict()
-      .optional(),
-    metadata: metadataSchema.partial().optional()
-  })
-  .strict();
+export const partialThemeV5Schema = z.strictObject({
+  schema: z.optional(z.literal(5)),
+  modes: z.optional(
+    z.strictObject({
+      dark: z.optional(partialThemeModeDefinitionSchema),
+      light: z.optional(partialThemeModeDefinitionSchema)
+    })
+  ),
+  metadata: z.optional(z.partial(metadataSchema))
+});
 
 export function migrateThemeV4ToV5(theme: ThemeV4): ThemeV5 {
   return {

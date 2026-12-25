@@ -10,15 +10,18 @@
   import Main from "#lib/layouts/stats/Main.svelte";
   import SkinColumn from "#lib/layouts/stats/SkinColumn.svelte";
   import StatsSkeleton from "#lib/layouts/stats/StatsSkeleton.svelte";
+  import { isDataSection } from "#lib/sections/constants";
   import type { SectionName } from "#lib/sections/types";
   import type { StatsOutput } from "#lib/shared/api/orval-generated";
   import {
     getAllStats,
-    getCombinedProfileStats,
+    getProfileNetworth,
+    getProfileSection,
     getProfileStats,
     getSelectedProfileStats,
     listEnchantments
   } from "#lib/shared/api/skycrypt-api.remote";
+  import { getProfileEmoji } from "#lib/shared/profile-emoji.remote";
   import { type PageServerData } from "./$types";
 
   const { data }: { data: PageServerData } = $props();
@@ -28,31 +31,45 @@
   const ign = $derived(page.params.ign || "");
   const profileId = $derived(page.params.profile);
   const routeKey = $derived(`${ign}/${profileId || ""}`);
-  // Browser only: during SSR the boundary below renders its pending snippet and ignores the content, so server-side
-  // fetches were thrown away (and the prerendered queries fetched this site's own public URL). The head still gets the
-  // embed from +page.server.ts.
-  const profileViewPromise = $derived(browser ? loadProfileView(ign, profileId) : new Promise<never>(() => {}));
+  // On the server, prerendered queries fetch this site's own public URL.
+  const allStats = browser ? getAllStats(__PRERENDER_VERSION__) : null;
+  const enchantments = browser ? listEnchantments(__PRERENDER_VERSION__) : null;
+  const profileViewPromise = $derived(loadProfileView(ign, profileId));
 
   async function loadProfileView(uuid: string, requestedProfileId: string | undefined) {
-    const allStatsPromise = getAllStats(__PRERENDER_VERSION__);
-    const enchantmentsPromise = listEnchantments(__PRERENDER_VERSION__);
-    const profilePromise = requestedProfileId
+    // Without a profile in the URL, only the stats say which one is selected.
+    let sections = requestedProfileId ? openSections({ uuid, profileId: requestedProfileId }) : null;
+    const profile = await (requestedProfileId
       ? getProfileStats({ uuid, profileId: requestedProfileId })
-      : getSelectedProfileStats({ uuid });
-    // Loads beside the stats and isn't awaited: the sections show their own loading state and errors. Without a profile
-    // in the URL, only the stats say which one is selected.
-    let combined = requestedProfileId ? startCombined(uuid, requestedProfileId) : null;
-    const [profile, allStats, enchantments] = await Promise.all([profilePromise, allStatsPromise, enchantmentsPromise]);
-    if (!combined && profile.uuid && profile.profile_id) combined = startCombined(profile.uuid, profile.profile_id);
+      : getSelectedProfileStats({ uuid }));
+    if (browser && profile.uuid) {
+      // A query first read while hydrating is requested several times.
+      start(getProfileEmoji(profile.uuid));
+      if (profile.profile_id) {
+        const args = { uuid: profile.uuid, profileId: profile.profile_id };
+        start(getProfileNetworth(args));
+        sections ??= openSections(args);
+      }
+    }
 
-    return { profile, allStats, combined, enchantments };
+    return { profile, sections };
   }
 
-  function startCombined(uuid: string, profileId: string) {
-    const combined = getCombinedProfileStats({ uuid, profileId });
-    // A query only starts once something reads it.
-    untrack(() => combined.catch(() => {}));
-    return combined;
+  function openSections(args: { uuid: string; profileId: string }) {
+    if (!browser) return null;
+    // Kit drops a query nothing holds on to, so a reopened tab would load again.
+    const opened: Partial<Record<SectionName, ReturnType<typeof getProfileSection>>> = {};
+    const sections = (section: SectionName) =>
+      isDataSection(section) ? (opened[section] ??= getProfileSection({ ...args, section })) : null;
+    const open = untrack(() => sections(internalState.tabValue));
+    if (open) start(open);
+    return sections;
+  }
+
+  /** A query only starts once something reads it. */
+  function start<T extends PromiseLike<unknown>>(query: T) {
+    untrack(() => query.then(undefined, () => {}));
+    return query;
   }
 
   function rewriteURL(profile: StatsOutput) {
@@ -108,6 +125,9 @@
 </script>
 
 {#snippet embedPending()}{/snippet}
+{#snippet statsPending()}
+  <StatsSkeleton />
+{/snippet}
 <!-- A plain value on the server render; a streamed promise on client-side navigation (see +page.server.ts). The pending
      snippet is only passed for the promise: during SSR it would replace the embed, and without it navigation would wait
      for the stream. -->
@@ -124,17 +144,14 @@
   <SkinColumn profileView={profileViewPromise} {ign} />
 
   {#key routeKey}
-    <svelte:boundary>
+    <!-- During SSR a pending snippet replaces the content. -->
+    <svelte:boundary pending={browser || !data.statsLoaded ? statsPending : undefined}>
       {const profileView = $derived(await profileViewPromise)}
       <Main
         data={profileView.profile}
-        allStats={profileView.allStats}
-        combined={profileView.combined}
-        enchantments={profileView.enchantments} />
-
-      {#snippet pending()}
-        <StatsSkeleton />
-      {/snippet}
+        allStats={allStats?.current ?? []}
+        combined={profileView.sections?.(internalState.tabValue) ?? null}
+        enchantments={enchantments?.current ?? []} />
 
       {#snippet failed(err, reset)}
         <div class="flex h-dvh items-center justify-center">
