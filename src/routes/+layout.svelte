@@ -31,7 +31,7 @@
   import NitroAds from "#lib/components/ads/NitroAds.svelte";
   import Footer from "#lib/components/footer/Footer.svelte";
   import Header from "#lib/components/header/Header.svelte";
-  import { CommandPalette, JsonLd, PerformanceMode } from "#lib/components/misc";
+  import { JsonLd, PerformanceMode } from "#lib/components/misc";
   import FestiveLights from "#lib/components/misc/FestiveLights.svelte";
   import NewPostsNotifier from "#lib/components/newsroom/NewPostsNotifier.svelte";
   import SiteBanners from "#lib/components/newsroom/SiteBanners.svelte";
@@ -57,6 +57,7 @@
   const showNewsroomToast = $derived(
     page.url.pathname !== "/" && !page.url.pathname.startsWith("/newsroom") && !isAdminDashboard
   );
+  const loadCommandPalette = () => import("#lib/components/misc/CommandPalette.svelte");
   const preferences = initPreferences();
   const showSnow = $derived(browser && isHolidaySeason() && preferences.festive && !preferences.performanceMode);
   const enabledPacks = initEnabledPacks();
@@ -408,7 +409,13 @@
 {#if showFooter}
   <Footer />
 {/if}
-<CommandPalette {ign} bind:loading={commandLoading} />
+{#if internalState.commandOpened}
+  <svelte:boundary onerror={reportBoundaryError}>
+    {#snippet pending()}{/snippet}
+    {const { default: CommandPalette } = $derived(await loadCommandPalette())}
+    <CommandPalette {ign} bind:loading={commandLoading} />
+  </svelte:boundary>
+{/if}
 
 {#if !isMobile.current}
   <Sheet.Root bind:open={internalState.themeEditorOpen}>

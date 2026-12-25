@@ -15,6 +15,7 @@
   import { theme as activeModeWatcherTheme, mode, setMode, setTheme } from "mode-watcher";
   import { onMount, untrack } from "svelte";
   import { toast } from "svelte-sonner";
+  import { z } from "zod/v4-mini";
   import { DEFAULT_THEME } from "#lib/shared/themes/defaults";
   import { mergeThemeWithDefaults, PREVIEW_THEME_ID, ThemeEngine } from "#lib/shared/themes/engine";
   import { partialThemeV5Schema, themeV5Schema, type ThemeModeName, type ThemeV5 } from "#lib/shared/themes/schema";
@@ -22,6 +23,9 @@
   import ColorSection from "./ColorSection.svelte";
   import MCColorSection from "./MCColorSection.svelte";
   import ThemeActions from "./ThemeActions.svelte";
+
+  // Zod Mini has no error messages by default.
+  z.config(z.locales.en());
 
   const internalState = getInternalState();
   const themeContext = getThemeContext();

@@ -101,7 +101,18 @@ export default defineConfig(({ command, mode }) => {
     build: {
       sourcemap: true,
       // The supported browsers listed in AGENTS.md and README.md. Pinned because Vite's default moves with each major.
-      target: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"]
+      target: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"],
+      rolldownOptions: {
+        treeshake: {
+          // These only re-export. Without this, importing one component from a barrel ships all its siblings to the page.
+          moduleSideEffects: [
+            {
+              test: /\/src\/(context|lib\/components\/(item|leaderboards|misc|notices|stats))\/index\.ts$/,
+              sideEffects: false
+            }
+          ]
+        }
+      }
     },
     test: {
       expect: { requireAssertions: true },
