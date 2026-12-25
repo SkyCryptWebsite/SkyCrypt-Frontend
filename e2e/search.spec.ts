@@ -14,6 +14,8 @@ test.describe("Search Flow", () => {
   });
 
   test("should trigger search on blur", async ({ page }) => {
+    // The donation link only renders once the page is interactive; a blur before that is lost.
+    await expect(page.getByRole("link", { name: /^(Patreon|Discord) logo/ })).toBeVisible();
     const searchInput = page.getByPlaceholder("Enter username");
     await searchInput.pressSequentially("Technoblade", { delay: 20 });
     await searchInput.press("Tab");

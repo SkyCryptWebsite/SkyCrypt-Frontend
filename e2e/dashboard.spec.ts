@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type BrowserContext } from "@playwright/test";
 import postgres from "postgres";
 import { STAFF_LIMIT_REASON } from "../src/lib/shared/constants/developer";
+import { closeNewsroomToast } from "./newsroom-toast";
 import { addSessionCookie } from "./session";
 
 // CI sets the secret in the environment, which wins over the file.
@@ -159,6 +160,7 @@ test.describe("user dashboard", () => {
     const id = await signIn(context, baseURL!);
     await sql`insert into account (id, account_id, provider_id, user_id, updated_at)
       values (${id}, ${id}, 'mc-id', ${id}, now())`;
+    await closeNewsroomToast(page);
     await page.goto("/dashboard");
     await page.route("**/_app/remote/**/syncMinecraftAccounts*", (route) => route.abort());
     await page.getByRole("button", { name: "Sync" }).click();
