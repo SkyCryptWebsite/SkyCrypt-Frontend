@@ -48,7 +48,13 @@ jobs:
 
       # No --with-deps: the runner image already has Chrome's libraries, and apt mirrors can stall for minutes.
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install chromium --only-shell
+        # Normally takes under 30 seconds, so two minutes means the download hangs.
+        run: |
+          for attempt in 1 2 3; do
+            timeout --kill-after=10 120 pnpm exec playwright install chromium --only-shell && exit 0
+            echo "::warning::Installing Chromium failed or timed out (attempt $attempt of 3)"
+          done
+          exit 1
 
       - name: Run Vitest
         run: pnpm test
