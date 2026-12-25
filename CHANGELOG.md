@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.0-beta.4
+
+### Patch Changes
+
+- Ask you to try again when MC-ID is down while syncing Minecraft accounts, instead of asking you to reconnect it. _[`e9bce37`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/e9bce3752c2e870f7dc337591c02c161ee7fdeaf) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.0-beta.3
 
 ### Patch Changes
