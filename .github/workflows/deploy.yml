@@ -120,14 +120,13 @@ jobs:
         with:
           images: ${{ env.CONTAINER_REGISTRY }}/${{ env.IMAGE_NAME }}
 
+      # No layer cache: uploading it takes over a minute and saves only a few seconds of installing.
       - name: Build and Push
         id: push
         uses: docker/build-push-action@v7
         with:
           context: .
           push: true
-          cache-from: type=gha,scope=skycrypt-frontend-${{ github.ref_name }}
-          cache-to: type=gha,mode=max,scope=skycrypt-frontend-${{ github.ref_name }}
           build-args: |
             PUBLIC_COMMIT_HASH=${{ env.SHORT_SHA }}
             PUBLIC_RELEASE_CHANNEL=${{ github.ref_name == 'prod' && 'stable' || 'beta' }}

@@ -79,8 +79,9 @@ jobs:
       - name: Make dummy env
         run: mv .env.example .env
 
+      # No --with-deps: the runner image already has Chrome's libraries, and apt mirrors can stall for minutes.
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install chromium --with-deps
+        run: pnpm exec playwright install chromium --only-shell
 
       - name: Wait for backend
         run: timeout 900 sh -c 'until curl --silent --output /dev/null http://localhost:8080/; do sleep 2; done'

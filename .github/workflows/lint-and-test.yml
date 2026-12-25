@@ -5,8 +5,17 @@ on:
 
 jobs:
   lint:
-    name: Lint (oxfmt, ESLint, svelte-check)
+    name: Lint (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # Together these are `pnpm lint`.
+      matrix:
+        include:
+          - name: oxfmt, ESLint
+            command: pnpm exec oxfmt --check . && pnpm exec eslint --concurrency auto .
+          - name: svelte-check
+            command: pnpm check
 
     steps:
       - name: Checkout
@@ -19,7 +28,7 @@ jobs:
         run: mv .env.example .env
 
       - name: Lint
-        run: pnpm lint
+        run: ${{ matrix.command }}
 
   test:
     name: Vitest (server and browser)
@@ -37,8 +46,9 @@ jobs:
       - name: Make dummy env for types
         run: mv .env.example .env
 
+      # No --with-deps: the runner image already has Chrome's libraries, and apt mirrors can stall for minutes.
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install chromium --with-deps
+        run: pnpm exec playwright install chromium --only-shell
 
       - name: Run Vitest
         run: pnpm test
