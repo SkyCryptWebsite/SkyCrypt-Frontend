@@ -210,16 +210,16 @@
     if (themeParam) {
       toast.promise(
         import("#lib/shared/themes/sharing")
-          .then(({ parseThemeFromURL }) => parseThemeFromURL(window.location.href))
+          .then(({ decodeTheme }) => decodeTheme(themeParam))
           .then((decoded) => {
-            if (decoded) {
-              themeContext.saveTheme(decoded);
-              internalState.themeEditorId = decoded.metadata.id;
-              internalState.themeEditorOpen = true;
-            }
+            if (!decoded) throw new Error("Unreadable theme link");
+            themeContext.saveTheme(decoded);
+            internalState.themeEditorId = decoded.metadata.id;
+            internalState.themeEditorOpen = true;
           })
           .catch((err) => {
             log.error({ action: "theme.import_from_url", error: err });
+            throw err;
           })
           .finally(() => {
             // Clean up URL to prevent re-parsing on reload

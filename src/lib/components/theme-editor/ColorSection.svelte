@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Input } from "$ui/input";
   import { Label } from "$ui/label";
-  import { hexToOklch, oklchToHex } from "#lib/shared/themes/color-utils";
+  import { oklchToHex } from "#lib/shared/themes/color-utils";
   import { readComputedThemeCssVars } from "#lib/shared/themes/computed-css-vars";
   import type { ShadcnThemeVarKey, ThemeModeName, ThemeV5 } from "#lib/shared/themes/schema";
 
@@ -63,10 +63,6 @@
   function getColorValue(key: ShadcnThemeVarKey): string {
     return workingTheme.modes[editingMode].cssVars[key] ?? readComputedThemeCssVars()[key] ?? "oklch(0.5 0 0)";
   }
-
-  function setColorValue(key: ShadcnThemeVarKey, hex: string) {
-    workingTheme.modes[editingMode].cssVars[key] = hexToOklch(hex);
-  }
 </script>
 
 <div class="flex flex-col gap-4">
@@ -81,9 +77,7 @@
               id="color-{key}"
               type="color"
               value={oklchToHex(getColorValue(key))}
-              oninput={(e) => {
-                setColorValue(key, e.currentTarget.value);
-              }}
+              oninput={(e) => (workingTheme.modes[editingMode].cssVars[key] = e.currentTarget.value)}
               class="p-0" />
           </div>
         {/each}

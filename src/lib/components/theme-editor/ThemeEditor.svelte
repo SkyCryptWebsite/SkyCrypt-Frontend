@@ -11,9 +11,8 @@
   import Moon from "@lucide/svelte/icons/moon";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import Sun from "@lucide/svelte/icons/sun";
-  import * as devalue from "devalue";
-  import { theme as activeModeWatcherTheme, mode, setMode, setTheme } from "mode-watcher";
-  import { onMount, untrack } from "svelte";
+  import { mode, setMode, setTheme } from "mode-watcher";
+  import { untrack } from "svelte";
   import { toast } from "svelte-sonner";
   import { z } from "zod/v4-mini";
   import { DEFAULT_THEME } from "#lib/shared/themes/defaults";
@@ -29,55 +28,25 @@
 
   const internalState = getInternalState();
   const themeContext = getThemeContext();
-  const initialThemeId = resolveRestorableThemeId(activeModeWatcherTheme.current || "default");
-  const initialMode = mode.current ?? "dark";
-  let restoreThemeId = initialThemeId;
-  let restoreMode = initialMode;
-  let previewActive = false;
-
-  function cloneTheme(theme: ThemeV5): ThemeV5 {
-    return devalue.parse(devalue.stringify(theme));
-  }
-
-  function ensureEditorDefaults(theme: ThemeV5): ThemeV5 {
-    return {
-      ...theme,
-      schema: 5,
-      modes: {
-        dark: {
-          cssVars: theme.modes.dark.cssVars ?? {},
-          extras: theme.modes.dark.extras
-        },
-        light: {
-          cssVars: theme.modes.light.cssVars ?? {},
-          extras: theme.modes.light.extras
-        }
-      }
-    };
-  }
-
-  function resolveRestorableThemeId(id: string): string {
-    if (id === PREVIEW_THEME_ID) return "default";
-    return themeContext.allThemes.some((theme) => theme.metadata.id === id) ? id : "default";
-  }
+  let restoreThemeId = themeContext.activeTheme?.metadata.id ?? "default";
+  let restoreMode = mode.current ?? "dark";
 
   function getInitialTheme(): ThemeV5 {
     if (internalState.themeEditorId) {
       const existing = themeContext.allThemes.find((theme) => theme.metadata.id === internalState.themeEditorId);
       if (existing) {
-        return ensureEditorDefaults(cloneTheme(existing));
+        return $state.snapshot(existing);
       }
     }
 
-    return ensureEditorDefaults(cloneTheme(themeContext.activeTheme ?? DEFAULT_THEME));
+    return $state.snapshot(themeContext.activeTheme ?? DEFAULT_THEME);
   }
 
-  const initialEditorTheme = getInitialTheme();
-  let sourceTheme = $state.raw<ThemeV5>(initialEditorTheme);
+  let sourceTheme = $state.raw<ThemeV5>(getInitialTheme());
   // The editable draft: assigning a new source starts it over.
-  let workingTheme = $derived.deep(ensureEditorDefaults(cloneTheme(sourceTheme)));
-  let editingMode = $state<ThemeModeName>((mode.current ?? "dark") === "light" ? "light" : "dark");
-  let jsonString = $state(untrack(() => JSON.stringify(workingTheme, null, 2)));
+  let workingTheme = $derived.deep($state.snapshot(sourceTheme));
+  let editingMode = $state<ThemeModeName>(mode.current ?? "dark");
+  let jsonString = $state("");
   let jsonError = $state<string | null>(null);
 
   function restoreInitialTheme() {
@@ -87,11 +56,11 @@
   }
 
   function handleReset() {
-    workingTheme = ensureEditorDefaults(cloneTheme(sourceTheme));
+    workingTheme = $state.snapshot(sourceTheme);
   }
 
   function handleSave() {
-    const themeToSave = cloneTheme(workingTheme);
+    const themeToSave = $state.snapshot(workingTheme);
     if (themeContext.isFirstParty(themeToSave.metadata.id)) {
       themeToSave.metadata.id = `custom-${Date.now()}`;
     }
@@ -106,7 +75,7 @@
     themeContext.activeThemeId = result.data.metadata.id;
     restoreThemeId = result.data.metadata.id;
     restoreMode = mode.current ?? editingMode;
-    sourceTheme = ensureEditorDefaults(cloneTheme(result.data));
+    sourceTheme = result.data;
     toast.success("Theme saved!");
   }
 
@@ -118,21 +87,22 @@
       const parsed = JSON.parse(jsonString);
       const full = themeV5Schema.safeParse(parsed);
       if (full.success) {
-        workingTheme = ensureEditorDefaults(full.data);
+        workingTheme = full.data;
         jsonError = null;
         return;
       }
 
       const partial = partialThemeV5Schema.safeParse(parsed);
-      if (partial.success && (partial.data.schema === 5 || partial.data.schema === undefined)) {
-        workingTheme = ensureEditorDefaults(
-          mergeThemeWithDefaults({ ...partial.data, metadata: { ...workingTheme.metadata, ...partial.data.metadata } })
-        );
+      if (partial.success) {
+        workingTheme = mergeThemeWithDefaults({
+          ...partial.data,
+          metadata: { ...workingTheme.metadata, ...partial.data.metadata }
+        });
         jsonError = null;
         return;
       }
 
-      jsonError = partial.success ? "Theme JSON must use schema version 5." : partial.error.issues[0]?.message;
+      jsonError = partial.error.issues[0]?.message;
     } catch (err) {
       jsonError = (err as Error).message;
     }
@@ -148,18 +118,10 @@
     const base = themeContext.allThemes.find((theme) => theme.metadata.id === themeId);
     if (!base) return;
 
-    sourceTheme = ensureEditorDefaults(cloneTheme(base));
+    sourceTheme = $state.snapshot(base);
     workingTheme.metadata.id = `custom-${Date.now()}`;
     workingTheme.metadata.name = `${base.metadata.name} (Copy)`;
     workingTheme.metadata.author = "You";
-  }
-
-  function handleNameChange(name: string) {
-    workingTheme.metadata.name = name;
-  }
-
-  function handleAuthorChange(author: string) {
-    workingTheme.metadata.author = author;
   }
 
   function setEditingMode(nextMode: ThemeModeName) {
@@ -169,12 +131,12 @@
 
   function copyModeTo(targetMode: ThemeModeName) {
     const sourceMode: ThemeModeName = targetMode === "dark" ? "light" : "dark";
-    workingTheme.modes[targetMode] = devalue.parse(devalue.stringify(workingTheme.modes[sourceMode]));
+    workingTheme.modes[targetMode] = $state.snapshot(workingTheme.modes[sourceMode]);
     toast.success(`${sourceMode === "dark" ? "Dark" : "Light"} mode copied.`);
   }
 
   function resetCurrentMode() {
-    workingTheme.modes[editingMode] = cloneTheme(sourceTheme).modes[editingMode];
+    workingTheme.modes[editingMode] = $state.snapshot(sourceTheme.modes[editingMode]);
     toast.success(`${editingMode === "dark" ? "Dark" : "Light"} mode reset.`);
   }
 
@@ -190,38 +152,20 @@
   });
 
   $effect(() => {
-    const isOpen = internalState.themeEditorOpen;
+    if (!internalState.themeEditorOpen) return;
+
     untrack(() => {
-      if (isOpen) {
-        if (!previewActive) {
-          const initialTheme = getInitialTheme();
-          sourceTheme = initialTheme;
-          jsonString = JSON.stringify(initialTheme, null, 2);
-          jsonError = null;
-          editingMode = (mode.current ?? initialMode) === "light" ? "light" : "dark";
-          previewActive = true;
-          ThemeEngine.activatePreviewTheme();
-        }
-        return;
-      }
-
-      if (previewActive) {
-        previewActive = false;
-        restoreInitialTheme();
-      }
+      sourceTheme = getInitialTheme();
+      jsonError = null;
+      editingMode = mode.current ?? "dark";
+      setTheme(PREVIEW_THEME_ID);
     });
-  });
-
-  onMount(() => () => {
-    if (previewActive) {
-      previewActive = false;
-      restoreInitialTheme();
-    }
+    return restoreInitialTheme;
   });
 </script>
 
 <div class="flex h-full w-full flex-col">
-  <ThemeActions {workingTheme} onReset={handleReset} onSave={handleSave} {handleNameChange} {handleAuthorChange} />
+  <ThemeActions bind:workingTheme onReset={handleReset} onSave={handleSave} />
 
   <div class="mt-4 flex-1 space-y-4">
     <Separator />

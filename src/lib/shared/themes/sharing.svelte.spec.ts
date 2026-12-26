@@ -1,9 +1,11 @@
+import * as devalue from "devalue";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_THEME } from "./defaults";
-import { decodeTheme, encodeTheme, parseThemeFromURL } from "./sharing";
+import type { ThemeV5 } from "./schema";
+import { decodeTheme, encodeTheme } from "./sharing";
 
 async function encodePayload(payload: unknown): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(payload));
+  const json = new TextEncoder().encode(devalue.stringify(payload));
   const stream = new ReadableStream({
     start(controller) {
       controller.enqueue(json);
@@ -47,15 +49,7 @@ describe("Theme Sharing", () => {
     expect(encoded).not.toContain("/");
     expect(encoded).not.toContain("=");
 
-    const decoded = await decodeTheme(encoded);
-
-    expect(decoded).not.toBeNull();
-    expect(decoded!.schema).toBe(5);
-    expect(decoded!.modes.dark.cssVars.primary).toBe("oklch(0.5 0.1 100)");
-    expect(decoded!.modes.dark.cssVars.accent2).toBe("oklch(0.7 0.1 80)");
-    expect(decoded!.modes.light.cssVars.primary).toBe("oklch(0.8 0.1 100)");
-    expect(decoded!.modes.dark.cssVars.background).toBeUndefined();
-    expect(decoded!.metadata.name).toBe("Shared Theme");
+    expect(await decodeTheme(encoded)).toEqual(testTheme);
   });
 
   it("produces compact strings for minimal changes", async () => {
@@ -72,6 +66,51 @@ describe("Theme Sharing", () => {
     });
 
     expect(encoded.length).toBeLessThan(320);
+  });
+
+  it("still reads links that leave out everything equal to the default theme", async () => {
+    const { metadata } = DEFAULT_THEME;
+
+    expect(
+      await decodeTheme(
+        "eJwVx0EKgCAQBdCrxF8VDKGVmzlIm2ghKhgmhrMK8e7R272jQVwM2YI1IRcfBLx0MtTgbU3gtVODE9ltFfD276lXtvUFm04o6XZxVLMZ1KwHrdSE8wOllBn4"
+      )
+    ).toEqual({
+      schema: 5,
+      metadata,
+      modes: { dark: { cssVars: { primary: "oklch(0.5 0.1 100)" } }, light: { cssVars: {} } }
+    });
+    expect(
+      await decodeTheme(
+        "eJwVx00KwjAQBtCryLeeTa31Z_ZeQMGNiEyTwQaapmRSNyF3F9_uPSvMTRoF3BGiFvFSBLwnxOTVwMdGA1UED-4JspUpZfCB8NVsIS3goRHKpFHfHQj3FDUturvOpqCeKubwmQr41KjCmT0kG_j8nwWvo-RbWD7gSyNkHdU5Wbe8zorXD4hAM2I"
+      )
+    ).toEqual({
+      schema: 5,
+      metadata: { ...metadata, id: "theme_1", author: "Someone Else", version: 3 },
+      modes: { dark: { cssVars: {} }, light: { cssVars: { sidebarRing: "rebeccapurple" } } }
+    });
+    expect(
+      await decodeTheme(
+        "eJxtkc2q1EAQhV8lHEG8UJPp7vnJpOEiuHHnRnEjLmo6ZRImnYTujlwZ8gg-gwt9E1_IR5BW8Y5gbetAfeerd1dE14lnWE3wkrjhxLCG4KdGIuxxpQNd0TewO8LIXmD3BF5SNwXYw0pwS0yT3-jqpP4OCK-X2PXFjy-fvxavvn9zXRIQ3khMEkBXNBwusBVh6NsuwRq10hUuxrccIuyJIA8pcITVJm8CN_0SYWvCHHrP4ROsVgR2TsZkYLVeCTqIB2G6DK57psqjORWqNIeqKkxdmt0dCE_2XKumzgy-H8UF_pBg9Y4wcysv2F3aMC1jA6srgoyu4zFJ83Lox5yrM8zMg6QksHpPmD5KCP0vWzr7SGGRjZuGKcR8JLs9ro9Mh0KVutBK3eXtEgZYfVoJXUpztNutPLCfBynd5LfntpzH9jnf66fne4P_h9pMlnO4FWj0o0Gzy9Dnm2rG3BDVGUnpwvxhutFi9v_UNbnf2DvZ_P7a-5_D1rKK"
+      )
+    ).toEqual({
+      schema: 5,
+      metadata: { ...metadata, id: "custom-1780000000000", name: "Sushi 🍣 Nächte", author: "Tester" },
+      modes: {
+        dark: {
+          cssVars: { primary: "oklch(0.628 0.2577 29.23)", accent2: "#4a90d9", radius: "1rem" },
+          extras: {
+            minecraft: { palette: "true-colors", overrides: { a: "oklch(0.5 0.1 100)" } },
+            pageBackground: { url: "https://example.com/bg.png?a=1&b=2" },
+            enchantedGlint: "https://example.com/glint.png"
+          }
+        },
+        light: {
+          cssVars: { background: "oklch(0.95 0.01 200)" },
+          extras: { minecraft: { palette: "nice-light" } }
+        }
+      }
+    });
   });
 
   it("returns null for invalid payloads", async () => {
@@ -103,30 +142,8 @@ describe("Theme Sharing", () => {
     await expect(decodeTheme(base64)).resolves.toBeNull();
   });
 
-  it("migrates V4 payloads to V5", async () => {
-    const encoded = await encodePayload({
-      schema: 4,
-      mode: "dark",
-      cssVars: {
-        primary: "oklch(0.5 0.1 100)"
-      },
-      metadata: {
-        ...DEFAULT_THEME.metadata,
-        id: "legacy-shared",
-        name: "Legacy Shared"
-      }
-    });
-
-    const decoded = await decodeTheme(encoded);
-
-    expect(decoded).not.toBeNull();
-    expect(decoded?.schema).toBe(5);
-    expect(decoded?.modes.dark.cssVars.primary).toBe("oklch(0.5 0.1 100)");
-    expect(decoded?.modes.light.cssVars).toEqual({});
-  });
-
   it("roundtrips custom extras per mode", async () => {
-    const encoded = await encodeTheme({
+    const testTheme: ThemeV5 = {
       ...DEFAULT_THEME,
       metadata: {
         ...DEFAULT_THEME.metadata,
@@ -152,36 +169,8 @@ describe("Theme Sharing", () => {
           cssVars: {}
         }
       }
-    });
-    const decoded = await decodeTheme(encoded);
+    };
 
-    expect(decoded).not.toBeNull();
-    expect(decoded?.modes.dark.extras?.minecraft?.palette).toBe("true-colors");
-    expect(decoded?.modes.dark.extras?.minecraft?.overrides?.a).toBe("oklch(0.5 0.1 100)");
-    expect(decoded?.modes.dark.extras?.pageBackground?.url).toBe("https://example.com/bg.png");
-    expect(decoded?.modes.dark.extras?.enchantedGlint).toBe("https://example.com/glint.png");
-    expect(decoded?.modes.light.extras).toBeUndefined();
-  });
-
-  it("extracts and decodes a theme from a URL", async () => {
-    const encoded = await encodeTheme({
-      ...DEFAULT_THEME,
-      modes: {
-        ...DEFAULT_THEME.modes,
-        dark: {
-          cssVars: {
-            primary: "oklch(0.5 0.1 100)"
-          }
-        }
-      }
-    });
-    const parsed = await parseThemeFromURL(`https://example.com/page?theme=${encoded}`);
-
-    expect(parsed).not.toBeNull();
-    expect(parsed!.modes.dark.cssVars.primary).toBe("oklch(0.5 0.1 100)");
-  });
-
-  it("returns null when the URL has no theme", async () => {
-    await expect(parseThemeFromURL("https://example.com/page")).resolves.toBeNull();
+    expect(await decodeTheme(await encodeTheme(testTheme))).toEqual(testTheme);
   });
 });

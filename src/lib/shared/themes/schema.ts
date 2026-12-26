@@ -1,55 +1,31 @@
 import { z } from "zod/v4-mini";
 import { paletteNames } from "./presets";
 
-const cssColorSchema = z.string().check(
-  z.refine((value) => {
-    if (typeof CSS === "undefined" || typeof CSS.supports !== "function") {
-      return (
-        /^(oklch|hsl|rgb|color|lab|lch)\(/.test(value) || /^#[\da-f]{3,8}$/i.test(value) || /^[a-z]+$/i.test(value)
-      );
-    }
+// CSS.supports closes open comments and brackets itself, but in our stylesheet they would swallow the rules that follow.
+function endsWithinDeclaration(value: string): boolean {
+  return !/[;{}"'\\]|\/\*/.test(value) && value.split("(").length === value.split(")").length;
+}
 
-    return CSS.supports("color", value);
-  }, "Must be a valid CSS color")
+const cssValueSchema = z.string().check(z.refine(endsWithinDeclaration, "Must be a single CSS value"));
+
+const cssColorSchema = cssValueSchema.check(
+  z.refine((value) => CSS.supports("color", value), "Must be a valid CSS color")
 );
 
-const cssLengthSchema = z.string().check(
-  z.refine((value) => {
-    if (typeof CSS === "undefined" || typeof CSS.supports !== "function") {
-      return /^-?[\d.]+(px|rem|em|ch|vw|vh|vmin|vmax|%)$/.test(value) || value === "0";
-    }
-
-    return CSS.supports("border-radius", value);
-  }, "Must be a valid CSS length")
+const cssLengthSchema = cssValueSchema.check(
+  z.refine((value) => CSS.supports("border-radius", value), "Must be a valid CSS length")
 );
 
 const httpsUrlSchema = z
   .url()
   .check(z.refine((url) => url.startsWith("https://"), { message: "URL must use HTTPS protocol" }));
 
-const minecraftOverrideKeySchema = z.enum([
-  "0",
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "a",
-  "b",
-  "c",
-  "d",
-  "e",
-  "f"
-]);
 const minecraftOverridesSchema = z.record(z.string(), cssColorSchema).check(
-  z.refine((data) => Object.keys(data).every((key) => minecraftOverrideKeySchema.safeParse(key).success), {
+  z.refine((data) => Object.keys(data).every((key) => /^[0-9a-f]$/.test(key)), {
     message: "Override keys must be single hex characters (0-9, a-f)"
   })
 );
+// The theme engine puts the id into a CSS selector without escaping it.
 const themeIdSchema = z
   .string()
   .check(
@@ -119,24 +95,6 @@ const metadataSchema = z.object({
   version: z._default(z.int().check(z.positive()), 1)
 });
 
-const themeModeNameSchema = z.enum(["dark", "light"]);
-
-export const legacyThemeV4Schema = z.strictObject({
-  schema: z.literal(4),
-  mode: themeModeNameSchema,
-  cssVars: z._default(shadcnThemeVarsSchema, {}),
-  extras: z.optional(skyCryptThemeExtrasSchema),
-  metadata: metadataSchema
-});
-
-export const partialThemeV4Schema = z.strictObject({
-  schema: z.optional(z.literal(4)),
-  mode: z.optional(themeModeNameSchema),
-  cssVars: z.optional(shadcnThemeVarsSchema),
-  extras: z.optional(skyCryptThemeExtrasSchema),
-  metadata: z.optional(z.partial(metadataSchema))
-});
-
 const themeModeDefinitionSchema = z.strictObject({
   cssVars: z._default(shadcnThemeVarsSchema, {}),
   extras: z.optional(skyCryptThemeExtrasSchema)
@@ -167,43 +125,9 @@ export const partialThemeV5Schema = z.strictObject({
   metadata: z.optional(z.partial(metadataSchema))
 });
 
-export function migrateThemeV4ToV5(theme: ThemeV4): ThemeV5 {
-  return {
-    schema: 5,
-    modes: {
-      dark: {
-        cssVars: theme.mode === "dark" ? { ...theme.cssVars } : {},
-        extras: theme.mode === "dark" ? theme.extras : undefined
-      },
-      light: {
-        cssVars: theme.mode === "light" ? { ...theme.cssVars } : {},
-        extras: theme.mode === "light" ? theme.extras : undefined
-      }
-    },
-    metadata: {
-      ...theme.metadata
-    }
-  };
-}
-
-export function migratePartialThemeV4ToV5(theme: PartialThemeV4): PartialThemeV5 {
-  const mode = theme.mode ?? "dark";
-
-  return {
-    schema: 5,
-    modes: {
-      dark: mode === "dark" ? { cssVars: theme.cssVars, extras: theme.extras } : undefined,
-      light: mode === "light" ? { cssVars: theme.cssVars, extras: theme.extras } : undefined
-    },
-    metadata: theme.metadata
-  };
-}
-
-export type ThemeModeName = z.infer<typeof themeModeNameSchema>;
 export type ThemeModeDefinition = z.infer<typeof themeModeDefinitionSchema>;
-export type ThemeV4 = z.infer<typeof legacyThemeV4Schema>;
-export type PartialThemeV4 = z.infer<typeof partialThemeV4Schema>;
 export type ThemeV5 = z.infer<typeof themeV5Schema>;
+export type ThemeModeName = keyof ThemeV5["modes"];
 export type PartialThemeV5 = z.infer<typeof partialThemeV5Schema>;
 export type ShadcnThemeVars = z.infer<typeof shadcnThemeVarsSchema>;
 export type ShadcnThemeVarKey = keyof ShadcnThemeVars;
