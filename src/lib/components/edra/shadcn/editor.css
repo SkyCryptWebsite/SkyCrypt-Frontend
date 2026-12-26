@@ -1,5 +1,3 @@
-@import "../onedark.css";
-
 .tiptap {
   margin-inline: auto;
 }
@@ -29,9 +27,7 @@
 .tiptap h1,
 .tiptap h2,
 .tiptap h3,
-.tiptap h4,
-.tiptap h5,
-.tiptap h6 {
+.tiptap h4 {
   margin-top: 1rem;
   line-height: 1.2;
   text-wrap: pretty;
@@ -39,7 +35,6 @@
 
 .tiptap h1,
 .tiptap h2 {
-  margin-top: 1rem;
   margin-bottom: 1rem;
 }
 
@@ -61,9 +56,7 @@
   font-weight: 600;
 }
 
-.tiptap h4,
-.tiptap h5,
-.tiptap h6 {
+.tiptap h4 {
   font-size: 1rem;
   font-weight: 600;
 }
@@ -109,7 +102,6 @@
 }
 
 .tiptap code:not(pre code) {
-  font-family: "Fira Code Variable", monospace;
   font-size: 0.875em;
   background-color: var(--color-muted);
   color: var(--color-primary);
@@ -119,20 +111,11 @@
 }
 
 .tiptap pre {
-  display: flex;
-  height: fit-content;
-  padding: 0 1rem 1rem 1rem;
-  margin: 0;
+  padding: 0.75em 1em;
+  margin: 1rem 0;
   overflow: auto;
-  background-color: transparent;
-}
-
-.tiptap pre code {
-  flex: 1;
-  padding: 0;
-  color: inherit;
-  background-color: transparent;
-  border-radius: 0 !important;
+  background-color: var(--color-muted);
+  border-radius: var(--radius);
 }
 
 .tiptap ul,
@@ -309,18 +292,8 @@
 }
 
 /* Table Styling */
-.tiptap,
-.tiptap {
-  /* New CSS variables for easy theming */
-  --table-border-size: 1px;
-  --table-selected-border-size: 2px;
-  --table-resize-handle-thickness: 2px;
-  --table-hover-transition: 200ms ease-in-out;
-  --table-focus-ring: 2px;
-}
 .tiptap .tableWrapper {
   padding: 1.25rem 1rem;
-  margin: 0;
   margin: 0.5rem 0;
   overflow-x: auto;
 }
@@ -343,11 +316,6 @@
   vertical-align: top;
   text-align: left;
   border: 1px solid var(--color-border);
-}
-
-.tiptap table td:first-of-type:not(a),
-.tiptap table th:first-of-type:not(a) {
-  margin-top: 0;
 }
 
 .tiptap table td p,
@@ -376,9 +344,7 @@
 }
 
 .tiptap table .selectedCell {
-  /* Stronger visual, avoids collapse issues */
   z-index: 1;
-  /* Stronger visual, avoids collapse issues */
   outline: 1px solid var(--primary);
   background-color: var(--muted);
 }
@@ -407,15 +373,10 @@
   border-radius: 1rem;
 }
 
-.tiptap table .grip-column::before,
-.tiptap table .grip-column.selected::before {
+.tiptap table .grip-column::before {
   width: 0.625rem;
   content: "";
   background-color: var(--color-muted-foreground);
-}
-
-.tiptap table .grip-column:hover {
-  background-color: var(--muted);
 }
 
 .tiptap table .grip-column::before {
@@ -423,8 +384,6 @@
 }
 
 .tiptap table .grip-column.selected {
-  background-color: var(--muted);
-  border-color: var(--color-border);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
@@ -438,44 +397,18 @@
   border-radius: 1rem;
 }
 
-.tiptap table .grip-row::before,
-.tiptap table .grip-row.selected::before {
+.tiptap table .grip-row::before {
   height: 0.625rem;
   content: "";
   border-left: 2px dotted var(--color-muted-foreground);
 }
 
-.tiptap table .grip-row:hover {
-  background-color: var(--muted);
-}
-
 .tiptap table .grip-row.selected {
-  background-color: var(--muted);
-  border-color: var(--color-border);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
-/* Cell grip — appears on cell hover or when selected */
-/* .tiptap table .grip-cell {
-	position: absolute;
-	right: -0.125rem;
-	translate: 0 calc(50% - 0.25rem);
-	width: 0.5rem;
-	height: 1rem;
-	border-radius: 2px;
-	background-color: var(--color-primary);
-	opacity: 0;
-	transition: all 200ms ease-in-out;
-} */
-
-.tiptap table td:hover .grip-cell,
-.tiptap table th:hover .grip-cell,
-.tiptap table .grip-cell.selected {
-  opacity: 1;
-}
-
-/* Dynamic visibility classes for row/column grips */
-.tiptap .tableWrapper .grip-row.show-row-grip,
+/* Only the grips of the row and column under the pointer */
+.tiptap tr:is(:hover, :focus-within) > * > .grip-row,
 .tiptap .tableWrapper .grip-column.show-col-grip {
   pointer-events: auto;
   opacity: 1;
@@ -503,16 +436,15 @@
     background-color 200ms ease-in-out;
 }
 
-/* Only show add buttons when flagged by wrapper classes */
+/* Only on the last column and row. The row button sits in an earlier row when the first column is merged. */
 .tiptap .tableWrapper.last-column-hover .add-column-btn,
-.tiptap .tableWrapper.last-row-hover .add-row-btn {
+.tiptap table:has(tr:last-child:is(:hover, :focus-within)) .add-row-btn {
   opacity: 1;
   transform: scale(1);
 }
 
 .tiptap .add-column-btn:hover,
 .tiptap .add-row-btn:hover {
-  background-color: var(--muted);
   opacity: 0.95;
 }
 
@@ -565,15 +497,7 @@
   margin-top: 0.5rem;
 }
 
-.is-media-selected > .group,
-.ProseMirror-selectednode.is-media-selected > .group,
-.ProseMirror-selectednode > .group {
-  position: relative;
-  overflow: visible;
-}
-
 .is-media-selected > .group::after,
-.ProseMirror-selectednode.is-media-selected > .group::after,
 .ProseMirror-selectednode > .group::after {
   content: "";
   position: absolute;

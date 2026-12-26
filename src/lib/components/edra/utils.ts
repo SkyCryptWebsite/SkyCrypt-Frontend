@@ -1,20 +1,9 @@
 import type { Editor } from "@tiptap/core";
 import type { Node } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-const isBrowser = typeof window !== "undefined" && typeof window.document !== "undefined";
-import strings from "./strings";
 
-/** Check if the current browser is in mac or not */
-export const ISMAC = isBrowser
-  ? navigator.userAgent.includes("Macintosh") || navigator.userAgent.includes("Mac OS X")
-  : false;
+export const ISMAC = typeof navigator !== "undefined" && navigator.userAgent.includes("Mac OS X");
 
-/**
- * Find colors in the document
- *
- * @param doc Node - node to find colors in
- * @returns DecorationSet - set of decorations for the colors found in the node
- */
 export const findColors = (doc: Node) => {
   const hexColor = /(#[0-9a-f]{3,6})\b/gi;
   const decorations: Decoration[] = [];
@@ -41,12 +30,6 @@ export const findColors = (doc: Node) => {
   return DecorationSet.create(doc, decorations);
 };
 
-/**
- * Dupilcate content at the current selection
- *
- * @param editor Editor instance
- * @param node Node to be duplicated
- */
 export const duplicateContent = (editor: Editor, node: Node) => {
   const { view } = editor;
   const { state } = view;
@@ -62,14 +45,14 @@ export const duplicateContent = (editor: Editor, node: Node) => {
 };
 
 export const quickcolors = [
-  { label: strings.toolbar.color.default, value: "" },
-  { label: strings.toolbar.color.blue, value: "#0E0E99" },
-  { label: strings.toolbar.color.brown, value: "#7D0404" },
-  { label: strings.toolbar.color.green, value: "#077507" },
-  { label: strings.toolbar.color.gray, value: "#636262" },
-  { label: strings.toolbar.color.orange, value: "#A34603" },
-  { label: strings.toolbar.color.pink, value: "#DB0762" },
-  { label: strings.toolbar.color.purple, value: "#83069C" },
-  { label: strings.toolbar.color.red, value: "#B30707" },
-  { label: strings.toolbar.color.yellow, value: "#C4C404" }
+  { label: "Default", value: "" },
+  { label: "Blue", value: "#0E0E99" },
+  { label: "Brown", value: "#7D0404" },
+  { label: "Green", value: "#077507" },
+  { label: "Gray", value: "#636262" },
+  { label: "Orange", value: "#A34603" },
+  { label: "Pink", value: "#DB0762" },
+  { label: "Purple", value: "#83069C" },
+  { label: "Red", value: "#B30707" },
+  { label: "Yellow", value: "#C4C404" }
 ];

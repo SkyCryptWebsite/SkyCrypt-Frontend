@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Button } from "$ui/button";
-  import { Separator } from "$ui/separator";
   import { cn } from "$utils";
   import { commands } from "../../commands";
   import { getEditor, useEditorTransaction } from "../../tiptap";
@@ -37,7 +36,7 @@
     {const group = $derived(commands[key])}
     {#each group as command, idx (idx)}
       {const Icon = $derived(command.icon)}
-      <Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ""}>
+      <Tooltip tooltip={command.tooltip} shortCut={command.shortCut}>
         {#snippet children(props)}
           <Button
             {...props}
@@ -54,7 +53,6 @@
         {/snippet}
       </Tooltip>
     {/each}
-    <Separator orientation="vertical" class="h-6!" />
   {/each}
   <Colors />
   <Export />

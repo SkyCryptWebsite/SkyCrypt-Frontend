@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import { getSchema, type JSONContent } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
-import { renderToHTMLString } from "@tiptap/static-renderer/pm/html-string";
+import { renderToHTMLString, serializeChildrenToHTMLString as join } from "@tiptap/static-renderer/pm/html-string";
 import { log } from "evlog";
 import { getContentExtensions } from "#lib/components/edra/extensions";
 
@@ -22,24 +22,15 @@ const EMBED_HOSTS = new Set([
 const BANNER_NODES = new Set(["doc", "paragraph", "text", "hardBreak"]);
 const BANNER_MARKS = new Set(["bold", "italic", "underline", "strike", "code", "link"]);
 
-const parse = (url: unknown) => {
-  if (typeof url !== "string") return null;
-  try {
-    return new URL(url);
-  } catch {
-    return null;
-  }
-};
-
 /** Site-relative paths, anchors, and http(s) or mailto links. */
 export const isSafeHref = (href: unknown) =>
   typeof href === "string" &&
   (/^\/(?!\/)/.test(href) ||
     href.startsWith("#") ||
-    ["http:", "https:", "mailto:"].includes(parse(href)?.protocol ?? ""));
+    ["http:", "https:", "mailto:"].includes(URL.parse(href)?.protocol ?? ""));
 
 const isSafeSrc = (type: string, src: unknown) => {
-  const url = parse(src);
+  const url = typeof src === "string" ? URL.parse(src) : null;
   if (url?.protocol !== "https:") return false;
   return type !== "iframe" || EMBED_HOSTS.has(url.hostname);
 };
@@ -92,9 +83,6 @@ const escape = (value: unknown) =>
     /[&<>"']/g,
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char
   );
-
-const join = (children: string | string[] | undefined) =>
-  Array.isArray(children) ? children.join("") : (children ?? "");
 
 /** Server-side HTML for stored editor content; public pages never load the editor. */
 export function renderContent(doc: JSONContent) {
