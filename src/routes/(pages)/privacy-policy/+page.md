@@ -1,11 +1,14 @@
 <script>
-  import SvelteSeo from "svelte-seo";
+  import { PageSeo } from "#lib/components/misc";
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
 
-<SvelteSeo
+<PageSeo
   title="Privacy Policy | SkyCrypt"
   description="What data SkyCrypt collects, why, how long we keep it, and how to get it removed."
-  canonical="https://sky.shiiyu.moe/privacy-policy" />
+  url="{SITE_URL}/privacy-policy"
+  ogTitle={SITE_TITLE}
+  ogDescription={SITE_DESCRIPTION} />
 
 # Privacy Policy
 

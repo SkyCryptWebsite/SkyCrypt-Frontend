@@ -1,6 +1,6 @@
 <script lang="ts">
   import { browser, dev } from "$app/env";
-  import { beforeNavigate, goto } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
   import { page, updated } from "$app/state";
   import {
     initEnabledPacks,
@@ -25,13 +25,12 @@
   import { log } from "evlog/client";
   import { mode, ModeWatcher, setMode } from "mode-watcher";
   import { onMount, type Snippet } from "svelte";
-  import SvelteSeo from "svelte-seo";
   import { toast, Toaster, type ToasterProps } from "svelte-sonner";
   import { MediaQuery, SvelteURLSearchParams } from "svelte/reactivity";
   import NitroAds from "#lib/components/ads/NitroAds.svelte";
   import Footer from "#lib/components/footer/Footer.svelte";
   import Header from "#lib/components/header/Header.svelte";
-  import { JsonLd, PerformanceMode } from "#lib/components/misc";
+  import { PerformanceMode } from "#lib/components/misc";
   import FestiveLights from "#lib/components/misc/FestiveLights.svelte";
   import NewPostsNotifier from "#lib/components/newsroom/NewPostsNotifier.svelte";
   import SiteBanners from "#lib/components/newsroom/SiteBanners.svelte";
@@ -49,7 +48,6 @@
   let isMobile = $state(new IsMobile());
   let isHover = $state(new IsHover());
   let toastId: string | number = $state(0);
-  let commandLoading = $state(false);
 
   const { ign } = $derived(page.params);
   const isAdminDashboard = $derived(page.url.pathname.startsWith("/admin-dashboard"));
@@ -80,28 +78,9 @@
   const adPageKey = $derived(`${page.route.id}${JSON.stringify(page.params)}`);
   const showAds = $derived(!/^\/((admin-)?dashboard|login)(\/|$)/.test(page.url.pathname));
   const noEmbedUrls = ["/stats/", "/newsroom", "/login", "/dashboard"];
-  const ownSeoUrls = [...noEmbedUrls, "/leaderboards"];
   // On the server, prerendered queries fetch this site's own public URL.
   const resourcePacks = browser ? listResourcePacks(__PRERENDER_VERSION__) : null;
   const packs = new Source(() => resourcePacks?.current ?? []);
-  const siteTitle = "SkyCrypt | Hypixel SkyBlock Profile Viewer";
-  const siteDescription =
-    "Check any Hypixel SkyBlock player's networth, skills, dungeons and more by their Minecraft username. A beautiful site for sharing your SkyBlock profile 🍣";
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": "https://sky.shiiyu.moe/#website",
-    name: "SkyCrypt",
-    url: "https://sky.shiiyu.moe",
-    description: siteDescription,
-    publisher: {
-      "@type": "Organization",
-      "@id": "https://sky.shiiyu.moe/#organization",
-      name: "SkyCrypt",
-      url: "https://sky.shiiyu.moe",
-      logo: "https://sky.shiiyu.moe/img/skycrypt-logo.avif"
-    }
-  } as const;
 
   function updateOnlineStatus() {
     toast.dismiss(toastId);
@@ -138,15 +117,12 @@
       internalState.openCommand = true;
     }
     if (dev && e.key.toLowerCase() === "p") {
-      // toggle performance mode for testing
       preferences.performanceMode = !preferences.performanceMode;
     }
     if (dev && e.key.toLowerCase() === "m") {
-      // toggle minecraft styled tooltips for testing
       preferences.mctooltip = !preferences.mctooltip;
     }
     if (dev && e.key.toLowerCase() === "t") {
-      // toggle minecraft styled tooltips for testing
       setMode(mode.current === "light" ? "dark" : "light");
     }
   }
@@ -171,16 +147,9 @@
     }
   });
 
-  beforeNavigate(({ type, shallow }) => {
-    if (shallow && type === "goto") return;
-    if (type === "leave" || type === "link") return;
-
-    commandLoading = true;
-
-    setTimeout(() => {
-      commandLoading = false;
-      internalState.openCommand = false;
-    }, 1000);
+  afterNavigate(({ type, shallow }) => {
+    // The stats page rewrites its URL this way once the profile has loaded.
+    if (!(shallow && type === "goto")) internalState.openCommand = false;
   });
 
   // A tab left open never navigates, so it would run an old build forever. Once a new build is out, reload it when
@@ -235,16 +204,6 @@
         }
       );
     }
-    return () => {
-      // Clean up URL on unmount just in case
-      const urlParams = new SvelteURLSearchParams(window.location.search);
-      if (urlParams.has("theme")) {
-        urlParams.delete("theme");
-        const newUrl = `${page.url.pathname}${urlParams.toString() ? "?" + urlParams.toString() : ""}${page.url.hash}`;
-        // eslint-disable-next-line svelte/no-navigation-without-resolve
-        goto(newUrl, { shallow: true, replace: true, state: page.state });
-      }
-    };
   });
 
   $effect(() => {
@@ -256,7 +215,6 @@
   defaultMode="dark"
   defaultTheme="default"
   themeStorageKey="skycryptActiveTheme"
-  darkClassNames={["dark"]}
   lightClassNames={["light"]}
   themeColors={{ dark: "#282828", light: "#dbdbdb" }} />
 
@@ -274,43 +232,6 @@
     <link rel="icon" href="/favicon.png?v=20261028" sizes="32x32" type="image/png" />
   {/if}
 </svelte:head>
-
-{#if !ownSeoUrls.some((url) => page.url.pathname.startsWith(url))}
-  <SvelteSeo
-    title={siteTitle}
-    description={siteDescription}
-    canonical={
-      page.url.pathname === "/"
-        ? "https://sky.shiiyu.moe/"
-        : `https://sky.shiiyu.moe${page.url.pathname.replace(/\/$/, "")}`
-    }
-    openGraph={{
-      title: siteTitle,
-      description: siteDescription,
-      site_name: "SkyCrypt",
-      url:
-        page.url.pathname === "/"
-          ? "https://sky.shiiyu.moe/"
-          : `https://sky.shiiyu.moe${page.url.pathname.replace(/\/$/, "")}`,
-      type: "website",
-      images: [
-        {
-          url: "https://sky.shiiyu.moe/img/skycrypt-logo.avif",
-          width: 500,
-          height: 500,
-          alt: "SkyCrypt Logo"
-        }
-      ]
-    }}
-    twitter={{
-      card: "summary",
-      title: siteTitle,
-      description: siteDescription,
-      image: "https://sky.shiiyu.moe/img/skycrypt-logo.avif",
-      imageAlt: "SkyCrypt Logo"
-    }} />
-  <JsonLd data={websiteJsonLd} />
-{/if}
 
 <Toaster
   theme="dark"
@@ -347,10 +268,10 @@
   class="group pointer-events-none fixed inset-0 isolate z-[-1] h-dvh"
   data-isStatsPage={page.url.pathname.startsWith("/stats") && !page.error}>
   <div
-    class="relative z-10 size-full bg-background [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat max-[1210px]:group-data-[isStatsPage=true]:blur-lg"></div>
+    class="relative z-10 size-full bg-background [background-image:var(--bg-url)] bg-cover bg-center bg-no-repeat max-[1210px]:group-data-[isStatsPage=true]:blur-lg"></div>
 
   <div
-    class="absolute inset-0 z-20 size-full [background-image:var(--bg-url)] bg-cover bg-scroll bg-center bg-no-repeat blur-lg group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
+    class="absolute inset-0 z-20 size-full [background-image:var(--bg-url)] bg-cover bg-center bg-no-repeat blur-lg group-data-[isStatsPage=false]:hidden max-[1210px]:hidden"
     style="--percent: calc(var(--skin-size) * 1%); clip-path: polygon(var(--percent) 0%, 100% 0%, 100% 100%, var(--percent) 100%);"></div>
   {#if showSnow}
     <svelte:boundary onerror={reportBoundaryError}>
@@ -409,7 +330,7 @@
   <svelte:boundary onerror={reportBoundaryError}>
     {#snippet pending()}{/snippet}
     {const { default: CommandPalette } = $derived(await loadCommandPalette())}
-    <CommandPalette {ign} bind:loading={commandLoading} />
+    <CommandPalette {ign} />
   </svelte:boundary>
 {/if}
 
@@ -432,7 +353,7 @@
 {/if}
 
 {#if isMobile.current}
-  <Drawer.Root bind:open={internalState.themeEditorOpen} shouldScaleBackground={true}>
+  <Drawer.Root bind:open={internalState.themeEditorOpen}>
     <Drawer.Content
       class="before:glass before:glass-bg-popover standard:dark:before:bg-transparent [&>div:first-child]:my-4">
       <div class="overflow-auto p-4">
@@ -450,7 +371,6 @@
   <Drawer.Root
     bind:open={() => !!internalState.content, (v) => v}
     shouldScaleBackground={false}
-    setBackgroundColorOnScale={false}
     onOpenChange={(open) => {
       if (!open) internalState.content = undefined;
     }}>

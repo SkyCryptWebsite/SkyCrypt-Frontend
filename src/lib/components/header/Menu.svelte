@@ -1,12 +1,10 @@
 <script lang="ts">
   import { PUBLIC_DISCORD_INVITE, PUBLIC_PATREON } from "$app/env/public";
   import { resolve } from "$app/paths";
-  import { getInternalState, getPreferences } from "$ctx";
-  import { buttonVariants } from "$src/lib/components/ui/button";
-  import { IsHover } from "$src/lib/hooks/is-hover.svelte";
+  import { getHoverContext, getInternalState, getPreferences } from "$ctx";
   import { cn } from "$src/lib/shared/utils";
   import type { LucideIcon } from "$types";
-  import { Button } from "$ui/button";
+  import { Button, buttonVariants } from "$ui/button";
   import * as Kbd from "$ui/kbd";
   import * as Popover from "$ui/popover";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
@@ -25,12 +23,13 @@
 
   const preferences = getPreferences();
   const internalState = getInternalState();
-  const isHover = new IsHover();
+  const isHover = getHoverContext();
 
   let popoverOpen = $state(false);
 </script>
 
 {#snippet ListItem({ title, content, href, class: className, icon: IconComponent }: ListItemProps)}
+  <!-- The Patreon logo ignores its class prop, so the link sizes it. -->
   <!-- eslint-disable svelte/no-navigation-without-resolve -->
   <a
     {href}
@@ -112,15 +111,13 @@
     </Popover.Content>
   </Popover.Root>
 
-  <Button variant="outline" class="relative" aria-label="Search" onclick={() => (internalState.openCommand = true)}>
-    <div class="flex items-center-safe gap-1">
-      <span class="hidden md:block">Search</span>
-      {#if isHover.current}
-        <Kbd.Root class="right-4 ml-2 hidden size-fit min-w-auto border bg-inherit py-0.5 md:block">
-          {preferences.keybind}
-        </Kbd.Root>
-      {/if}
-      <SearchIcon class={cn("size-4 md:size-3", isHover.current && "md:hidden")} />
-    </div>
+  <Button variant="outline" aria-label="Search" onclick={() => (internalState.openCommand = true)}>
+    <span class="hidden md:block">Search</span>
+    {#if isHover.current}
+      <Kbd.Root class="ml-2 hidden size-fit min-w-auto border bg-inherit py-0.5 md:block">
+        {preferences.keybind}
+      </Kbd.Root>
+    {/if}
+    <SearchIcon class={cn("size-4 md:size-3", isHover.current && "md:hidden")} />
   </Button>
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getInternalState, getPreferences } from "$ctx";
+  import type { LucideIcon } from "$types";
   import * as Command from "$ui/command";
   import Fan from "@lucide/svelte/icons/fan";
   import Keyboard from "@lucide/svelte/icons/keyboard";
@@ -9,7 +10,11 @@
   import Pickaxe from "@lucide/svelte/icons/pickaxe";
   import Sparkle from "@lucide/svelte/icons/sparkle";
   import { SettingsTab } from "#lib/components/header/types";
-  import type { SettingsConfigItem } from "./command-utils";
+
+  type SettingsItem = { value: string; label: string; keywords: string[]; icon: LucideIcon } & (
+    | { tab: SettingsTab }
+    | { preferenceKey: "performanceMode" | "showGlint" | "mctooltip" }
+  );
 
   const { closeCommand }: { closeCommand: () => void } = $props();
 
@@ -22,9 +27,8 @@
     internalState.settingsOpen = true;
   }
 
-  const SETTINGS_ITEMS: SettingsConfigItem[] = [
+  const SETTINGS_ITEMS: SettingsItem[] = [
     {
-      type: "tab",
       value: "packs",
       icon: PackageOpen,
       keywords: ["packs", "change", "settings"],
@@ -32,7 +36,6 @@
       tab: SettingsTab.Packs
     },
     {
-      type: "tab",
       value: "themes",
       icon: PaintBucket,
       keywords: ["themes", "change", "settings"],
@@ -40,7 +43,6 @@
       tab: SettingsTab.Themes
     },
     {
-      type: "tab",
       value: "section-order",
       icon: ListOrdered,
       keywords: ["order", "change", "section", "settings"],
@@ -48,7 +50,6 @@
       tab: SettingsTab.Order
     },
     {
-      type: "tab",
       value: "keybind",
       icon: Keyboard,
       keywords: ["keybind", "misc", "change", "command", "settings"],
@@ -56,20 +57,13 @@
       tab: SettingsTab.Misc
     },
     {
-      type: "toggle",
       value: "performance-mode",
       icon: Fan,
       preferenceKey: "performanceMode",
       label: "Toggle Performance Mode",
-      keywords: ["performance", "mode", "toggle", "settings"],
-      iconProps: {
-        "data-performance": () => preferences.performanceMode,
-        class:
-          "size-4 will-change-transform data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
-      }
+      keywords: ["performance", "mode", "toggle", "settings"]
     },
     {
-      type: "toggle",
       value: "glint",
       icon: Sparkle,
       preferenceKey: "showGlint",
@@ -77,7 +71,6 @@
       keywords: ["glint", "toggle", "settings"]
     },
     {
-      type: "toggle",
       value: "mctooltip",
       icon: Pickaxe,
       preferenceKey: "mctooltip",
@@ -92,9 +85,9 @@
     <Command.Item
       value={item.value}
       keywords={item.keywords}
-      disabled={item.type === "toggle" && item.preferenceKey === "performanceMode" && preferences.performanceModeForced}
+      disabled={item.value === "performance-mode" && preferences.performanceModeForced}
       onSelect={() => {
-        if (item.type === "tab") {
+        if ("tab" in item) {
           handleSettingTab(item.tab);
         } else {
           preferences[item.preferenceKey] = !preferences[item.preferenceKey];
@@ -102,24 +95,15 @@
         }
       }}>
       <div class="rounded-xl bg-primary/80 p-1">
-        {#if item.type === "toggle" && item.iconProps}
-          {const Icon = $derived(item.icon)}
-          {const props = $derived(
-            Object.fromEntries(
-              Object.entries(item.iconProps).map(([key, value]) => [
-                key,
-                typeof value === "function" ? (value as () => unknown)() : value
-              ])
-            )
-          )}
-          <Icon {...props} />
+        {#if item.value === "performance-mode"}
+          <Fan
+            class="size-4 data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
+            data-performance={preferences.performanceMode} />
         {:else}
           <item.icon class="size-4" />
         {/if}
       </div>
-      {item.type === "toggle" && item.preferenceKey === "performanceMode" && preferences.performanceModeForced
-        ? "Performance Mode Locked"
-        : item.label}
+      {item.value === "performance-mode" && preferences.performanceModeForced ? "Performance Mode Locked" : item.label}
     </Command.Item>
   {/each}
 </Command.Group>

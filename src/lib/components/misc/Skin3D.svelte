@@ -35,9 +35,6 @@
   let spinId = 0;
   let spinCount = 0;
   let skinIndex = -1;
-  let destroyed = false;
-  let resizeObserver: ResizeObserver | undefined;
-  let resizeAnimationFrameId: number | null = null;
 
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -46,15 +43,9 @@
     const { clientWidth, clientHeight } = minecraftAvatar.parentElement;
     if (clientWidth > 0 && clientHeight > 0) {
       viewer.setSize(clientWidth, clientHeight);
+      // Resizing clears the canvas, and skinview3d has already drawn this frame.
+      viewer.render();
     }
-  }
-
-  function throttledUpdateViewerSize() {
-    if (resizeAnimationFrameId !== null) return;
-    resizeAnimationFrameId = requestAnimationFrame(() => {
-      updateViewerSize();
-      resizeAnimationFrameId = null;
-    });
   }
 
   function createViewer(canvas: HTMLCanvasElement) {
@@ -63,15 +54,12 @@
       canvas,
       width: parent?.clientWidth || 300,
       height: parent?.clientHeight || 600,
-      animation: new skinview3d.IdleAnimation(),
-      preserveDrawingBuffer: true
+      animation: new skinview3d.IdleAnimation()
     });
 
     skinViewer.camera.position.set(-18, -3, 78);
     skinViewer.controls.enableZoom = false;
     skinViewer.controls.enablePan = true;
-    skinViewer.controls.enableRotate = true;
-    skinViewer.canvas.removeAttribute("tabindex");
     // skinview3d stops its own loop on context loss, but the contributor spin keeps loading skins and Safari throws on each one.
     canvas.addEventListener("webglcontextlost", () => {
       spinId = 0;
@@ -97,17 +85,17 @@
     loadedUsername = "";
     viewer?.resetCape();
     contributorSkins = await contributorSkinsPromise;
-    if (destroyed || spinId !== id) return;
+    if (spinId !== id) return;
     await showNextContributorSkin();
     while (contributorSkins.length > 0 && !prefersReducedMotion.current) {
       await sleep(SPIN_DELAY);
-      if (destroyed || spinId !== id) return;
+      if (spinId !== id) return;
       await showNextContributorSkin();
     }
   }
 
   const updateSkinViewer = async (targetUuid: string, username: string, requestId: number) => {
-    const isStale = () => destroyed || requestId !== updateRequest || !viewer;
+    const isStale = () => requestId !== updateRequest;
     if (loadedUuid === targetUuid) return;
 
     try {
@@ -146,8 +134,6 @@
       loadedUuid = targetUuid;
       loadedUsername = username.toLowerCase();
       canvasIsLoading = false;
-
-      requestAnimationFrame(updateViewerSize);
     } catch (e) {
       if (isStale()) return;
       log.warn({ action: "skin3d.load_failed", error: e });
@@ -192,26 +178,15 @@
     const parent = minecraftAvatar?.parentElement;
     if (!parent) return;
 
-    resizeObserver = new ResizeObserver(throttledUpdateViewerSize);
+    const resizeObserver = new ResizeObserver(updateViewerSize);
     resizeObserver.observe(parent);
 
-    return () => {
-      resizeObserver?.disconnect();
-      if (resizeAnimationFrameId !== null) {
-        cancelAnimationFrame(resizeAnimationFrameId);
-        resizeAnimationFrameId = null;
-      }
-    };
+    return () => resizeObserver.disconnect();
   });
 
   onDestroy(() => {
-    destroyed = true;
     updateRequest += 1;
     spinId = 0;
-    if (resizeAnimationFrameId !== null) {
-      cancelAnimationFrame(resizeAnimationFrameId);
-    }
-    resizeObserver?.disconnect();
     viewer?.dispose();
     viewer = undefined;
   });

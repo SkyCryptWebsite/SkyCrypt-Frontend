@@ -11,15 +11,13 @@
   import MoonIcon from "@lucide/svelte/icons/moon";
   import SunIcon from "@lucide/svelte/icons/sun";
   import SunMoonIcon from "@lucide/svelte/icons/sun-moon";
-  import { Avatar, Button } from "bits-ui";
+  import { Button } from "bits-ui";
   import { resetMode, setMode, userPrefersMode } from "mode-watcher";
-  import Settings from "#lib/components/header/settings";
+  import Settings from "#lib/components/header/settings/Settings.svelte";
   import { isBeta } from "#lib/shared/release-channel";
   import { getHeaderUser } from "#lib/shared/session.remote";
 
   const internalState = getInternalState();
-
-  const packageVersion = __NPM_PACKAGE_VERSION__;
 
   const pinnedClipPath =
     "polygon(0% 0%, 100% 0%, 100% 100%, calc(var(--skin-size)*1%) 100%, calc(var(--skin-size)*1%) 47.5%, 0% 47.5%)";
@@ -70,46 +68,30 @@
   class="@container fixed top-0 left-0 isolate z-35 h-12 w-full border-b px-2.5 pt-[env(safe-area-inset-top,0)] pr-[max(0.625rem,env(safe-area-inset-right))] pl-[max(0.625rem,env(safe-area-inset-left))] leading-12">
   <div class="flex h-full w-full items-center-safe justify-between">
     <div class="flex gap-1">
-      <Button.Root
-        href="/"
-        class="flex items-center-safe justify-center-safe gap-2 font-bold"
-        data-sveltekit-preload-data="hover">
-        <Avatar.Root class="size-10 shrink-0 rounded-xl select-none">
-          <Avatar.Image
-            loading="lazy"
-            src="/img/skycrypt-logo.avif"
-            alt="SkyCrypt"
-            width={40}
-            height={40}
-            class="pointer-events-none h-10 select-none" />
-
-          <Avatar.Fallback
-            class="flex h-full items-center justify-center text-lg font-semibold text-muted-foreground uppercase">
-            SC
-          </Avatar.Fallback>
-        </Avatar.Root>
+      <Button.Root href="/" class="flex items-center-safe justify-center-safe gap-2 font-bold">
+        <img
+          src="/img/skycrypt-logo.avif"
+          alt="SkyCrypt"
+          width="40"
+          height="40"
+          class="pointer-events-none size-10 shrink-0 select-none" />
       </Button.Root>
       <div class="flex flex-col items-start justify-center-safe">
-        <Button.Root
-          href="/"
-          class="flex h-6 items-end pb-0.5 leading-none font-bold text-nowrap"
-          data-sveltekit-preload-data="hover">
+        <Button.Root href="/" class="flex h-6 items-end pb-0.5 leading-none font-bold text-nowrap">
           SkyCrypt
           {#if isBeta || dev}
             Beta
           {/if}
         </Button.Root>
 
-        {#if packageVersion}
-          <Button.Root
-            class="flex h-6 items-start pt-0.5 text-xs leading-none font-normal text-muted-foreground transition-colors hover:text-primary/60 data-[beta=true]:text-accent-4/60 data-[beta=true]:hover:text-accent-4"
-            rel="noreferrer"
-            href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{packageVersion}"
-            target="_blank"
-            data-beta={isBeta || dev}>
-            v{packageVersion}
-          </Button.Root>
-        {/if}
+        <Button.Root
+          class="flex h-6 items-start pt-0.5 text-xs leading-none font-normal text-muted-foreground transition-colors hover:text-primary/60 data-[beta=true]:text-accent-4/60 data-[beta=true]:hover:text-accent-4"
+          rel="noreferrer"
+          href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{__NPM_PACKAGE_VERSION__}"
+          target="_blank"
+          data-beta={isBeta || dev}>
+          v{__NPM_PACKAGE_VERSION__}
+        </Button.Root>
       </div>
     </div>
 

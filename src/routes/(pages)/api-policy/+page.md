@@ -1,12 +1,14 @@
 <script>
-  import SvelteSeo from "svelte-seo";
+  import { PageSeo } from "#lib/components/misc";
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
 
-<SvelteSeo
+<PageSeo
   title="API Policy | SkyCrypt"
   description="The rules for building on the SkyCrypt API."
-  canonical="https://sky.shiiyu.moe/api-policy"
-/>
+  url="{SITE_URL}/api-policy"
+  ogTitle={SITE_TITLE}
+  ogDescription={SITE_DESCRIPTION} />
 
 # API Policy
 

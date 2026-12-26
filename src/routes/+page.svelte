@@ -15,20 +15,17 @@
   import * as Tooltip from "$ui/tooltip";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
-  import CodeXml from "@lucide/svelte/icons/code-xml";
-  import GitPullRequestArrow from "@lucide/svelte/icons/git-pull-request-arrow";
   import NewspaperIcon from "@lucide/svelte/icons/newspaper";
   import SearchIcon from "@lucide/svelte/icons/search";
-  import Server from "@lucide/svelte/icons/server";
-  import Star from "@lucide/svelte/icons/star";
   import { isHttpError } from "@sveltejs/kit";
   import { onMount } from "svelte";
   import { LeaderboardsPreview } from "#lib/components/leaderboards";
-  import { ContributorCard, ContributorCardSkeleton, CtaCard } from "#lib/components/misc";
+  import { ContributorCard, ContributorCardSkeleton, CtaCard, JsonLd, PageSeo } from "#lib/components/misc";
   import PostCard from "#lib/components/newsroom/PostCard.svelte";
   import { Notice } from "#lib/components/notices";
   import { resolveUuidByUsername } from "#lib/shared/api/skycrypt-api.remote";
   import { listPosts } from "#lib/shared/newsroom.remote";
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL, WEBSITE_JSON_LD } from "#lib/shared/seo";
   import { Role } from "./enums";
   import { schema } from "./schema";
 
@@ -44,37 +41,7 @@
 
   let newsroomOpen = $state(false);
 
-  function getErrorMessage(err: unknown) {
-    const httpError = err as { body?: unknown };
-
-    if (
-      isHttpError(err) &&
-      typeof httpError.body === "object" &&
-      httpError.body !== null &&
-      "message" in httpError.body &&
-      typeof httpError.body.message === "string"
-    ) {
-      return httpError.body.message;
-    }
-
-    return "Something went wrong";
-  }
-
-  const iconMapper: Record<Role, typeof CodeXml | typeof Server | typeof GitPullRequestArrow | typeof Star | string> = {
-    [Role.MAINTAINER]: CodeXml,
-    [Role.FACILITATOR]: Server,
-    [Role.CONTRIBUTOR]: GitPullRequestArrow,
-    [Role.FAVORITE]: Star,
-    [Role.TECHNOBLADE]: "/img/icons/technoblade.svg"
-  };
-
-  type Cta = {
-    href: string;
-    text: { title: string; description: string };
-    img: { src: string; alt: string };
-  };
-
-  const ctas: Cta[] = [
+  const ctas = [
     {
       href: PUBLIC_PATREON,
       text: {
@@ -99,7 +66,7 @@
     }
   ];
 
-  let selectedCta = $state<Cta>();
+  let selectedCta = $state<(typeof ctas)[number]>();
 
   async function submitSearch() {
     if (submittedSearchLoading || !searchQueryValidated.success) return;
@@ -117,7 +84,7 @@
         replaceState: page.url.searchParams.has("search")
       });
     } catch (err) {
-      submittedSearchError = getErrorMessage(err);
+      submittedSearchError = isHttpError(err) ? err.body.message : "Something went wrong";
     } finally {
       submittedSearchLoading = false;
     }
@@ -135,68 +102,68 @@
   });
 </script>
 
+<PageSeo title={SITE_TITLE} description={SITE_DESCRIPTION} url="{SITE_URL}/" />
+<JsonLd data={WEBSITE_JSON_LD} />
+
 <main
-  class="@container mx-auto mt-4 flex max-w-272 flex-col justify-center gap-4 overscroll-y-contain pr-[max(1.25rem+env(safe-area-inset-right))] pb-[max(1.25rem+env(safe-area-inset-bottom))] pl-[max(1.25rem+env(safe-area-inset-left))]">
-  <div
-    class="flex w-full flex-col items-center-safe justify-center-safe gap-4 rounded-xl border glass p-4 text-3xl glass-brightness-150 glass-contrast-60 dark:glass-brightness-50 dark:glass-contrast-100">
-    <div class="flex flex-col justify-center gap-2">
-      <div class="flex flex-col items-center-safe justify-center-safe gap-4">
-        <div>
-          <h1 class="text-center text-3xl font-bold">SkyCrypt</h1>
-          <h2 class="text-center text-xl font-semibold text-muted-foreground">
-            A beautiful site for sharing your SkyBlock profile 🍣
-          </h2>
-        </div>
-
-        <search class="w-full">
-          <form
-            onsubmit={(e) => {
-              e.preventDefault();
-              void submitSearch();
-            }}>
-            <ButtonGroup.Root class="h-16 w-full">
-              <Input
-                id="search"
-                name="search"
-                type="search"
-                required
-                autofocus
-                autocapitalize="none"
-                autocorrect="off"
-                spellcheck={false}
-                enterkeyhint="search"
-                placeholder="Enter username"
-                aria-label="Minecraft username"
-                aria-invalid={searchQueryInvalid}
-                aria-describedby={searchQueryInvalid ? "search-error" : undefined}
-                class="h-full w-full grow font-medium md:text-lg"
-                bind:value={searchQuery}
-                onchange={() => void submitSearch()} />
-
-              <Button type="submit" variant="outline" aria-label="Search" class="h-full">
-                {#if submittedSearchLoading}
-                  <Spinner class="size-4" />
-                {:else}
-                  <SearchIcon class="size-4" />
-                {/if}
-              </Button>
-            </ButtonGroup.Root>
-          </form>
-        </search>
-
-        {#if searchQueryInvalid && !searchQueryValidated.success}
-          <div id="search-error" class="text-center text-sm font-semibold text-destructive">
-            {searchQueryValidated.error.issues[0].message}
-          </div>
-        {/if}
-        {#if submittedSearchError}
-          <div class="text-center text-sm font-semibold text-destructive">{submittedSearchError}</div>
-        {/if}
+  class="@container mx-auto mt-4 flex max-w-272 flex-col justify-center gap-4 pr-[calc(1.25rem+env(safe-area-inset-right))] pb-[calc(1.25rem+env(safe-area-inset-bottom))] pl-[calc(1.25rem+env(safe-area-inset-left))]">
+  <div class="flex w-full flex-col items-center-safe justify-center-safe gap-4 rounded-xl border glass p-4 text-3xl">
+    <div class="flex flex-col items-center-safe justify-center-safe gap-4">
+      <div>
+        <h1 class="text-center text-3xl font-bold">SkyCrypt</h1>
+        <h2 class="text-center text-xl font-semibold text-muted-foreground">
+          A beautiful site for sharing your SkyBlock profile 🍣
+        </h2>
       </div>
+
+      <search class="w-full">
+        <form
+          onsubmit={(e) => {
+            e.preventDefault();
+            void submitSearch();
+          }}>
+          <ButtonGroup.Root class="h-16 w-full">
+            <Input
+              id="search"
+              name="search"
+              type="search"
+              required
+              autofocus
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck={false}
+              enterkeyhint="search"
+              placeholder="Enter username"
+              aria-label="Minecraft username"
+              aria-invalid={searchQueryInvalid}
+              aria-describedby={searchQueryInvalid ? "search-error" : undefined}
+              class="h-full w-full grow font-medium md:text-lg"
+              bind:value={searchQuery}
+              onchange={() => void submitSearch()} />
+
+            <Button type="submit" variant="outline" aria-label="Search" class="h-full">
+              {#if submittedSearchLoading}
+                <Spinner class="size-4" />
+              {:else}
+                <SearchIcon class="size-4" />
+              {/if}
+            </Button>
+          </ButtonGroup.Root>
+        </form>
+      </search>
+
+      {#if searchQueryInvalid && !searchQueryValidated.success}
+        <div id="search-error" class="text-center text-sm font-semibold text-destructive">
+          {searchQueryValidated.error.issues[0].message}
+        </div>
+      {/if}
+      {#if submittedSearchError}
+        <div class="text-center text-sm font-semibold text-destructive">{submittedSearchError}</div>
+      {/if}
     </div>
 
     {#if selectedCta}
-      <CtaCard href={selectedCta.href} text={selectedCta.text} img={selectedCta.img} />
+      <CtaCard {...selectedCta} />
     {:else}
       <Skeleton class="h-18.5 w-2/4 rounded-xl" />
     {/if}
@@ -208,8 +175,7 @@
     <!-- Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page. -->
     {const newsroom = await listPosts({ page: 1, limit: 3 }).catch(() => null)}
     {#if newsroom && newsroom.docs.length > 0}
-      <section
-        class="flex flex-col rounded-xl border glass px-4 py-3.5 glass-brightness-150 glass-contrast-60 dark:glass-brightness-50 dark:glass-contrast-100">
+      <section class="flex flex-col rounded-xl border glass px-4 py-3.5">
         <Item.Root class="p-0">
           <Item.Media variant="icon">
             <NewspaperIcon class="size-6" />
@@ -219,7 +185,7 @@
             <Item.Description>Latest announcements and updates</Item.Description>
           </Item.Content>
           <Item.Actions>
-            <Button href="/newsroom" data-sveltekit-preload-data="hover" variant="outline">
+            <Button href="/newsroom" variant="outline">
               View all
               <ArrowRight class="size-4" />
             </Button>
@@ -257,14 +223,12 @@
       {#if favorites.current.length === 0}
         <ContributorCard
           user={{ id: "0", username: "No favorites set!", quote: "Why don't you set a favorite?" }}
-          options={{ tip: true }}
-          {iconMapper} />
+          options={{ tip: true }} />
       {:else}
         {#each favorites.current.toReversed() as favorite, index (index)}
           <ContributorCard
             user={{ id: favorite.uuid, username: favorite.ign, role: Role.FAVORITE }}
-            options={{ favorite: true }}
-            {iconMapper} />
+            options={{ favorite: true }} />
         {/each}
       {/if}
 
@@ -279,7 +243,7 @@
         {/snippet}
 
         {#each await getContributors(__PRERENDER_VERSION__) as contributor (contributor.id)}
-          <ContributorCard user={contributor} {iconMapper} />
+          <ContributorCard user={contributor} />
         {/each}
       </svelte:boundary>
     </div>

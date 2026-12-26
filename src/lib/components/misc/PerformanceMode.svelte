@@ -1,105 +1,35 @@
 <script lang="ts">
   import { getPreferences } from "$ctx";
-  import { onAnimationFrame, onMount } from "svelte";
+  import { onAnimationFrame } from "svelte";
   import { toast } from "svelte-sonner";
 
-  const THRESHOLD = 24;
-  const MIN_SAMPLES = 10; // Require more samples before triggering
-  const SMOOTHING_FACTOR = 0.2; // For exponential moving average
-  const INITIALIZATION_DELAY = 3000; // Wait 3 seconds after mount before detecting
   const preferences = getPreferences();
 
-  let fps = 60;
-  let smoothedFps = 60;
-  let startTime = 0;
-
-  let frameCount = 0;
-  let lastTime = 0;
+  let frames = 0;
+  let lastTime = performance.now();
+  let lowSeconds = 0;
   let shownToast = $state(false);
-  let lowFpsStreak = 0;
-  let fpsHistory: number[] = [];
-  let isTabActive = true;
-  let lastVisibilityChange = 0;
 
-  // Handle visibility changes to avoid false positives when tab/window is inactive
-  function handleVisibilityChange() {
-    const wasActive = isTabActive;
-    isTabActive = !document.hidden;
-    lastVisibilityChange = performance.now();
-
-    // If tab becomes active again, reset some tracking to avoid stale data
-    if (!wasActive && isTabActive) {
-      // Reset FPS history after becoming active again
-      fpsHistory = [];
-      lowFpsStreak = 0;
-      smoothedFps = 60; // Reset to a neutral value
-      frameCount = 0;
-      lastTime = performance.now();
-    }
+  // Browsers slow or stop frames in a hidden tab.
+  function reset() {
+    frames = 0;
+    lastTime = performance.now();
+    lowSeconds = 0;
   }
 
   function measure(now: number) {
-    // Skip measurement if tab is not active to avoid false positives
-    if (!isTabActive) return;
-
-    frameCount++;
+    frames++;
     const delta = now - lastTime;
+    if (delta < 1000) return;
 
-    if (delta >= 1000) {
-      fps = Math.round((frameCount * 1000) / delta);
-      frameCount = 0;
-      lastTime = now;
-
-      // Apply exponential moving average for smoothing
-      smoothedFps = smoothedFps * (1 - SMOOTHING_FACTOR) + fps * SMOOTHING_FACTOR;
-
-      // Add to history for trend analysis
-      fpsHistory.push(fps);
-      if (fpsHistory.length > 15) {
-        fpsHistory.shift(); // Keep only last 15 samples for better accuracy
-      }
-
-      // Only start detecting after initialization period and ensure we have enough samples
-      const timeSinceStart = now - startTime;
-      const timeSinceVisibilityChange = now - lastVisibilityChange;
-
-      // Wait for initialization AND ensure tab has been active for at least 2 seconds
-      if (
-        timeSinceStart > INITIALIZATION_DELAY &&
-        timeSinceVisibilityChange > 2000 &&
-        fpsHistory.length >= MIN_SAMPLES
-      ) {
-        checkPerformance();
-      }
-    }
+    // Rounded so a 23.976 Hz screen passes.
+    lowSeconds = Math.round((frames * 1000) / delta) < 24 ? lowSeconds + 1 : 0;
+    frames = 0;
+    lastTime = now;
+    if (lowSeconds >= 15) suggestPerformanceMode();
   }
 
-  function checkPerformance() {
-    // Calculate average of recent samples
-    const recentAverage = fpsHistory.reduce((sum, fps) => sum + fps, 0) / fpsHistory.length;
-
-    // Count how many recent samples are below threshold
-    const lowSamples = fpsHistory.filter((fps) => fps < THRESHOLD).length;
-    const lowPercentage = lowSamples / fpsHistory.length;
-
-    // More strict detection: require ALL recent samples to be below threshold
-    // AND the smoothed FPS to be consistently low
-    const allSamplesLow = lowPercentage === 1.0; // 100% of samples are low
-    const isConsistentlyLow = recentAverage < THRESHOLD && smoothedFps < THRESHOLD;
-
-    if (allSamplesLow && isConsistentlyLow) {
-      lowFpsStreak++;
-      if (lowFpsStreak >= 2 && !shownToast) {
-        // Require 2 consecutive periods where ALL samples are low
-        activatePerformanceMode();
-      }
-    } else {
-      lowFpsStreak = 0; // Reset streak if any sample is good
-    }
-  }
-
-  function activatePerformanceMode() {
-    if (shownToast) return; // Prevent multiple toasts
+  function suggestPerformanceMode() {
     toast.warning("Low Performance Detected", {
       id: "low-performance",
       description: "We've detected low performance on your device. Would you like to enable Performance Mode?",
@@ -120,16 +50,9 @@
     shownToast = true;
   }
 
-  // Start measuring FPS once component mounts
-  onMount(() => {
-    startTime = performance.now();
-    lastTime = startTime;
-    lastVisibilityChange = startTime;
-  });
-
   $effect(() => {
     if (!shownToast) onAnimationFrame(measure);
   });
 </script>
 
-<svelte:document onvisibilitychange={handleVisibilityChange} />
+<svelte:document onvisibilitychange={reset} />
