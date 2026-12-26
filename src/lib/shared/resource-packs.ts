@@ -23,15 +23,11 @@ function parsePackIds(value: string | null): string[] | null {
   }
 }
 
-export function serializePackIds(packIds: string[]): string {
-  return JSON.stringify(packIds);
-}
-
 export function readEnabledPacksCookie(): string[] | null {
   return parsePackIds(readCookie(ENABLED_PACKS_COOKIE));
 }
 
 export function writeEnabledPacksCookie(enabledPacks: string[]): void {
-  const value = encodeURIComponent(serializePackIds(enabledPacks));
+  const value = encodeURIComponent(JSON.stringify(enabledPacks));
   document.cookie = `${ENABLED_PACKS_COOKIE}=${value}; expires=${COOKIE_EXPIRY}; path=/; SameSite=Lax`;
 }

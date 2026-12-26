@@ -8,10 +8,10 @@
   import TrophyIcon from "@lucide/svelte/icons/trophy";
   import { prefersReducedMotion } from "svelte/motion";
   import { fade } from "svelte/transition";
+  import PlayerHead from "#lib/components/misc/PlayerHead.svelte";
   import { getLeaderboard } from "#lib/shared/api/skycrypt-api.remote";
   import { formatLeaderboardValue, playerHref, playerName } from "#lib/shared/leaderboards";
   import OutdatedMark from "./OutdatedMark.svelte";
-  import PlayerFace from "./PlayerFace.svelte";
 
   const BOARDS = [
     "skyblock_level",
@@ -41,8 +41,7 @@
 </script>
 
 {#if boards.length > 0}
-  <section
-    class="flex flex-col gap-4 rounded-xl border glass px-4 py-3.5 glass-brightness-150 glass-contrast-60 dark:glass-brightness-50 dark:glass-contrast-100">
+  <section class="flex flex-col gap-4 rounded-xl border glass px-4 py-3.5">
     <Item.Root class="p-0">
       <Item.Media variant="icon">
         <TrophyIcon class="size-6" />
@@ -52,7 +51,7 @@
         <Item.Description>The top players SkyCrypt has seen</Item.Description>
       </Item.Content>
       <Item.Actions>
-        <Button href={resolve("/leaderboards")} data-sveltekit-preload-data="hover" variant="outline">
+        <Button href={resolve("/leaderboards")} variant="outline">
           View all
           <ArrowRight class="size-4" />
         </Button>
@@ -77,10 +76,9 @@
             <div class="snap-start rounded-xl border p-2">
               <a
                 href={resolve("/leaderboards/[leaderboard]", { leaderboard: info.id ?? "" })}
-                data-sveltekit-preload-data="hover"
                 class="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 font-bold transition-colors interact:bg-foreground/10">
                 {info.name}
-                <ArrowRight class="size-4 text-muted-foreground" aria-hidden="true" />
+                <ArrowRight class="size-4 text-muted-foreground" />
               </a>
               <ol class="mt-1">
                 {#each board.entries ?? [] as entry (entry.profile_id + (entry.uuid ?? ""))}
@@ -95,7 +93,7 @@
                       <span class="text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">
                         {entry.rank}
                       </span>
-                      <PlayerFace uuid={player?.uuid} class="size-6 rounded-md" />
+                      <PlayerHead uuid={player?.uuid} class="size-6 rounded-md after:border-none" />
                       <span class="truncate">{playerName(player)}</span>
                       <span class="tabular-nums">
                         {formatLeaderboardValue(info, entry.value, entry.raw).value}{#if entry.outdated}

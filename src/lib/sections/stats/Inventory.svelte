@@ -1,16 +1,12 @@
 <script lang="ts">
   import { Notice } from "$components/notices";
-  import { getInternalState, getMobileContext, getProfileContext } from "$ctx";
+  import { getMobileContext, getProfileContext } from "$ctx";
   import * as Avatar from "$ui/avatar";
   import { ScrollArea } from "$ui/scroll-area";
   import { Separator } from "$ui/separator";
   import { Spinner } from "$ui/spinner";
   import Image from "@lucide/svelte/icons/image";
   import { Tabs } from "bits-ui";
-  import { log } from "evlog/client";
-  import { cubicOut } from "svelte/easing";
-  import { prefersReducedMotion } from "svelte/motion";
-  import { crossfade } from "svelte/transition";
   import { InventoryGrid, InventorySearch, Item } from "#lib/components/item";
   import { ScrollItems } from "#lib/components/misc";
   import { Section } from "#lib/components/sections";
@@ -18,49 +14,27 @@
   import { getProfileInventory } from "#lib/shared/api/skycrypt-api.remote";
   import { renderLore } from "#lib/shared/helper";
   import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
+  import { tabCrossfade } from "#lib/shared/tab-crossfade";
   import { cn } from "#lib/shared/utils";
 
-  const internalState = getInternalState();
   const isMobile = getMobileContext();
 
-  let { order }: { order: number } = $props();
   let openTab = $state<string>("");
   let searchValue = $state<string>();
 
   const profile = $derived(getProfileContext().current);
-  const profileId = $derived(profile?.profile_id);
-  const uuid = $derived(profile?.uuid);
+  const profileId = $derived(profile.profile_id);
+  const uuid = $derived(profile.uuid);
   const tabsOrientation = $derived(isMobile.current ? "horizontal" : "vertical");
 
-  const [send, receive] = crossfade({
-    duration: () => (prefersReducedMotion.current ? 0 : 300),
-    easing: cubicOut
-  });
-
-  function handleTabChange(value: string) {
-    openTab = value;
-
-    if (
-      internalState.itemContentSpecial &&
-      (value === "Search" || value === "Backpack" || value === "Museum" || value === "Sacks")
-    ) {
-      log.debug("inventory", "itemContentSpecial is not used on search, backpack, sacks or museum tabs");
-      internalState.itemContentSpecial = undefined;
-    }
-  }
+  const [send, receive] = tabCrossfade();
 </script>
 
-<Section id="Inventory" {order} class="min-h-150">
+<Section id="Inventory" class="min-h-150">
   <svelte:boundary>
     {const inventories = $derived<Inventory[]>(uuid && profileId ? await getProfileInventory({ uuid, profileId }) : [])}
-    {const selectedInventory = $derived(
-      openTab ? inventories.find((inventory) => inventory.name === openTab) : undefined
-    )}
-    {const selectedTabName = $derived(selectedInventory?.name ?? inventories[0]?.name ?? "")}
-    {const currentInventory = $derived(selectedInventory ?? inventories[0])}
-    {const usesNestedInventoryView = $derived(
-      selectedTabName === "Backpack" || selectedTabName === "Museum" || selectedTabName === "Sacks"
-    )}
+    {const currentInventory = $derived(inventories.find((inventory) => inventory.name === openTab) ?? inventories[0])}
+    {const selectedTabName = $derived(currentInventory?.name ?? "")}
     {#snippet pending()}
       <div class="flex items-center-safe gap-1 rounded-xl border p-4">
         <Spinner />
@@ -68,15 +42,11 @@
       </div>
     {/snippet}
     {#snippet failed(err, reset)}
-      <Notice
-        type="error"
-        title="Failed to load inventory data"
-        error={err instanceof Error ? err.message : String(err)}
-        retry={reset} />
+      <Notice type="error" title="Failed to load inventory data" error={err} retry={reset} />
     {/snippet}
-    {#if inventories.length && currentInventory}
+    {#if currentInventory}
       <Tabs.Root
-        bind:value={() => selectedTabName, handleTabChange}
+        bind:value={() => selectedTabName, (value) => (openTab = value)}
         class="group/tabs relative mb-0 flex flex-col rounded-xl border md:flex-row"
         orientation={tabsOrientation}>
         {#if isMobile.current}
@@ -101,7 +71,7 @@
                 </div>
               </ScrollArea>
             </Tabs.List>
-            <Separator orientation="vertical" class="h-144!" />
+            <Separator orientation="vertical" class="h-144" />
           </div>
         {/if}
 
@@ -110,8 +80,8 @@
             {#if uuid && profileId}
               <InventorySearch bind:search={searchValue} {uuid} {profileId} {itemSnippet} />
             {/if}
-          {:else if usesNestedInventoryView}
-            {@render multipleInventorySection(currentInventory?.items ?? [], currentInventory)}
+          {:else if ["Backpack", "Museum", "Sacks"].includes(selectedTabName)}
+            {@render multipleInventorySection(currentInventory.items ?? [], currentInventory)}
           {:else}
             <InventoryGrid
               inventoryId={selectedTabName}
@@ -130,10 +100,9 @@
     <Tabs.Trigger
       value={tabItem.name || ""}
       class={cn(
-        "relative isolate flex items-center-safe gap-2 p-2 whitespace-nowrap capitalize data-[state=active]:bg-transparent!",
-        !isMobile.current && "group-data-vertical/tabs:rounded-full group-data-vertical/tabs:border-border"
-      )}
-      data-active={selectedTabName === tabItem.name}>
+        "relative isolate flex items-center-safe gap-2 p-2 whitespace-nowrap capitalize",
+        !isMobile.current && "group-data-vertical/tabs:rounded-full"
+      )}>
       {#if selectedTabName === tabItem.name}
         <div
           class="absolute inset-0 rounded-full bg-primary opacity-40"
@@ -155,75 +124,48 @@
   <Item piece={item} isInventory={true} showRecombobulated={false} showCount={true} />
 {/snippet}
 
-{#snippet emptyItem()}
-  <div class="aspect-square rounded-xl border bg-foreground/5"></div>
-{/snippet}
-
-{#snippet gap()}
-  <Separator class="col-span-full my-4" />
-{/snippet}
-
 {#snippet multipleInventorySection(items: StrippedItem[], currentInventory: Inventory)}
-  <Tabs.Root value={currentInventory?.name}>
+  <Tabs.Root value={currentInventory.name}>
     <Tabs.List
       class="grid grid-cols-[repeat(9,minmax(1.875rem,4.875rem))] place-content-center gap-1 @md:gap-1.5 @xl:gap-2">
-      {#if items?.length}
-        {#each items as item, index (index)}
-          <Tabs.Trigger value={item.texture_path ? index.toString() : "undefined"} class="group">
-            {#snippet child({ props })}
-              <div {...props}>
-                {#if item.texture_path}
-                  <div
-                    class="relative flex aspect-square items-center justify-center overflow-clip rounded-xl border group-data-[state=active]:bg-foreground/10 group-data-[state=inactive]:bg-foreground/5">
-                    {@render itemSnippet(item)}
-                  </div>
-                {:else}
-                  {@render emptyItem()}
-                {/if}
-              </div>
-            {/snippet}
-          </Tabs.Trigger>
-        {/each}
-      {/if}
-    </Tabs.List>
-
-    {#if items?.length}
       {#each items as item, index (index)}
-        <Tabs.Content value={index.toString()}>
-          <div class="grid place-content-center gap-1 @md:gap-1.5 @xl:gap-2" {@attach animateObfuscatedText}>
-            <div class="my-4 rounded-xl border bg-background/50 p-4">
-              {#if item?.lore}
-                {#each item?.lore as lore, index (index)}
-                  {@html renderLore(lore)}
-                {/each}
+        <Tabs.Trigger value={item.texture_path ? index.toString() : "undefined"} class="group">
+          {#snippet child({ props })}
+            <div {...props}>
+              {#if item.texture_path}
+                <div
+                  class="relative flex aspect-square items-center justify-center overflow-clip rounded-xl border group-data-[state=active]:bg-foreground/10 group-data-[state=inactive]:bg-foreground/5">
+                  {@render itemSnippet(item)}
+                </div>
+              {:else}
+                <div class="aspect-square rounded-xl border bg-foreground/5"></div>
               {/if}
             </div>
-          </div>
-          <div
-            class="grid grid-cols-[repeat(9,minmax(1.875rem,4.875rem))] place-content-center gap-1 @md:gap-1.5 @xl:gap-2">
-            {@render gap()}
-            {#if item?.containsItems}
-              {#each item.containsItems as containedItem, index2 (index2)}
-                {#if index2 > 0}
-                  {#if index2 % 54 === 0}
-                    {@render gap()}
-                  {/if}
-                {/if}
-                <Tabs.Content value={index.toString()}>
-                  {#if containedItem.texture_path}
-                    <div
-                      class="relative flex aspect-square items-center justify-center overflow-clip rounded-xl border bg-foreground/5">
-                      {@render itemSnippet(containedItem)}
-                    </div>
-                  {:else}
-                    {@render emptyItem()}
-                  {/if}
-                </Tabs.Content>
-              {/each}
-            {/if}
-          </div>
-        </Tabs.Content>
+          {/snippet}
+        </Tabs.Trigger>
       {/each}
-    {/if}
+    </Tabs.List>
+
+    {#each items as item, index (index)}
+      <Tabs.Content value={index.toString()}>
+        <div class="grid place-content-center gap-1 @md:gap-1.5 @xl:gap-2" {@attach animateObfuscatedText}>
+          <div class="my-4 rounded-xl border bg-background/50 p-4">
+            {#each item.lore as lore, index (index)}
+              {@html renderLore(lore)}
+            {/each}
+          </div>
+        </div>
+        <div class="mx-auto grid max-w-191.5 gap-1 @md:gap-1.5 @xl:gap-2">
+          <Separator class="my-4" />
+          {#if item.containsItems?.length}
+            <InventoryGrid
+              inventoryId={currentInventory.name ?? ""}
+              gap={54}
+              {itemSnippet}
+              items={item.containsItems} />
+          {/if}
+        </div>
+      </Tabs.Content>
+    {/each}
   </Tabs.Root>
 {/snippet}

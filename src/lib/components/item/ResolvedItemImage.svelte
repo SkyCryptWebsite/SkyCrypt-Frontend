@@ -1,34 +1,32 @@
 <script lang="ts">
   import { Avatar } from "bits-ui";
   import { getAbortSignal } from "svelte";
-  import { resolveItemTexture, type ResolvedItemTexture } from "#lib/shared/items/resolve-item-texture";
+  import { resolveTexturePack } from "#lib/shared/items/resolve-item-texture";
 
   type Props = {
     src?: string;
     alt?: string;
     class?: string;
-    loading?: "eager" | "lazy";
     enchanted?: boolean;
     texturePack?: string;
-    onresolved?: (resolution: ResolvedItemTexture) => void;
+    onresolved?: (texturePack: string | undefined) => void;
   };
 
-  let { src, alt = "", class: className, loading = "lazy", enchanted, texturePack, onresolved }: Props = $props();
+  let { src, alt = "", class: className, enchanted, texturePack, onresolved }: Props = $props();
 
   $effect(() => {
     const textureUrl = src;
     if (!textureUrl || !onresolved) return;
 
     const signal = getAbortSignal();
-    resolveItemTexture(textureUrl, texturePack).then((resolution) => {
-      if (signal.aborted) return;
-      onresolved(resolution);
+    resolveTexturePack(textureUrl, texturePack).then((pack) => {
+      if (!signal.aborted) onresolved(pack);
     });
   });
 </script>
 
 <Avatar.Image
-  {loading}
+  loading="lazy"
   decoding="async"
   width={16}
   height={16}

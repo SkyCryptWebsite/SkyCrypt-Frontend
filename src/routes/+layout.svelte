@@ -10,10 +10,10 @@
     initPreferences,
     initRecentSearches,
     initTheme,
-    PacksContext,
     setHoverContext,
     setMobileContext,
-    setPacksContext
+    setPacksContext,
+    Source
   } from "$ctx";
   import * as Drawer from "$ui/drawer";
   import { Separator } from "$ui/separator";
@@ -39,7 +39,6 @@
   import "./layout.css";
   import { IsMobile } from "#lib/hooks/is-mobile.svelte.js";
   import { getAdFree } from "#lib/shared/ads.remote";
-  import type { ResourcePackConfig } from "#lib/shared/api/orval-generated";
   import { listResourcePacks } from "#lib/shared/api/skycrypt-api.remote";
   import { isHolidaySeason } from "#lib/shared/holiday";
   import { getActiveBanners, listLatestPostsForNotifications } from "#lib/shared/newsroom.remote";
@@ -82,8 +81,9 @@
   const showAds = $derived(!/^\/((admin-)?dashboard|login)(\/|$)/.test(page.url.pathname));
   const noEmbedUrls = ["/stats/", "/newsroom", "/login", "/dashboard"];
   const ownSeoUrls = [...noEmbedUrls, "/leaderboards"];
-  let resourcePacks = $state.raw<ResourcePackConfig[]>([]);
-  const packs = new PacksContext(() => resourcePacks);
+  // On the server, prerendered queries fetch this site's own public URL.
+  const resourcePacks = browser ? listResourcePacks(__PRERENDER_VERSION__) : null;
+  const packs = new Source(() => resourcePacks?.current ?? []);
   const siteTitle = "SkyCrypt | Hypixel SkyBlock Profile Viewer";
   const siteDescription =
     "Check any Hypixel SkyBlock player's networth, skills, dungeons and more by their Minecraft username. A beautiful site for sharing your SkyBlock profile 🍣";
@@ -248,11 +248,7 @@
   });
 
   $effect(() => {
-    const query = listResourcePacks(__PRERENDER_VERSION__);
-    if (Array.isArray(query.current)) {
-      resourcePacks = query.current;
-      enabledPacks.configure(query.current);
-    }
+    if (resourcePacks?.current) enabledPacks.configure(resourcePacks.current);
   });
 </script>
 

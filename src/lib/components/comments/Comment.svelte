@@ -131,7 +131,7 @@
       {#if quote.status === "unavailable"}
         <span class="truncate">{answered}</span>
       {:else}
-        <PlayerHead profile={quote.author} name={answered} />
+        <PlayerHead uuid={quote.author?.minecraft?.uuid} name={answered} />
         <span class="max-w-1/2 shrink-0 truncate font-semibold">{answered}</span>
         <span class="truncate">{quote.text}</span>
       {/if}

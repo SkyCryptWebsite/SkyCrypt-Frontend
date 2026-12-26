@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getHoverContext, getInternalState } from "$ctx";
+  import { genericTooltipTether, getInternalState } from "$ctx";
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
   import SectionSubtitle from "$src/lib/components/sections/SectionSubtitle.svelte";
   import * as Avatar from "$ui/avatar";
@@ -12,7 +12,6 @@
 
   let { plot }: { plot: PlotLayout | undefined } = $props();
 
-  const isHover = getHoverContext();
   const internalState = getInternalState();
 
   const allMaxed = $derived(plot?.unlocked === plot?.total);
@@ -37,7 +36,7 @@
 </div>
 {#if plot}
   <ScrollAreaItems border={true} class="mt-4 w-full">
-    <div class="@container-normal relative mx-auto">
+    <div class="relative mx-auto">
       <div
         class="grid grid-cols-[repeat(5,minmax(1.875rem,4.875rem))] place-content-center gap-1 @md:gap-1.5 @xl:gap-2">
         {#each plot.layout as plotItem, index (index)}
@@ -47,31 +46,27 @@
             {/if}
           {/snippet}
 
-          <Tooltip.Root disableCloseOnTriggerClick={false}>
-            <Tooltip.Trigger onclick={() => (internalState.content = tooltipContent)}>
-              <Avatar.Root
-                class="flex aspect-square size-auto h-auto w-14 items-center justify-center rounded-xl border bg-foreground/5 p-1 after:border-none">
-                <Avatar.Image
-                  src={plotItem.texture_path}
-                  alt={removeFormatting(plotItem.display_name ?? "")}
-                  class="h-auto w-14 select-none [image-rendering:pixelated]" />
-                <Avatar.Fallback>
-                  <Image class="size-full" />
-                </Avatar.Fallback>
-              </Avatar.Root>
-            </Tooltip.Trigger>
-
-            {#if isHover.current}
-              <Tooltip.Content
-                class="z-50 rounded-xl border glass bg-transparent p-4 text-sm glass-bg-popover performance:bg-popover"
-                sideOffset={8}
-                side="top"
-                align="center"
-                arrowClasses="hidden">
-                {@render tooltipContent()}
-              </Tooltip.Content>
-            {/if}
-          </Tooltip.Root>
+          <Tooltip.Trigger
+            onclick={() => (internalState.content = tooltipContent)}
+            tether={genericTooltipTether}
+            payload={{
+              class: "z-50 rounded-xl border glass bg-transparent p-4 text-sm glass-bg-popover performance:bg-popover",
+              sideOffset: 8,
+              side: "top",
+              align: "center",
+              children: tooltipContent
+            }}>
+            <Avatar.Root
+              class="flex aspect-square size-auto w-14 items-center justify-center rounded-xl border bg-foreground/5 p-1 after:border-none">
+              <Avatar.Image
+                src={plotItem.texture_path}
+                alt={removeFormatting(plotItem.display_name ?? "")}
+                class="h-auto w-14 select-none [image-rendering:pixelated]" />
+              <Avatar.Fallback>
+                <Image class="size-full" />
+              </Avatar.Fallback>
+            </Avatar.Root>
+          </Tooltip.Trigger>
         {/each}
       </div>
     </div>

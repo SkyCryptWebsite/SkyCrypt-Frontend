@@ -10,12 +10,10 @@
   import { formatTime } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
-  let { order }: { order: number } = $props();
-
   const isle = $derived(getCombinedContext().current?.crimsonIsle);
 </script>
 
-<Section id="Crimson_Isle" {order}>
+<Section id="Crimson_Isle">
   {#if isle}
     <div class="contents space-y-4">
       {#if isle.factions}
@@ -40,7 +38,7 @@
 
       {#if isle.kuudra && isle.kuudra.totalKills}
         <div class="rounded-xl border p-4">
-          <SectionSubtitle class="my-0">Kuudra Completions</SectionSubtitle>
+          <SectionSubtitle>Kuudra Completions</SectionSubtitle>
           <AdditionStat text="Total Completions" data={isle.kuudra.totalKills} />
 
           <ScrollAreaItems>
@@ -62,7 +60,7 @@
 
       {#if isle.dojo && isle.dojo.totalPoints}
         <div class="rounded-xl border p-4">
-          <SectionSubtitle class="my-0">Dojo Completions</SectionSubtitle>
+          <SectionSubtitle>Dojo Completions</SectionSubtitle>
           <AdditionStat
             text="Total Points"
             data={format(isle.dojo.totalPoints)}

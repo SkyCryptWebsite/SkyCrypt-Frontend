@@ -1,27 +1,20 @@
 <script lang="ts">
-  import { getSkillsContext } from "$ctx";
+  import { getCombinedContext } from "$ctx";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
-  import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
   import { Label } from "$ui/label";
   import { Separator } from "$ui/separator";
-  import { tz } from "@date-fns/tz";
   import AnvilIcon from "@lucide/svelte/icons/anvil";
   import CheckIcon from "@lucide/svelte/icons/check";
-  import PickaxeIcon from "@lucide/svelte/icons/pickaxe";
   import XIcon from "@lucide/svelte/icons/x";
   import { formatDate, formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
-  import { cubicOut } from "svelte/easing";
-  import { fade } from "svelte/transition";
-  import { Item } from "#lib/components/item";
   import { Chip, ScrollItems } from "#lib/components/misc";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, SkillGear } from "#lib/components/stats";
-  import Items from "#lib/layouts/stats/Items.svelte";
   import { cn } from "#lib/shared/utils";
+  import SkillTree from "./skill-tree.svelte";
 
-  const data = $derived(getSkillsContext().skills);
-  const mining = $derived(data?.mining);
+  const mining = $derived(getCombinedContext().current?.skills?.mining);
   const crystalStatusClass: Record<string, string> = { PLACED: "text-minecraft-e", FOUND: "text-minecraft-a" };
 </script>
 
@@ -39,43 +32,28 @@
           {#if mining.commissions.milestone}
             <AdditionStat
               text="Commissions Milestone"
-              data={mining.commissions.milestone.toString()}
+              data={mining.commissions.milestone}
               maxed={mining.commissions.milestone === 6} />
           {/if}
           {#if mining.commissions.completions}
-            <AdditionStat text="Commissions" data={mining.commissions.completions.toString()} asterisk={true}>
+            <AdditionStat text="Commissions" data={mining.commissions.completions}>
               Commissions from achievements across profiles
             </AdditionStat>
           {/if}
         {/if}
         {#if mining.crystalHollows}
           {#if mining.crystalHollows.crystalHollowsLastAccess}
-            <AdditionStat
-              text="Crystal Hollows Pass"
-              data={
-                mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000
-                  ? "Purchased"
-                  : "Expired"
-              }
-              asterisk={true}>
-              {const passActive = $derived(
-                mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000
-              )}
+            {const passActive = $derived(
+              mining.crystalHollows.crystalHollowsLastAccess > Date.now() - 5 * 60 * 60 * 1000
+            )}
+            <AdditionStat text="Crystal Hollows Pass" data={passActive ? "Purchased" : "Expired"}>
               <Label>
                 Last purchased:
                 {#if passActive}
-                  {formatDistanceToNowStrict(mining.crystalHollows.crystalHollowsLastAccess, {
-                    addSuffix: true,
-                    in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
-                  })}
+                  {formatDistanceToNowStrict(mining.crystalHollows.crystalHollowsLastAccess, { addSuffix: true })}
                 {:else}
-                  {formatDate(mining.crystalHollows.crystalHollowsLastAccess, "dd MMMM yyyy 'at' HH:mm", {
-                    in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
-                  })}
-                  ({formatDistanceToNowStrict(mining.crystalHollows.crystalHollowsLastAccess, {
-                    addSuffix: true,
-                    in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone)
-                  })})
+                  {formatDate(mining.crystalHollows.crystalHollowsLastAccess, "dd MMMM yyyy 'at' HH:mm")}
+                  ({formatDistanceToNowStrict(mining.crystalHollows.crystalHollowsLastAccess, { addSuffix: true })})
                 {/if}
               </Label>
             </AdditionStat>
@@ -83,53 +61,22 @@
 
           <AdditionStat
             text="Crystal Nucleus"
-            data={`Completed ${mining.crystalHollows.nucleusRuns} ${mining.crystalHollows.nucleusRuns !== 1 ? "times" : "time"}`}
-            asterisk={true}>
+            data={`Completed ${mining.crystalHollows.nucleusRuns} ${mining.crystalHollows.nucleusRuns !== 1 ? "times" : "time"}`}>
             {const placableCrystals = ["jade", "amber", "amethyst", "sapphire", "topaz"]}
 
             {#if mining.crystalHollows.progress}
               {#if mining.crystalHollows.progress.crystals}
-                <Label class="font-bold">Crystals:</Label>
-                <ul class="list-inside list-disc">
-                  {#each
-                    Object.entries(mining.crystalHollows.progress.crystals).filter(([crystalName, _crystalStatus]) =>
-                      placableCrystals.includes(crystalName)
-                    ) as [crystalName, crystalStatus], index (index)
-                  }
-                    <li class="relative capitalize">
-                      <span class="absolute inset-0 left-3 capitalize">
-                        {crystalName}:
-                        <span
-                          class={cn("font-bold capitalize", crystalStatusClass[crystalStatus] ?? "text-minecraft-c")}>
-                          {crystalStatus.replace("_", " ").toLowerCase()}
-                        </span>
-                      </span>
-                    </li>
-                  {/each}
-                </ul>
+                {const crystals = $derived(Object.entries(mining.crystalHollows.progress.crystals))}
+                {@render crystalList(
+                  "Crystals:",
+                  crystals.filter(([name]) => placableCrystals.includes(name))
+                )}
                 <Separator />
 
-                <Label class="font-bold">Other Crystals:</Label>
-                <ul class="list-inside list-disc">
-                  {#each
-                    Object.entries(mining.crystalHollows.progress.crystals).filter(
-                      ([crystalName, _crystalStatus]) => !placableCrystals.includes(crystalName)
-                    ) as [crystalName, crystalStatus], index (index)
-                  }
-                    <li class="relative capitalize">
-                      <span class="absolute inset-0 left-3 capitalize">
-                        {crystalName}:
-                        <span
-                          class={cn(
-                            "font-bold capitalize",
-                            crystalStatus === "FOUND" ? "text-minecraft-a" : "text-minecraft-c"
-                          )}>
-                          {crystalStatus.replace("_", " ").toLowerCase()}
-                        </span>
-                      </span>
-                    </li>
-                  {/each}
-                </ul>
+                {@render crystalList(
+                  "Other Crystals:",
+                  crystals.filter(([name]) => !placableCrystals.includes(name))
+                )}
               {/if}
               {#if mining.crystalHollows.progress.crystals && mining.crystalHollows.progress.parts}
                 <Separator />
@@ -151,11 +98,7 @@
                       {:else}
                         <XIcon class="size-3 text-foreground" />
                       {/if}
-                      {#if partName.startsWith("FTX")}
-                        {partName.replace("_", " ")}
-                      {:else}
-                        {partName.replace("_", " ").toLowerCase()}
-                      {/if}
+                      {partName}
                     </li>
                   {/each}
                 </ul>
@@ -170,10 +113,7 @@
       <SectionSubtitle>Heart of the Mountain</SectionSubtitle>
       <div class="space-y-0.5">
         {#if mining.level?.level != null}
-          <AdditionStat
-            text="Tier"
-            data={mining.level.level.toString()}
-            maxed={mining.level.level === mining.level.maxLevel} />
+          <AdditionStat text="Tier" data={mining.level.level} maxed={mining.level.level === mining.level.maxLevel} />
         {/if}
         {#if mining.tokens}
           <AdditionStat
@@ -191,17 +131,14 @@
           {#each Object.keys(mining.powder) as key, index (index)}
             {const value = $derived(mining.powder[key as keyof typeof mining.powder])}
             {#if value}
-              <AdditionStat
-                text={`${key} Powder`}
-                data={format((value.available ?? 0) + (value.spent ?? 0))}
-                asterisk={true}>
+              <AdditionStat text={`${key} Powder`} data={format((value.available ?? 0) + (value.spent ?? 0))}>
                 <ul>
                   {#each Object.entries(value) as [type, amount], index (index)}
                     {#if amount != null}
                       <li class="capitalize">
                         {type}:
                         <span class="font-bold">
-                          {format(amount ?? 0)}
+                          {format(amount)}
                         </span>
                       </li>
                     {/if}
@@ -218,26 +155,7 @@
     </div>
 
     {#if mining.hotm && mining.hotm.length > 0}
-      <ScrollAreaItems border={true} class="w-full">
-        <div class="@container-normal relative mx-auto">
-          <div
-            class="grid grid-cols-[repeat(9,minmax(1.875rem,4.875rem))] place-content-center gap-1 @md:gap-1.5 @xl:gap-2">
-            {#each mining.hotm as item, index (index)}
-              {#if item.display_name}
-                <div
-                  class="flex aspect-square items-center justify-center rounded-xl border bg-foreground/5"
-                  in:fade|global={{ duration: 300, delay: 5 * (index + 1), easing: cubicOut }}>
-                  <Item piece={item} isInventory={true} />
-                </div>
-              {:else}
-                <div
-                  class="aspect-square rounded-xl border bg-foreground/5"
-                  in:fade|global={{ duration: 300, delay: 5 * (index + 1), easing: cubicOut }}></div>
-              {/if}
-            {/each}
-          </div>
-        </div>
-      </ScrollAreaItems>
+      <SkillTree items={mining.hotm} />
     {/if}
 
     {#if mining.glaciteTunnels}
@@ -245,53 +163,52 @@
         <SectionSubtitle>Glacite Tunnels</SectionSubtitle>
         <div class="space-y-2">
           {#if mining.glaciteTunnels.mineshaftsEntered != null}
-            <AdditionStat text="Mineshafts Entered" data={mining.glaciteTunnels.mineshaftsEntered.toString()} />
+            <AdditionStat text="Mineshafts Entered" data={mining.glaciteTunnels.mineshaftsEntered} />
           {/if}
           <Separator />
-          <Items class="flex-col" subtitle="Fossils">
-            {#if mining.glaciteTunnels.fossils}
-              <AdditionStat
-                text="Fossils Found"
-                data={mining.glaciteTunnels.fossils.found ?? 0}
-                maxed={mining.glaciteTunnels.fossils.found === mining.glaciteTunnels.fossils.max} />
-            {/if}
-            {#if mining.glaciteTunnels.fossils}
-              <ScrollItems>
-                {#each mining.glaciteTunnels.fossils.fossils as fossil, index (index)}
-                  {const hasFound = $derived(fossil.found)}
-                  <Chip
-                    image={{ src: fossil.texture_path ?? "" }}
-                    class={cn("h-fit w-fit", { "opacity-50": !hasFound })}>
-                    <div class="flex flex-col">
+          <div class="my-2 space-y-2">
+            <SectionSubtitle>Fossils</SectionSubtitle>
+            <div class="flex flex-col flex-wrap gap-4">
+              {#if mining.glaciteTunnels.fossils}
+                <AdditionStat
+                  text="Fossils Found"
+                  data={mining.glaciteTunnels.fossils.found ?? 0}
+                  maxed={mining.glaciteTunnels.fossils.found === mining.glaciteTunnels.fossils.max} />
+
+                <ScrollItems>
+                  {#each mining.glaciteTunnels.fossils.fossils as fossil, index (index)}
+                    <Chip
+                      image={{ src: fossil.texture_path ?? "" }}
+                      class={cn("h-fit w-fit", { "opacity-50": !fossil.found })}>
                       <div class="font-bold whitespace-nowrap">
                         {fossil.name}
                       </div>
-                    </div>
-                    {#snippet tooltip()}
-                      <div class="text-sm">
-                        <span class="text-foreground">{fossil.found ? "Found" : "Not Found"}</span>
-                      </div>
-                    {/snippet}
-                  </Chip>
-                {/each}
-              </ScrollItems>
-            {/if}
-          </Items>
+                      {#snippet tooltip()}
+                        <div class="text-sm">
+                          <span class="text-foreground">{fossil.found ? "Found" : "Not Found"}</span>
+                        </div>
+                      {/snippet}
+                    </Chip>
+                  {/each}
+                </ScrollItems>
+              {/if}
+            </div>
+          </div>
           <Separator />
-          <Items class="flex-col" subtitle="Corpses">
-            {#if mining.glaciteTunnels.corpses}
-              <AdditionStat
-                text="Corpses Found"
-                data={mining.glaciteTunnels.corpses.found ?? ""}
-                maxed={mining.glaciteTunnels.corpses.found === mining.glaciteTunnels.corpses.max} />
+          <div class="my-2 space-y-2">
+            <SectionSubtitle>Corpses</SectionSubtitle>
+            <div class="flex flex-col flex-wrap gap-4">
+              {#if mining.glaciteTunnels.corpses}
+                <AdditionStat
+                  text="Corpses Found"
+                  data={mining.glaciteTunnels.corpses.found ?? ""}
+                  maxed={mining.glaciteTunnels.corpses.found === mining.glaciteTunnels.corpses.max} />
 
-              <ScrollItems>
-                {#each mining.glaciteTunnels.corpses.corpses as corpse, index (index)}
-                  {const hasUnlocked = $derived(corpse.amount)}
-                  <Chip
-                    image={{ src: corpse.texture_path ?? "" }}
-                    class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
-                    <div class="flex flex-col">
+                <ScrollItems>
+                  {#each mining.glaciteTunnels.corpses.corpses as corpse, index (index)}
+                    <Chip
+                      image={{ src: corpse.texture_path ?? "" }}
+                      class={cn("h-fit w-fit", { "opacity-50": !corpse.amount })}>
                       <div class="font-bold whitespace-nowrap">
                         <span class="opacity-60">{corpse.name}</span>
                         <div class="text-sm">
@@ -299,12 +216,12 @@
                           <span class="text-foreground">{format(corpse.amount)}</span>
                         </div>
                       </div>
-                    </div>
-                  </Chip>
-                {/each}
-              </ScrollItems>
-            {/if}
-          </Items>
+                    </Chip>
+                  {/each}
+                </ScrollItems>
+              {/if}
+            </div>
+          </div>
         </div>
       </div>
     {/if}
@@ -323,8 +240,7 @@
                 text="Slot {item.slot}"
                 data="{item.name} - {ended
                   ? 'ended'
-                  : `ends ${formatDistanceToNowStrict(item.endingTime, { addSuffix: true, in: tz(Intl.DateTimeFormat().resolvedOptions().timeZone) })}`}"
-                asterisk={true}>
+                  : `ends ${formatDistanceToNowStrict(item.endingTime, { addSuffix: true })}`}">
                 {formatDate(item.endingTime, "dd MMMM yyyy 'at' HH:mm")}
               </AdditionStat>
             {/if}
@@ -332,7 +248,21 @@
         </div>
       </div>
     {/if}
-  {:else}
-    <EmptyStat title="No Data" description="This player doesn't have anything related to mining" icon={PickaxeIcon} />
   {/if}
 </div>
+
+{#snippet crystalList(title: string, crystals: [string, string][])}
+  <Label class="font-bold">{title}</Label>
+  <ul class="list-inside list-disc">
+    {#each crystals as [name, status] (name)}
+      <li class="relative capitalize">
+        <span class="absolute inset-0 left-3 capitalize">
+          {name}:
+          <span class={["font-bold capitalize", crystalStatusClass[status] ?? "text-minecraft-c"]}>
+            {status.replace("_", " ").toLowerCase()}
+          </span>
+        </span>
+      </li>
+    {/each}
+  </ul>
+{/snippet}

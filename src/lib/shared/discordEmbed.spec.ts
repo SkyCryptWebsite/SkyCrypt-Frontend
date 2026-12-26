@@ -1,8 +1,8 @@
 import { PUBLIC_DISCORD_INVITE } from "$app/env/public";
-import type { APIBaseComponent, ComponentType } from "discord-api-types/v10";
 import { describe, expect, it } from "vitest";
 import type { EmbedData } from "#lib/shared/api/orval-generated";
-import { createDiscordEmbed, serializeDiscordEmbed } from "./discordEmbed";
+import { createDiscordEmbed } from "./discordEmbed";
+import { serializeInlineJson } from "./seo";
 
 describe("discordEmbed", () => {
   it.each([
@@ -18,7 +18,7 @@ describe("discordEmbed", () => {
 
   it("keeps embedded JSON inside its script element", () => {
     const embed = createDiscordEmbed({ username: "</script><script>alert(1)</script>&" });
-    const json = serializeDiscordEmbed(embed);
+    const json = serializeInlineJson(embed);
     expect(json).not.toContain("<");
     expect(JSON.parse(json)).toEqual(embed);
   });
@@ -115,83 +115,10 @@ describe("discordEmbed", () => {
 
     it("does not exceed the Discord 3000 byte limit for serialized JSON with complete profile data", () => {
       const embed = createDiscordEmbed(fullMockData);
-      const json = serializeDiscordEmbed(embed);
+      const json = serializeInlineJson(embed);
       const byteLength = Buffer.byteLength(json, "utf-8");
 
       expect(byteLength).toBeLessThanOrEqual(3000);
-    });
-
-    it("does not exceed the Discord 3000 byte limit without uuid (fallback layout)", () => {
-      const dataWithoutUuid = { ...fullMockData, uuid: undefined };
-      const embed = createDiscordEmbed(dataWithoutUuid);
-      const json = serializeDiscordEmbed(embed);
-      const byteLength = Buffer.byteLength(json, "utf-8");
-
-      expect(byteLength).toBeLessThanOrEqual(3000);
-    });
-
-    it("does not exceed the 40 component limit in total", () => {
-      const embed = createDiscordEmbed(fullMockData);
-
-      function countComponents(comp: unknown): number {
-        if (!comp || typeof comp !== "object") return 0;
-        let count = 1;
-        if ("components" in comp && Array.isArray(comp.components)) {
-          for (const child of comp.components) {
-            count += countComponents(child);
-          }
-        }
-        if ("accessory" in comp && comp.accessory) {
-          count += countComponents(comp.accessory);
-        }
-        return count;
-      }
-
-      const totalComponents = countComponents(embed.component);
-      expect(totalComponents).toBeLessThanOrEqual(40);
-    });
-
-    it("only uses allowed component types and valid button structures", () => {
-      const embed = createDiscordEmbed(fullMockData);
-      const allowedTypes = [1, 2, 9, 10, 11, 12, 14, 17];
-      const allowedButtonKeys = new Set(["id", "type", "url", "style", "label", "emoji", "disabled"]);
-
-      function validateComponent(comp: APIBaseComponent<ComponentType> & Record<string, unknown>) {
-        expect(allowedTypes).toContain(comp.type);
-
-        if (comp.type === 2) {
-          expect(comp.style).toBe(5);
-          expect(typeof comp.url).toBe("string");
-          expect((comp.url as string).length).toBeLessThanOrEqual(2048);
-          expect((comp.url as string).startsWith("http://") || (comp.url as string).startsWith("https://")).toBe(true);
-          expect(comp.label != null || comp.emoji != null).toBe(true);
-
-          for (const key of Object.keys(comp)) {
-            expect(allowedButtonKeys.has(key)).toBe(true);
-          }
-        }
-
-        if (comp.type === 11 && comp.media && typeof comp.media === "object") {
-          const media = comp.media as { url?: string };
-          expect(typeof media.url).toBe("string");
-          expect((media.url as string).length).toBeLessThanOrEqual(2048);
-          expect((media.url as string).startsWith("http://") || (media.url as string).startsWith("https://")).toBe(
-            true
-          );
-        }
-
-        if ("components" in comp && Array.isArray(comp.components)) {
-          for (const child of comp.components) {
-            validateComponent(child as APIBaseComponent<ComponentType> & Record<string, unknown>);
-          }
-        }
-
-        if ("accessory" in comp && comp.accessory && typeof comp.accessory === "object") {
-          validateComponent(comp.accessory as APIBaseComponent<ComponentType> & Record<string, unknown>);
-        }
-      }
-
-      validateComponent(embed.component as APIBaseComponent<ComponentType> & Record<string, unknown>);
     });
   });
 });

@@ -39,7 +39,7 @@
   <form onsubmit={find}>
     <InputGroup.Root class="h-11">
       <InputGroup.Addon>
-        {#if loading}<Spinner />{:else}<SearchIcon aria-hidden="true" />{/if}
+        {#if loading}<Spinner />{:else}<SearchIcon />{/if}
       </InputGroup.Addon>
       <InputGroup.Input
         type="search"

@@ -9,20 +9,20 @@
   import TrophyIcon from "@lucide/svelte/icons/trophy";
   import { formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
-  import SvelteSeo from "svelte-seo";
-  import { FindPlayer, OutdatedMark, PlayerFace } from "#lib/components/leaderboards";
-  import { JsonLd } from "#lib/components/misc";
+  import { FindPlayer, OutdatedMark } from "#lib/components/leaderboards";
+  import { JsonLd, PageSeo } from "#lib/components/misc";
+  import PlayerHead from "#lib/components/misc/PlayerHead.svelte";
   import Pagination from "#lib/components/newsroom/Pagination.svelte";
   import { Notice } from "#lib/components/notices";
   import { AdditionStat } from "#lib/components/stats";
   import type { LeaderboardEntry } from "#lib/shared/api/orval-generated";
   import { getLeaderboard, listLeaderboards } from "#lib/shared/api/skycrypt-api.remote";
+  import { GAME_MODE_EMOJI } from "#lib/shared/constants/game-modes";
   import {
     entryAnchor,
     formatLeaderboardValue,
     LEADERBOARD_MODES,
     LEADERBOARD_PAGE_SIZE,
-    MODE_EMOJI,
     MODE_LABELS,
     parseMode,
     parsePage,
@@ -30,6 +30,7 @@
     playerName,
     shortAmount
   } from "#lib/shared/leaderboards";
+  import { breadcrumbs, SITE_URL } from "#lib/shared/seo";
 
   const id = $derived(page.params.leaderboard ?? "");
   const mode = $derived(parseMode(page.url.searchParams.get("mode")));
@@ -56,10 +57,9 @@
     `The top ${info.profile ? "profiles" : "players"} in Hypixel SkyBlock by ${info.name}${group ? ` (${group})` : ""}, ranked by SkyCrypt.`
   );
 
-  const ORIGIN = "https://sky.shiiyu.moe";
   // Each mode and page lists different entries, so each one is its own canonical URL.
   const canonicalUrl = $derived(
-    `${ORIGIN}${boardHref}${modeQuery(mode)}${pageNumber > 1 ? `${mode === "all" ? "?" : "&"}page=${pageNumber}` : ""}`
+    `${SITE_URL}${boardHref}${modeQuery(mode)}${pageNumber > 1 ? `${mode === "all" ? "?" : "&"}page=${pageNumber}` : ""}`
   );
 
   const jsonLd = $derived({
@@ -69,18 +69,14 @@
     name: title,
     description,
     url: canonicalUrl,
-    isPartOf: { "@type": "WebSite", name: "SkyCrypt", url: `${ORIGIN}/` },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { name: "Home", item: `${ORIGIN}/` },
-        { name: "Leaderboards", item: `${ORIGIN}${resolve("/leaderboards")}` },
-        ...(category
-          ? [{ name: category.name, item: `${ORIGIN}${resolve("/leaderboards")}?category=${category.id}` }]
-          : []),
-        { name: boardTitle, item: `${ORIGIN}${boardHref}` }
-      ].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb }))
-    },
+    isPartOf: { "@type": "WebSite", name: "SkyCrypt", url: `${SITE_URL}/` },
+    breadcrumb: breadcrumbs([
+      { name: "Leaderboards", item: `${SITE_URL}${resolve("/leaderboards")}` },
+      ...(category
+        ? [{ name: category.name, item: `${SITE_URL}${resolve("/leaderboards")}?category=${category.id}` }]
+        : []),
+      { name: boardTitle, item: `${SITE_URL}${boardHref}` }
+    ]),
     mainEntity: {
       "@type": "ItemList",
       name: `${boardTitle} Leaderboard`,
@@ -96,39 +92,21 @@
           "@type": "ListItem",
           position: entry.rank,
           name: `${players.map(playerName).join(", ")} (${entry.cute_name}): ${formatted.value}`,
-          url: href && `${ORIGIN}${href}`
+          url: href && `${SITE_URL}${href}`
         };
       })
     }
   });
 </script>
 
-<SvelteSeo
-  {title}
-  {description}
-  canonical={canonicalUrl}
-  openGraph={{
-    type: "website",
-    title,
-    description,
-    url: canonicalUrl,
-    site_name: "SkyCrypt",
-    images: [{ url: "https://sky.shiiyu.moe/img/skycrypt-logo.avif", width: 500, height: 500, alt: "SkyCrypt Logo" }]
-  }}
-  twitter={{
-    card: "summary",
-    title,
-    description,
-    image: "https://sky.shiiyu.moe/img/skycrypt-logo.avif",
-    imageAlt: "SkyCrypt Logo"
-  }} />
+<PageSeo {title} {description} url={canonicalUrl} />
 
 <JsonLd data={jsonLd} />
 
 {#snippet profileName(entry: LeaderboardEntry)}
   {entry.cute_name}
-  {#if entry.game_mode && MODE_EMOJI[entry.game_mode]}
-    <span role="img" aria-label={entry.game_mode}>{MODE_EMOJI[entry.game_mode]}</span>
+  {#if entry.game_mode && GAME_MODE_EMOJI[entry.game_mode]}
+    <span role="img" aria-label={entry.game_mode}>{GAME_MODE_EMOJI[entry.game_mode]}</span>
   {/if}
 {/snippet}
 
@@ -137,7 +115,7 @@
     {const members = $derived(entry.members ?? [])}
     <div class="flex shrink-0 -space-x-1.5">
       {#each members.slice(0, 3) as member (member.uuid)}
-        <PlayerFace uuid={member.uuid} class="size-6 rounded-md" />
+        <PlayerHead uuid={member.uuid} class="size-6 rounded-md after:border-none" />
       {/each}
     </div>
     <div class="flex min-w-0 flex-col font-bold">
@@ -157,7 +135,7 @@
       <span class="truncate text-sm text-muted-foreground @2xl:hidden">{@render profileName(entry)}</span>
     </div>
   {:else}
-    <PlayerFace uuid={entry.uuid} class="size-6 rounded-md" />
+    <PlayerHead uuid={entry.uuid} class="size-6 rounded-md after:border-none" />
     <div class="flex min-w-0 flex-col font-bold">
       <a
         href={playerHref(entry, entry.cute_name)}
@@ -172,8 +150,7 @@
 
 <main
   class="mx-auto max-w-5xl pt-5 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))]">
-  <div
-    class="@container space-y-4 rounded-xl border glass p-4 glass-brightness-150 glass-contrast-60 md:p-6 dark:glass-brightness-50 dark:glass-contrast-100">
+  <div class="@container space-y-4 rounded-xl border glass p-4 md:p-6">
     <header>
       <Breadcrumb.Root>
         <Breadcrumb.List class="text-base font-semibold">
@@ -204,7 +181,7 @@
           <AdditionStat text="Best" data="Lowest" />
         {/if}
       </div>
-      <Separator class="my-4 w-full" />
+      <Separator class="my-4" />
     </header>
 
     <nav aria-label="Game mode">
@@ -217,8 +194,8 @@
               data-sveltekit-noscroll
               class="flex min-h-11 items-center gap-1.5 rounded-full bg-foreground/10 px-4 font-semibold transition-[scale,background-color,color] duration-300 ease-out aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground interact:scale-95 interact:bg-foreground/20">
               {MODE_LABELS[m]}
-              {#if MODE_EMOJI[m]}
-                <span aria-hidden="true">{MODE_EMOJI[m]}</span>
+              {#if GAME_MODE_EMOJI[m]}
+                <span aria-hidden="true">{GAME_MODE_EMOJI[m]}</span>
               {/if}
             </a>
           </li>
@@ -232,9 +209,7 @@
       {/key}
     {/if}
 
-    {#if totalPages > 1}
-      <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, top" />
-    {/if}
+    <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, top" />
 
     {#if board.ready === false}
       <Notice type="warning" title="The leaderboards are being rebuilt">
@@ -266,7 +241,7 @@
               <Table.Head class="hidden text-right font-bold text-muted-foreground @3xl:table-cell">Updated</Table.Head>
             </Table.Row>
           </Table.Header>
-          <Table.Body class="px-0">
+          <Table.Body>
             <!-- data-linked instead of :target, which browsers don't update on client-side navigation. -->
             {#each entries as entry (entryAnchor(entry.profile_id, entry.uuid, info.profile))}
               {const anchor = $derived(entryAnchor(entry.profile_id, entry.uuid, info.profile))}
@@ -310,14 +285,12 @@
       </div>
       {#if entries.some((entry) => entry.outdated)}
         <p class="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-          <TriangleAlertIcon class="size-4 shrink-0 text-minecraft-6" aria-hidden="true" />
+          <TriangleAlertIcon class="size-4 shrink-0 text-minecraft-6" />
           Hasn't updated recently. Hover or tap it for details.
         </p>
       {/if}
     {/if}
 
-    {#if totalPages > 1}
-      <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, bottom" />
-    {/if}
+    <Pagination page={pageNumber} {totalPages} baseHref="{boardHref}{modeQuery(mode)}" label="Pages, bottom" />
   </div>
 </main>

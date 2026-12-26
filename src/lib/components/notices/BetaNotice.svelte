@@ -37,7 +37,7 @@
 {/snippet}
 
 {#snippet mobileNotice()}
-  <Drawer.Root bind:open={noticeOpen} shouldScaleBackground={false} setBackgroundColorOnScale={false}>
+  <Drawer.Root bind:open={noticeOpen} shouldScaleBackground={false}>
     <Drawer.Content class="gap-4 p-6 before:glass before:glass-bg-popover standard:dark:before:bg-transparent">
       <Drawer.Title>Beta Notice</Drawer.Title>
       {@render notice?.()}
