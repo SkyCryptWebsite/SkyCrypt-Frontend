@@ -34,7 +34,6 @@ export async function getPublicProfiles(userIds: (string | null)[]) {
   for (const row of rows) {
     if (profiles.has(row.id)) continue;
     profiles.set(row.id, {
-      id: row.id,
       name: row.name,
       avatarUrl: row.discordUserId && row.avatarHash ? discordAvatar(row.discordUserId, row.avatarHash) : row.image,
       discordUsername: row.discordUsername,

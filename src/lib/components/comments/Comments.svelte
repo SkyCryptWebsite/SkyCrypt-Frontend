@@ -113,7 +113,6 @@
         <Comment
           {comment}
           line={comment.replies.length ? "solid" : undefined}
-          {list}
           {thread}
           signedIn={data.signedIn}
           onSaved={announce}
@@ -134,7 +133,6 @@
                   replyTo={reply.replyTo}
                   quote={reply.depth > MAX_INDENT ? replies.find(({ id }) => id === reply.parentId) : undefined}
                   linked={replies[index - 1]?.id === reply.parentId}
-                  {list}
                   {thread}
                   signedIn={data.signedIn}
                   onSaved={announce}

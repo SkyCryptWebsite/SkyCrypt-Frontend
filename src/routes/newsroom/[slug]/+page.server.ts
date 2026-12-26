@@ -1,11 +1,10 @@
 import { error, isHttpError } from "@sveltejs/kit";
-import { log } from "evlog";
 import { auth } from "#lib/server/auth";
 import { getPreviewPost, getPublishedPost } from "#lib/server/newsroom";
 import { can } from "#lib/shared/roles";
 import type { PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async ({ params, url, request, setHeaders }) => {
+export const load: PageServerLoad = async ({ locals, params, url, request, setHeaders }) => {
   // Staff open `?preview=1` from the editor to see unpublished changes; everyone else gets the live post.
   if (url.searchParams.get("preview") === "1") {
     setHeaders({ "cache-control": "no-store" });
@@ -23,7 +22,7 @@ export const load: PageServerLoad = async ({ params, url, request, setHeaders })
     return { post, preview: false };
   } catch (e) {
     if (isHttpError(e)) throw e;
-    log.error({ action: "newsroom.fetch_post", slug: params.slug, error: e });
+    locals.log.error(e instanceof Error ? e : String(e));
     error(503, "Newsroom is temporarily unavailable");
   }
 };

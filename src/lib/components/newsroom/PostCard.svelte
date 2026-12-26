@@ -7,23 +7,11 @@
   import { Avatar } from "bits-ui";
   import UserChip from "#lib/components/misc/UserChip.svelte";
   import TypeBadge from "#lib/components/newsroom/TypeBadge.svelte";
-  import { clientLocale } from "#lib/hooks/client-locale.svelte.js";
   import { cn } from "#lib/shared/utils";
+  import { formatPostDate } from "./post-date";
 
   /** `as` sets the title's heading level so the card fits its surrounding document outline. */
   const { post, as = "h3", glass = false }: { post: Post; as?: "h2" | "h3"; glass?: boolean } = $props();
-
-  const dateFormatter = $derived(
-    new Intl.DateTimeFormat(clientLocale.current, { year: "numeric", month: "long", day: "numeric" })
-  );
-  const formatDate = (iso: string | null | undefined): string => {
-    if (!iso) return "";
-    try {
-      return dateFormatter.format(new Date(iso));
-    } catch {
-      return iso;
-    }
-  };
 
   const thumb = $derived(post.heroImage);
   const visibleTags = $derived(post.tags.slice(0, 3));
@@ -64,14 +52,13 @@
     <div class="flex items-center justify-between gap-4 text-sm">
       <UserChip profile={post.author} class="text-muted-foreground" />
       <time datetime={post.publishedAt ?? undefined} class="shrink-0 text-muted-foreground">
-        {formatDate(post.publishedAt)}
+        {formatPostDate(post.publishedAt)}
       </time>
     </div>
 
     <svelte:element this={as} class="text-xl leading-tight font-bold text-foreground transition-colors">
       <a
         href={resolve("/newsroom/[slug]", { slug: post.slug })}
-        data-sveltekit-preload-data="hover"
         class="outline-none after:absolute after:inset-0 after:content-['']">
         {post.title}
       </a>

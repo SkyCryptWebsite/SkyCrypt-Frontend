@@ -173,7 +173,7 @@
     {#snippet failed()}{/snippet}
 
     <!-- Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page. -->
-    {const newsroom = await listPosts({ page: 1, limit: 3 }).catch(() => null)}
+    {const newsroom = await listPosts().catch(() => null)}
     {#if newsroom && newsroom.docs.length > 0}
       <section class="flex flex-col rounded-xl border glass px-4 py-3.5">
         <Item.Root class="p-0">

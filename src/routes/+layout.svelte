@@ -305,7 +305,7 @@
 {#if showNewsroomToast}
   <svelte:boundary>
     {#snippet failed()}{/snippet}
-    <NewPostsNotifier posts={await listLatestPostsForNotifications({ limit: 5 }).catch(() => [])} />
+    <NewPostsNotifier posts={await listLatestPostsForNotifications().catch(() => [])} />
   </svelte:boundary>
 {/if}
 

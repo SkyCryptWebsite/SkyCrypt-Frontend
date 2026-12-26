@@ -7,7 +7,7 @@
   import ImageIcon from "@lucide/svelte/icons/image";
   import Newspaper from "@lucide/svelte/icons/newspaper";
   import { Avatar } from "bits-ui";
-  import { clientLocale } from "#lib/hooks/client-locale.svelte.js";
+  import { formatPostDate } from "./post-date";
 
   interface Props {
     posts: Post[];
@@ -15,36 +15,21 @@
     closeToast?: () => void;
   }
 
-  const { posts, newestUnseen, closeToast = () => {} }: Props = $props();
+  const { posts, newestUnseen, closeToast }: Props = $props();
   const notifications = getNewsroomNotifications();
 
-  const dateFormatter = $derived(
-    new Intl.DateTimeFormat(clientLocale.current, { year: "numeric", month: "long", day: "numeric" })
-  );
   const thumb = $derived(newestUnseen.heroImage);
-  const publishedDate = $derived(formatDate(newestUnseen.publishedAt));
+  const publishedDate = $derived(formatPostDate(newestUnseen.publishedAt));
   const visibleTags = $derived(newestUnseen.tags.slice(0, 3));
   const overflowTags = $derived(newestUnseen.tags.length - visibleTags.length);
 
-  function formatDate(iso: string | null | undefined): string {
-    if (!iso) return "";
-    try {
-      return dateFormatter.format(new Date(iso));
-    } catch {
-      return iso;
-    }
-  }
-
   function dismiss() {
     notifications.markAllSeen(posts);
-    closeToast();
+    closeToast?.();
   }
 </script>
 
-<section
-  role="status"
-  aria-live="polite"
-  class="@container-normal flex w-full max-w-sm flex-col gap-3 px-4 py-3 text-foreground shadow-lg shadow-black/10 @sm:max-w-md">
+<section class="flex w-full max-w-sm flex-col gap-3 px-4 py-3 text-foreground shadow-lg shadow-black/10">
   <div class="flex min-w-0 flex-col items-start gap-3">
     {#if thumb}
       <Avatar.Root class="relative mx-auto aspect-video w-full max-w-sm shrink-0 overflow-hidden rounded-xl border">
@@ -59,7 +44,7 @@
           <ImageIcon class="size-5" aria-label="Image failed to load" />
         </Avatar.Fallback>
         <div
-          class="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-background/10 to-transparent transition-opacity duration-300 ease-out group-hover:opacity-0"></div>
+          class="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-background/10 to-transparent"></div>
       </Avatar.Root>
     {:else}
       <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
@@ -93,8 +78,6 @@
 
   <div class="flex items-center justify-end gap-2">
     <Button aria-label="Close newsroom notifications" onclick={dismiss} variant="outline">Close</Button>
-    {#if newestUnseen.slug}
-      <Button href="/newsroom/{newestUnseen.slug}" data-sveltekit-preload-data="hover" onclick={dismiss}>Read</Button>
-    {/if}
+    <Button href="/newsroom/{newestUnseen.slug}" onclick={dismiss}>Read</Button>
   </div>
 </section>
