@@ -76,9 +76,7 @@ describe("buildReleaseBody", () => {
       buildReleaseBody({
         changelogSection: "### Patch Changes\n\n- Curated change.",
         currentTag: "v3.9.0-beta.5",
-        previousRelease: { tagName: "v3.9.0-beta.4" },
-        repository: "SkyCryptWebsite/SkyCrypt-Frontend",
-        serverUrl: "https://github.com/"
+        previousRelease: { tagName: "v3.9.0-beta.4" }
       })
     ).toBe(
       "### Patch Changes\n\n- Curated change.\n\n**Full Changelog**: https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/compare/v3.9.0-beta.4...v3.9.0-beta.5"
