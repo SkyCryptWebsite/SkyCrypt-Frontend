@@ -38,7 +38,7 @@
   <main class="min-w-0 flex-1 text-pretty">
     <header
       class="flex h-16 items-center gap-4 border-b bg-sidebar px-4 sm:px-8 standard:glass standard:bg-transparent">
-      <div class="md:hidden"><MenuButton label="Menu" /></div>
+      <div class="md:hidden"><MenuButton /></div>
       <Breadcrumb.Root class="min-w-0">
         <Breadcrumb.List>
           {#if pathname === resolve("dashboard")}
@@ -67,7 +67,7 @@
         <svelte:boundary>
           {@render children()}
           {#snippet pending()}
-            <div class="flex flex-1 items-center justify-center py-24" role="status" aria-label="Loading">
+            <div class="flex flex-1 items-center justify-center py-24">
               <Spinner class="size-6 text-muted-foreground" />
             </div>
           {/snippet}

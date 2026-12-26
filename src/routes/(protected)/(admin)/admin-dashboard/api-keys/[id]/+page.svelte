@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
+  import { goto, refreshAll } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { Badge } from "$ui/badge";
@@ -44,6 +44,12 @@
   const open = (kind: KeyAction["kind"]) => (action = { kind, key, ownerName: detail.owner.name });
 
   const scopes = Object.keys(API_KEY_SCOPES) as ApiKeyScope[];
+  async function backToList() {
+    await goto(listHref);
+    // The list may still be cached from before, with the deleted key in it.
+    void refreshAll();
+  }
+
   const useCaseLabel = (value: string) => API_USE_CASES.find((useCase) => useCase.value === value)?.label ?? value;
 
   /** The form as it was opened, to keep edits when the dialog is closed by accident. */
@@ -151,7 +157,7 @@
               href={detail.request.url}
               target="_blank"
               rel="noopener noreferrer nofollow">
-              {detail.request.url}<ExternalLinkIcon class="ms-1 inline size-3.5" aria-hidden="true" />
+              {detail.request.url}<ExternalLinkIcon class="ms-1 inline size-3.5" />
             </a>
           </Fact>
         </dl>
@@ -184,7 +190,7 @@
           }
           await focusInvalid();
           // Refused as outdated, so opening it again has to show the new values.
-          if (editForm.fields.allIssues()?.some(({ path }) => path.length === 0)) await getApiKeyDetail(id).refresh();
+          if (editForm.fields.issues()) await getApiKeyDetail(id).refresh();
         } catch (error) {
           toast.error(errorMessage(error, "Unable to update the key. Please try again."));
         }
@@ -252,7 +258,7 @@
           <Textarea id="key-edit-note" {...editForm.fields.note.as("text")} rows={2} maxlength={1000} />
           <Field.FieldDescription>Saved in the audit log. The owner can’t see it.</Field.FieldDescription>
         </Field.Field>
-        <Field.FieldError errors={editForm.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
+        <Field.FieldError errors={editForm.fields.issues()} />
       </Field.FieldGroup>
       <Dialog.Footer>
         <Button
@@ -271,4 +277,4 @@
   </Dialog.Content>
 </Dialog.Root>
 
-<KeyActionDialog bind:action updates={[getApiKeyDetail(id)]} ondeleted={() => goto(listHref)} />
+<KeyActionDialog bind:action updates={[getApiKeyDetail(id)]} ondeleted={backToList} />

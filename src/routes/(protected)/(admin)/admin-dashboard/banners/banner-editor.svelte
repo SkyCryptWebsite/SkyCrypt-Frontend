@@ -10,7 +10,7 @@
   import LinkTool from "#lib/components/edra/shadcn/components/tools/Link.svelte";
   import { Tiptap, useEditor, useEditorTransaction } from "#lib/components/edra/tiptap";
 
-  type Props = { content: JSONContent; onchange: (content: JSONContent) => void; id?: string };
+  type Props = { content: JSONContent; onchange: (content: JSONContent) => void; id: string };
   let { content, onchange, id }: Props = $props();
 
   // Only what the server allows in banners: paragraphs, line breaks, inline formatting and links.
@@ -32,7 +32,7 @@
     ],
     editorProps: {
       handleDOMEvents: keepBoldShortcut,
-      attributes: { class: "min-h-16 px-3 py-2 text-sm outline-none", "aria-label": "Message", ...(id ? { id } : {}) }
+      attributes: { id, class: "min-h-16 px-3 py-2 text-sm outline-none", "aria-label": "Message" }
     },
     onUpdate: ({ editor }) => onchange(editor.getJSON())
   });

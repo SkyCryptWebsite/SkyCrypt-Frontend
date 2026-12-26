@@ -22,7 +22,7 @@
   const reapplyAt = $derived(access.rateLimitReapplyAt && new Date(access.rateLimitReapplyAt));
   const canRequest = $derived(latest?.status !== "pending" && (!reapplyAt || reapplyAt <= new Date()));
   const submitting = $derived(!!submitRateLimitRequest.pending);
-  const formIssues = $derived(fields.allIssues()?.filter(({ path }) => path.length === 0));
+  const formIssues = $derived(fields.issues());
 </script>
 
 <section class="flex flex-col gap-3 border-t pt-4" aria-labelledby="rate-limit-heading">

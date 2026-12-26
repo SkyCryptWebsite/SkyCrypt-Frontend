@@ -71,7 +71,7 @@
         <svelte:boundary>
           {@render children()}
           {#snippet pending()}
-            <div class="flex flex-1 items-center justify-center py-24" role="status" aria-label="Loading">
+            <div class="flex flex-1 items-center justify-center py-24">
               <Spinner class="size-6 text-muted-foreground" />
             </div>
           {/snippet}

@@ -11,7 +11,6 @@
   import PencilIcon from "@lucide/svelte/icons/pencil";
   import PlusIcon from "@lucide/svelte/icons/plus";
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
-  import type { JSONContent } from "@tiptap/core";
   import { toast } from "svelte-sonner";
   import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
   import { restoreFocus } from "#lib/components/dashboard/focus";
@@ -24,14 +23,14 @@
   import Person, { profilePerson } from "../person.svelte";
   import StatusBadge, { type Status } from "../status-badge.svelte";
   import BannerEditor from "./banner-editor.svelte";
+  import { bannerFields } from "./banner-fields";
   import { deleteBanner, listBanners, saveBanner } from "./banners.remote";
 
   const banners = $derived(await listBanners());
   type Row = (typeof banners)[number];
 
-  const emptyDoc: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
   const blank = (): BannerData => ({
-    content: emptyDoc,
+    content: { type: "doc", content: [{ type: "paragraph" }] },
     variant: "info",
     dismissible: true,
     enabled: true,
@@ -41,7 +40,7 @@
 
   let editing = $state<{ id: string; version: Date | null; data: BannerData } | null>(null);
   let deleting = $state<Row | null>(null);
-  let saving = $state(false);
+  const saving = $derived(!!saveBanner.pending);
   let saved = "";
   let problem = $state<{ message: string; field?: PropertyKey } | null>(null);
   let discardOpen = $state(false);
@@ -92,15 +91,12 @@
       document.getElementById(problem.field === "endsAt" ? "banner-ends" : "banner-content")?.focus();
       return;
     }
-    saving = true;
     try {
       await saveBanner({ id: editing.id, version: editing.version, data });
       toast.success(status(data) === "live" ? "Banner is live." : "Banner saved.");
       editing = null;
     } catch (error) {
       problem = { message: errorMessage(error, FAILED) };
-    } finally {
-      saving = false;
     }
   }
 
@@ -144,16 +140,7 @@
           <Button
             variant="outline"
             aria-label="Edit banner: {excerpt(row.content, 40)}"
-            onclick={() =>
-              edit(row, {
-                content: row.content,
-                variant: row.variant,
-                dismissible: row.dismissible,
-                enabled: row.enabled,
-                startsAt: row.startsAt,
-                endsAt: row.endsAt
-              })
-            }>
+            onclick={() => edit(row, bannerFields(row))}>
             <PencilIcon data-icon="inline-start" />Edit
           </Button>
           <Button

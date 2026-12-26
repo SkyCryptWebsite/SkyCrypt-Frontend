@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { command, form, query, requested } from "$app/server";
 import { error, invalid } from "@sveltejs/kit";
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
 import { audit, auditEntries, contains, requireOutranks, requireStaff } from "#lib/server/admin";
 import { closeKeyRequests, reopenKeyRequests, undecided } from "#lib/server/api-access";
@@ -18,13 +18,12 @@ export const listApiKeys = query(
   listArgs.extend({ state: z.enum(["all", "enabled", "disabled"]).default("all") }),
   async ({ page, size, q, state }) => {
     const { staff } = await requireStaff({ user: ["list"] });
-    const filters: (SQL | undefined)[] = [
+    const where = and(
       state === "all" ? undefined : eq(apikey.enabled, state === "enabled"),
       q
         ? or(ilike(user.name, contains(q)), ilike(apikey.start, contains(q)), ilike(apiKeyRequest.name, contains(q)))
         : undefined
-    ];
-    const where = and(...filters);
+    );
     const [rows, [{ total }]] = await Promise.all([
       db
         .select({
@@ -98,20 +97,16 @@ async function lockKey(
     .from(user)
     .where(eq(user.id, ownerId))
     .for("no key update");
-  if (requestId)
-    await tx.select({ id: apiKeyRequest.id }).from(apiKeyRequest).where(eq(apiKeyRequest.id, requestId)).for("update");
+  const [request] = requestId
+    ? await tx
+        .select({ status: apiKeyRequest.status })
+        .from(apiKeyRequest)
+        .where(eq(apiKeyRequest.id, requestId))
+        .for("update")
+    : [];
   const [key] = await tx.select({ id: apikey.id }).from(apikey).where(eq(apikey.id, id)).for("update");
   if (!owner || !key) error(409, "The owner just replaced this key. Go back to the list to find the new one.");
-  return owner;
-}
-
-async function assertApproved(tx: Transaction, requestId: string | null) {
-  const [request] = requestId
-    ? await tx.select({ status: apiKeyRequest.status }).from(apiKeyRequest).where(eq(apiKeyRequest.id, requestId))
-    : [];
-  // A disabled key revokes its approval; once the owner has moved on, re-enabling would hand out a second key.
-  if (request?.status !== "approved")
-    error(409, "This key’s access request is no longer approved, so it can’t be re-enabled.");
+  return { owner, request };
 }
 
 export const setApiKeyEnabled = command(
@@ -119,10 +114,12 @@ export const setApiKeyEnabled = command(
   async ({ id, enabled, note }) => {
     const { staff, key } = await getManagedKey(id);
     await db.transaction(async (tx) => {
-      const owner = await lockKey(tx, { ...key, id });
+      const { owner, request } = await lockKey(tx, { ...key, id });
       if (enabled) {
         if (isBanned(owner)) error(409, "The owner is banned. Unban them before enabling this key.");
-        await assertApproved(tx, key.requestId);
+        // A disabled key revokes its approval; once the owner has moved on, re-enabling would hand out a second key.
+        if (request?.status !== "approved")
+          error(409, "This key’s access request is no longer approved, so it can’t be re-enabled.");
       }
       await tx.update(apikey).set({ enabled }).where(eq(apikey.id, id));
       await (enabled ? reopenKeyRequests(tx, key.requestId) : closeKeyRequests(tx, key.requestId, staff.id));
@@ -192,18 +189,11 @@ export const setApiKeyRateLimit = command(
   }
 );
 
-// Better Auth stores JSON fields as text.
-function parseJson(value: string | null): unknown {
-  if (!value) return null;
-  try {
-    return JSON.parse(value);
-  } catch {
-    return null;
-  }
+/** Better Auth stores JSON fields as text. Broken text throws, or the next save would overwrite it unseen. */
+function parseObject(value: string | null) {
+  const parsed: unknown = value ? JSON.parse(value) : null;
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
 }
-
-const asObject = (value: unknown) =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
 /** What staff can edit, to notice changes in between. `updatedAt` won't do, as using a key may change it too. */
 const editRevision = (key: { name: string | null; permissions: string | null; metadata: string | null }) =>
@@ -232,8 +222,8 @@ export const getApiKeyDetail = query(z.string().min(1), async (id) => {
     .where(eq(apikey.id, id));
   if (!row) error(404, "API key not found.");
   const { key, owner, request } = row;
-  const { requestId: _, ...metadata } = asObject(parseJson(key.metadata));
-  const scopes = asObject(parseJson(key.permissions)).api;
+  const { requestId: _, ...metadata } = parseObject(key.metadata);
+  const scopes = parseObject(key.permissions).api;
   const history = can(staff.role, { auditLog: ["list"] })
     ? await auditEntries(eq(adminAuditLog.targetId, id), 20)
     : null;
@@ -287,7 +277,7 @@ export const updateApiKey = form(
       if (!extra || typeof extra !== "object" || Array.isArray(extra)) invalid(issue.metadata("Enter a JSON object."));
     }
     // The request link is how regenerated keys keep their settings, so staff can't edit or remove it.
-    const { requestId } = asObject(parseJson(key.metadata));
+    const { requestId } = parseObject(key.metadata);
     if (key.requestId) {
       // Before the key itself: regenerating checks these scopes again when it swaps the key.
       const [current] = await db
@@ -314,7 +304,7 @@ export const updateApiKey = form(
       note,
       details: { name, scopes }
     });
-    await Promise.all([getApiKeyDetail(id).refresh(), requested(listApiKeys, 1).refreshAll()]);
+    await getApiKeyDetail(id).refresh();
   }
 );
 
@@ -330,5 +320,4 @@ export const deleteApiKey = command(z.object({ id: z.string().min(1), note: revi
     await tx.delete(apikey).where(eq(apikey.id, id));
     await audit(tx, { actorId: staff.id, action: "api_key.delete", targetUserId: key.ownerId, targetId: id, note });
   });
-  await Promise.all([requested(listApiKeys, 1).refreshAll(), getOverview().refresh()]);
 });

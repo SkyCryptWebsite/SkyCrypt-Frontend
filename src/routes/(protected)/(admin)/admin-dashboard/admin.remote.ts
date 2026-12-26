@@ -1,5 +1,5 @@
 import { query } from "$app/server";
-import { asc, count, eq, inArray, sql } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import { activeBan, auditEntries, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
 import { apikey, apiKeyRequest, comment, rateLimitRequest, user } from "#lib/server/db/schema";
@@ -14,7 +14,6 @@ export const getStaffContext = query(async () => {
     permissions: {
       reviewRequests: can(role, { apiAccess: ["review"] }),
       moderateComments: can(role, { comments: ["moderate"] }),
-      manageKeys: can(role, { apiKey: ["manage"] }),
       revokeSessions: can(role, { session: ["revoke"] }),
       banUsers: can(role, { user: ["ban"] }),
       editUsers: can(role, { user: ["update"] }),
@@ -29,11 +28,10 @@ export const getOverview = query(async () => {
   const { staff } = await requireStaff();
   const pending = (table: typeof apiKeyRequest | typeof rateLimitRequest | typeof comment) =>
     db
-      .select({ createdAt: table.createdAt, owner: { id: user.id, role: user.role } })
+      .select({ owner: { id: user.id, role: user.role } })
       .from(table)
       .innerJoin(user, eq(user.id, table.userId))
-      .where(eq(table.status, "pending"))
-      .orderBy(asc(table.createdAt));
+      .where(eq(table.status, "pending"));
   const now = new Date();
   const [[users], requests, rateLimits, comments, [keys], recent] = await Promise.all([
     db
@@ -52,7 +50,7 @@ export const getOverview = query(async () => {
   // Counts only what this staff member can act on, so a queue they cleared doesn't keep asking for attention.
   const queue = (rows: typeof requests, kind?: "comment") => {
     const reviewable = rows.filter(({ owner }) => !reviewBlockReason(staff, owner, kind));
-    return { total: rows.length, reviewable: reviewable.length, oldest: reviewable[0]?.createdAt ?? null };
+    return { total: rows.length, reviewable: reviewable.length };
   };
   return {
     users,

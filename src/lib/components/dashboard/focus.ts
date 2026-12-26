@@ -1,9 +1,6 @@
 import { tick } from "svelte";
 
-/**
- * Moves focus to the page title when an action removed the control that had it, e.g. Unban after unbanning. Waits for a
- * closing dialog to try its own trigger first.
- */
+/** For actions that remove the focused control. The timeout lets a closing dialog try its own trigger first. */
 export function restoreFocus() {
   setTimeout(() => {
     if (document.activeElement === document.body) document.getElementById("page-title")?.focus();

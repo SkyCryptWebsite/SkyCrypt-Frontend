@@ -65,10 +65,7 @@ type KeySettings = {
   permissions?: Record<string, string[]> | null;
 };
 
-/**
- * Creates a key for an approved request, carrying over the scopes and rate limit staff set for it and, when
- * regenerating, the name and metadata of the key it replaces.
- */
+/** `previous` is the key this one replaces, when regenerating. */
 async function createKey(
   userId: string,
   { id: requestId, name, scopes }: Pick<typeof apiKeyRequest.$inferSelect, "id" | "name" | "scopes">,
@@ -121,12 +118,10 @@ export const getApiAccess = query(async () => {
       proof: request.proof,
       status: request.status,
       reviewNote: request.reviewNote,
-      createdAt: request.createdAt,
-      reviewedAt: request.reviewedAt
+      createdAt: request.createdAt
     },
     key: key && {
       start: key.start,
-      enabled: key.enabled,
       createdAt: key.createdAt,
       lastRequest: key.lastRequest,
       rateLimitMax: key.rateLimitMax,

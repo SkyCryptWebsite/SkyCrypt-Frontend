@@ -123,12 +123,11 @@ export const getUserDetail = query(z.string().min(1), async (id) => {
     accounts,
     minecraft,
     membership,
-    sessions: sessions.sessions.map(({ id, userAgent, createdAt, expiresAt, impersonatedBy }) => ({
+    sessions: sessions.sessions.map(({ id, userAgent, createdAt, expiresAt }) => ({
       id,
       userAgent,
       createdAt,
-      expiresAt,
-      impersonated: !!impersonatedBy
+      expiresAt
     })),
     requests: requests.map((request) => ({
       ...request,
@@ -179,7 +178,7 @@ export const unbanUser = command(
     await requireOutranks(staff, userId);
     await auth.api.unbanUser({ headers, body: { userId } });
     await audit(db, { actorId: staff.id, action: "user.unban", targetUserId: userId, note });
-    await Promise.all([getUserDetail(userId).refresh(), getOverview().refresh()]);
+    await getUserDetail(userId).refresh();
   }
 );
 

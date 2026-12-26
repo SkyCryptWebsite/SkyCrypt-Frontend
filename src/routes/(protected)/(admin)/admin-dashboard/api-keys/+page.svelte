@@ -4,13 +4,14 @@
   import * as DropdownMenu from "$ui/dropdown-menu";
   import EllipsisIcon from "@lucide/svelte/icons/ellipsis";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
-  import { formatAgo, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
+  import { formatNumber } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
   import FilterPills from "#lib/components/data-table/FilterPills.svelte";
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES } from "#lib/shared/admin";
+  import Ago from "../ago.svelte";
   import { keyHref, userHref } from "../links";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";
@@ -25,7 +26,6 @@
   );
   const args = $derived(params.current);
   const data = $derived(await listApiKeys(args));
-  const loading = $derived($effect.pending() > 0);
 
   type Row = (typeof data.rows)[number];
   let action = $state.raw<KeyAction | null>(null);
@@ -77,7 +77,7 @@
 
 {#snippet usedCell(value: Date | null)}
   {#if value}
-    <span title={formatDateTime(value)}>{formatAgo(value)}</span>
+    <Ago {value} />
   {:else}
     <span class="text-muted-foreground">Never</span>
   {/if}
@@ -119,11 +119,7 @@
 
 <div class="flex flex-col gap-4">
   <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
-    <FilterPills
-      options={states}
-      value={args.state}
-      onSelect={(state) => params.set({ state })}
-      label="Filter by status" />
+    <FilterPills options={states} value={args.state} onSelect={(state) => params.set({ state })} />
     <DataTableSearch
       value={args.q}
       onSearch={(q) => params.set({ q }, { replace: true })}
@@ -138,9 +134,7 @@
     rowCount={data.total}
     page={args.page}
     size={args.size}
-    {loading}
     numeric={["rateLimitMax", "requestCount"]}
-    getRowId={(row) => row.id}
     onRowClick={(row) => goto(keyHref(row.id))}
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     empty={args.q || args.state !== "all" ? "No API keys match these filters." : "No API keys yet."}

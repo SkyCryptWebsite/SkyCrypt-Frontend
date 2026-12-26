@@ -22,18 +22,17 @@ export const getDashboard = query(async () => {
     getPatreonVerificationRetryAt(locals.user.id),
     getDiscordProfile(locals.user.id)
   ]);
-  const { id, name, image, createdAt, developerMode, role } = locals.user;
+  const { id, name, image, developerMode, role } = locals.user;
 
   return {
     user: {
       id,
       name,
       image,
-      createdAt,
       developerMode: developerMode ?? false,
       staff: can(role, { dashboard: ["view"] })
     },
-    accounts: accounts.map(({ id, providerId, accountId, createdAt }) => ({ id, providerId, accountId, createdAt })),
+    providers: accounts.map(({ providerId }) => providerId),
     membership,
     verificationRetryAt,
     discord
@@ -47,25 +46,16 @@ export const verifyMembership = command(async () => {
   try {
     await verifyPatreonMembership(locals.user.id);
   } catch (cause) {
-    if (cause instanceof PatreonVerificationError) {
-      let status;
-      switch (cause.code) {
-        case "rate_limited":
-          status = 429;
-          log.warn({ action: "patreon.verify_rate_limited", userId: locals.user.id, error: cause });
-          break;
-        case "already_claimed":
-          status = 409;
-          log.warn({ action: "patreon.verify_already_claimed", userId: locals.user.id, error: cause });
-          break;
-        default:
-          status = 400;
-          log.error({ action: "patreon.verify_failed", userId: locals.user.id, error: cause });
-      }
-      error(status, cause.message);
-    }
-    log.error({ action: "patreon.verify_unexpected", userId: locals.user.id, error: cause });
-    error(500, "Patreon verification failed unexpectedly.");
+    if (!(cause instanceof PatreonVerificationError)) throw cause;
+    const { code, message } = cause;
+    const expected = ["rate_limited", "already_claimed", "not_linked", "not_a_member"].includes(code);
+    log[expected ? "warn" : "error"]({
+      action: "patreon.verify_failed",
+      code,
+      userId: locals.user.id,
+      error: cause
+    });
+    error({ rate_limited: 429, already_claimed: 409 }[code as string] ?? 400, message);
   }
 
   await getDashboard().refresh();

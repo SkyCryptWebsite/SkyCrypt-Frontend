@@ -2,17 +2,15 @@
   import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import * as Avatar from "$ui/avatar";
   import * as DropdownMenu from "$ui/dropdown-menu";
   import * as Sidebar from "$ui/sidebar";
   import { Skeleton } from "$ui/skeleton";
-  import { Spinner } from "$ui/spinner";
-  import ChevronsUpDownIcon from "@lucide/svelte/icons/chevrons-up-down";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import LogOutIcon from "@lucide/svelte/icons/log-out";
   import ShieldIcon from "@lucide/svelte/icons/shield";
   import { API_DOCS_URL } from "#lib/shared/constants/developer";
   import { signOut } from "#lib/shared/sign-out";
+  import AccountMenu from "../account-menu.svelte";
   import { getDashboard } from "./dashboard.remote";
   import { developerItems, navItems } from "./nav";
 
@@ -99,56 +97,16 @@
   <Sidebar.Footer>
     <svelte:boundary>
       {const { user } = $derived(await getDashboard())}
-      <Sidebar.Menu>
-        <Sidebar.MenuItem>
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger disabled={signingOut}>
-              {#snippet child({ props })}
-                <Sidebar.MenuButton
-                  {...props}
-                  size="lg"
-                  class="transition-[width,height,padding,scale] interact:scale-95"
-                  aria-label={`Account menu for ${user.name}`}
-                  aria-busy={signingOut}>
-                  <Avatar.Root class="size-8">
-                    {#if user.image}
-                      <Avatar.Image src={user.image} alt="" />
-                    {/if}
-                    <Avatar.Fallback>{user.name.trim().slice(0, 2).toUpperCase() || "SC"}</Avatar.Fallback>
-                  </Avatar.Root>
-                  <div class="grid min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
-                    <span class="truncate font-medium">{user.name}</span>
-                  </div>
-                  <ChevronsUpDownIcon class="ml-auto group-data-[collapsible=icon]:hidden" />
-                </Sidebar.MenuButton>
-              {/snippet}
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Content
-              side={sidebar.isMobile ? "bottom" : "right"}
-              align="end"
-              sideOffset={4}
-              class="min-w-56">
-              <DropdownMenu.Group>
-                {#if user.staff}
-                  <DropdownMenu.Item>
-                    {#snippet child({ props })}
-                      <a {...props} href={resolve("admin-dashboard")}><ShieldIcon />Admin dashboard</a>
-                    {/snippet}
-                  </DropdownMenu.Item>
-                {/if}
-                <DropdownMenu.Item disabled={signingOut} onSelect={handleSignOut}>
-                  {#if signingOut}
-                    <Spinner />
-                  {:else}
-                    <LogOutIcon />
-                  {/if}
-                  {signingOut ? "Signing out…" : "Sign out"}
-                </DropdownMenu.Item>
-              </DropdownMenu.Group>
-            </DropdownMenu.Content>
-          </DropdownMenu.Root>
-        </Sidebar.MenuItem>
-      </Sidebar.Menu>
+      <AccountMenu {user} busy={signingOut}>
+        {#if user.staff}
+          <DropdownMenu.Item>
+            {#snippet child({ props })}
+              <a {...props} href={resolve("admin-dashboard")}><ShieldIcon />Admin dashboard</a>
+            {/snippet}
+          </DropdownMenu.Item>
+        {/if}
+        <DropdownMenu.Item onSelect={handleSignOut}><LogOutIcon />Sign out</DropdownMenu.Item>
+      </AccountMenu>
       {#snippet pending()}
         <Skeleton class="h-14 w-full" role="status" aria-label="Loading account menu" />
       {/snippet}
