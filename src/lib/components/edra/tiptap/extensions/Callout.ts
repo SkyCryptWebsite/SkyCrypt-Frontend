@@ -1,13 +1,4 @@
-import {
-  mergeAttributes,
-  Node,
-  wrappingInputRule,
-  type JSONContent,
-  type MarkdownLexerConfiguration,
-  type MarkdownParseHelpers,
-  type MarkdownRendererHelpers,
-  type MarkdownToken
-} from "@tiptap/core";
+import { mergeAttributes, Node, wrappingInputRule, type JSONContent, type MarkdownRendererHelpers } from "@tiptap/core";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -23,7 +14,6 @@ export const Callout = Node.create({
   content: "paragraph+",
   group: "block",
   defining: true,
-  selectable: true,
   draggable: true,
 
   addAttributes() {
@@ -31,42 +21,6 @@ export const Callout = Node.create({
       emoji: {
         default: "💡"
       }
-    };
-  },
-
-  markdownTokenizer: {
-    name: "callout",
-    level: "block",
-
-    start: (src: string) => {
-      return src.indexOf("$");
-    },
-
-    tokenize: (src: string, _tokens: MarkdownToken[], lexer: MarkdownLexerConfiguration) => {
-      // Match $callout[emoji]\ncontent\n$
-      const match = /^\$callout\s*(.*)?\n([\s\S]*?)\n\$/.exec(src);
-
-      if (!match) {
-        return undefined;
-      }
-
-      return {
-        type: "callout",
-        raw: match[0],
-        emoji: match[1]?.trim() || "💡",
-        text: match[2],
-        tokens: lexer.blockTokens(match[2])
-      };
-    }
-  },
-
-  parseMarkdown: (token: MarkdownToken, helpers: MarkdownParseHelpers) => {
-    return {
-      type: "callout",
-      attrs: {
-        emoji: token.emoji
-      },
-      content: helpers.parseChildren(token.tokens || [])
     };
   },
 
@@ -96,14 +50,8 @@ export const Callout = Node.create({
     return {
       setCallout:
         () =>
-        ({ commands, editor }) => {
-          const { type = null } = editor.getAttributes(this.name);
-          if (type) {
-            return commands.lift(this.name);
-          } else {
-            return commands.toggleWrap(this.name);
-          }
-        }
+        ({ commands }) =>
+          commands.toggleWrap(this.name)
     };
   },
 

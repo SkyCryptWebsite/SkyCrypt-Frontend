@@ -24,7 +24,7 @@
           {#if children}
             {@render children()}
           {:else}
-            <TriangleAlertIcon class="ml-1 size-4" aria-hidden="true" />
+            <TriangleAlertIcon class="ml-1 size-4" />
             <span class="sr-only">{label}</span>
           {/if}
         </span>

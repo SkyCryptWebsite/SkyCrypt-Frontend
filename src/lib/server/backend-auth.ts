@@ -2,14 +2,11 @@ import { timingSafeEqual } from "node:crypto";
 import { SERVER_API_TOKEN } from "$app/env/private";
 import { error } from "@sveltejs/kit";
 
-/**
- * Guards the internal routes the Go backend calls. They aren't routed through nginx, but the shared token keeps them
- * closed even if a proxy rule ever exposes `/api/internal`.
- */
+/** Nginx doesn't route these; the token keeps them closed if a proxy rule ever exposes `/api/internal`. */
 export function requireBackendToken(request: Request) {
   const provided = Buffer.from(request.headers.get("x-api-token") ?? "");
   // The Go backend trims the token before sending it.
-  const expected = Buffer.from(SERVER_API_TOKEN?.trim() ?? "");
+  const expected = Buffer.from(SERVER_API_TOKEN.trim());
   // Like Go's subtle.ConstantTimeCompare on the backend, only the token's length leaks.
   if (!expected.length || provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
     error(401, "Unauthorized");

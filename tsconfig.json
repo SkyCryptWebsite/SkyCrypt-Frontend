@@ -2,7 +2,6 @@
   "extends": "$app/tsconfig",
   "compilerOptions": {
     "strict": true,
-    "sourceMap": true,
     "types": ["$app/types", "node"],
     "paths": {
       "#lib/*": ["./src/lib/*"],
@@ -25,7 +24,6 @@
     }
   },
   "include": [
-    ".svelte-kit/ambient.d.ts",
     "src",
     "vite.config.ts",
     "evlog.config.ts",

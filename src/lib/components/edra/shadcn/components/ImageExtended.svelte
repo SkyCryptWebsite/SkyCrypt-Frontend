@@ -2,17 +2,10 @@
   import type { NodeViewProps } from "@tiptap/core";
   import MediaExtended from "./MediaExtended.svelte";
 
-  const { ...rest }: NodeViewProps = $props();
-
-  let mediaRef = $state<HTMLElement>();
+  const props: NodeViewProps = $props();
 </script>
 
-<MediaExtended bind:mediaRef {...rest}>
-  {const node = $derived(rest.node)}
-  <img
-    bind:this={mediaRef}
-    src={node.attrs.src}
-    alt={node.attrs.alt}
-    title={node.attrs.title}
-    class="m-0 object-cover" />
+<MediaExtended {...props}>
+  {const { src, alt, title } = $derived(props.node.attrs)}
+  <img {src} {alt} {title} class="m-0 object-cover" />
 </MediaExtended>

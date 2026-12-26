@@ -25,8 +25,8 @@ export type PatreonCampaignMembersResponse = {
 
 export function getPatreonEntitlement(
   lifetimeSupportCents: number,
-  coloredHeartCents = 500,
-  anyEmojiCents = 6000
+  coloredHeartCents: number,
+  anyEmojiCents: number
 ): PatreonEntitlement {
   if (lifetimeSupportCents >= anyEmojiCents) return PatreonEntitlement.AnyEmoji;
   if (lifetimeSupportCents >= coloredHeartCents) return PatreonEntitlement.ColoredHeart;

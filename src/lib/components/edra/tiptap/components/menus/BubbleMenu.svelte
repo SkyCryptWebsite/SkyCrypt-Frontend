@@ -1,36 +1,26 @@
 <script lang="ts">
+  import type { Editor } from "@tiptap/core";
   import type { BubbleMenuPluginProps } from "@tiptap/extension-bubble-menu";
   import { BubbleMenuPlugin } from "@tiptap/extension-bubble-menu";
   import { untrack } from "svelte";
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import type { Editor } from "../../Editor";
   interface Props {
     editor: Editor;
     pluginKey?: BubbleMenuPluginProps["pluginKey"];
-    updateDelay?: BubbleMenuPluginProps["updateDelay"];
-    resizeDelay?: BubbleMenuPluginProps["resizeDelay"];
     options?: BubbleMenuPluginProps["options"];
-    appendTo?: BubbleMenuPluginProps["appendTo"];
     shouldShow?: BubbleMenuPluginProps["shouldShow"];
-    getReferencedVirtualElement?: BubbleMenuPluginProps["getReferencedVirtualElement"];
     children: Snippet<[]>;
     class?: string;
-    [key: string]: unknown;
   }
 
   let {
     editor,
     pluginKey = "bubbleMenu",
-    updateDelay = undefined,
-    resizeDelay = undefined,
     options = {},
-    appendTo = undefined,
     shouldShow = null,
-    getReferencedVirtualElement = undefined,
     children,
-    class: className,
-    ...rest
+    class: className
   }: Props = $props();
 
   const registerMenu: Attachment<HTMLDivElement> = (el) => {
@@ -49,11 +39,7 @@
           element: el,
           options,
           pluginKey,
-          resizeDelay,
-          appendTo,
-          shouldShow,
-          getReferencedVirtualElement,
-          updateDelay
+          shouldShow
         })
       );
     });
@@ -68,6 +54,6 @@
   };
 </script>
 
-<div {@attach registerMenu} class={className} {...rest}>
+<div {@attach registerMenu} class={className}>
   {@render children()}
 </div>

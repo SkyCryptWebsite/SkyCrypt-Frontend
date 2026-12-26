@@ -2,59 +2,37 @@
   import { afterNavigate, refreshAll } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { getNewsroomNotifications } from "$ctx";
-  import PostRenderer from "$src/lib/components/newsroom/PostRenderer.svelte";
   import TypeBadge from "$src/lib/components/newsroom/TypeBadge.svelte";
   import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
   import { Skeleton } from "$ui/skeleton";
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import Star from "@lucide/svelte/icons/star";
-  import SvelteSeo from "svelte-seo";
   import Comments from "#lib/components/comments/Comments.svelte";
   import CommentsLink from "#lib/components/comments/CommentsLink.svelte";
   import PostReactions from "#lib/components/comments/PostReactions.svelte";
   import { CommentThread } from "#lib/components/comments/thread.svelte.js";
-  import { JsonLd } from "#lib/components/misc";
+  import { JsonLd, PageSeo } from "#lib/components/misc";
   import UserChip from "#lib/components/misc/UserChip.svelte";
-  import { clientLocale } from "#lib/hooks/client-locale.svelte.js";
+  import { formatPostDate } from "#lib/components/newsroom/post-date";
+  import { breadcrumbs, SITE_URL } from "#lib/shared/seo";
   import { cn } from "#lib/shared/utils";
   import type { PageData } from "./$types";
 
   const { data }: { data: PageData } = $props();
   const notifications = getNewsroomNotifications();
 
-  const dateFormatter = $derived(
-    new Intl.DateTimeFormat(clientLocale.current, {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    })
-  );
-
-  function formatDate(iso: string | null | undefined): string {
-    if (!iso) return "";
-    try {
-      return dateFormatter.format(new Date(iso));
-    } catch {
-      return iso;
-    }
-  }
-
   const post = $derived(data.post);
   const postId = $derived(post.id);
   const thread = $derived(new CommentThread(postId));
   const displayName = $derived(post.author?.minecraft?.username ?? post.author?.name ?? "SkyCrypt");
-  const heroSrc = $derived(post.heroImage?.url ?? null);
-  const heroWidth = $derived(post.heroImage?.width);
-  const heroHeight = $derived(post.heroImage?.height);
-  const heroAlt = $derived(post.heroImage?.alt || post.title);
+  const hero = $derived(post.heroImage);
+  const heroAlt = $derived(hero?.alt || post.title);
   const seoTitle = $derived(post.seoTitle || post.title);
   const description = $derived(post.seoDescription || post.excerpt || post.title);
+  const url = $derived(`${SITE_URL}/newsroom/${post.slug}`);
 
-  const ogImages = $derived(heroSrc ? [{ url: heroSrc, width: heroWidth, height: heroHeight, alt: heroAlt }] : []);
-
-  const containerClass =
-    "rounded-xl border glass glass-brightness-150 glass-contrast-60 dark:glass-brightness-50 dark:glass-contrast-100";
+  const containerClass = "rounded-xl border glass";
 
   const markCurrentPostSeen = () => {
     if (!data.preview) notifications.markPostSeen(data.post);
@@ -65,13 +43,13 @@
   const articleJsonLd = $derived({
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    "@id": `https://sky.shiiyu.moe/newsroom/${post.slug}#article`,
+    "@id": `${url}#article`,
     headline: post.title,
     description,
-    url: `https://sky.shiiyu.moe/newsroom/${post.slug}`,
+    url,
     datePublished: post.publishedAt ?? undefined,
-    dateModified: post.updatedAt ?? post.publishedAt ?? undefined,
-    image: heroSrc ? [heroSrc] : undefined,
+    dateModified: post.updatedAt,
+    image: hero ? [hero.url] : undefined,
     author: {
       "@type": "Person",
       name: displayName
@@ -79,69 +57,38 @@
     publisher: {
       "@type": "Organization",
       name: "SkyCrypt",
-      url: "https://sky.shiiyu.moe",
+      url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: "https://sky.shiiyu.moe/img/skycrypt-logo.avif"
+        url: `${SITE_URL}/img/skycrypt-logo.avif`
       }
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://sky.shiiyu.moe/newsroom/${post.slug}`
+      "@id": url
     }
   } as const);
 
   const breadcrumbJsonLd = $derived({
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://sky.shiiyu.moe/"
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Newsroom",
-        item: "https://sky.shiiyu.moe/newsroom"
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: post.title,
-        item: `https://sky.shiiyu.moe/newsroom/${post.slug}`
-      }
-    ]
-  } as const);
+    ...breadcrumbs([
+      { name: "Newsroom", item: `${SITE_URL}/newsroom` },
+      { name: post.title, item: url }
+    ])
+  });
 </script>
 
-<SvelteSeo
+<PageSeo
   title="{seoTitle} | SkyCrypt"
+  ogTitle={seoTitle}
   {description}
-  canonical="https://sky.shiiyu.moe/newsroom/{post.slug}"
-  noindex={data.preview ? true : undefined}
-  nofollow={data.preview ? true : undefined}
-  openGraph={{
-    type: "article",
-    title: seoTitle,
-    description,
-    url: `https://sky.shiiyu.moe/newsroom/${post.slug}`,
-    site_name: "SkyCrypt",
-    images: ogImages,
-    article: {
-      published_time: post.publishedAt ?? undefined,
-      author: [displayName]
-    }
-  }}
-  twitter={{
-    card: "summary_large_image",
-    title: seoTitle,
-    description,
-    image: heroSrc ?? undefined,
-    imageAlt: heroAlt
-  }} />
+  {url}
+  type="article"
+  image={{ ...hero, alt: heroAlt }}
+  card="summary_large_image"
+  article={{ published_time: post.publishedAt ?? undefined, author: [displayName] }}
+  noindex={data.preview}
+  nofollow={data.preview} />
 
 <JsonLd data={articleJsonLd} />
 <JsonLd data={breadcrumbJsonLd} />
@@ -159,13 +106,13 @@
     </div>
   {/if}
 
-  {#if heroSrc}
+  {#if hero}
     <div class="aspect-video overflow-hidden rounded-xl border">
       <img
-        src={heroSrc}
+        src={hero.url}
         alt={heroAlt}
-        width={heroWidth}
-        height={heroHeight}
+        width={hero.width}
+        height={hero.height}
         fetchpriority="high"
         class="size-full object-cover" />
     </div>
@@ -188,7 +135,9 @@
     </h1>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
       <UserChip profile={post.author} size="lg" class="font-semibold text-foreground" />
-      <time datetime={post.publishedAt ?? undefined} class="text-foreground/80">{formatDate(post.publishedAt)}</time>
+      <time datetime={post.publishedAt ?? undefined} class="text-foreground/80">
+        {formatPostDate(post.publishedAt)}
+      </time>
       {#if !data.preview}<CommentsLink {thread} />{/if}
     </div>
     {#if post.tags.length > 0}
@@ -201,7 +150,10 @@
   </header>
 
   <div class={cn("p-4 md:p-8", containerClass)}>
-    <PostRenderer html={post.html} />
+    <div class="typeset typeset-article max-w-[37em]">
+      <!-- Safe as raw HTML: renderContent builds it on the server from the editor schema. -->
+      {@html post.html}
+    </div>
   </div>
 
   {#if !data.preview}

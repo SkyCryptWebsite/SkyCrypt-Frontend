@@ -1,32 +1,22 @@
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { expect, test, type BrowserContext } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import postgres from "postgres";
 import { closeNewsroomToast } from "./newsroom-toast";
-import { addSessionCookie } from "./session";
-
-// CI sets the secret in the environment, which wins over the file.
-if (existsSync(".env")) process.loadEnvFile(".env");
-const { DATABASE_URL, BETTER_AUTH_SECRET } = process.env;
-// These tests write to the database, so they never run against a remote one.
-const local = !!DATABASE_URL && ["localhost", "127.0.0.1"].includes(new URL(DATABASE_URL).hostname);
+import { addSessionCookie, BETTER_AUTH_SECRET, DATABASE_URL, local } from "./session";
 
 test.describe("admin dashboard", () => {
   test.skip(!local || !BETTER_AUTH_SECRET, "Needs a local DATABASE_URL and BETTER_AUTH_SECRET.");
 
   let sql: ReturnType<typeof postgres>;
   const created: string[] = [];
-  const posts: string[] = [];
-  const banners: string[] = [];
 
   test.beforeAll(() => {
     sql = postgres(DATABASE_URL!, { max: 2 });
   });
   test.beforeEach(({ page }) => closeNewsroomToast(page));
   test.afterAll(async () => {
-    if (posts.length) await sql`delete from post where id in ${sql(posts)}`;
-    if (banners.length) await sql`delete from banner where id in ${sql(banners)}`;
     if (created.length) {
+      await sql`delete from post where author_id in ${sql(created)}`;
       await sql`delete from banner where created_by in ${sql(created)}`;
       await sql`delete from admin_audit_log where actor_id in ${sql(created)}`;
       await sql`delete from apikey where reference_id in ${sql(created)}`;
@@ -88,7 +78,6 @@ test.describe("admin dashboard", () => {
     await sql`insert into post (id, slug, title, type, content, author_id, status, published_at, draft)
       values (${id}, ${id}, 'Test post', 'news', ${sql.json(content)}, ${authorId}, ${published ? "published" : "draft"},
         ${published ? new Date(Date.now() + 86_400_000) : null}, ${draft})`;
-    posts.push(id);
     return id;
   }
 
@@ -101,7 +90,6 @@ test.describe("admin dashboard", () => {
     };
     await sql`insert into banner (id, content, variant, dismissible, enabled, created_by)
       values (${id}, ${sql.json(content)}, 'info', true, false, ${createdBy})`;
-    banners.push(id);
     return id;
   }
 
@@ -491,13 +479,23 @@ test.describe("admin dashboard", () => {
   });
 
   test.describe("post editor", () => {
-    test("keeps edits that couldn’t be saved when leaving", async ({ page, context, baseURL }) => {
+    async function openEditor(
+      page: Page,
+      context: BrowserContext,
+      baseURL: string,
+      options?: Parameters<typeof addPost>[1]
+    ) {
       const admin = await addUser("admin");
-      const post = await addPost(admin);
-      await signIn(context, baseURL!, admin);
+      const post = await addPost(admin, options);
+      await signIn(context, baseURL, admin);
       await page.goto(`/admin-dashboard/posts/${post}`);
-      const title = page.getByLabel("Title", { exact: true }).first();
       await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      return post;
+    }
+
+    test("keeps edits that couldn’t be saved when leaving", async ({ page, context, baseURL }) => {
+      const post = await openEditor(page, context, baseURL!);
+      const title = page.getByLabel("Title", { exact: true }).first();
       await page.route(/_app\/remote/, (route) =>
         route.request().method() === "POST" ? route.abort() : route.continue()
       );
@@ -515,11 +513,7 @@ test.describe("admin dashboard", () => {
     });
 
     test("refuses to overwrite another editor’s changes", async ({ page, context, baseURL }) => {
-      const admin = await addUser("admin");
-      const post = await addPost(admin);
-      await signIn(context, baseURL!, admin);
-      await page.goto(`/admin-dashboard/posts/${post}`);
-      await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      const post = await openEditor(page, context, baseURL!);
       await sql`update post set title = 'Theirs', updated_at = now() + interval '1 second' where id = ${post}`;
       await page.getByLabel("Title", { exact: true }).first().fill("Mine");
       await expect(page.getByText("Someone else changed this post").first()).toBeVisible();
@@ -528,11 +522,7 @@ test.describe("admin dashboard", () => {
     });
 
     test("recovers when a save arrived but its response didn’t", async ({ page, context, baseURL }) => {
-      const admin = await addUser("admin");
-      const post = await addPost(admin);
-      await signIn(context, baseURL!, admin);
-      await page.goto(`/admin-dashboard/posts/${post}`);
-      await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      const post = await openEditor(page, context, baseURL!);
       const title = page.getByLabel("Title", { exact: true }).first();
       const saved = async () => (await sql`select title from post where id = ${post}`)[0].title;
       await page.route(/savePost/, async (route) => {
@@ -548,11 +538,7 @@ test.describe("admin dashboard", () => {
     });
 
     test("recovers when the connection drops after a save arrived", async ({ page, context, baseURL }) => {
-      const admin = await addUser("admin");
-      const post = await addPost(admin);
-      await signIn(context, baseURL!, admin);
-      await page.goto(`/admin-dashboard/posts/${post}`);
-      await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      const post = await openEditor(page, context, baseURL!);
       const title = page.getByLabel("Title", { exact: true }).first();
       const saved = async () => (await sql`select title from post where id = ${post}`)[0].title;
       let arrives = true;
@@ -573,11 +559,7 @@ test.describe("admin dashboard", () => {
     });
 
     test("publishes a draft right away", async ({ page, context, baseURL }) => {
-      const admin = await addUser("admin");
-      const post = await addPost(admin);
-      await signIn(context, baseURL!, admin);
-      await page.goto(`/admin-dashboard/posts/${post}`);
-      await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      const post = await openEditor(page, context, baseURL!);
       await page.getByLabel("Title", { exact: true }).first().fill("Published title");
       await page.getByRole("button", { name: "Publish now" }).first().click();
       await expect(page.getByText("Published.", { exact: true })).toBeVisible();
@@ -611,11 +593,7 @@ test.describe("admin dashboard", () => {
       context,
       baseURL
     }) => {
-      const admin = await addUser("admin");
-      const post = await addPost(admin, { published: true, draftSlug: randomUUID() });
-      await signIn(context, baseURL!, admin);
-      await page.goto(`/admin-dashboard/posts/${post}`);
-      await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      const post = await openEditor(page, context, baseURL!, { published: true, draftSlug: randomUUID() });
       await sql`update post set draft = jsonb_set(draft, '{title}', '"Theirs"'), updated_at = now() + interval '1 second'
         where id = ${post}`;
       await page.getByRole("button", { name: "Discard unpublished changes" }).click();
@@ -626,11 +604,7 @@ test.describe("admin dashboard", () => {
     });
 
     test("doesn’t delete a post a colleague published in the meantime", async ({ page, context, baseURL }) => {
-      const admin = await addUser("admin");
-      const post = await addPost(admin);
-      await signIn(context, baseURL!, admin);
-      await page.goto(`/admin-dashboard/posts/${post}`);
-      await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      const post = await openEditor(page, context, baseURL!);
       // The text is the same, so only the status tells the versions apart.
       await sql`update post set status = 'published', published_at = now() + interval '1 day',
         updated_at = now() + interval '1 second' where id = ${post}`;
@@ -643,11 +617,7 @@ test.describe("admin dashboard", () => {
     });
 
     test("leaving while a publish is on its way waits for it", async ({ page, context, baseURL }) => {
-      const admin = await addUser("admin");
-      const post = await addPost(admin);
-      await signIn(context, baseURL!, admin);
-      await page.goto(`/admin-dashboard/posts/${post}`);
-      await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
+      const post = await openEditor(page, context, baseURL!);
       await page.route(/publishPost/, async (route) => {
         const response = await route.fetch();
         await new Promise((resolve) => setTimeout(resolve, 800));

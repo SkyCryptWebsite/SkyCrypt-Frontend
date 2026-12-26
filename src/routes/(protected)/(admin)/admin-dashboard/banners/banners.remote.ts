@@ -9,20 +9,13 @@ import { banner } from "#lib/server/db/schema";
 import { publish } from "#lib/server/live";
 import { getPublicProfiles } from "#lib/server/public-profile";
 import { assertValidContent, renderContent } from "#lib/server/rich-text";
-import { bannerData, excerpt, type BannerData } from "#lib/shared/newsroom";
+import { bannerData, excerpt } from "#lib/shared/newsroom";
+import { bannerFields } from "./banner-fields";
 
 const requireEditor = () => requireStaff({ content: ["manage"] });
 
 type Row = typeof banner.$inferSelect;
 const sameVersion = (row: Row, version: Date) => row.updatedAt.getTime() === version.getTime();
-const bannerFields = ({ content, variant, dismissible, enabled, startsAt, endsAt }: Row): BannerData => ({
-  content,
-  variant,
-  dismissible,
-  enabled,
-  startsAt,
-  endsAt
-});
 
 export const listBanners = query(async () => {
   await requireEditor();

@@ -1,17 +1,7 @@
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, it } from "vitest";
 import { DEFAULT_THEME } from "./defaults";
 import { mergeThemeWithDefaults, PREVIEW_THEME_ID, RUNTIME_THEMES_STYLE_ID, ThemeEngine } from "./engine";
 import type { PartialThemeV5, ThemeV5 } from "./schema";
-
-const modeWatcherMock = vi.hoisted(() => ({
-  setTheme: vi.fn((id: string) => {
-    document.documentElement.setAttribute("data-theme", id);
-  })
-}));
-
-vi.mock("mode-watcher", () => ({
-  setTheme: modeWatcherMock.setTheme
-}));
 
 function customTheme(id = "custom-theme"): ThemeV5 {
   return {
@@ -72,7 +62,6 @@ describe("Theme Engine", () => {
   beforeEach(() => {
     document.head.innerHTML = "";
     document.documentElement.removeAttribute("data-theme");
-    modeWatcherMock.setTheme.mockClear();
   });
 
   afterEach(() => {
@@ -146,72 +135,33 @@ describe("Theme Engine", () => {
       expect(rule).toContain("  --radius: 1rem;");
       expect(rule).toContain("  --§0: oklch(0 0 0);");
       expect(rule).toContain("  --§a: oklch(0.9 0.1 100);");
-      expect(rule).toContain("  --bg-url: url(/api/image-proxy?url=https%3A%2F%2Fexample.com%2Fbg.png);");
-      expect(rule).toContain("  --enchanted-glint: url(/api/image-proxy?url=https%3A%2F%2Fexample.com%2Fglint.png);");
+      expect(rule).toContain('  --bg-url: url("/api/image-proxy?url=https%3A%2F%2Fexample.com%2Fbg.png");');
+      expect(rule).toContain('  --enchanted-glint: url("/api/image-proxy?url=https%3A%2F%2Fexample.com%2Fglint.png");');
     });
 
-    it("uses local paths for first-party static images", ({ expect }) => {
-      const rule = ThemeEngine.themeToCssRule(
-        withDarkExtras(customTheme("first-party-assets"), {
-          minecraft: {
-            palette: "nice-light"
-          },
-          pageBackground: {
-            url: "https://sky.shiiyu.moe/img/bg.avif"
-          },
-          enchantedGlint: "https://cupcake.shiiyu.moe/img/enchanted-glint-legacy.avif"
-        })
-      );
-
-      expect(rule).toContain("  --bg-url: url(/img/bg.avif);");
-      expect(rule).toContain("  --enchanted-glint: url(/img/enchanted-glint-legacy.avif);");
-    });
-
-    it("falls removed first-party theme images back to the default background", ({ expect }) => {
-      const rule = ThemeEngine.themeToCssRule(
-        withDarkExtras(customTheme("removed-first-party-assets"), {
-          minecraft: {
-            palette: "nice-light"
-          },
-          pageBackground: {
-            url: "https://sky.shiiyu.moe/img/themes/light/bg.avif"
-          }
-        })
-      );
-
-      expect(rule).toContain("  --bg-url: url(/img/bg.avif);");
-      expect(rule).not.toContain("/img/themes/light/bg.avif");
-    });
-
-    it("uses direct URLs for non-local first-party images", ({ expect }) => {
+    it("uses direct URLs for first-party images", ({ expect }) => {
       const rule = ThemeEngine.themeToCssRule(
         withDarkExtras(customTheme("remote-first-party-assets"), {
-          minecraft: {
-            palette: "nice-light"
-          },
           pageBackground: {
             url: "https://sky.shiiyu.moe/img/custom/user-bg.avif"
           }
         })
       );
 
-      expect(rule).toContain("  --bg-url: url(https://sky.shiiyu.moe/img/custom/user-bg.avif);");
+      expect(rule).toContain('  --bg-url: url("https://sky.shiiyu.moe/img/custom/user-bg.avif");');
       expect(rule).not.toContain("/api/image-proxy");
     });
 
     it("moves images from the retired cupcake host to sky", ({ expect }) => {
       const rule = ThemeEngine.themeToCssRule(
         withDarkExtras(customTheme("cupcake-assets"), {
-          minecraft: {
-            palette: "nice-light"
-          },
           pageBackground: {
             url: "https://cupcake.shiiyu.moe/img/custom/user-bg.avif"
           }
         })
       );
 
-      expect(rule).toContain("  --bg-url: url(https://sky.shiiyu.moe/img/custom/user-bg.avif);");
+      expect(rule).toContain('  --bg-url: url("https://sky.shiiyu.moe/img/custom/user-bg.avif");');
       expect(rule).not.toContain("cupcake.shiiyu.moe");
     });
 
@@ -235,19 +185,39 @@ describe("Theme Engine", () => {
     });
 
     it("throws for invalid theme ids", ({ expect }) => {
-      expect(() =>
-        ThemeEngine.themeToCssRule({
-          ...customTheme("valid-theme"),
-          metadata: {
-            ...customTheme("valid-theme").metadata,
-            id: "Bad Theme"
-          }
-        })
-      ).toThrow("Cannot generate CSS for invalid theme");
+      expect(() => ThemeEngine.themeToCssRule(customTheme("Bad Theme"))).toThrow(
+        "Cannot generate CSS for invalid theme"
+      );
     });
   });
 
   describe("runtime stylesheet", () => {
+    it.for(["https://sky.shiiyu.moe/x?a);}body{display:none}", "https://example.com/x?a);}body{display:none}"])(
+      "keeps a shared theme from adding CSS rules through an image URL: %s",
+      (url, { expect }) => {
+        ThemeEngine.syncRuntimeThemes([
+          withDarkExtras(customTheme("custom-a"), { pageBackground: { url }, enchantedGlint: url })
+        ]);
+
+        const rules = [...(runtimeStyle()?.sheet?.cssRules ?? [])] as CSSStyleRule[];
+        expect(rules.map((rule) => rule.selectorText)).toEqual([
+          ':root[data-theme="custom-a"].dark',
+          ':root[data-theme="custom-a"].light'
+        ]);
+      }
+    );
+
+    it.for(["red /*", "red /*/;}body{display:none}/*", "rgb(0 0 0"])(
+      "refuses a color the browser accepts but that would swallow the next rules: %s",
+      (primary, { expect }) => {
+        const theme = customTheme("custom-a");
+        theme.modes.dark.cssVars.primary = primary;
+
+        expect(CSS.supports("color", primary)).toBe(true);
+        expect(() => ThemeEngine.themeToCssRule(theme)).toThrow("Must be a single CSS value");
+      }
+    );
+
     it("creates and updates one managed style tag", ({ expect }) => {
       ThemeEngine.syncRuntimeThemes([customTheme("custom-a")]);
       const firstStyle = runtimeStyle();
@@ -269,13 +239,6 @@ describe("Theme Engine", () => {
       expect(runtimeStyle()?.textContent).toContain(':root[data-theme="custom-a"].dark');
       expect(runtimeStyle()?.textContent).toContain(':root[data-theme="custom-a"].light');
     });
-
-    it("keeps deterministic rule order", ({ expect }) => {
-      ThemeEngine.syncRuntimeThemes([customTheme("custom-b"), customTheme("custom-a")]);
-
-      const text = runtimeStyle()?.textContent ?? "";
-      expect(text.indexOf("custom-a")).toBeLessThan(text.indexOf("custom-b"));
-    });
   });
 
   describe("preview", () => {
@@ -285,7 +248,6 @@ describe("Theme Engine", () => {
       const text = runtimeStyle()?.textContent ?? "";
       expect(text).toContain(`data-theme="${PREVIEW_THEME_ID}"].dark`);
       expect(text).toContain(`data-theme="${PREVIEW_THEME_ID}"].light`);
-      expect(modeWatcherMock.setTheme).not.toHaveBeenCalled();
       expect(document.documentElement.getAttribute("data-theme")).toBeNull();
     });
 

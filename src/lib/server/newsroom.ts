@@ -1,4 +1,4 @@
-import type { Banner, Post, PostListResponse, PostType, PublicProfile } from "$types";
+import type { Banner, Post, PostType, PublicProfile } from "$types";
 import { and, count, desc, eq, getTableColumns, gt, isNull, lte, or, sql } from "drizzle-orm";
 import { db } from "#lib/server/db";
 import { banner, post } from "#lib/server/db/schema";
@@ -24,7 +24,7 @@ function toPost(row: ListRow, profiles: Map<string, PublicProfile>, data?: PostD
     type: fields.type,
     tags: fields.tags,
     featured: fields.featured,
-    heroImage: fields.heroImage ?? null,
+    heroImage: fields.heroImage,
     seoTitle: fields.seoTitle,
     seoDescription: fields.seoDescription,
     publishedAt: row.publishedAt?.toISOString() ?? null,
@@ -50,9 +50,8 @@ export async function listPublishedPosts({ page, limit, type }: { page: number; 
   return {
     docs: rows.map((row) => toPost(row, profiles)),
     page,
-    totalPages: Math.ceil(total / limit),
-    totalDocs: total
-  } satisfies PostListResponse;
+    totalPages: Math.ceil(total / limit)
+  };
 }
 
 /** The newest published posts, ignoring the featured pin. */

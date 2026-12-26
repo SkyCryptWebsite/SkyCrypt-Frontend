@@ -27,7 +27,7 @@
       .filter((at): at is number => at !== null && at > now)
       .sort((a, b) => a - b)[0];
     if (next === undefined) return;
-    // setTimeout overflows past ~24.8 days; the banner list only reaches a day ahead anyway.
+    // setTimeout overflows past ~24.8 days, and a banner can end later than that.
     const timeout = setTimeout(() => (now = Date.now()), Math.min(next - now, 2 ** 31 - 1));
     return () => clearTimeout(timeout);
   });

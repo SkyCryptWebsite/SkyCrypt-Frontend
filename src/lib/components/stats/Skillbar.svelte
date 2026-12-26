@@ -18,6 +18,7 @@
 
   const isMaxed = $derived(skillData.maxed);
   let isHovered = $state(false);
+  const show = (n = 0) => (isHovered ? format(n, "0,0") : formatNumber(n));
 </script>
 
 <div
@@ -32,13 +33,11 @@
   onpointerleave={() => (isHovered = false)}
   role="none">
   <div
-    class={cn(
-      "absolute bottom-0 left-0 z-10 flex size-9 items-center justify-center rounded-full border p-1 drop-shadow-sm group-data-[api=false]:bg-muted-foreground! group-data-[maxed=false]:bg-chart-2 group-data-[maxed=true]:bg-accent-2"
-    )}>
+    class="absolute bottom-0 left-0 z-10 flex size-9 items-center justify-center rounded-full border p-1 drop-shadow-sm group-data-[api=false]:bg-muted-foreground! group-data-[maxed=false]:bg-chart-2 group-data-[maxed=true]:bg-accent-2">
     <Avatar.Root class="size-6.5 rounded-none select-none after:border-none">
       <Avatar.Image
         loading="lazy"
-        class="pointer-events-none size-6.5 rounded-none group-[api=false]:grayscale"
+        class="pointer-events-none size-6.5 rounded-none"
         src={skillData.texture}
         alt={skill} />
       <Avatar.Fallback class="bg-transparent">
@@ -58,17 +57,7 @@
     </div>
     {#if apiEnabled}
       <div class="text-xs font-semibold shadow-background/50 text-shadow-md">
-        {#if isHovered && !isMaxed}
-          {format(skillData.xpCurrent, "0,0")} / {format(skillData.xpForNext)}
-        {:else if !isMaxed}
-          {formatNumber(skillData.xpCurrent ?? 0)} / {formatNumber(skillData.xpForNext ?? 0)}
-        {/if}
-
-        {#if isHovered && isMaxed}
-          {format(skillData.xpCurrent, "0,0")}
-        {:else if isMaxed}
-          {formatNumber(skillData.xpCurrent ?? 0)}
-        {/if}
+        {show(skillData.xpCurrent)}{#if !isMaxed}{" / "}{show(skillData.xpForNext)}{/if}
         XP
       </div>
     {/if}
@@ -78,5 +67,5 @@
     aria-label="{skill} progress"
     value={skillData.xpCurrent}
     max={isMaxed ? skillData.xpCurrent : skillData.xpForNext}
-    class="ml-2 h-4 w-full overflow-hidden rounded-full bg-foreground/30 [&>div]:rounded-full [&>div]:border [&>div]:group-data-[api=false]:hidden [&>div]:group-data-[maxed=false]:bg-primary [&>div]:group-data-[maxed=true]:bg-accent-3" />
+    class="ml-2 h-4 overflow-hidden bg-foreground/30 [&>div]:rounded-full [&>div]:border [&>div]:group-data-[api=false]:hidden [&>div]:group-data-[maxed=true]:bg-accent-3" />
 </div>

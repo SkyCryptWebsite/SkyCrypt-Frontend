@@ -41,17 +41,7 @@ SkyCrypt-Frontend, as the name suggests, is the frontend of SkyCrypt. The backen
 
 ### VS Code
 
-If you're not sure what code editor to use VS Code ([Visual Studio Code](https://code.visualstudio.com/)) is a great option. We highly recommend using it as we provide a `.vscode` folder with recommended extensions and settings which will help you with development. VS Code-like editors, like Cursor, should also work.
-
-#### Recommended Extensions
-
-VS Code will automatically suggest the extentions we set in the `.vscode/extensions.json` file. Just go to the Extensions tab, click on the `Filter Extensions...` button, and select the `Recommended` filter. Install all the extensions that are listed there.
-
-#### Recommended Settings
-
-VS Code will automatically use our recommended settings in the `.vscode/settings.json` file. Overriding your global settings. If you want to change any of the settings, which we don't recommend, you can do so by changing the settings in the `.vscode/settings.json` file or deleting the file altogether to use your global settings.
-
-Please ensure that you don't accidentally commit the changes you made to the `.vscode/settings.json` file if that's not intended for your contribution. You can do this by adding the file to your `.gitignore` file.
+We recommend VS Code or an editor based on it; `.vscode` holds the recommended extensions and settings.
 
 ### AI coding agents
 
@@ -102,7 +92,7 @@ Release behavior details:
 - Changesets are authored in feature PRs and merged into `dev`.
 - The beta release workflow commits version/changelog updates directly on `dev` using `github-actions[bot]`.
 - Merging `dev` into `prod` promotes the current beta line to a stable release through a `changeset-release/prod` version PR, because the `prod` ruleset requires pull requests.
-- Avoid routine manual `prod` → `dev` sync merges unless you are intentionally bringing over a stable-only hotfix.
+- The release workflow merges `prod` back into `dev` after each push to `prod`. Merge by hand only when that job fails on a conflict.
 - All release automation uses the built-in `GITHUB_TOKEN`; the stable workflow explicitly dispatches the production deployment after merging the version PR.
 - GitHub release descriptions use the matching `CHANGELOG.md` section plus a Full Changelog comparison link.
 
@@ -111,14 +101,6 @@ The version bump is determined automatically by changesets:
 - `patch` patch version (0.0.1 → 0.0.2)
 - `minor` minor version (0.0.1 → 0.1.0)
 - `major` major version (0.0.1 → 1.0.0)
-
-### Changeset Cleanup Policy
-
-The `.changeset/*.md` files are temporary release inputs:
-
-- If a changeset's entry is already present in a **stable** (non-beta) section of `CHANGELOG.md`, that changeset file should be removed.
-- Keep unreleased changesets and currently active prerelease changesets.
-- Keep `.changeset/README.md` and `.changeset/pre.json`.
 
 ## Issues
 

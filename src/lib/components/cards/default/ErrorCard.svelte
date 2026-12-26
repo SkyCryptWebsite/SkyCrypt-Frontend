@@ -9,7 +9,7 @@
     </div>
   </div>
   <footer class="absolute bottom-4 left-4 flex items-center justify-center gap-2 text-base font-bold text-white">
-    <img src="skycrypt-logo" alt="SkyCrypt" class="pointer-events-none size-6 select-none" />
+    <img src="skycrypt-logo" alt="SkyCrypt" class="size-6" />
     <span>SkyCrypt</span>
   </footer>
 </main>

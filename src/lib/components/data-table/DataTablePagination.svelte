@@ -33,7 +33,7 @@
           <Select.Trigger id="{id}-size" size="sm" class="w-20">{pagination.pageSize}</Select.Trigger>
           <Select.Content side="top">
             {#each PAGE_SIZES as size (size)}
-              <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
+              <Select.Item value={String(size)} label={String(size)} />
             {/each}
           </Select.Content>
         </Select.Root>

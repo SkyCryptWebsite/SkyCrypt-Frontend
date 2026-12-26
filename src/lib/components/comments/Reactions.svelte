@@ -5,7 +5,7 @@
   import SmilePlusIcon from "@lucide/svelte/icons/smile-plus";
   import { toast } from "svelte-sonner";
   import { formatNumber } from "#lib/components/dashboard/format";
-  import { REACTIONS, type Reaction, type ReactionSummary } from "#lib/shared/comments";
+  import { REACTION_NAMES, REACTIONS, type Reaction, type ReactionSummary } from "#lib/shared/comments";
   import { errorMessage } from "#lib/shared/error-message";
   import { cn } from "#lib/shared/utils";
   import { askToSignIn } from "./sign-in";
@@ -13,7 +13,6 @@
 
   type Props = {
     reactions: ReactionSummary[];
-    options: readonly Reaction[];
     signedIn: boolean;
     size?: "sm" | "default";
     /** What is reacted to, for screen readers, e.g. "this post". */
@@ -21,7 +20,7 @@
     onReact: (reaction: Reaction, on: boolean) => Promise<unknown>;
   };
 
-  let { reactions, options, signedIn, size = "default", subject, onReact }: Props = $props();
+  let { reactions, signedIn, size = "default", subject, onReact }: Props = $props();
 
   let picking = $state(false);
   let busy = $state(false);
@@ -104,7 +103,7 @@
       {/snippet}
     </Popover.Trigger>
     <Popover.Content side="top" align="start" collisionPadding={8} class={[floating, "w-auto flex-row gap-1 p-1.5"]}>
-      {#each options as reaction (reaction)}
+      {#each REACTION_NAMES as reaction (reaction)}
         <Button
           variant="ghost"
           class={[quietButton, "size-11 rounded-lg text-xl aria-pressed:bg-foreground/15 interact:scale-95"]}

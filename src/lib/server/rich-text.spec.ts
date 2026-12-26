@@ -44,6 +44,12 @@ describe("assertValidContent", () => {
     expect(() => assertValidContent(doc({ type: "mediaPlaceholder" }))).toThrow();
   });
 
+  it("still accepts and renders headings with the ids older posts were saved with", () => {
+    const old = doc({ type: "heading", attrs: { level: 2, id: "a", "data-toc-id": "a" }, content: [text("Title")] });
+    expect(() => assertValidContent(old)).not.toThrow();
+    expect(renderContent(old)).toBe("<h2>Title</h2>");
+  });
+
   it("only allows text and links in banners", () => {
     expect(() => assertValidContent(link("/newsroom"), "banner")).not.toThrow();
     expect(() => assertValidContent(doc({ type: "heading", attrs: { level: 1 } }), "banner")).toThrow();

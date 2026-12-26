@@ -1,45 +1,53 @@
 <script lang="ts">
-  import { getCombinedContext, MiscContext, setMiscContext } from "$ctx";
+  import { getCombinedContext } from "$ctx";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import DicesIcon from "@lucide/svelte/icons/dices";
-  import { Section } from "#lib/components/sections";
+  import { format } from "numerable";
+  import { Section, SectionSubtitle } from "#lib/components/sections";
+  import { AdditionStat } from "#lib/components/stats";
   import Auctions from "./misc/auctions.svelte";
   import Chips from "./misc/chips.svelte";
   import Claimed from "./misc/claimed.svelte";
-  import Damage from "./misc/damage.svelte";
   import Dragons from "./misc/dragons.svelte";
-  import Endstone from "./misc/endstone.svelte";
-  import Gifts from "./misc/gifts.svelte";
-  import Jerry from "./misc/jerry.svelte";
   import Kills from "./misc/kills.svelte";
   import Mythological from "./misc/mythological.svelte";
   import Uncategorized from "./misc/uncategorized.svelte";
   import Upgrades from "./misc/upgrades.svelte";
 
-  let { order }: { order: number } = $props();
-
   const misc = $derived(getCombinedContext().current?.misc);
-  setMiscContext(new MiscContext(() => misc ?? null));
 </script>
 
-<Section id="Misc" {order}>
+<Section id="Misc">
   {#if misc}
     <div class="contents space-y-4">
-      <Chips />
+      <Chips {misc} />
       <!-- TODO: Essence Shop -->
-      <Kills />
-      <Gifts />
-      <Jerry />
-      <Dragons />
-      <Endstone />
-      <Damage />
-      <Mythological />
-      <Upgrades />
-      <Auctions />
-      <Claimed />
-      <Uncategorized />
+      <Kills {misc} />
+      {@render statCard("Gifts", misc.gifts)}
+      {@render statCard("Season of Jerry", misc.season_of_jerry)}
+      <Dragons {misc} />
+      {@render statCard("Endstone Protector", misc.endstone_protector)}
+      {@render statCard("Damage", misc.damage)}
+      <Mythological {misc} />
+      <Upgrades {misc} />
+      <Auctions {misc} />
+      <Claimed {misc} />
+      <Uncategorized {misc} />
     </div>
   {:else}
     <EmptyStat title="No Data" description="This player doesn't have anything related to Misc" icon={DicesIcon} />
   {/if}
 </Section>
+
+{#snippet statCard(title: string, stats: object | undefined)}
+  {#if stats != null}
+    <div class="space-y-2 rounded-xl border p-4">
+      <SectionSubtitle>{title}</SectionSubtitle>
+      <div class="space-y-0.5">
+        {#each Object.entries(stats) as [text, data], index (index)}
+          <AdditionStat text={text.replaceAll("_", " ")} data={format(data.toFixed(3))} />
+        {/each}
+      </div>
+    </div>
+  {/if}
+{/snippet}

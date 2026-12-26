@@ -1,16 +1,13 @@
 <script lang="ts" generics="TItem">
   import { getMobileContext } from "$ctx";
   import ScrollArea from "$src/lib/components/ui/scroll-area/scroll-area.svelte";
-  import type { LucideIcon } from "$types";
   import { Input } from "$ui/input";
   import * as Tabs from "$ui/tabs";
   import SearchXIcon from "@lucide/svelte/icons/search-x";
   import type { Snippet } from "svelte";
-  import { cubicOut } from "svelte/easing";
-  import { prefersReducedMotion } from "svelte/motion";
-  import { crossfade } from "svelte/transition";
   import EmptyStat from "#lib/components/EmptyStat.svelte";
   import ScrollAreaItems from "#lib/components/ScrollAreaItems.svelte";
+  import { tabCrossfade } from "#lib/shared/tab-crossfade";
   import { cn } from "#lib/shared/utils";
   import ScrollItems from "./ScrollItems.svelte";
 
@@ -26,16 +23,10 @@
     tabs: SearchTab[];
     item: Snippet<[TItem]>;
     itemKey: (item: TItem, index: number) => string | number;
-    searchKeys?: (item: TItem) => (string | null | undefined)[];
+    searchKeys: (item: TItem) => (string | null | undefined)[];
     tabHeader?: Snippet<[string]>;
     placeholder?: string;
-    class?: string;
     orientation?: "horizontal" | "vertical";
-    viewportClasses?: string;
-    emptyTitle?: string;
-    emptyDescription?: string;
-    emptyIcon?: LucideIcon;
-    noResultsLabel?: string;
   };
 
   let {
@@ -45,13 +36,7 @@
     searchKeys,
     tabHeader,
     placeholder = "Search",
-    class: className = "border p-4 rounded-xl",
-    orientation = "horizontal",
-    viewportClasses = "max-h-160 pr-2",
-    emptyTitle = "No items found",
-    emptyDescription = "Hmm... couldn't find anything for your query",
-    emptyIcon = SearchXIcon,
-    noResultsLabel = "Nothing matches your search."
+    orientation = "horizontal"
   }: Props = $props();
 
   const isMobile = getMobileContext();
@@ -67,10 +52,9 @@
     const query = normalize(search);
 
     return tabs.map((tab) => {
-      const items =
-        !query || !searchKeys
-          ? tab.items
-          : tab.items.filter((entry) => searchKeys(entry).some((value) => normalize(value).includes(query)));
+      const items = !query
+        ? tab.items
+        : tab.items.filter((entry) => searchKeys(entry).some((value) => normalize(value).includes(query)));
       return { ...tab, items };
     });
   });
@@ -82,23 +66,17 @@
     return filteredTabs.find((tab) => tabsWithResults.has(tab.value))?.value ?? tabs[0]?.value ?? "";
   });
 
-  const [send, receive] = crossfade({
-    duration: () => (prefersReducedMotion.current ? 0 : 300),
-    easing: cubicOut
-  });
+  const [send, receive] = tabCrossfade();
 </script>
 
-<div class={className}>
-  <Input
-    type="search"
-    {placeholder}
-    aria-label={placeholder}
-    bind:value={search}
-    onkeydown={(event) => {
-      event.stopPropagation();
-    }} />
+<div class="rounded-xl border p-4">
+  <Input type="search" {placeholder} aria-label={placeholder} bind:value={search} />
   {#if totalResults === 0}
-    <EmptyStat title={emptyTitle} description={emptyDescription} icon={emptyIcon} class="mt-4" />
+    <EmptyStat
+      title="No items found"
+      description="Hmm... couldn't find anything for your query"
+      icon={SearchXIcon}
+      class="mt-4" />
   {:else}
     <Tabs.Root
       orientation={effectiveOrientation}
@@ -129,15 +107,11 @@
       {#each filteredTabs as tab (tab.value)}
         <Tabs.Content value={tab.value} class={isVertical ? "min-w-0 flex-1" : "pt-4"}>
           {@render tabHeader?.(tab.value)}
-          {#if tab.items.length === 0}
-            <p class="space-x-0.5 leading-6">{noResultsLabel}</p>
-          {:else}
-            <ScrollAreaItems class="relative w-full" {viewportClasses} orientation="vertical">
-              {#each tab.items as entry, index (itemKey(entry, index))}
-                {@render item(entry)}
-              {/each}
-            </ScrollAreaItems>
-          {/if}
+          <ScrollAreaItems class="relative w-full" viewportClasses="max-h-160 pr-2" orientation="vertical">
+            {#each tab.items as entry, index (itemKey(entry, index))}
+              {@render item(entry)}
+            {/each}
+          </ScrollAreaItems>
         </Tabs.Content>
       {/each}
     </Tabs.Root>
@@ -150,7 +124,7 @@
     <Tabs.Trigger
       value={tab.value}
       class={cn(
-        "relative isolate h-auto px-4 py-2 font-semibold whitespace-nowrap capitalize data-[state=active]:bg-transparent!",
+        "relative isolate h-auto px-4 py-2 font-semibold whitespace-nowrap text-foreground capitalize data-[state=active]:bg-transparent!",
         isVertical && "w-full justify-start text-left",
         tab.triggerClass
       )}

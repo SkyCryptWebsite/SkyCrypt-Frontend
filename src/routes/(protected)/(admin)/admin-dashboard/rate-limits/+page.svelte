@@ -3,20 +3,21 @@
   import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
   import Fact from "#lib/components/dashboard/Fact.svelte";
-  import { formatAgo, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
+  import { formatNumber } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
   import FilterPills from "#lib/components/data-table/FilterPills.svelte";
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES } from "#lib/shared/admin";
-  import { MODERATION_RULES } from "#lib/shared/moderation";
   import { getOverview, getStaffContext } from "../admin.remote";
+  import Ago from "../ago.svelte";
   import { accessRequestHref, keyHref, userHref } from "../links";
   import ModerationFlags from "../moderation-flags.svelte";
   import { checkRequest } from "../moderation.remote";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";
+  import ReviewNotes from "../review-notes.svelte";
   import ReviewSheet from "../review-sheet.svelte";
   import StatusBadge from "../status-badge.svelte";
   import { getRateLimitRequest, listRateLimitRequests, reviewRateLimitRequest } from "./rate-limits.remote";
@@ -32,13 +33,8 @@
     { page: 1, size: 25, q: "", status: "pending" as (typeof statuses)[number], request: "" },
     { size: PAGE_SIZES, status: statuses }
   );
-  const openId = $derived(params.current.request);
-  const args = $derived.by(() => {
-    const { request: _, ...rest } = params.current;
-    return rest;
-  });
+  const { request: openId, ...args } = $derived(params.current);
   const [data, staff] = $derived(await Promise.all([listRateLimitRequests(args), getStaffContext()]));
-  const loading = $derived($effect.pending() > 0);
 
   type Row = (typeof data.rows)[number];
   const selected = $derived(
@@ -73,7 +69,10 @@
       header: "Status",
       cell: ({ getValue }) => renderComponent(StatusBadge, { status: getValue() })
     }),
-    column.accessor("createdAt", { header: "Submitted", cell: ({ getValue }) => renderSnippet(dateCell, getValue()) })
+    column.accessor("createdAt", {
+      header: "Submitted",
+      cell: ({ getValue }) => renderComponent(Ago, { value: getValue() })
+    })
   ]);
   // Every row has the same status unless all of them are shown.
   const columns = $derived(args.status === "all" ? allColumns : allColumns.filter(({ id }) => id !== "status"));
@@ -87,18 +86,7 @@
     onclick={() => select(row.id)}>
     {row.projectName}
   </Button>
-  {#if staff.permissions.reviewRequests && row.status === "pending" && row.reviewBlock}
-    <span class="block text-xs text-muted-foreground">Needs another reviewer</span>
-  {/if}
-  {#if row.status === "pending" && row.flags?.length}
-    <span class="block text-xs whitespace-normal text-muted-foreground">
-      Flagged: {row.flags.map((rule) => MODERATION_RULES[rule]).join(", ")}
-    </span>
-  {/if}
-{/snippet}
-
-{#snippet dateCell(value: Date)}
-  <span title={formatDateTime(value)}>{formatAgo(value)}</span>
+  <ReviewNotes {row} canReview={staff.permissions.reviewRequests} />
 {/snippet}
 
 <PageHeader
@@ -107,11 +95,7 @@
 
 <div class="flex flex-col gap-4">
   <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
-    <FilterPills
-      options={statuses}
-      value={args.status}
-      onSelect={(status) => params.set({ status })}
-      label="Filter by status" />
+    <FilterPills options={statuses} value={args.status} onSelect={(status) => params.set({ status })} />
     <DataTableSearch
       value={args.q}
       onSearch={(q) => params.set({ q }, { replace: true })}
@@ -126,9 +110,7 @@
     rowCount={data.total}
     page={args.page}
     size={args.size}
-    {loading}
     numeric={["currentMax", "requestedMax"]}
-    getRowId={(row) => row.id}
     corner="createdAt"
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     onRowClick={(row) => select(row.id)}
@@ -161,7 +143,7 @@
           {selected.currentMax ? formatNumber(selected.currentMax) : "No key"}
         </p>
       </div>
-      <ArrowRightIcon class="size-5 text-muted-foreground" aria-hidden="true" />
+      <ArrowRightIcon class="size-5 text-muted-foreground" />
       <div class="text-end">
         <p class="text-xs text-muted-foreground">Requested</p>
         <p class="text-2xl font-semibold tabular-nums">{formatNumber(selected.requestedMax)}</p>
@@ -171,16 +153,14 @@
       <h3 class="text-sm font-medium">Why they need it</h3>
       <p class="text-sm leading-relaxed wrap-anywhere whitespace-pre-line">{selected.reason}</p>
     </section>
-    {#key selected.id}
-      <ModerationFlags
-        flags={selected.flags}
-        pending={selected.status === "pending"}
-        check={
-          staff.permissions.reviewRequests
-            ? () => checkRequest({ type: "rate_limit_request", id: openId }).then(refresh)
-            : undefined
-        } />
-    {/key}
+    <ModerationFlags
+      flags={selected.flags}
+      pending={selected.status === "pending"}
+      check={
+        staff.permissions.reviewRequests
+          ? () => checkRequest({ type: "rate_limit_request", id: openId }).then(refresh)
+          : undefined
+      } />
     <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Requested by">

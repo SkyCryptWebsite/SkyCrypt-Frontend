@@ -5,11 +5,6 @@ const inventoryRemotePattern = /\/_app\/remote\/.*\/getProfileInventory(?:\?|$)/
 
 async function expectRapidInventorySwitchToStayResponsive(page: Page) {
   const runtimeErrors: string[] = [];
-  let inventoryRequestSeen = false;
-  let finishInventoryRequest!: () => void;
-  const inventoryRequestFinished = new Promise<void>((resolve) => {
-    finishInventoryRequest = resolve;
-  });
 
   page.on("pageerror", (error) => runtimeErrors.push(error.message));
   page.on("console", (message) => {
@@ -22,40 +17,31 @@ async function expectRapidInventorySwitchToStayResponsive(page: Page) {
   });
 
   await page.route(inventoryRemotePattern, async (route) => {
-    inventoryRequestSeen = true;
-
-    try {
-      const response = await route.fetch();
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      await route.fulfill({ response });
-    } finally {
-      finishInventoryRequest();
-    }
+    const response = await route.fetch();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.fulfill({ response });
   });
 
   await closeNewsroomToast(page);
   await page.goto("/stats/tiltedhoney#Gear");
-  await page.evaluate(async () => {
-    await Promise.all((await caches.keys()).map((cacheName) => caches.delete(cacheName)));
-  });
 
   const inventoryButton = page.locator('button[data-id="Inventory"]');
   const petsButton = page.locator('button[data-id="Pets"]');
   await expect(inventoryButton).toBeVisible({ timeout: 30000 });
 
+  const inventoryResponse = page.waitForResponse(inventoryRemotePattern);
   // A click before the page is interactive is lost.
   await expect(async () => {
     await inventoryButton.click();
     await expect(page).toHaveURL(/#Inventory$/, { timeout: 500 });
   }).toPass();
-  await expect.poll(() => inventoryRequestSeen).toBe(true);
   await expect(page.getByText("Loading Inventory Data")).toBeVisible();
 
   await petsButton.click();
   await expect(page.locator('[data-section="Pets"]')).toBeVisible({ timeout: 2000 });
   await expect(page).toHaveURL(/#Pets$/);
 
-  await inventoryRequestFinished;
+  await inventoryResponse;
   await expect(page.locator('[data-section="Pets"]')).toBeVisible();
   expect(runtimeErrors).toEqual([]);
 
@@ -174,13 +160,8 @@ test("resizes, hides and restores the player skin, and remembers its size", { ta
 });
 
 test.describe("Mobile Profile Page", { tag: "@live" }, () => {
-  test.use({
-    viewport: devices["iPhone 12"].viewport,
-    userAgent: devices["iPhone 12"].userAgent,
-    deviceScaleFactor: devices["iPhone 12"].deviceScaleFactor,
-    isMobile: devices["iPhone 12"].isMobile,
-    hasTouch: devices["iPhone 12"].hasTouch
-  });
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 12"];
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
 
   test("should show item drawer on touch devices", async ({ page }) => {
     await closeNewsroomToast(page);

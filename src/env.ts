@@ -1,13 +1,17 @@
 import { defineEnvVars } from "@sveltejs/kit/env";
 
 const schema = (input: string | undefined) => input ?? "";
+const cents = (input: string | undefined) => {
+  const value = Number(input);
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error("Must be a positive whole number of cents.");
+  return value;
+};
 
 export const variables = defineEnvVars({
   PUBLIC_DISCORD_INVITE: { public: true, schema },
   PUBLIC_PATREON: { public: true, schema },
-  PUBLIC_PATREON_ANY_EMOJI_CENTS: { public: true, schema },
-  PUBLIC_PATREON_COLORED_HEART_CENTS: { public: true, schema },
-  PUBLIC_ORIGIN: { public: true, schema },
+  PUBLIC_PATREON_ANY_EMOJI_CENTS: { public: true, schema: cents },
+  PUBLIC_PATREON_COLORED_HEART_CENTS: { public: true, schema: cents },
   PUBLIC_SERVER_API_URL: { public: true, schema },
   PUBLIC_GA_MEASUREMENT_ID: {
     public: true,

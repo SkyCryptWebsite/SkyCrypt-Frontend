@@ -24,8 +24,7 @@ export function useSearchParams<T extends Params>(defaults: T, allowed: { [K in 
     },
     /** Adds a history entry, so Back undoes it. Pass `replace` for typing and corrections. */
     set(updates: Partial<T>, { replace = false } = {}) {
-      // A throwaway copy to build the next URL, so it doesn't need to be reactive.
-      // eslint-disable-next-line svelte/prefer-svelte-reactivity
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- A throwaway copy to build the next URL.
       const url = new URL(page.url.href);
       for (const [key, value] of Object.entries(updates)) {
         if (value === undefined || value === defaults[key]) url.searchParams.delete(key);

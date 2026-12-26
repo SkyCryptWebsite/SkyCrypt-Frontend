@@ -1,12 +1,10 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { Button } from "$ui/button";
-  import { Spinner } from "$ui/spinner";
   import PinIcon from "@lucide/svelte/icons/pin";
   import PlusIcon from "@lucide/svelte/icons/plus";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
   import { toast } from "svelte-sonner";
-  import { formatAgo, formatDateTime } from "#lib/components/dashboard/format";
+  import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
@@ -16,6 +14,7 @@
   import { PAGE_SIZES } from "#lib/shared/admin";
   import { errorMessage } from "#lib/shared/error-message";
   import { POST_FILTERS } from "#lib/shared/newsroom";
+  import Ago from "../ago.svelte";
   import { postHref } from "../links";
   import PageHeader from "../page-header.svelte";
   import Person, { profilePerson } from "../person.svelte";
@@ -28,7 +27,6 @@
   );
   const args = $derived(params.current);
   const data = $derived(await listPosts(args));
-  const loading = $derived($effect.pending() > 0);
   let creating = $state(false);
 
   type Row = (typeof data.rows)[number];
@@ -45,7 +43,10 @@
       header: "Author",
       cell: ({ row }) => renderComponent(Person, profilePerson(row.original.author))
     }),
-    column.accessor("updatedAt", { header: "Last edited", cell: ({ getValue }) => renderSnippet(dateCell, getValue()) })
+    column.accessor("updatedAt", {
+      header: "Last edited",
+      cell: ({ getValue }) => renderComponent(Ago, { value: getValue() })
+    })
   ]);
 
   async function newPost() {
@@ -73,26 +74,15 @@
   </div>
 {/snippet}
 
-{#snippet dateCell(value: Date)}
-  <span title={formatDateTime(value)}>{formatAgo(value)}</span>
-{/snippet}
-
 <PageHeader title="Posts">
   {#snippet actions()}
-    <Button onclick={newPost} disabled={creating}>
-      {#if creating}<Spinner data-icon="inline-start" />{:else}<PlusIcon data-icon="inline-start" />{/if}
-      New post
-    </Button>
+    <ActionButton onclick={newPost} busy={creating} icon={PlusIcon}>New post</ActionButton>
   {/snippet}
 </PageHeader>
 
 <div class="flex flex-col gap-4">
   <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
-    <FilterPills
-      options={POST_FILTERS}
-      value={args.status}
-      onSelect={(status) => params.set({ status })}
-      label="Filter by status" />
+    <FilterPills options={POST_FILTERS} value={args.status} onSelect={(status) => params.set({ status })} />
     <DataTableSearch
       value={args.q}
       onSearch={(q) => params.set({ q }, { replace: true })}
@@ -107,8 +97,6 @@
     rowCount={data.total}
     page={args.page}
     size={args.size}
-    {loading}
-    getRowId={(row) => row.id}
     corner="updatedAt"
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     onRowClick={(row) => goto(postHref(row.id))}

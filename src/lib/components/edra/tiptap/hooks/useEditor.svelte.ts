@@ -1,24 +1,10 @@
 import { browser } from "$app/env";
-import type { EditorOptions } from "@tiptap/core";
-import { Editor } from "../Editor";
+import { Editor, type EditorOptions } from "@tiptap/core";
 
 export const useEditor = (options: Partial<EditorOptions> = {}) => {
-  let editor: Editor | undefined = undefined;
+  const editor = browser ? new Editor(options) : undefined;
 
-  if (browser) {
-    editor = new Editor(options);
-  }
-
-  $effect(() => {
-    return () => {
-      if (editor) {
-        const nodes = editor.view.dom?.parentNode;
-        const newEl = nodes?.cloneNode(true) as HTMLElement;
-        nodes?.parentNode?.replaceChild(newEl, nodes);
-        editor.destroy();
-      }
-    };
-  });
+  $effect(() => () => editor?.destroy());
 
   return editor;
 };

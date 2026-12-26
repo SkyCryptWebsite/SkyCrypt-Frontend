@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRateLimiter, sanitizeClientLog } from "./client-logs";
+import { sanitizeClientLog } from "./client-logs";
 
 describe("sanitizeClientLog", () => {
   it("keeps tag/message and nests everything under client", () => {
@@ -103,15 +103,5 @@ describe("sanitizeClientLog", () => {
     expect(levelOf("Failed to fetch dynamically imported module: https://sky.shiiyu.moe/_app/x.js")).toBe("warn");
     expect(levelOf("Failed to fetch something else")).toBe("error");
     expect(levelOf("Cannot read properties of undefined")).toBe("error");
-  });
-});
-
-describe("createRateLimiter", () => {
-  it("allows up to the limit per window, then resets", () => {
-    let t = 0;
-    const allow = createRateLimiter(2, 1000, () => t);
-    expect([allow("a"), allow("a"), allow("a"), allow("b")]).toEqual([true, true, false, true]);
-    t = 1001;
-    expect(allow("a")).toBe(true);
   });
 });

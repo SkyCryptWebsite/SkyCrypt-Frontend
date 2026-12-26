@@ -1,4 +1,3 @@
-import { UseFrecency } from "$hooks/use-frecency.svelte";
 import data, { type EmojiMartData } from "@emoji-mart/data";
 import { Context, watch } from "runed";
 import { tick } from "svelte";
@@ -27,45 +26,21 @@ const defaultState: EmojiPickerState = {
 type EmojiPickerRootProps = WritableBoxedValues<{
   value: string;
   skin: EmojiPickerSkin;
-}> &
-  ReadableBoxedValues<{
-    onSelect: (emoji: SelectedEmoji) => void;
-    showRecents: boolean;
-    recentsKey: string;
-    maxRecents: number;
-    onSkinChange: (skin: EmojiPickerSkin) => void;
-  }>;
+}>;
 
 class EmojiPickerRootState {
   emojiPickerState = $state({ ...defaultState });
-  frecency: UseFrecency | null;
   command = $state.raw<{ getValidItems: () => HTMLElement[]; updateSelectedToIndex: (index: number) => void }>();
 
   constructor(readonly opts: EmojiPickerRootProps) {
     this.select = this.select.bind(this);
     this.onValueChange = this.onValueChange.bind(this);
-
-    if (this.opts.showRecents.current) {
-      if (!this.opts.recentsKey.current) throw new Error("[emoji-picker] recentsKey is required when recents is true");
-
-      this.frecency = new UseFrecency(this.opts.recentsKey.current, {}, { maxItems: this.opts.maxRecents.current });
-    } else {
-      this.frecency = null;
-    }
   }
 
   select(emoji: string) {
     const { name, skin } = parseValue(emoji);
 
-    const selected = {
-      emoji: emojiData.emojis[name].skins[skin].native,
-      data: emojiData.emojis[name],
-      skin
-    };
-
-    this.opts.value.current = selected.emoji;
-
-    this.opts.onSelect.current(selected);
+    this.opts.value.current = emojiData.emojis[name].skins[skin].native;
   }
 
   onValueChange(value: string) {
@@ -97,7 +72,7 @@ class EmojiPickerRootState {
   }
 }
 
-export function parseValue(emojiKey: string): { name: string; skin: number } {
+function parseValue(emojiKey: string): { name: string; skin: number } {
   const [name, skin] = emojiKey.split(":");
   return { name, skin: skin ? Number(skin) : 0 };
 }
@@ -106,37 +81,20 @@ export function makeValue(name: string, skin: number) {
   return `${name}:${skin}`;
 }
 
-type EmojiPickerListProps = ReadableBoxedValues<{
-  allowedEmojis: string[] | undefined;
-}>;
-
 class EmojiPickerListState {
   renderLimit = $state(RENDER_PAGE_SIZE);
   loadingMore = false;
   queuedMore = false;
   search = $derived.by(() => this.root.emojiPickerState.search.trim().toLowerCase());
-  allowedEmojis = $derived.by(() =>
-    this.opts.allowedEmojis.current ? new Set(this.opts.allowedEmojis.current) : null
-  );
 
   filteredCategories = $derived.by(() => {
     const search = this.search;
-    const allowedEmojis = this.allowedEmojis;
     return emojiData.categories
       .map((category) => ({
         id: category.id,
-        emojis: category.emojis.filter((name) => this.matches(name, search, allowedEmojis))
+        emojis: category.emojis.filter((name) => emojiKeywords[name]?.some((keyword) => keyword.includes(search)))
       }))
       .filter((category) => category.emojis.length > 0);
-  });
-
-  recents = $derived.by(() => {
-    if (!this.showRecents) return [];
-    const search = this.search;
-    const allowedEmojis = this.allowedEmojis;
-    return (this.root.frecency?.items ?? [])
-      .filter((item) => this.matches(parseValue(item).name, search, allowedEmojis))
-      .slice(0, this.maxRecents);
   });
 
   visibleGroups = $derived.by(() => {
@@ -152,20 +110,14 @@ class EmojiPickerListState {
     return { groups, remaining };
   });
 
-  constructor(
-    readonly root: EmojiPickerRootState,
-    readonly opts: EmojiPickerListProps
-  ) {
+  constructor(readonly root: EmojiPickerRootState) {
     this.select = this.select.bind(this);
-    watch([() => this.search, () => this.allowedEmojis], () => {
-      this.renderLimit = RENDER_PAGE_SIZE;
-    });
-  }
-
-  matches(name: string, search: string, allowedEmojis: Set<string> | null) {
-    const emoji = emojiData.emojis[name];
-    if (!emoji || (allowedEmojis && !allowedEmojis.has(emoji.skins[0].native))) return false;
-    return emojiKeywords[name].some((keyword) => keyword.includes(search));
+    watch(
+      () => this.search,
+      () => {
+        this.renderLimit = RENDER_PAGE_SIZE;
+      }
+    );
   }
 
   async showMore(list: HTMLElement) {
@@ -204,18 +156,6 @@ class EmojiPickerListState {
   select(emoji: string) {
     this.root.select(emoji);
   }
-
-  get maxRecents() {
-    if (this.root.opts.showRecents) {
-      return this.root.opts.maxRecents.current;
-    }
-
-    return 0;
-  }
-
-  get showRecents() {
-    return this.root.opts.showRecents.current && this.root.frecency !== null;
-  }
 }
 
 type EmojiPickerInputProps = WritableBoxedValues<{
@@ -252,29 +192,11 @@ class EmojiPickerSkinToneSelectorState {
     this.cycleSkinTone = this.cycleSkinTone.bind(this);
   }
 
-  previewEmoji = $derived.by(() => {
-    for (const emoji of Object.entries(emojiData.emojis)) {
-      const [_, data] = emoji;
-
-      let found = false;
-      for (const skin of data.skins) {
-        if (skin.native === this.opts.previewEmoji.current) {
-          found = true;
-          break;
-        }
-      }
-
-      if (!found) continue;
-
-      if (data.skins.length === 0) {
-        throw new Error(`The selected previewEmoji: ${this.opts.previewEmoji.current} does not have multiple skins!`);
-      }
-
-      return data;
-    }
-
-    return null;
-  });
+  previewEmoji = $derived(
+    Object.values(emojiData.emojis).find((emoji) =>
+      emoji.skins.some((skin) => skin.native === this.opts.previewEmoji.current)
+    )
+  );
 
   get preview() {
     if (!this.previewEmoji) return null;
@@ -290,8 +212,6 @@ class EmojiPickerSkinToneSelectorState {
     } else {
       this.root.opts.skin.current += 1;
     }
-
-    this.root.opts.onSkinChange.current(this.root.opts.skin.current as EmojiPickerSkin);
   }
 }
 
@@ -301,8 +221,8 @@ export function useEmojiPicker(props: EmojiPickerRootProps) {
   return ctx.set(new EmojiPickerRootState(props));
 }
 
-export function useEmojiPickerList(props: EmojiPickerListProps) {
-  return new EmojiPickerListState(ctx.get(), props);
+export function useEmojiPickerList() {
+  return new EmojiPickerListState(ctx.get());
 }
 
 export function useEmojiPickerInput(props: EmojiPickerInputProps) {

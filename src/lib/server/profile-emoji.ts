@@ -2,7 +2,7 @@ import { error } from "@sveltejs/kit";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "#lib/server/db";
 import { account, minecraftAccount, patreonMembership, profileEmoji } from "#lib/server/db/schema";
-import { canSelectEmoji, profileEmojiSchema, profileUuidSchema } from "#lib/shared/profile-emoji";
+import { canSelectEmoji } from "#lib/shared/profile-emoji";
 
 export async function getEmojiAccounts(userId: string) {
   return db
@@ -22,12 +22,6 @@ export async function getEmojiAccounts(userId: string) {
 }
 
 export async function saveProfileEmoji(userId: string, uuid: string, emoji: string) {
-  const parsedUuid = profileUuidSchema.safeParse(uuid);
-  const parsedEmoji = profileEmojiSchema.safeParse(emoji);
-  if (!parsedUuid.success || !parsedEmoji.success) error(400, "Choose a valid Minecraft account and a single emoji.");
-  uuid = parsedUuid.data;
-  emoji = parsedEmoji.data;
-
   await db.transaction(async (tx) => {
     // Lock the verified link so unlinking/syncing cannot race this ownership check.
     const [owner] = await tx

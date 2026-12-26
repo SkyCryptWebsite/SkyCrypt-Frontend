@@ -7,13 +7,11 @@
   import ArrowBigLeft from "@lucide/svelte/icons/arrow-big-left";
   import ArrowBigRight from "@lucide/svelte/icons/arrow-big-right";
   import { ScrollArea } from "bits-ui";
-  import { log } from "evlog/client";
-  import { flushSync, onDestroy, tick, type Snippet } from "svelte";
-  import { cubicOut } from "svelte/easing";
+  import { tick, type Snippet } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
-  import { crossfade } from "svelte/transition";
   import ScrollAreaPrimitive from "#lib/components/ScrollAreaPrimitive.svelte";
   import type { SectionName } from "#lib/sections/types";
+  import { tabCrossfade } from "#lib/shared/tab-crossfade";
 
   const { children }: { children?: Snippet } = $props();
 
@@ -21,118 +19,60 @@
   const preferences = getPreferences();
   const internalState = getInternalState();
 
-  const apiSettings = $derived(Object.entries(profile?.apiSettings ?? {}).filter(([_, value]) => !value));
-  const disabledApiSettings: string[] = $derived(apiSettings.map(([key]) => key));
-
   const filteredSectionOrderPreferences = $derived(
-    preferences.sectionOrder.filter((section) => {
-      if (section.name === "Inventory" && disabledApiSettings.includes("inventory")) {
-        return false;
-      }
-      return true;
-    })
+    preferences.sectionOrder.filter((s) => s.name !== "Inventory" || profile.apiSettings?.inventory !== false)
   );
-
-  const previousSection = $derived(
-    filteredSectionOrderPreferences.find((_, index) => {
-      return index === filteredSectionOrderPreferences.findIndex((s) => s.name === internalState.tabValue) - 1;
-    })
-  );
-
-  const nextSection = $derived(
-    filteredSectionOrderPreferences.find((_, index) => {
-      return index === filteredSectionOrderPreferences.findIndex((s) => s.name === internalState.tabValue) + 1;
-    })
-  );
+  const activeIndex = $derived(filteredSectionOrderPreferences.findIndex((s) => s.name === internalState.tabValue));
+  const previousSection = $derived(filteredSectionOrderPreferences[activeIndex - 1]);
+  const nextSection = $derived(filteredSectionOrderPreferences[activeIndex + 1]);
 
   let navbarElement = $state<HTMLDivElement | null>(null);
-  let observer: IntersectionObserver;
 
-  const [send, receive] = crossfade({
-    duration: () => (prefersReducedMotion.current ? 0 : 300),
-    easing: cubicOut
-  });
+  const [send, receive] = tabCrossfade();
 
   function handleSectionClick(sectionName: SectionName) {
-    flushSync();
     internalState.tabValue = sectionName;
-    scrollToTab({ sectionName, smooth: true });
+    scrollToTab(sectionName);
     // eslint-disable-next-line svelte/no-navigation-without-resolve
     goto(`#${sectionName}`, { shallow: true, state: page.state });
   }
 
-  function scrollToTab({
-    sectionName,
-    element,
-    smooth = true,
-    options,
-    retries = 5
-  }: {
-    sectionName: SectionName;
-    element?: HTMLElement | null;
-    smooth?: boolean;
-    options?: ScrollIntoViewOptions;
-    retries?: number;
-  }) {
-    const scrollOptions = options ?? {
-      behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto",
-      block: "center",
-      inline: "center"
-    };
+  function scrollToTab(sectionName: SectionName, retries = 5) {
+    const link = document.querySelector(`button[data-id="${sectionName}"]`);
 
-    const link = element ?? document.querySelector<HTMLAnchorElement>(`button[data-id="${sectionName}"]`);
-
-    if (link == null) {
+    if (!link) {
       // Button may not be in the DOM yet — bits-ui's ScrollArea.Viewport sometimes mounts children
       // a frame later than its root. Retry on rAF, bounded.
-      if (retries > 0) {
-        requestAnimationFrame(() => scrollToTab({ sectionName, smooth, options, retries: retries - 1 }));
-      }
+      if (retries > 0) requestAnimationFrame(() => scrollToTab(sectionName, retries - 1));
       return;
     }
 
-    link.scrollIntoView(scrollOptions);
-  }
-
-  function observerInit() {
-    if (!navbarElement) {
-      log.debug("navbar", "navbar element is not mounted yet");
-      return;
-    }
-
-    const parsedTop = parseInt(window.getComputedStyle(navbarElement).getPropertyValue("top"));
-    const topValue = Number.isFinite(parsedTop) ? parsedTop : 0;
-
-    observer = new IntersectionObserver(
-      ([e]) => {
-        // Check if the element has reached its sticky position by comparing
-        // its actual top position to the CSS top value
-        const hasReachedStickyPosition = e.boundingClientRect.top <= topValue;
-        internalState.navbarPinned = hasReachedStickyPosition && e.intersectionRatio < 1;
-      },
-      {
-        threshold: [1],
-        rootMargin: `-${topValue + 1}px 0px` // shrink the viewport to element top value +1px to trigger observer when element has reach it's sticky position
-      }
-    );
-
-    observer.observe(navbarElement);
-  }
-
-  function observerCleanup() {
-    if (observer) observer.disconnect();
+    link.scrollIntoView({
+      behavior: prefersReducedMotion.current ? "auto" : "smooth",
+      block: "center",
+      inline: "center"
+    });
   }
 
   $effect(() => {
     if (!navbarElement) return;
-    observerInit();
-    return () => {
-      observerCleanup();
-    };
-  });
 
-  onDestroy(() => {
-    observerCleanup();
+    const stickyTop = parseInt(getComputedStyle(navbarElement).top) || 0;
+    const observer = new IntersectionObserver(
+      ([e]) => {
+        internalState.navbarPinned = e.boundingClientRect.top <= stickyTop && e.intersectionRatio < 1;
+      },
+      {
+        threshold: [1],
+        rootMargin: `-${stickyTop + 1}px 0px` // shrink the viewport to element top value +1px to trigger observer when element has reach it's sticky position
+      }
+    );
+    observer.observe(navbarElement);
+
+    return () => {
+      observer.disconnect();
+      internalState.navbarPinned = false;
+    };
   });
 
   // Depends on filteredSectionOrderPreferences so it re-runs once the tab buttons populate,
@@ -147,7 +87,7 @@
 
     void tick().then(() => {
       if (cancelled) return;
-      scrollToTab({ sectionName, smooth: true });
+      scrollToTab(sectionName);
       // eslint-disable-next-line svelte/no-navigation-without-resolve
       goto(`#${sectionName}`, { shallow: true, replace: true, state: page.state });
     });
@@ -162,10 +102,9 @@
   type="scroll"
   class="group sticky! top-[calc(3rem+env(safe-area-inset-top,0))] z-30 overflow-clip"
   data-pinned={internalState.navbarPinned}
-  bind:ref={navbarElement}
-  orientation="horizontal">
+  bind:ref={navbarElement}>
   {#snippet viewportChildren()}
-    <div class="mx-6 my-2 flex! flex-nowrap items-center gap-2 font-semibold whitespace-nowrap text-foreground/80">
+    <div class="mx-6 my-2 flex flex-nowrap items-center gap-2 font-semibold whitespace-nowrap text-foreground/80">
       {#each filteredSectionOrderPreferences as section, index (index)}
         {const isActive = $derived(internalState.tabValue === section.name)}
 
@@ -182,7 +121,7 @@
           {/if}
 
           <span class="relative">
-            {section.name?.replaceAll("_", " ")}
+            {section.name.replaceAll("_", " ")}
           </span>
         </Button>
       {/each}
@@ -204,7 +143,7 @@
     {#if previousSection}
       <Button
         class="flex items-center justify-between text-lg"
-        onclick={() => handleSectionClick(previousSection.name ?? filteredSectionOrderPreferences[0].name)}>
+        onclick={() => handleSectionClick(previousSection.name)}>
         <ArrowBigLeft class="fill-foreground" />
         {previousSection.name.replaceAll("_", " ")}
       </Button>
@@ -212,13 +151,7 @@
       <div></div>
     {/if}
     {#if nextSection}
-      <Button
-        class="flex items-center justify-between text-lg"
-        onclick={() =>
-          handleSectionClick(
-            nextSection.name ?? filteredSectionOrderPreferences[filteredSectionOrderPreferences.length - 1].name
-          )
-        }>
+      <Button class="flex items-center justify-between text-lg" onclick={() => handleSectionClick(nextSection.name)}>
         {nextSection.name.replaceAll("_", " ")}
         <ArrowBigRight class="fill-foreground" />
       </Button>

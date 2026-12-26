@@ -17,7 +17,6 @@
 
   type ResourcePack = ResourcePackConfig & { id: string };
   type SortableItem = ReturnType<typeof createSortable>;
-  type DragStartEvent = Parameters<NonNullable<DragDropEventHandlers["onDragStart"]>>[0];
   type DragOverEvent = Parameters<NonNullable<DragDropEventHandlers["onDragOver"]>>[0];
   type DragEndEvent = Parameters<NonNullable<DragDropEventHandlers["onDragEnd"]>>[0];
 
@@ -27,7 +26,7 @@
   let dragOrder = $state<string[] | null>(null);
   let providerKey = $state(0);
 
-  const packs = $derived(packsContext.packs.filter((pack): pack is ResourcePack => Boolean(pack.id)));
+  const packs = $derived(packsContext.current.filter((pack): pack is ResourcePack => Boolean(pack.id)));
   const packsById = $derived(new Map(packs.map((pack) => [pack.id, pack])));
   const orderedEnabledPackIds = $derived(dragOrder ?? enabledPacks.current);
   const enabledPackConfigs = $derived(
@@ -39,7 +38,7 @@
   const enabledPackIdSet = $derived(new Set(enabledPacks.current));
   const disabledPackConfigs = $derived(packs.filter((pack) => !enabledPackIdSet.has(pack.id)));
 
-  function onDragStart(_event: DragStartEvent) {
+  function onDragStart() {
     dragOrder = [...enabledPacks.current];
   }
 
@@ -154,7 +153,7 @@
           loading="lazy"
           src={pack.icon}
           alt={pack.name}
-          class="pointer-events-none aspect-square size-10 h-full rounded-lg outline -outline-offset-1 outline-black/10 select-none [image-rendering:pixelated] dark:outline-white/10" />
+          class="pointer-events-none size-10 rounded-lg outline -outline-offset-1 outline-black/10 select-none [image-rendering:pixelated] dark:outline-white/10" />
         <Avatar.Fallback class="flex size-10 items-center rounded-lg text-center uppercase">
           {pack.name?.slice(0, 2)}
         </Avatar.Fallback>

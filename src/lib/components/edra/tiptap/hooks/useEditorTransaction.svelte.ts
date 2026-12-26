@@ -1,5 +1,5 @@
+import type { Editor } from "@tiptap/core";
 import { createSubscriber } from "svelte/reactivity";
-import type { Editor } from "../Editor";
 
 /**
  * Reactive transaction counter. Reading `version` inside a template expression or effect creates a dependency that

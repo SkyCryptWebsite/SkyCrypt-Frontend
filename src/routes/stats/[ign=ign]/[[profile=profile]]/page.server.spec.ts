@@ -35,3 +35,16 @@ it("leaves the stats to the browser on in-app navigation", async () => {
   await open(true);
   expect(api.getSavedProfileStats).not.toHaveBeenCalled();
 });
+
+it("waits for the stats when the embed fails, so both errors reach the request's log", async () => {
+  api.getSelectedProfileEmbed.mockRejectedValue(new Error("backend down"));
+  const stats = Promise.withResolvers<never>();
+  api.getSavedProfileStats.mockReturnValue(stats.promise);
+  const failed = vi.fn();
+  const page = Promise.resolve(open(false)).catch(failed);
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(failed).not.toHaveBeenCalled();
+  stats.reject(new Error("backend down"));
+  await page;
+  expect(failed).toHaveBeenCalled();
+});

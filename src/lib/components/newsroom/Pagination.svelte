@@ -25,6 +25,12 @@
 
   const atFirst = $derived(page <= 1);
   const atLast = $derived(page >= totalPages);
+  const buttons = $derived([
+    { label: "First page", icon: ChevronsLeft, to: 1, off: atFirst },
+    { label: "Previous page", icon: ChevronLeft, to: page - 1, off: atFirst },
+    { label: "Next page", icon: ChevronRight, to: page + 1, off: atLast },
+    { label: "Last page", icon: ChevronsRight, to: totalPages, off: atLast }
+  ]);
 </script>
 
 {#if totalPages > 1}
@@ -34,41 +40,16 @@
       <span class="font-bold text-foreground">{totalPages}</span>
     </span>
 
-    <Button
-      href={atFirst ? undefined : hrefFor(1)}
-      onclick={atFirst ? undefined : () => onSelect?.(1)}
-      aria-disabled={atFirst}
-      aria-label="First page"
-      data-sveltekit-preload-data="hover"
-      variant="outline">
-      <ChevronsLeft class="size-4" />
-    </Button>
-    <Button
-      href={atFirst ? undefined : hrefFor(page - 1)}
-      onclick={atFirst ? undefined : () => onSelect?.(page - 1)}
-      aria-disabled={atFirst}
-      aria-label="Previous page"
-      data-sveltekit-preload-data="hover"
-      variant="outline">
-      <ChevronLeft class="size-4" />
-    </Button>
-    <Button
-      href={atLast ? undefined : hrefFor(page + 1)}
-      onclick={atLast ? undefined : () => onSelect?.(page + 1)}
-      aria-disabled={atLast}
-      aria-label="Next page"
-      data-sveltekit-preload-data="hover"
-      variant="outline">
-      <ChevronRight class="size-4" />
-    </Button>
-    <Button
-      href={atLast ? undefined : hrefFor(totalPages)}
-      onclick={atLast ? undefined : () => onSelect?.(totalPages)}
-      aria-disabled={atLast}
-      aria-label="Last page"
-      data-sveltekit-preload-data="hover"
-      variant="outline">
-      <ChevronsRight class="size-4" />
-    </Button>
+    {#each buttons as { label, icon: Icon, to, off } (label)}
+      <Button
+        class="aria-disabled:opacity-50"
+        href={off ? undefined : hrefFor(to)}
+        onclick={off ? undefined : () => onSelect?.(to)}
+        aria-disabled={off}
+        aria-label={label}
+        variant="outline">
+        <Icon />
+      </Button>
+    {/each}
   </nav>
 {/if}

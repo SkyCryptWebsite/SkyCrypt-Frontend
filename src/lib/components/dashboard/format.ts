@@ -25,8 +25,8 @@ const UNITS = [
 ] as const;
 
 /** "9 days ago", or "9d ago" when `short`; pair it with the exact date in a title. */
-export function formatAgo(value: Date | string, { now = Date.now(), short = false } = {}) {
-  const elapsed = new Date(value).getTime() - now;
+export function formatAgo(value: Date | string, { short = false } = {}) {
+  const elapsed = new Date(value).getTime() - Date.now();
   for (const [unit, ms] of UNITS) {
     if (Math.abs(elapsed) >= ms)
       return (short ? shortRelativeFormat : relativeFormat).format(Math.trunc(elapsed / ms), unit);

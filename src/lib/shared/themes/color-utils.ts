@@ -1,36 +1,6 @@
-// Hex ↔ OKLCH color conversion using culori
-// Outputs absolute L format (0-1 range) for backward compatibility with saved themes
+import { formatHex } from "culori";
 
-import { converter, formatHex, parse } from "culori";
-
-const toOklch = converter("oklch");
-
-function round(n: number, decimals: number): number {
-  const factor = Math.pow(10, decimals);
-  return Math.round(n * factor) / factor;
-}
-
-/** Convert hex color (#rrggbb or #rgb) to oklch(L C H) string. Uses absolute L format (0-1 range), NOT percentage. */
-export function hexToOklch(hex: string): string {
-  const color = toOklch(hex);
-  if (!color) return "oklch(0 0 0)";
-
-  const l = round(color.l, 4);
-  const c = round(color.c, 4);
-  const h = round(color.h ?? 0, 2);
-
-  // For achromatic colors (C ≈ 0), hue is meaningless — use 0
-  if (c < 0.0001) {
-    return `oklch(${l} 0 0)`;
-  }
-
-  return `oklch(${l} ${c} ${h})`;
-}
-
-/** Convert oklch(L C H) string to hex color (#rrggbb). */
-export function oklchToHex(oklch: string): string {
-  const color = parse(oklch);
-  if (!color) return "#000000";
-
+/** Converts any CSS color to the `#rrggbb` that `<input type="color">` needs. */
+export function oklchToHex(color: string): string {
   return formatHex(color) ?? "#000000";
 }

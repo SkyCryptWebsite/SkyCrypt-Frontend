@@ -1,7 +1,7 @@
 <script lang="ts">
   import { browser } from "$app/env";
   import { resolve } from "$app/paths";
-  import { getFavorites, getHoverContext, getPreferences, getProfileContext } from "$ctx";
+  import { getFavorites, getPreferences, getProfileContext } from "$ctx";
   import CardBuilder from "$src/lib/components/stats/CardBuilder.svelte";
   import * as Avatar from "$ui/avatar";
   import { Button } from "$ui/button";
@@ -20,11 +20,11 @@
   import { Username } from "#lib/components/misc";
   import FestiveHat from "#lib/components/misc/FestiveHat.svelte";
   import { APINotice } from "#lib/components/notices";
+  import { GAME_MODE_EMOJI } from "#lib/shared/constants/game-modes";
   import { isHolidaySeason } from "#lib/shared/holiday";
   import { getProfileEmoji } from "#lib/shared/profile-emoji.remote";
-  import { cn } from "#lib/shared/utils";
 
-  let toastId: string | number = $state(0);
+  let toastId: string | number = 0;
   let showMore = $state(false);
   let noticeOpen = $state(false);
   let ignOpen = $state(false);
@@ -34,12 +34,12 @@
   let ignRef = $state<HTMLElement>(null!);
 
   const profile = $derived(getProfileContext().current);
-  const isHover = getHoverContext();
   const favorites = getFavorites();
+  const isFavorite = $derived(favorites.current.some((fav) => fav.uuid === profile.uuid));
   const preferences = getPreferences();
   const showHat = $derived(browser && isHolidaySeason() && preferences.festive);
 
-  const apiSettings = $derived(Object.entries(profile?.apiSettings ?? {}).filter(([_, value]) => !value));
+  const apiSettings = $derived(Object.entries(profile.apiSettings ?? {}).filter(([_, value]) => !value));
 
   const iconMapper: Record<string, string> = {
     TWITTER: "x-twitter.svg",
@@ -49,12 +49,6 @@
     TWITCH: "twitch.svg",
     DISCORD: "discord.svg",
     HYPIXEL: "hypixel.avif"
-  };
-
-  const emojiMapper: Record<string, string> = {
-    bingo: "🎲",
-    ironman: "♻️",
-    island: "🌴"
   };
 
   async function copyToClipboard(value: string) {
@@ -73,13 +67,13 @@
   <span>Stats for</span>
   <Popover.Root bind:open={ignOpen}>
     <Popover.Trigger
-      disabled={(profile?.members?.length || 1) <= 1}
+      disabled={(profile.members?.length || 1) <= 1}
       class="relative inline-flex items-center rounded-full bg-foreground/10 py-2 pr-4 pl-2 align-middle text-xl font-semibold whitespace-nowrap transition-[scale,background-color] duration-300 ease-out data-[state=open]:scale-95 data-[state=open]:bg-foreground/20 sm:text-3xl not-disabled:interact:scale-95 not-disabled:interact:bg-foreground/20"
       bind:ref={ignRef}>
       {#if showHat}
         <FestiveHat class="absolute top-[-0.5em] left-[-0.8em] w-[1.4em] -rotate-35" />
       {/if}
-      {#if profile != null && profile.rank?.rankColor}
+      {#if profile.rank?.rankColor}
         <div
           class="relative flex items-center justify-center overflow-hidden rounded-full bg-(--color) px-2 py-1 text-xl"
           style={`--color:${profile.rank.rankColor}`}>
@@ -94,9 +88,9 @@
             style={`--plusColor:${profile.rank.plusColor ?? profile.rank.rankColor}`}></div>
         </div>
       {/if}
-      <span class={cn(profile?.rank?.rankColor ? "pl-4" : "pl-2")}>
-        {profile?.username}
-        {#if profile?.uuid}
+      <span class={profile.rank?.rankColor ? "pl-4" : "pl-2"}>
+        {profile.username}
+        {#if profile.uuid}
           <svelte:boundary>
             {const emoji = $derived(await getProfileEmoji(profile.uuid))}
             {#if emoji}
@@ -113,14 +107,12 @@
     <Popover.Content
       class="w-full min-w-64 overflow-hidden glass p-2 ring-0 glass-bg-popover standard:bg-inherit"
       sideOffset={8}
-      side="bottom"
       align="start"
       collisionPadding={6}
       customAnchor={ignRef}
-      strategy="absolute"
-      style="--transform-origin: top">
-      {#each profile?.members?.toSorted() as member (member.uuid)}
-        {#if member.username !== profile?.username}
+      strategy="absolute">
+      {#each profile.members as member (member.uuid)}
+        {#if member.username !== profile.username}
           <Item.Root
             variant="outline"
             size="sm"
@@ -130,9 +122,8 @@
               <a
                 href={resolve("/stats/[ign=ign]/[[profile=profile]]", {
                   ign: member.username || member.uuid || "",
-                  profile: member?.profile_id
+                  profile: member.profile_id
                 })}
-                data-sveltekit-preload-data="hover"
                 {...props}>
                 <Item.Media>
                   <Avatar.Root class="size-8 shrink-0 after:border-none">
@@ -173,35 +164,24 @@
     data-open={profileOpen || noticeOpen}
     data-warning={apiSettings.length > 0}
     bind:this={noticeRef}
-    data-disabled={(profile?.profiles?.length || 1) <= 1}>
+    data-disabled={(profile.profiles?.length || 1) <= 1}>
     <Popover.Root bind:open={profileOpen}>
-      <Popover.Trigger
-        disabled={(profile?.profiles?.length || 1) <= 1}
-        onpointerenter={() => {
-          if (profile == null) return;
-          if (profile.profiles?.length) return;
-          if (!isHover.current) return;
-          ignOpen = false;
-          profileOpen = true;
-        }}
-        class="rounded-full px-2 py-1">
-        {profile?.profile_cute_name}
-        {#if profile?.game_mode}
-          {emojiMapper[profile.game_mode]}
+      <Popover.Trigger disabled={(profile.profiles?.length || 1) <= 1} class="rounded-full px-2 py-1">
+        {profile.profile_cute_name}
+        {#if profile.game_mode}
+          {GAME_MODE_EMOJI[profile.game_mode]}
         {/if}
       </Popover.Trigger>
 
       <Popover.Content
         class="w-full min-w-64 overflow-hidden glass font-semibold ring-0 glass-bg-popover standard:bg-inherit"
         sideOffset={8}
-        side="bottom"
         align="start"
         collisionPadding={6}
         customAnchor={noticeRef}
-        strategy="absolute"
-        style="--transform-origin: top">
-        {#each profile?.profiles ?? [] as otherProfile (otherProfile.profile_id)}
-          {#if otherProfile.profile_id !== profile?.profile_id}
+        strategy="absolute">
+        {#each profile.profiles ?? [] as otherProfile (otherProfile.profile_id)}
+          {#if otherProfile.profile_id !== profile.profile_id}
             <Item.Root
               variant="outline"
               size="sm"
@@ -209,10 +189,9 @@
               {#snippet child({ props })}
                 <a
                   href={resolve("/stats/[ign=ign]/[[profile=profile]]", {
-                    ign: profile?.username ?? "",
+                    ign: profile.username ?? "",
                     profile: otherProfile.cute_name
                   })}
-                  data-sveltekit-preload-data="hover"
                   {...props}>
                   <Item.Content>
                     <Item.Title class="text-3xl font-semibold light:invert">
@@ -222,7 +201,7 @@
 
                   {#if otherProfile.game_mode}
                     <Item.Media class="size-4 shrink-0 pr-4 text-3xl">
-                      {emojiMapper[otherProfile.game_mode]}
+                      {GAME_MODE_EMOJI[otherProfile.game_mode]}
                     </Item.Media>
                   {/if}
                 </a>
@@ -242,12 +221,10 @@
         <Popover.Content
           class="w-full max-w-sm overflow-hidden glass p-0 ring-0 glass-bg-popover standard:bg-inherit"
           sideOffset={8}
-          side="bottom"
           align="start"
           customAnchor={noticeRef}
           collisionPadding={6}
-          strategy="absolute"
-          style="--transform-origin: top">
+          strategy="absolute">
           <APINotice />
         </Popover.Content>
       </Popover.Root>
@@ -258,31 +235,20 @@
   class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 *:motion-preset-focus *:motion-preset-slide-right *:motion-delay-[calc(sibling-index()*0.1s)]">
   <Button
     class="text-base font-semibold"
-    aria-label="Favorite {profile?.username}"
-    aria-pressed={favorites.current.some((fav) => fav.uuid === profile?.uuid)}
+    aria-label="Favorite {profile.username}"
+    aria-pressed={isFavorite}
     onclick={() => {
-      if (profile == null) return;
-      if (!favorites.current.some((fav) => fav.uuid === profile.uuid)) {
-        favorites.current = [...favorites.current, { uuid: profile.uuid ?? "", ign: profile.username ?? "" }];
-        toast.dismiss(toastId);
-        toastId = toast.success(`Added ${profile.username} to your favorites!`, {
-          position: "top-center",
-          icon: HeartPlus
-        });
-      } else {
-        favorites.current = favorites.current.filter((fav) => fav.uuid !== profile.uuid);
-        toast.dismiss(toastId);
-        toastId = toast.success(`Removed ${profile.username} from your favorites!`, {
-          position: "top-center",
-          icon: HeartMinus
-        });
-      }
+      const wasFavorite = isFavorite;
+      favorites.current = wasFavorite
+        ? favorites.current.filter((fav) => fav.uuid !== profile.uuid)
+        : [...favorites.current, { uuid: profile.uuid ?? "", ign: profile.username ?? "" }];
+      toast.dismiss(toastId);
+      toastId = toast.success(
+        `${wasFavorite ? "Removed" : "Added"} ${profile.username} ${wasFavorite ? "from" : "to"} your favorites!`,
+        { position: "top-center", icon: wasFavorite ? HeartMinus : HeartPlus }
+      );
     }}>
-    {#if favorites.current.some((fav) => fav.uuid === profile?.uuid)}
-      <Heart class="size-4 fill-destructive stroke-destructive" />
-    {:else}
-      <Heart class="size-4" />
-    {/if}
+    <Heart class={["size-4", isFavorite && "fill-destructive stroke-destructive"]} />
   </Button>
 
   <Button
@@ -296,14 +262,14 @@
   <CardBuilder />
 
   <Button
-    href={`https://plancke.io/hypixel/player/stats/${profile?.username}?utm_source=SkyCrypt&utm_campaign=Nav`}
+    href={`https://plancke.io/hypixel/player/stats/${profile.username}?utm_source=SkyCrypt&utm_campaign=Nav`}
     target="_blank"
     class="text-base font-semibold">
     Plancke <ExternalLink class="size-4" />
   </Button>
 
   <Button
-    href={`https://eliteskyblock.com/@${profile?.username}/${profile?.profile_cute_name}?utm_source=SkyCrypt&utm_campaign=Nav`}
+    href={`https://eliteskyblock.com/@${profile.username}/${profile.profile_cute_name}?utm_source=SkyCrypt&utm_campaign=Nav`}
     target="_blank"
     class="text-base font-semibold">
     Elite <ExternalLink class="size-4" />
@@ -322,7 +288,7 @@
       class="text-base font-semibold"
       style="animation-delay: 0s"
       onclick={() => {
-        copyToClipboard(profile?.uuid ?? "");
+        copyToClipboard(profile.uuid ?? "");
       }}>
       Copy UUID
     </Button>
@@ -331,12 +297,12 @@
       class="text-base font-semibold"
       style="animation-delay: 0.1s"
       onclick={() => {
-        copyToClipboard(profile?.profile_id ?? "");
+        copyToClipboard(profile.profile_id ?? "");
       }}>
       Copy Profile UUID
     </Button>
 
-    {#if profile?.social}
+    {#if profile.social}
       {#each Object.entries(profile.social) as [key, value], index (index)}
         <Button
           href={key === "DISCORD" ? undefined : value + "?utm_source=SkyCrypt&utm_campaign=Nav"}

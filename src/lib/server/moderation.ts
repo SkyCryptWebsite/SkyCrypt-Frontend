@@ -75,10 +75,7 @@ async function scoreSelfHarm(text: string) {
   return Math.max(...Object.values(result.category_scores));
 }
 
-/**
- * Checks saved content and stores the scores for staff. `null` means it wasn't checked: anything that publishes on a
- * clean check must hold the content then. Never send names, IDs or IP addresses in `state`.
- */
+/** `null` means unchecked, so hold the content. Never send names, IDs or IP addresses in `state`. */
 export async function checkContent(
   content: { type: ModeratedContent; id: string; userId: string },
   state: State,

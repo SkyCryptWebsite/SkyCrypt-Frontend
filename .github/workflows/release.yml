@@ -6,12 +6,11 @@ on:
 
 concurrency:
   group: release-${{ github.ref_name }}
-  cancel-in-progress: false
 
 jobs:
   beta:
     name: Beta release
-    if: github.ref == 'refs/heads/dev' && github.repository_owner == 'SkyCryptWebsite' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
+    if: github.ref == 'refs/heads/dev' && github.repository_owner == 'SkyCryptWebsite'
     runs-on: ubuntu-latest
 
     permissions:
@@ -33,7 +32,7 @@ jobs:
 
   stable:
     name: Stable release
-    if: github.ref == 'refs/heads/prod' && github.repository_owner == 'SkyCryptWebsite' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
+    if: github.ref == 'refs/heads/prod' && github.repository_owner == 'SkyCryptWebsite'
     runs-on: ubuntu-latest
 
     permissions:
@@ -54,7 +53,6 @@ jobs:
         run: node scripts/release-stable.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy stable release
         run: gh workflow run deploy.yml --ref prod
@@ -64,7 +62,6 @@ jobs:
   sync_dev_after_stable:
     name: Sync prod back into dev
     needs: stable
-    if: github.ref == 'refs/heads/prod' && github.repository_owner == 'SkyCryptWebsite' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
 
     permissions:

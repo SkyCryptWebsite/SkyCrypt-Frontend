@@ -22,29 +22,21 @@
   const preferences = getPreferences();
 
   let isListening = $state(false);
+  let listeningTimeout: ReturnType<typeof setTimeout> | undefined;
 
   function handleKeybindKeydown(e: KeyboardEvent) {
-    if (isListening) {
-      e.preventDefault();
-      e.stopPropagation();
-      const key = e.key;
-      if (key.length === 1 && key.match(/[a-zA-Z0-9/\\.,;'"`~!@#$%^&*()_+\-=[\]{}|:<>?]/)) {
-        preferences.keybind = key;
-        isListening = false;
-      } else if (key === "Escape") {
-        isListening = false;
-        preferences.keybind = preferences.keybind || "/";
-      }
-    }
+    if (!isListening) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (/^[!-~]$/.test(e.key)) preferences.keybind = e.key;
+    else if (e.key !== "Escape") return;
+    isListening = false;
   }
 
   function handleKeybindClick() {
+    clearTimeout(listeningTimeout);
     isListening = true;
-    setTimeout(() => {
-      if (isListening) {
-        isListening = false;
-      }
-    }, 5000);
+    listeningTimeout = setTimeout(() => (isListening = false), 5000);
   }
 </script>
 
@@ -54,11 +46,9 @@
       <Settings2 class="size-6 h-lh shrink-0" />
       <h4 class="text-lg font-semibold">Misc Settings</h4>
     </div>
-    <div>
-      <div class="space-y-2 text-muted-foreground">
-        <p>These settings affect various parts of SkyCrypt.</p>
-        <p>They are saved in your browser and will persist across sessions.</p>
-      </div>
+    <div class="space-y-2 text-muted-foreground">
+      <p>These settings affect various parts of SkyCrypt.</p>
+      <p>They are saved in your browser and will persist across sessions.</p>
     </div>
   </div>
 
@@ -77,7 +67,7 @@
         onCheckedChange={() => (preferences.performanceMode = !preferences.performanceMode)}>
         {#snippet icon()}
           <Fan
-            class="size-5 shrink-0 will-change-transform data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
+            class="size-5 shrink-0 data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
             data-performance={preferences.performanceMode} />
         {/snippet}
         <Tooltip.Provider delayDuration={0}>
@@ -191,6 +181,7 @@
 
           <p class="text-muted-foreground">Set the keybind to open the command menu</p>
         </div>
+        <!-- Safari only focuses a clicked button, and so sends it the key, when it has a tabindex. -->
         <Button variant="outline" onclick={handleKeybindClick} onkeydown={handleKeybindKeydown} tabindex={0}>
           <Kbd.Root>
             {#if isListening}

@@ -4,6 +4,7 @@ export { default as ContributorCardSkeleton } from "./ContributorCardSkeleton.sv
 export { default as CtaCard } from "./CtaCard.svelte";
 export { default as JsonLd } from "./JsonLd.svelte";
 export { default as Navbar } from "./Navbar.svelte";
+export { default as PageSeo } from "./PageSeo.svelte";
 export { default as PerformanceMode } from "./PerformanceMode.svelte";
 export { default as ScrollItems } from "./ScrollItems.svelte";
 export { default as SearchTabs } from "./SearchTabs.svelte";

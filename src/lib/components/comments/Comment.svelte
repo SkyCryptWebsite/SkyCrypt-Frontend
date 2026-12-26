@@ -16,8 +16,7 @@
   import PlayerHead from "#lib/components/misc/PlayerHead.svelte";
   import UserChip from "#lib/components/misc/UserChip.svelte";
   import type { CommentView } from "#lib/server/comments";
-  import { REACTION_NAMES } from "#lib/shared/comments";
-  import { deleteComment, editComment, react, removeComment, type getComments } from "#lib/shared/comments.remote";
+  import { deleteComment, editComment, react, removeComment } from "#lib/shared/comments.remote";
   import { errorMessage } from "#lib/shared/error-message";
   import CommentForm from "./CommentForm.svelte";
   import Reactions from "./Reactions.svelte";
@@ -32,8 +31,6 @@
     signedIn: boolean;
     /** The line from the head to the replies: dotted when the answer is right below, at the same level. */
     line?: "solid" | "dotted";
-    /** The list this comment came from, to reload after a change. */
-    list: ReturnType<typeof getComments>;
     /** Whom this answers, or `null` when that comment isn't available. Left out for comments on the post itself. */
     replyTo?: string | null;
     /** What this answers, for replies too deep to indent further. */
@@ -44,12 +41,12 @@
     onSaved: (status: string) => void;
   };
 
-  let { comment, thread, signedIn, line, list, replyTo, quote, linked = false, onReply, onSaved }: Props = $props();
+  let { comment, thread, signedIn, line, replyTo, quote, linked = false, onReply, onSaved }: Props = $props();
 
   let mode = $state<"read" | "edit" | "reply">("read");
   let deleting = $state(false);
   let removing = $state(false);
-  let busy = $state(false);
+  const busy = $derived(!!deleteComment.pending);
   let root = $state<HTMLElement | null>(null);
   let menu = $state<HTMLElement | null>(null);
 
@@ -72,18 +69,15 @@
   }
 
   async function confirmDelete() {
-    busy = true;
     // The next element to focus, because this one is about to disappear.
     const heading = document.getElementById("comments-heading");
     try {
-      await deleteComment(comment.id).updates(list);
+      await deleteComment(comment.id).updates(thread.list);
       deleting = false;
       toast.success("Comment deleted.");
       heading?.focus();
     } catch (error) {
       toast.error(errorMessage(error, "Unable to delete your comment. Please try again."));
-    } finally {
-      busy = false;
     }
   }
 </script>
@@ -131,7 +125,7 @@
       {#if quote.status === "unavailable"}
         <span class="truncate">{answered}</span>
       {:else}
-        <PlayerHead profile={quote.author} name={answered} />
+        <PlayerHead uuid={quote.author?.minecraft?.uuid} name={answered} />
         <span class="max-w-1/2 shrink-0 truncate font-semibold">{answered}</span>
         <span class="truncate">{quote.text}</span>
       {/if}
@@ -195,7 +189,7 @@
           initial={comment.text}
           focus
           onSubmit={async (text) => {
-            const { status } = await editComment({ id: comment.id, text }).updates(list);
+            const { status } = await editComment({ id: comment.id, text }).updates(thread.list);
             await close();
             onSaved(status);
           }}
@@ -219,12 +213,11 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <Reactions
             reactions={comment.reactions}
-            options={REACTION_NAMES}
             size="sm"
             {signedIn}
             subject="the comment by {name}"
             onReact={async (reaction, on) =>
-              thread.setReactions(list, comment.id, await react({ commentId: comment.id, reaction, on }))
+              thread.setReactions(thread.list, comment.id, await react({ commentId: comment.id, reaction, on }))
             } />
           {#if signedIn}
             <Button
@@ -268,5 +261,5 @@
 {:else if comment.canRemove}
   <RemoveCommentDialog
     bind:open={removing}
-    onRemove={(note) => removeComment({ id: comment.id, note }).updates(list)} />
+    onRemove={(note) => removeComment({ id: comment.id, note }).updates(thread.list)} />
 {/if}

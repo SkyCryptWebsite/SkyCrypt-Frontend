@@ -1,20 +1,18 @@
 <script lang="ts">
-  import { PUBLIC_COMMIT_HASH } from "$app/env/public";
-  import { PUBLIC_DISCORD_INVITE, PUBLIC_PATREON } from "$app/env/public";
+  import { PUBLIC_COMMIT_HASH, PUBLIC_DISCORD_INVITE, PUBLIC_PATREON } from "$app/env/public";
   import { resolve } from "$app/paths";
   import { Spinner } from "$ui/spinner";
-  import SvelteSeo from "svelte-seo";
+  import { PageSeo } from "#lib/components/misc";
   import { getSourceInfo } from "#lib/shared/api/skycrypt-api.remote";
-
-  const packageVersion = __NPM_PACKAGE_VERSION__;
-  const commitHash = PUBLIC_COMMIT_HASH;
-  const prerenderVersion = __PRERENDER_VERSION__;
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
 
-<SvelteSeo
+<PageSeo
   title="About | SkyCrypt"
   description="SkyCrypt is a free, open-source stats viewer for Hypixel SkyBlock."
-  canonical="https://sky.shiiyu.moe/about" />
+  url="{SITE_URL}/about"
+  ogTitle={SITE_TITLE}
+  ogDescription={SITE_DESCRIPTION} />
 
 <h1>About SkyCrypt</h1>
 
@@ -60,31 +58,25 @@
 
 <h2>Version</h2>
 
-{#if packageVersion || commitHash}
-  <p>
-    Frontend version
-    {#if packageVersion}
-      <a
-        href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{packageVersion}"
+<p>
+  Frontend version
+  <a
+    href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/releases/tag/v{__NPM_PACKAGE_VERSION__}"
+    target="_blank"
+    rel="noreferrer">
+    {__NPM_PACKAGE_VERSION__}
+  </a>
+  {#if PUBLIC_COMMIT_HASH}
+    <span class="opacity-50">
+      (<a
+        href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/{PUBLIC_COMMIT_HASH}"
         target="_blank"
         rel="noreferrer">
-        {packageVersion}
-      </a>
-    {/if}
-    {#if commitHash}
-      <span class="opacity-50">
-        {#if packageVersion}({/if}<a
-          href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/{commitHash}"
-          target="_blank"
-          rel="noreferrer">
-          {commitHash}
-        </a>{#if packageVersion}){/if}
-      </span>
-    {/if}
-  </p>
-{:else}
-  <p>Version information is not available.</p>
-{/if}
+        {PUBLIC_COMMIT_HASH}
+      </a>)
+    </span>
+  {/if}
+</p>
 
 <svelte:boundary>
   {#snippet failed()}{/snippet}
@@ -95,19 +87,15 @@
   {#if backend?.commit}
     <p>
       Backend version
-      {#if backend.repository}
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
-        <a href="{backend.repository}/commit/{backend.commit}" target="_blank" rel="noreferrer">
-          {backend.commit.slice(0, 7)}
-        </a>
-      {:else}
-        {backend.commit}
-      {/if}
+      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
+      <a href="{backend.repository}/commit/{backend.commit}" target="_blank" rel="noreferrer">
+        {backend.commit.slice(0, 7)}
+      </a>
     </p>
   {/if}
 </svelte:boundary>
 
-<p>Prerender version <code class="break-all select-text">{prerenderVersion}</code></p>
+<p>Prerender version <code class="break-all select-text">{__PRERENDER_VERSION__}</code></p>
 
 <h2>Legal</h2>
 

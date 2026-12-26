@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 2 with async Svelte 5, remote functions, Tailwind CSS 4 and the Node adapter. Profile data comes from the Go backend in the separate SkyCrypt-Backend repository. Setup and release policy are in `CONTRIBUTING.md`.
+SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 3 with async Svelte 5, remote functions, Tailwind CSS 4 and the Node adapter. Profile data comes from the Go backend in the separate SkyCrypt-Backend repository. Setup and release policy are in `CONTRIBUTING.md`.
 
 ## Read first when the task touches
 

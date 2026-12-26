@@ -16,17 +16,13 @@
   import { getGardenStats } from "#lib/shared/api/skycrypt-api.remote";
   import { formatNumber, getRarityClass } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
-  import { getCurrentTabContext } from "../skills/current-tab-context.svelte";
-  import { TabNamesEnum } from "../types";
 
-  const currentTabContext = getCurrentTabContext();
   const profile = $derived(getProfileContext().current);
-  const profileId = $derived(profile?.profile_id);
-  const gardenLocked = $derived((profile?.skyblock_level?.level ?? 0) <= 5);
-  let sectionOpen: boolean = $derived(currentTabContext.current === TabNamesEnum.Farming);
+  const profileId = $derived(profile.profile_id);
+  const gardenLocked = $derived((profile.skyblock_level?.level ?? 0) <= 5);
 </script>
 
-<Collapsible.Root bind:open={sectionOpen} class="mt-4 rounded-xl border p-2">
+<Collapsible.Root open={true} class="mt-4 rounded-xl border p-2">
   <CollapsibleCustomTrigger>Garden</CollapsibleCustomTrigger>
 
   <Collapsible.Content>
@@ -36,17 +32,13 @@
         description="This player does not have the Garden unlocked"
         icon={LockIcon}
         class="mb-2" />
-    {:else if sectionOpen}
-      <SectionBoundary query={() => getGardenStats({ uuid: profile?.uuid ?? "", profileId: profileId! })}>
+    {:else}
+      <SectionBoundary query={() => getGardenStats({ uuid: profile.uuid ?? "", profileId: profileId! })}>
         {#snippet children(garden)}
           {#if garden}
             {const hasMaxed = $derived(garden.level?.maxed ?? false)}
 
-            <AdditionStat
-              text="Level"
-              data="{garden.level?.level} / {garden.level?.maxLevel}"
-              maxed={hasMaxed}
-              asterisk={true}>
+            <AdditionStat text="Level" data="{garden.level?.level} / {garden.level?.maxLevel}" maxed={hasMaxed}>
               <Label>
                 XP:
                 <span class="font-bold">
@@ -54,7 +46,7 @@
                 </span>
               </Label>
               <Separator />
-              <div class="group relative space-y-2" data-maxed={hasMaxed}>
+              <div class="group space-y-2" data-maxed={hasMaxed}>
                 <Label>Progress to next level:</Label>
                 <div>
                   <span class="font-bold">
@@ -66,13 +58,12 @@
                   aria-label="Garden level progress"
                   value={garden.level?.xpCurrent}
                   max={hasMaxed ? garden.level?.xpCurrent : garden.level?.xpForNext}
-                  class="h-4 w-full overflow-hidden rounded-full bg-foreground/30 [&>div]:rounded-full [&>div]:group-data-[maxed=false]:bg-primary [&>div]:group-data-[maxed=true]:bg-accent-3" />
+                  class="h-4 overflow-hidden bg-foreground/30 [&>div]:rounded-full [&>div]:group-data-[maxed=true]:bg-accent-3" />
               </div>
             </AdditionStat>
             <AdditionStat
               text="Composter"
               data={Object.values(garden.composter ?? {}).join(" / ")}
-              asterisk={true}
               maxed={Object.values(garden.composter ?? {}).every((value) => value === 25)}>
               {#each Object.entries(garden.composter ?? {}) as [key, value], index (index)}
                 <Label>
@@ -83,7 +74,7 @@
                 </Label>
               {/each}
             </AdditionStat>
-            <AdditionStat text="Visitors" data={format(garden.visitors?.completed)} asterisk={true}>
+            <AdditionStat text="Visitors" data={format(garden.visitors?.completed)}>
               {#each Object.entries(garden.visitors?.visitors ?? {}) as [key, value], index (index)}
                 <Label>
                   <span class={cn("capitalize", getRarityClass(key, "text"))}>{key.toLowerCase()}:</span>
@@ -93,7 +84,7 @@
                 </Label>
               {/each}
             </AdditionStat>
-            <AdditionStat text="Unique Visitors" data={garden.visitors?.uniqueVisitors ?? 0} asterisk={true}>
+            <AdditionStat text="Unique Visitors" data={garden.visitors?.uniqueVisitors ?? 0}>
               {#each Object.entries(garden.visitors?.visitors ?? {}) as [key, value], index (index)}
                 <Label>
                   <span class={cn("capitalize", getRarityClass(key, "text"))}>{key.toLowerCase()}:</span>
@@ -114,17 +105,14 @@
                 <SectionSubtitle>Garden Upgrades</SectionSubtitle>
                 <ScrollAreaItems>
                   {#each garden.gardenUpgrades as gardenUpgrade, index (index)}
-                    {const hasUnlocked = $derived(gardenUpgrade.level)}
                     <Chip
-                      class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}
+                      class={cn("h-fit w-fit", { "opacity-50": !gardenUpgrade.level })}
                       image={{ src: gardenUpgrade.texture ?? "" }}>
-                      <div class="flex flex-col">
-                        <div class="font-bold whitespace-nowrap">
-                          <span class="capitalize opacity-60">{gardenUpgrade.name}</span>
-                          <div class="text-sm">
-                            <span class="opacity-60">Level:</span>
-                            <span class="text-foreground">{format(gardenUpgrade.level)}</span>
-                          </div>
+                      <div class="font-bold whitespace-nowrap">
+                        <span class="capitalize opacity-60">{gardenUpgrade.name}</span>
+                        <div class="text-sm">
+                          <span class="opacity-60">Level:</span>
+                          <span class="text-foreground">{format(gardenUpgrade.level)}</span>
                         </div>
                       </div>
                     </Chip>
@@ -139,20 +127,17 @@
                 <SectionSubtitle>Garden Chips</SectionSubtitle>
                 <ScrollAreaItems>
                   {#each garden.gardenChips as gardenChip, index (index)}
-                    {const hasUnlocked = $derived(gardenChip.amount)}
                     {const hasMaxed = $derived((gardenChip.amount ?? 0) >= (gardenChip.maxLevel ?? 0))}
                     <Chip
-                      class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}
+                      class={cn("h-fit w-fit", { "opacity-50": !gardenChip.amount })}
                       image={{ src: gardenChip.texture ?? "" }}>
-                      <div class="flex flex-col">
-                        <div class="font-bold whitespace-nowrap">
-                          <span class={cn("capitalize", hasMaxed ? "text-accent-2" : "opacity-60")}>
-                            {gardenChip.name}
-                          </span>
-                          <div class={cn("text-sm", hasMaxed ? "text-accent-4" : "text-foreground")}>
-                            <span class="opacity-60">Level:</span>
-                            {format(gardenChip.amount)}/{gardenChip.maxLevel}
-                          </div>
+                      <div class="font-bold whitespace-nowrap">
+                        <span class={cn("capitalize", hasMaxed ? "text-accent-2" : "opacity-60")}>
+                          {gardenChip.name}
+                        </span>
+                        <div class={cn("text-sm", hasMaxed ? "text-accent-4" : "text-foreground")}>
+                          <span class="opacity-60">Level:</span>
+                          {format(gardenChip.amount)}/{gardenChip.maxLevel}
                         </div>
                       </div>
                     </Chip>
@@ -168,17 +153,13 @@
                 <SectionSubtitle>Mutations</SectionSubtitle>
                 <ScrollAreaItems>
                   {#each garden.mutations as mutation, index (index)}
-                    {const hasUnlocked = $derived(mutation.unlocked)}
-                    {const hasMaxed = $derived(mutation.max)}
                     <Chip
-                      class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}
+                      class={cn("h-fit w-fit", { "opacity-50": !mutation.unlocked })}
                       image={{ src: mutation.texture ?? "" }}>
-                      <div class="flex flex-col">
-                        <div class="font-bold whitespace-nowrap">
-                          <span class={cn("capitalize", hasMaxed ? "text-accent-2" : "opacity-60")}>
-                            {mutation.name}
-                          </span>
-                        </div>
+                      <div class="font-bold whitespace-nowrap">
+                        <span class={cn("capitalize", mutation.max ? "text-accent-2" : "opacity-60")}>
+                          {mutation.name}
+                        </span>
                       </div>
                     </Chip>
                   {/each}
@@ -215,7 +196,7 @@
 
 {#snippet upgrades(garden: Garden)}
   {#if garden.cropUpgrades}
-    {const allMaxed = $derived(Object.values(garden.cropUpgrades).every((upgrade) => upgrade.level?.maxed))}
+    {const allMaxed = $derived(garden.cropUpgrades.every((upgrade) => upgrade.level?.maxed))}
     <div class="mb-3 flex items-center gap-1 text-base font-semibold">
       <SectionSubtitle>Crop Upgrades</SectionSubtitle>
 
@@ -223,8 +204,7 @@
         <span class="text-accent-4">Max!</span>
       {:else}
         <span class="text-foreground/80">
-          ({Object.values(garden.cropUpgrades).filter((upgrade) => upgrade.level?.maxed).length} /
-          {Object.values(garden.cropUpgrades).length} max)
+          ({garden.cropUpgrades.filter((upgrade) => upgrade.level?.maxed).length} / {garden.cropUpgrades.length} max)
         </span>
       {/if}
     </div>
@@ -232,11 +212,9 @@
       {#each garden.cropUpgrades as upgrade, index (index)}
         {const hasMaxed = $derived(upgrade.level?.maxed)}
         <Chip image={{ src: upgrade.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !upgrade.level?.level })}>
-          <div class="flex flex-col">
-            <div class="font-bold whitespace-nowrap">
-              <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{upgrade.name}</span>
-              <span class={cn({ "text-accent-4": hasMaxed })}>{upgrade.level?.level}</span>
-            </div>
+          <div class="font-bold whitespace-nowrap">
+            <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{upgrade.name}</span>
+            <span class={cn({ "text-accent-4": hasMaxed })}>{upgrade.level?.level}</span>
           </div>
         </Chip>
       {/each}
@@ -246,7 +224,7 @@
 
 {#snippet milestones(garden: Garden)}
   {#if garden.cropMilestones}
-    {const allMaxed = $derived(Object.values(garden.cropMilestones).every((upgrade) => upgrade.level?.maxed))}
+    {const allMaxed = $derived(garden.cropMilestones.every((upgrade) => upgrade.level?.maxed))}
     <div class="flex items-center gap-1 text-base font-semibold">
       <SectionSubtitle>Milestones</SectionSubtitle>
 
@@ -254,8 +232,7 @@
         <span class="text-accent-4">Max!</span>
       {:else if garden.cropUpgrades}
         <span class="text-foreground/80">
-          ({Object.values(garden.cropMilestones).filter((upgrade) => upgrade.level?.maxed).length} /
-          {Object.values(garden.cropUpgrades).length} max)
+          ({garden.cropMilestones.filter((upgrade) => upgrade.level?.maxed).length} / {garden.cropUpgrades.length} max)
         </span>
       {/if}
     </div>
@@ -265,11 +242,9 @@
         <Chip
           image={{ src: milestone.texture ?? "" }}
           class={cn("h-fit w-fit flex-col overflow-clip pb-0", { "opacity-50": !milestone.level?.xp })}>
-          <div class="flex flex-col">
-            <div class="font-bold whitespace-nowrap">
-              <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{milestone.name}</span>
-              <span class={cn({ "text-accent-4": hasMaxed })}>{milestone.level?.level}</span>
-            </div>
+          <div class="font-bold whitespace-nowrap">
+            <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{milestone.name}</span>
+            <span class={cn({ "text-accent-4": hasMaxed })}>{milestone.level?.level}</span>
           </div>
 
           {#snippet progress()}
@@ -278,9 +253,9 @@
                 aria-label="{milestone.name} milestone progress"
                 value={milestone.level?.xpCurrent}
                 max={hasMaxed ? milestone.level?.xpCurrent : milestone.level?.xpForNext}
-                class="h-4 w-full overflow-hidden rounded-none bg-foreground/30 [&>div]:rounded-none [&>div]:group-data-[maxed=false]:bg-primary [&>div]:group-data-[maxed=true]:bg-accent-3" />
+                class="h-4 overflow-hidden rounded-none bg-foreground/30 [&>div]:group-data-[maxed=true]:bg-accent-3" />
               <div
-                class="absolute inset-0 bottom-0 flex w-full flex-nowrap items-center-safe justify-center-safe gap-0.5 text-xs font-bold text-nowrap">
+                class="absolute inset-0 flex flex-nowrap items-center-safe justify-center-safe gap-0.5 text-xs font-bold text-nowrap">
                 {formatNumber(milestone.level?.xpCurrent ?? 0)} / {formatNumber(milestone.level?.xpForNext ?? 0)} XP
               </div>
             </div>

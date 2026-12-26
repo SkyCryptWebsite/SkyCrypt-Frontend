@@ -4,7 +4,6 @@
   import { page } from "$app/state";
   import { coloredHearts } from "$src/lib/shared/profile-emoji";
   import { Button } from "$ui/button";
-  import * as Card from "$ui/card";
   import * as Empty from "$ui/empty";
   import * as Field from "$ui/field";
   import * as Item from "$ui/item";
@@ -13,7 +12,6 @@
   import emojiData, { type EmojiMartData } from "@emoji-mart/data";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
-  import { PersistedState } from "runed";
   import { onMount, tick } from "svelte";
   import { toast } from "svelte-sonner";
   import { quartOut } from "svelte/easing";
@@ -24,20 +22,17 @@
   import LinkAccount from "#lib/components/dashboard/LinkAccount.svelte";
   import { errorMessage } from "#lib/shared/error-message";
   import { getDashboard, verifyMembership } from "../dashboard.remote";
+  import GlassCard from "../glass-card.svelte";
+  import TitleCard from "../title-card.svelte";
   import { getPerks } from "./perks.remote";
 
   const emojis = emojiData as EmojiMartData;
 
   const dashboard = $derived(await getDashboard());
   const membership = $derived(dashboard.membership);
-  const linked = $derived(dashboard.accounts.some((account) => account.providerId === "patreon"));
-  const minecraftLinked = $derived(dashboard.accounts.some((account) => account.providerId === "mc-id"));
-  const retryTimes = new PersistedState<Record<string, number>>("skycryptPatreonRetryTimes", {});
-  const savedRetryAt = $derived(retryTimes.current?.[dashboard.user.id] ?? 0);
-
-  const retryAt = $derived(
-    Math.max(dashboard.verificationRetryAt?.getTime() ?? 0, Number.isFinite(savedRetryAt) ? savedRetryAt : 0)
-  );
+  const linked = $derived(dashboard.providers.includes("patreon"));
+  const minecraftLinked = $derived(dashboard.providers.includes("mc-id"));
+  const retryAt = $derived(dashboard.verificationRetryAt?.getTime() ?? 0);
 
   let now = $state(Date.now());
   const cooldownSeconds = $derived(Math.max(0, Math.ceil((retryAt - now) / 1000)));
@@ -50,15 +45,24 @@
     linked && page.url.searchParams.get("linked") === "patreon" && !page.url.searchParams.has("error")
   );
 
-  let randomHeartEmoji = $state(coloredHearts[Math.floor(Math.random() * coloredHearts.length)]);
-  let randomEmoji = $state(randomEmojis[Math.floor(Math.random() * randomEmojis.length)]);
+  /** A random option, other than the one showing now. */
+  function pick(options: string[], current?: string) {
+    let next;
+    do next = options[Math.floor(Math.random() * options.length)];
+    while (next === current);
+    return next;
+  }
+
+  let randomHeartEmoji = $state(pick(coloredHearts));
+  let randomEmoji = $state(pick(randomEmojis));
 
   const money = (cents: number) =>
     new Intl.NumberFormat(navigator.language || "en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 
   async function verify() {
     if (cooldownSeconds || verifyMembership.pending) return;
-    retryTimes.current = { ...retryTimes.current, [dashboard.user.id]: Date.now() + 60_000 };
+    // The server starts the same minute, but a failed check doesn't send it back.
+    getDashboard().set({ ...dashboard, verificationRetryAt: new Date(Date.now() + 60_000) });
 
     toast.promise(verifyMembership(), {
       loading: "Verifying your membership…",
@@ -70,17 +74,8 @@
   $effect(() => {
     if (prefersReducedMotion.current) return;
     const timer = setInterval(() => {
-      let newHeartEmoji;
-      do {
-        newHeartEmoji = coloredHearts[Math.floor(Math.random() * coloredHearts.length)];
-      } while (newHeartEmoji === randomHeartEmoji);
-      randomHeartEmoji = newHeartEmoji;
-
-      let newEmoji;
-      do {
-        newEmoji = randomEmojis[Math.floor(Math.random() * randomEmojis.length)];
-      } while (newEmoji === randomEmoji);
-      randomEmoji = newEmoji;
+      randomHeartEmoji = pick(coloredHearts, randomHeartEmoji);
+      randomEmoji = pick(randomEmojis, randomEmoji);
     }, 1000);
     return () => clearInterval(timer);
   });
@@ -107,149 +102,106 @@
   });
 </script>
 
-<Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-  <Card.Header>
-    <h1 id="page-title" tabindex="-1" class="text-3xl font-semibold text-balance outline-none">Donator perks</h1>
-    <Card.Description>Unlock profile emojis as a donator</Card.Description>
-  </Card.Header>
-  <Card.Content class="flex gap-3">
-    <Item.Root>
-      <Item.Media
-        variant="icon"
-        class="grid aspect-square h-auto grid-cols-1 grid-rows-1 rounded-full bg-foreground/5 p-4 text-2xl select-none">
-        {#key randomHeartEmoji}
-          {let currentState = $state("open")}
-          <span
-            data-state={currentState}
-            transition:fade={{ duration: 700, delay: 0, easing: quartOut }}
-            onintrostart={() => (currentState = "open")}
-            onoutrostart={() => (currentState = "closed")}
-            class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs">
-            {randomHeartEmoji}
-          </span>
-        {/key}
-      </Item.Media>
-      <Item.Content>
-        <Item.Title>Colored Heart</Item.Title>
-        <Item.Description>{money(Number(PUBLIC_PATREON_COLORED_HEART_CENTS))} in total support</Item.Description>
-      </Item.Content>
-    </Item.Root>
-    <Item.Root>
-      <Item.Media
-        variant="icon"
-        class="grid aspect-square h-auto grid-cols-1 grid-rows-1 rounded-full bg-foreground/5 p-4 text-2xl select-none">
-        {#key randomEmoji}
-          {let currentState = $state("open")}
-          <span
-            data-state={currentState}
-            transition:fade={{ duration: 700, delay: 0, easing: quartOut }}
-            onintrostart={() => (currentState = "open")}
-            onoutrostart={() => (currentState = "closed")}
-            class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs">
-            {randomEmoji}
-          </span>
-        {/key}
-      </Item.Media>
-      <Item.Content>
-        <Item.Title>Any Emoji</Item.Title>
-        <Item.Description>{money(Number(PUBLIC_PATREON_ANY_EMOJI_CENTS))} in total support</Item.Description>
-      </Item.Content>
-    </Item.Root>
-  </Card.Content>
-</Card.Root>
+{#snippet perk(title: string, cents: number, emoji: string)}
+  <Item.Root>
+    <Item.Media
+      class="grid aspect-square grid-cols-1 grid-rows-1 rounded-full bg-foreground/5 p-4 text-2xl select-none">
+      {#key emoji}
+        {let currentState = $state("open")}
+        <span
+          data-state={currentState}
+          transition:fade={{ duration: 700, easing: quartOut }}
+          onoutrostart={() => (currentState = "closed")}
+          class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs">
+          {emoji}
+        </span>
+      {/key}
+    </Item.Media>
+    <Item.Content>
+      <Item.Title>{title}</Item.Title>
+      <Item.Description>{money(cents)} in total support</Item.Description>
+    </Item.Content>
+  </Item.Root>
+{/snippet}
 
-<Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-  <Card.Header>
-    <Card.Title><h2>Profile Emojis</h2></Card.Title>
-    <Card.Description>Manage your profile emojis</Card.Description>
-  </Card.Header>
-  <Card.Content class="flex flex-col gap-6">
-    <svelte:boundary>
-      {#snippet pending()}
-        <Spinner />
-      {/snippet}
-      {#each await getPerks() as account (account.uuid)}
-        <EmojiEditor {account} />
-      {:else}
-        <Card.Root class="rounded-none glass p-0 shadow-none ring-0 glass-bg-card standard:bg-transparent">
-          <Card.Content class="overflow-visible rounded-none p-0">
-            <Empty.Root class="w-full border">
-              <Empty.Header>
-                <Empty.Title>Connect your Minecraft account</Empty.Title>
-                <Empty.Description>
-                  You need to connect your Minecraft account to choose your profile emoji. You can connect your account
-                  through the button below.
-                </Empty.Description>
-              </Empty.Header>
-              <Empty.Content class="flex">
-                <LinkAccount
-                  provider="mc-id"
-                  reconnect={minecraftLinked}
-                  callbackURL="/(protected)/dashboard/donator-perks" />
-                {#if minecraftLinked}
-                  <Button variant="outline" href="/dashboard">Sync Minecraft accounts</Button>
-                {/if}
-              </Empty.Content>
-            </Empty.Root>
-          </Card.Content>
-        </Card.Root>
-      {/each}
-    </svelte:boundary>
-  </Card.Content>
-</Card.Root>
+<TitleCard title="Donator perks" description="Unlock profile emojis as a donator">
+  {@render perk("Colored Heart", PUBLIC_PATREON_COLORED_HEART_CENTS, randomHeartEmoji)}
+  {@render perk("Any Emoji", PUBLIC_PATREON_ANY_EMOJI_CENTS, randomEmoji)}
+</TitleCard>
 
-<Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
-  <Card.Header>
-    <Card.Title><h2>Patreon support</h2></Card.Title>
-    <Card.Description>Check your lifetime support to unlock your emoji perks.</Card.Description>
-  </Card.Header>
-  <Card.Content class="flex flex-col gap-3">
-    {#if membership}
-      <div class="relative w-full">
-        <Field.Field class="w-full max-w-sm">
-          <Field.Title class="w-full">
-            <span>Lifetime support</span>
-            <span class="ml-auto font-normal text-muted-foreground tabular-nums">
-              {money(membership.lifetimeSupportCents)} /{" "}
-              {money(Number(PUBLIC_PATREON_ANY_EMOJI_CENTS))}
-            </span>
-          </Field.Title>
-          <div class="relative w-full">
-            <Progress
-              class="border bg-transparent *:data-[slot=progress-indicator]:bg-foreground"
-              value={Math.min(membership.lifetimeSupportCents, Number(PUBLIC_PATREON_ANY_EMOJI_CENTS))}
-              max={Number(PUBLIC_PATREON_ANY_EMOJI_CENTS)}
-              aria-label="Lifetime support" />
-
-            <div
-              class="absolute right-0 bottom-0 left-0 h-full w-full overflow-clip rounded-full border border-transparent">
-              <div
-                class="absolute top-1/2 left-0 h-full w-0.5 -translate-y-1/2 bg-border"
-                style="left: calc((100% * {PUBLIC_PATREON_COLORED_HEART_CENTS}) / {PUBLIC_PATREON_ANY_EMOJI_CENTS})"></div>
-
-              <div class="absolute top-1/2 right-px h-full w-0.5 -translate-y-1/2 bg-border"></div>
-            </div>
-          </div>
-          <div class="relative w-full -translate-y-3">
-            <span class="relative text-xs whitespace-nowrap text-muted-foreground">Colored Heart</span>
-
-            <span class="absolute top-1/2 right-0 -translate-y-1/2 text-xs whitespace-nowrap text-muted-foreground">
-              Any Emoji
-            </span>
-          </div>
-        </Field.Field>
-      </div>
+<GlassCard title="Profile Emojis" description="Manage your profile emojis">
+  <svelte:boundary>
+    {#snippet pending()}
+      <Spinner />
+    {/snippet}
+    {#each await getPerks() as account (account.uuid)}
+      <EmojiEditor {account} />
     {:else}
-      <p class="text-sm text-muted-foreground">
-        {#if linked}
-          Your Patreon account is connected. Your lifetime support determines your emoji perks
-        {:else}
-          Already a patron? Link your account to check your support automatically
-        {/if}
-      </p>
-    {/if}
-  </Card.Content>
-  <Card.Footer class="flex flex-wrap gap-2">
+      <Empty.Root class="border">
+        <Empty.Header>
+          <Empty.Title>Connect your Minecraft account</Empty.Title>
+          <Empty.Description>
+            You need to connect your Minecraft account to choose your profile emoji. You can connect your account
+            through the button below.
+          </Empty.Description>
+        </Empty.Header>
+        <Empty.Content>
+          <LinkAccount
+            provider="mc-id"
+            reconnect={minecraftLinked}
+            callbackURL="/(protected)/dashboard/donator-perks" />
+          {#if minecraftLinked}
+            <Button variant="outline" href="/dashboard">Sync Minecraft accounts</Button>
+          {/if}
+        </Empty.Content>
+      </Empty.Root>
+    {/each}
+  </svelte:boundary>
+</GlassCard>
+
+<GlassCard title="Patreon support" description="Check your lifetime support to unlock your emoji perks.">
+  {#if membership}
+    <Field.Field class="max-w-sm">
+      <Field.Title class="w-full">
+        <span>Lifetime support</span>
+        <span class="ml-auto font-normal text-muted-foreground tabular-nums">
+          {money(membership.lifetimeSupportCents)} /{" "}
+          {money(PUBLIC_PATREON_ANY_EMOJI_CENTS)}
+        </span>
+      </Field.Title>
+      <div class="relative w-full">
+        <Progress
+          class="border bg-transparent *:data-[slot=progress-indicator]:bg-foreground"
+          value={Math.min(membership.lifetimeSupportCents, PUBLIC_PATREON_ANY_EMOJI_CENTS)}
+          max={PUBLIC_PATREON_ANY_EMOJI_CENTS}
+          aria-label="Lifetime support" />
+
+        <div class="absolute inset-0 overflow-clip rounded-full border border-transparent">
+          <div
+            class="absolute inset-y-0 w-0.5 bg-border"
+            style="left: calc((100% * {PUBLIC_PATREON_COLORED_HEART_CENTS}) / {PUBLIC_PATREON_ANY_EMOJI_CENTS})"></div>
+
+          <div class="absolute inset-y-0 right-px w-0.5 bg-border"></div>
+        </div>
+      </div>
+      <div class="relative w-full -translate-y-3">
+        <span class="relative text-xs whitespace-nowrap text-muted-foreground">Colored Heart</span>
+
+        <span class="absolute top-1/2 right-0 -translate-y-1/2 text-xs whitespace-nowrap text-muted-foreground">
+          Any Emoji
+        </span>
+      </div>
+    </Field.Field>
+  {:else}
+    <p class="text-sm text-muted-foreground">
+      {#if linked}
+        Your Patreon account is connected. Your lifetime support determines your emoji perks
+      {:else}
+        Already a patron? Link your account to check your support automatically
+      {/if}
+    </p>
+  {/if}
+  <div class="flex flex-wrap items-center gap-2">
     {#if !linked}
       <LinkAccount provider="patreon" callbackURL="/(protected)/dashboard/donator-perks" />
     {:else}
@@ -272,5 +224,5 @@
     <Button variant="outline" href={PUBLIC_PATREON} target="_blank" rel="noopener noreferrer">
       Support SkyCrypt <ExternalLinkIcon />
     </Button>
-  </Card.Footer>
-</Card.Root>
+  </div>
+</GlassCard>

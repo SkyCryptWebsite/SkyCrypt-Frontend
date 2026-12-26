@@ -1,31 +1,22 @@
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 import postgres from "postgres";
 import { closeNewsroomToast } from "./newsroom-toast";
-import { addSessionCookie } from "./session";
-
-// CI sets the secret in the environment, which wins over the file.
-if (existsSync(".env")) process.loadEnvFile(".env");
-const { DATABASE_URL, BETTER_AUTH_SECRET } = process.env;
-// These tests write to the database, so they never run against a remote one.
-const local = !!DATABASE_URL && ["localhost", "127.0.0.1"].includes(new URL(DATABASE_URL).hostname);
+import { addSessionCookie, BETTER_AUTH_SECRET, DATABASE_URL, local } from "./session";
 
 test.describe("comments and reactions", () => {
   test.skip(!local || !BETTER_AUTH_SECRET, "Needs a local DATABASE_URL and BETTER_AUTH_SECRET.");
 
   let sql: ReturnType<typeof postgres>;
   const created: string[] = [];
-  const posts: string[] = [];
 
   test.beforeAll(() => {
     sql = postgres(DATABASE_URL!, { max: 2 });
   });
   test.beforeEach(({ page }) => closeNewsroomToast(page));
   test.afterAll(async () => {
-    if (posts.length) await sql`delete from post where id in ${sql(posts)}`;
     if (created.length) {
-      await sql`delete from moderation_check where user_id in ${sql(created)}`;
+      await sql`delete from post where author_id in ${sql(created)}`;
       await sql`delete from admin_audit_log where actor_id in ${sql(created)}`;
       await sql`delete from "user" where id in ${sql(created)}`;
     }
@@ -61,7 +52,6 @@ test.describe("comments and reactions", () => {
     const content = { type: "doc", content: [{ type: "paragraph" }] };
     await sql`insert into post (id, slug, title, type, content, author_id, status, published_at)
       values (${id}, ${id}, 'Test post', 'news', ${sql.json(content)}, ${await addUser("admin")}, 'published', '2000-01-01')`;
-    posts.push(id);
     return id;
   }
 

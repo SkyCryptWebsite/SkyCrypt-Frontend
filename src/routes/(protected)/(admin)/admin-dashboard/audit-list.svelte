@@ -8,10 +8,9 @@
     entries: AuditEntry[];
     /** Hide the target where every entry is about the page it's on. */
     showTarget?: boolean;
-    empty?: string;
   };
 
-  let { entries, showTarget = false, empty = "No staff actions yet." }: Props = $props();
+  let { entries, showTarget = false }: Props = $props();
   const link = "rounded-sm underline-offset-4 hover:underline";
 </script>
 
@@ -52,5 +51,5 @@
     {/each}
   </ul>
 {:else}
-  <p class="text-sm text-muted-foreground">{empty}</p>
+  <p class="text-sm text-muted-foreground">No staff actions yet.</p>
 {/if}

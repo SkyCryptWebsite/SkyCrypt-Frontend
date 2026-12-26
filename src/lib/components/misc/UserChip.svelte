@@ -45,7 +45,7 @@
 {/snippet}
 
 {#snippet triggerContent()}
-  <PlayerHead {profile} name={label} class={{ sm: "size-4", md: "size-7", lg: "size-8" }[size]} />
+  <PlayerHead uuid={profile?.minecraft?.uuid} name={label} class={{ sm: "size-4", md: "size-7", lg: "size-8" }[size]} />
   <span class="truncate">{label}</span>
 {/snippet}
 

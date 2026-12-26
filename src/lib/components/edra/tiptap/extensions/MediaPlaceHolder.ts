@@ -1,6 +1,4 @@
 import { mergeAttributes, Node } from "@tiptap/core";
-import { NodeSelection } from "@tiptap/pm/state";
-import { log } from "evlog/client";
 
 export interface MediaPlaceholderOptions {
   HTMLAttributes: Record<string, unknown>;
@@ -10,20 +8,7 @@ export interface MediaPlaceholderOptions {
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     mediaPlaceholder: {
-      /** Inserts a media placeholder */
       insertMediaPlaceholder: (options: { mediaType: "image" | "video" | "audio" | "iframe" }) => ReturnType;
-
-      /** Set the upload handler */
-      setMediaUploadHandler: (handler: (file: File) => Promise<string>) => ReturnType;
-
-      /** Upload a media and insert the result */
-      uploadMedia: (file: File) => ReturnType;
-    };
-  }
-
-  interface Storage {
-    mediaPlaceholder: {
-      onUpload?: (file: File) => Promise<string>;
     };
   }
 }
@@ -36,12 +21,6 @@ export const MediaPlaceholder = Node.create<MediaPlaceholderOptions>({
     return {
       HTMLAttributes: {},
       onUpload: undefined
-    };
-  },
-
-  addStorage() {
-    return {
-      onUpload: this.options.onUpload
     };
   },
 
@@ -87,50 +66,6 @@ export const MediaPlaceholder = Node.create<MediaPlaceholderOptions>({
               mediaType: options.mediaType
             }
           });
-        },
-
-      setMediaUploadHandler:
-        (handler) =>
-        ({ editor }) => {
-          editor.storage.mediaPlaceholder.onUpload = handler;
-          return true;
-        },
-
-      uploadMedia:
-        (file: File) =>
-        ({ editor }) => {
-          const onUpload = editor.storage.mediaPlaceholder.onUpload || this.options.onUpload;
-          if (!onUpload) {
-            throw new Error("onUpload is not defined");
-          }
-
-          // Detect mediaType from current selection
-          let mediaType = "image";
-          const { selection } = editor.state;
-          if (selection instanceof NodeSelection) {
-            const selectedNode = selection.node;
-            if (selectedNode.type.name === this.name) {
-              mediaType = selectedNode.attrs.mediaType;
-            }
-          }
-
-          void onUpload(file)
-            .then((src) => {
-              editor.view.focus();
-              if (mediaType === "audio") {
-                editor.commands.setAudio({ src });
-              } else if (mediaType === "video") {
-                editor.commands.setVideo({ src });
-              } else {
-                editor.commands.setImage({ src });
-              }
-            })
-            .catch((error) => {
-              // The onUpload caller already shows the error; this only keeps the rejection handled.
-              log.debug({ action: "editor.media_upload_failed", error });
-            });
-
-          return true;
         }
     };
   }

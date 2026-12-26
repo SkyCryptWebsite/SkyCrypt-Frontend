@@ -1,71 +1,37 @@
 import { Node } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
-import { log } from "evlog/client";
-
-export interface IframeOptions {
-  allowFullscreen: boolean;
-  HTMLAttributes: {
-    [key: string]: unknown;
-  };
-}
+import { mediaAttributes } from "../media-attributes";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     iframe: {
-      /** Add an iframe with src */
       setIframe: (options: { src: string }) => ReturnType;
-      removeIframe: () => ReturnType;
     };
   }
 }
 
-const IFrame = Node.create<IframeOptions>({
+/** Base iframe node; the editor adds its Svelte node view in `shadcn/editor.ts`. */
+export const IFrameExtended = Node.create({
   name: "iframe",
 
   group: "block",
 
   atom: true,
 
-  addOptions() {
-    return {
-      allowFullscreen: true,
-      HTMLAttributes: {
-        class: "iframe-wrapper"
-      }
-    };
-  },
-
-  addAttributes() {
-    return {
-      src: {
-        default: null
-      },
-      frameborder: {
-        default: 0
-      },
-      allowfullscreen: {
-        default: this.options.allowFullscreen,
-        parseHTML: () => this.options.allowFullscreen
-      }
-    };
-  },
+  addAttributes: () => mediaAttributes,
 
   parseHTML() {
-    return [
-      {
-        tag: "iframe"
-      }
-    ];
+    return [{ tag: "iframe" }];
   },
 
   renderHTML({ HTMLAttributes }) {
-    return ["div", this.options.HTMLAttributes, ["iframe", HTMLAttributes]];
+    return ["div", { class: "iframe-wrapper" }, ["iframe", HTMLAttributes]];
   },
 
   addCommands() {
     return {
       setIframe:
-        (options: { src: string }) =>
+        (options) =>
         ({ tr, dispatch }) => {
           const { selection } = tr;
           const node = this.type.create(options);
@@ -75,11 +41,7 @@ const IFrame = Node.create<IframeOptions>({
           }
 
           return true;
-        },
-      removeIframe:
-        () =>
-        ({ commands }) =>
-          commands.deleteNode(this.name)
+        }
     };
   },
 
@@ -90,70 +52,26 @@ const IFrame = Node.create<IframeOptions>({
         props: {
           handlePaste: (view, event) => {
             const text = event.clipboardData?.getData("text/plain");
-            if (!text) {
-              return false;
-            }
+            if (!text?.includes("<iframe") || !text.includes("</iframe>")) return false;
 
-            const trimmed = text.trim();
-            if (trimmed.includes("<iframe") && trimmed.includes("</iframe>")) {
-              try {
-                const parser = new DOMParser();
-                const htmlDoc = parser.parseFromString(trimmed, "text/html");
-                const iframeEl = htmlDoc.querySelector("iframe");
-                if (iframeEl) {
-                  const src = iframeEl.getAttribute("src");
-                  if (src) {
-                    const { state, dispatch } = view;
-                    const { selection } = state;
-                    const node = this.type.create({
-                      src,
-                      width: iframeEl.getAttribute("width") || "100%",
-                      height: iframeEl.getAttribute("height") || null,
-                      title: iframeEl.getAttribute("title") || null,
-                      alt: iframeEl.getAttribute("alt") || null,
-                      align: iframeEl.getAttribute("align") || "left"
-                    });
-                    if (dispatch) {
-                      const tr = state.tr.replaceRangeWith(selection.from, selection.to, node);
-                      dispatch(tr);
-                    }
-                    return true;
-                  }
-                }
-              } catch (e) {
-                log.debug({ action: "editor.iframe_paste_parse_failed", error: e });
-              }
-            }
-            return false;
+            const iframe = new DOMParser().parseFromString(text, "text/html").querySelector("iframe");
+            const src = iframe?.getAttribute("src");
+            if (!iframe || !src) return false;
+
+            const { tr, selection } = view.state;
+            const node = this.type.create({
+              src,
+              width: iframe.getAttribute("width") || "100%",
+              height: iframe.getAttribute("height") || null,
+              title: iframe.getAttribute("title") || null,
+              alt: iframe.getAttribute("alt") || null,
+              align: iframe.getAttribute("align") || "left"
+            });
+            view.dispatch(tr.replaceRangeWith(selection.from, selection.to, node));
+            return true;
           }
         }
       })
     ];
-  }
-});
-
-/** Base iframe node; the editor adds its Svelte node view in `shadcn/editor.ts`. */
-export const IFrameExtended = IFrame.extend({
-  addAttributes() {
-    return {
-      src: {
-        default: null
-      },
-      alt: {
-        default: null
-      },
-      title: {
-        default: null
-      },
-      width: {
-        default: "100%"
-      },
-      height: {
-        default: null
-      },
-      align: {
-        default: "left"
-      }
-    };
   }
 });

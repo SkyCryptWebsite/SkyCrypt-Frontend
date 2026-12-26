@@ -42,10 +42,6 @@ export class RecentSearchesContext {
 
 const [getRecentSearches, setRecentSearches] = createContext<RecentSearchesContext>();
 
-function initRecentSearches() {
-  const recentSearches = new RecentSearchesContext();
-  setRecentSearches(recentSearches);
-  return recentSearches;
-}
+const initRecentSearches = () => setRecentSearches(new RecentSearchesContext());
 
 export { getRecentSearches, initRecentSearches };

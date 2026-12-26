@@ -149,7 +149,7 @@
     role="region"
     aria-label="Ban"
     class="rounded-xl border-status-bad/40 bg-status-bad/15 text-status-bad">
-    <BanIcon aria-hidden="true" />
+    <BanIcon />
     <Alert.Title>
       {user.banExpires ? `Banned until ${formatDateTime(user.banExpires)}` : "Banned permanently"}
     </Alert.Title>
@@ -257,7 +257,6 @@
             <li class="py-2.5 first:pt-0 last:pb-0">
               <p>
                 {sessionDevice(session.userAgent).name}
-                {#if session.impersonated}<Badge variant="outline">Impersonated</Badge>{/if}
               </p>
               <p class="text-xs text-muted-foreground">
                 Signed in {formatDate(session.createdAt)} · expires {formatDate(session.expiresAt)}
@@ -338,7 +337,7 @@
             <Select.Trigger id="ban-duration" class="w-full">{BAN_DURATIONS[banDuration].label}</Select.Trigger>
             <Select.Content>
               {#each Object.entries(BAN_DURATIONS) as [value, duration] (value)}
-                <Select.Item {value} label={duration.label}>{duration.label}</Select.Item>
+                <Select.Item {value} label={duration.label} />
               {/each}
             </Select.Content>
           </Select.Root>
@@ -356,7 +355,7 @@
           <Field.FieldDescription>Shown to the user when they try to sign in.</Field.FieldDescription>
           <div id="ban-reason-error"><Field.FieldError errors={banForm.fields.reason.issues()} /></div>
         </Field.Field>
-        <Field.FieldError errors={banForm.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
+        <Field.FieldError errors={banForm.fields.issues()} />
       </Field.FieldGroup>
       <Dialog.Footer>
         <Button
@@ -402,13 +401,12 @@
           <Select.Trigger id="user-role" class="w-full">{roleLabels[role]}</Select.Trigger>
           <Select.Content>
             {#each assignableRoles as option (option)}
-              <Select.Item value={option} label={roleLabels[option]}>{roleLabels[option]}</Select.Item>
+              <Select.Item value={option} label={roleLabels[option]} />
             {/each}
           </Select.Content>
         </Select.Root>
         <Field.FieldError errors={roleForm.fields.role.issues()} />
       </Field.Field>
-      <Field.FieldError errors={roleForm.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
       <Dialog.Footer>
         <Button type="button" variant="outline" onclick={() => (roleOpen = false)}>Cancel</Button>
         <ActionButton type="submit" busy={!!roleForm.pending} blocked={role === user.role}>Save role</ActionButton>

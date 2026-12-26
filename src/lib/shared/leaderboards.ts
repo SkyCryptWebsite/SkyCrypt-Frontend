@@ -23,12 +23,6 @@ export const MODE_LABELS: Record<LeaderboardMode, string> = {
 
 export const LEADERBOARD_MODES = Object.keys(MODE_LABELS) as LeaderboardMode[];
 
-export const MODE_EMOJI: Partial<Record<string, string>> = {
-  ironman: "♻️",
-  stranded: "🌴",
-  bingo: "🎲"
-};
-
 const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const level = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 

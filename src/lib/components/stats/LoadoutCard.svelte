@@ -3,32 +3,21 @@
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
   import * as Item from "$ui/item";
   import { Separator } from "$ui/separator";
-  import type { EmptyItemSlotType } from "#lib/components/item/EmptyItemSlot.svelte";
-  import EmptyItemSlot from "#lib/components/item/EmptyItemSlot.svelte";
+  import EmptyItemSlot, { armorSlots, equipmentSlots } from "#lib/components/item/EmptyItemSlot.svelte";
   import GearSlotColumn from "#lib/components/item/GearSlotColumn.svelte";
   import SkyblockItem from "#lib/components/item/Item.svelte";
   import type { ResolvedLoadout } from "#lib/shared/api/orval-generated";
   import { titleCase } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
-  type Props = {
-    loadout: ResolvedLoadout;
-    class?: string;
-  };
-
-  const armorSlots = ["helmet", "chestplate", "leggings", "boots"] as const satisfies EmptyItemSlotType[];
-  const equipmentSlots = ["necklace", "cloak", "belt", "gloves"] as const satisfies EmptyItemSlotType[];
   const tuningStatAliases = {
     attack_speed: "bonus_attack_speed",
     walk_speed: "speed"
   } as const;
 
-  let { loadout, class: className }: Props = $props();
+  let { loadout }: { loadout: ResolvedLoadout } = $props();
   const allStats = $derived(getAllStatsContext().current);
 
-  const armor = $derived(loadout.armor ?? []);
-  const equipment = $derived(loadout.equipment ?? []);
-  const pet = $derived(loadout.pet);
   const tuningPoints = $derived(Object.entries(loadout.accessories?.tuningPoints ?? {}));
   const powerStone = $derived(loadout.accessories?.powerStone ? titleCase(loadout.accessories.powerStone) : "None");
   function selectedSlot(value: number | undefined): string {
@@ -40,7 +29,7 @@
     return allStats.find((s) => s.id === resolvedStat);
   }
 
-  const overview = $derived<{ label: string; value: string; icon: string; color: string }[]>([
+  const overview = $derived([
     {
       label: "Power",
       value: powerStone,
@@ -65,19 +54,21 @@
   ]);
 </script>
 
-<div
-  data-slot="loadout-card"
-  class={cn("w-full max-w-4xl space-y-4 overflow-clip rounded-xl border bg-background/20 p-4", className)}>
-  <ScrollAreaItems orientation="horizontal" viewportClasses="scroll-fade-x">
+<div data-slot="loadout-card" class="w-full max-w-4xl space-y-4 overflow-clip rounded-xl border bg-background/20 p-4">
+  <ScrollAreaItems orientation="horizontal">
     <div class="flex flex-col items-start gap-4 overflow-x-auto md:mx-auto md:w-fit md:flex-row">
-      <GearSlotColumn label="Armor" items={armor} emptySlots={armorSlots} slotContainerClass="flex-row" />
-      <Separator orientation="vertical" class="hidden h-25! md:block" />
-      <GearSlotColumn label="Equip." items={equipment} emptySlots={equipmentSlots} slotContainerClass="flex-row" />
-      <Separator orientation="vertical" class="hidden h-25! md:block" />
+      <GearSlotColumn label="Armor" items={loadout.armor ?? []} emptySlots={armorSlots} slotContainerClass="flex-row" />
+      <Separator orientation="vertical" class="hidden h-25 md:block" />
+      <GearSlotColumn
+        label="Equip."
+        items={loadout.equipment ?? []}
+        emptySlots={equipmentSlots}
+        slotContainerClass="flex-row" />
+      <Separator orientation="vertical" class="hidden h-25 md:block" />
       <div class="flex shrink-0 flex-col gap-2">
         <span class="text-center text-xs font-semibold tracking-wide text-muted-foreground">Pet</span>
-        {#if pet?.display_name}
-          <SkyblockItem piece={pet} />
+        {#if loadout.pet?.display_name}
+          <SkyblockItem piece={loadout.pet} />
         {:else}
           <EmptyItemSlot slot="pet" />
         {/if}
@@ -95,7 +86,6 @@
           <Item.Title class={cn("text-sm", color)}>{label}</Item.Title>
           <Item.Description>{value}</Item.Description>
         </Item.Content>
-        <Item.Actions />
       </Item.Root>
     {/each}
   </div>

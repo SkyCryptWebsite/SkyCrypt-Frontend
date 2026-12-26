@@ -1,11 +1,14 @@
 <script>
-  import SvelteSeo from "svelte-seo";
+  import { PageSeo } from "#lib/components/misc";
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
 
-<SvelteSeo
+<PageSeo
   title="Terms of Service | SkyCrypt"
   description="The rules for using SkyCrypt, your SkyCrypt account and the SkyCrypt API."
-  canonical="https://sky.shiiyu.moe/terms-of-service" />
+  url="{SITE_URL}/terms-of-service"
+  ogTitle={SITE_TITLE}
+  ogDescription={SITE_DESCRIPTION} />
 
 # Terms of Service
 

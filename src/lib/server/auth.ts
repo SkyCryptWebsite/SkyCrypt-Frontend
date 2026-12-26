@@ -13,28 +13,20 @@ import {
 } from "$app/env/private";
 import { getRequestEvent } from "$app/server";
 import { apiKey } from "@better-auth/api-key";
-import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
 import { betterAuth } from "better-auth/minimal";
-import { admin, genericOAuth, patreon } from "better-auth/plugins";
-import { captcha } from "better-auth/plugins";
+import { admin, captcha, genericOAuth, openAPI, patreon } from "better-auth/plugins";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { log } from "evlog";
 import { db } from "#lib/server/db";
 import { parseDiscordProfile, syncDiscordProfile } from "#lib/server/discord-profile";
-import {
-  fetchMcIdProfile,
-  parseMcIdProfile,
-  storeMinecraftAccounts,
-  type McIdLink
-} from "#lib/server/minecraft-accounts";
+import { fetchMcIdProfile, storeMinecraftAccounts, type McIdLink } from "#lib/server/minecraft-accounts";
 import { DEFAULT_API_KEY_PERMISSIONS } from "#lib/shared/constants/developer";
 import { ac, roles } from "#lib/shared/roles";
 
 const BUILD_TIME_AUTH_SECRET = "build-time-placeholder-secret-for-sveltekit-build";
-const BUILD_TIME_BASE_URL = "http://localhost:3000";
 
 function getBetterAuthSecret() {
   if (BETTER_AUTH_SECRET) return BETTER_AUTH_SECRET;
@@ -43,14 +35,7 @@ function getBetterAuthSecret() {
   throw new Error("BETTER_AUTH_SECRET is required at runtime.");
 }
 
-function getBaseURL() {
-  if (ORIGIN) return ORIGIN;
-  if (building) return BUILD_TIME_BASE_URL;
-
-  throw new Error("ORIGIN is required at runtime.");
-}
-
-const baseURL = getBaseURL();
+if (!ORIGIN) throw new Error("ORIGIN is required.");
 
 const mcIdOAuthConfig =
   MC_ID_CLIENT_ID && MC_ID_CLIENT_SECRET
@@ -64,49 +49,27 @@ const mcIdOAuthConfig =
           scopes: ["openid", "profile", "connections", "offline_access"],
           // Accounts live in userinfo; an ID token alone may omit them.
           getUserInfo: async ({ accessToken }: { accessToken?: string }) => {
-            if (!accessToken) return null;
-            const profile = await fetchMcIdProfile(accessToken);
-            return profile
-              ? { ...profile, name: profile.name ?? "", emailVerified: profile.email_verified ?? false }
-              : null;
-          },
-          mapProfileToUser: (profile: Parameters<typeof parseMcIdProfile>[0]) => {
-            const minecraft = parseMcIdProfile(profile);
-            if (minecraft) getRequestEvent().locals.pendingMcIdProfile = minecraft;
-            return {};
+            const profile = accessToken ? await fetchMcIdProfile(accessToken) : null;
+            if (!profile) return null;
+            getRequestEvent().locals.pendingMcIdProfile = profile;
+            return { ...profile, name: profile.name ?? "", emailVerified: profile.email_verified ?? false };
           },
           pkce: true,
-          disableSignUp: true,
-          disableImplicitSignUp: true
+          disableSignUp: true
         }
       ]
     : [];
-
-// Dynamically import the openAPI plugin only in development to avoid including it in the production bundle
-const openAPIPlugin: BetterAuthPlugin | null = dev
-  ? await (async () => {
-      const { openAPI } = await import("better-auth/plugins");
-      return openAPI();
-    })()
-  : null;
 
 // Account hooks run after Better Auth has validated ownership and persisted the link.
 async function queueMinecraftSync(link: McIdLink) {
   if (link.providerId !== "mc-id") return;
   const { locals } = getRequestEvent();
-  if (locals.pendingMcIdProfile?.sub === link.accountId) {
-    locals.pendingMcIdLink = {
-      id: link.id,
-      accountId: link.accountId,
-      userId: link.userId,
-      providerId: link.providerId
-    };
-  }
+  if (locals.pendingMcIdProfile?.sub === link.accountId) locals.pendingMcIdLink = link;
 }
 
-const options = {
+export const auth = betterAuth({
   appName: "SkyCrypt",
-  baseURL,
+  baseURL: ORIGIN,
   secret: getBetterAuthSecret(),
   database: drizzleAdapter(db, { provider: "pg" }),
   emailAndPassword: { enabled: false },
@@ -126,9 +89,7 @@ const options = {
       clientId: DISCORD_CLIENT_ID,
       clientSecret: DISCORD_CLIENT_SECRET,
       disableDefaultScope: true,
-      disableSignUp: false,
       scope: ["identify"],
-      enabled: true,
       prompt: "consent",
       overrideUserInfoOnSignIn: true,
       mapProfileToUser: (profile) => {
@@ -193,8 +154,7 @@ const options = {
       enabled: true,
       maxAge: 5 * 60, // Cache duration in seconds
       strategy: "jwe"
-    },
-    storeSessionInDatabase: true
+    }
   },
   advanced: {
     ipAddress: {
@@ -216,8 +176,7 @@ const options = {
         timeWindow: 1000 * 60 * 5 // 5 minutes
       },
       startingCharactersConfig: {
-        charactersLength: 15,
-        shouldStore: true
+        charactersLength: 15
       }
     }),
     admin({ ac, roles }),
@@ -229,7 +188,6 @@ const options = {
           clientSecret: PATREON_CLIENT_SECRET,
           pkce: true,
           disableSignUp: true,
-          disableImplicitSignUp: true,
           scopes: ["identity", "identity[email]"]
         })
       ]
@@ -239,14 +197,7 @@ const options = {
       secretKey: TURNSTILE_SECRET_KEY,
       endpoints: ["/sign-in/social"]
     }),
-    ...(openAPIPlugin ? [openAPIPlugin] : []) // Conditionally include the openAPI plugin only in development
-  ]
-} satisfies BetterAuthOptions;
-
-export const auth = betterAuth({
-  ...options,
-  plugins: [
-    ...(options.plugins ?? []),
+    ...(dev ? [openAPI()] : []),
     sveltekitCookies(getRequestEvent) // make sure this is the last plugin in the array
   ]
 });
