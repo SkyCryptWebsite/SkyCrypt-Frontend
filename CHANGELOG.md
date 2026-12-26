@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.0-beta.5
+
+### Minor Changes
+
+- Drag the edge of the player skin on wide screens to resize or hide it. Your browser remembers the size _[`b1fc512`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/b1fc51271d2bcb99cfd367645459493b7ad1f407) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.0-beta.4
 
 ### Patch Changes
