@@ -1,11 +1,11 @@
 <script module lang="ts">
-  import { cardPresets, defaultPreset } from "#lib/components/cards";
-  import { getDefaults } from "#lib/components/cards/default/schema";
+  import { cardPresets, defaultPreset, type CardPreset } from "#lib/components/cards";
+  import { getDefaults, settingsToParams } from "#lib/components/cards/default/schema";
 
   // Module state, so the choices survive closing the dialog (which unmounts this component). The dialog is never
   // server-rendered, so nothing here is shared between requests.
-  let presetId = $state(cardPresets[0].id);
-  let settings = $state<Record<string, boolean | string | number>>(getDefaults(cardPresets[0].schema));
+  let selectedPreset = $state.raw(defaultPreset);
+  let settings = $state(getDefaults(defaultPreset.schema));
 </script>
 
 <script lang="ts">
@@ -26,12 +26,9 @@
   import type { AvatarImageLoadingStatus } from "bits-ui";
   import { Debounced } from "runed";
   import { toast } from "svelte-sonner";
-  import { settingsToParams } from "#lib/components/cards/default/schema";
   import { cn } from "#lib/shared/utils";
 
   let { class: className }: { class?: string } = $props();
-
-  const selectedPreset = $derived(cardPresets.find((preset) => preset.id === presetId) ?? cardPresets[0]);
 
   const imageUrl = $derived.by(() => {
     const base =
@@ -50,34 +47,18 @@
   let loadingStatus: AvatarImageLoadingStatus | undefined = $state("loading");
   const isImagePending = $derived(loadingStatus === "loading" || debouncedUrl.pending);
 
-  function selectPreset(id: string) {
-    const preset = cardPresets.find((p) => p.id === id);
-    if (preset) {
-      presetId = preset.id;
-      settings = getDefaults(preset.schema);
-      loadingStatus = "loading";
-    }
+  function selectPreset(preset: CardPreset) {
+    selectedPreset = preset;
+    settings = getDefaults(preset.schema);
   }
 
-  function updateSetting(key: string, value: boolean | string | number) {
-    settings[key] = value;
-    loadingStatus = "loading";
-  }
-
-  function resetToDefaults() {
-    settings = getDefaults(selectedPreset.schema);
-    loadingStatus = "loading";
-  }
-
-  async function copyImageUrl() {
-    toast.promise(navigator.clipboard.writeText(imageUrl), {
-      loading: "Copying image URL...",
-      success: "Image URL copied to clipboard!",
-      error: "Failed to copy image URL."
+  const copy = (text: string, label: string) =>
+    toast.promise(navigator.clipboard.writeText(text), {
+      success: `${label} copied to clipboard!`,
+      error: `Failed to copy ${label}.`
     });
-  }
 
-  async function copyBBCode() {
+  function copyBBCode() {
     const profileUrl =
       page.url.origin +
       resolve("/stats/[ign=ign]/[[profile=profile]]", {
@@ -85,13 +66,7 @@
         profile: page.params.profile ?? ""
       });
     const cacheBuster = imageUrl.includes("?") ? `&i=${Date.now()}` : `?i=${Date.now()}`;
-    const bbCode = `[URL='${profileUrl}'][IMG]${imageUrl}${cacheBuster}[/IMG][/URL]`;
-
-    toast.promise(navigator.clipboard.writeText(bbCode), {
-      loading: "Copying BBCode...",
-      success: "BBCode copied to clipboard!",
-      error: "Failed to copy BBCode."
-    });
+    copy(`[URL='${profileUrl}'][IMG]${imageUrl}${cacheBuster}[/IMG][/URL]`, "BBCode");
   }
 </script>
 
@@ -104,7 +79,7 @@
     <Collapsible.Content class="flex flex-nowrap gap-2 overflow-auto pt-1">
       {#each cardPresets as preset (preset.id)}
         <Button
-          onclick={() => selectPreset(preset.id)}
+          onclick={() => selectPreset(preset)}
           class={cn(
             "flex h-full flex-col gap-1.5 rounded-xl border-2 p-2 transition-all",
             selectedPreset.id === preset.id
@@ -179,69 +154,28 @@
       </Collapsible.Trigger>
       <Collapsible.Content class="flex flex-col gap-1.5 pt-1.5">
         {#each group.options as option (option.key)}
-          {#if option.type === "checkbox"}
-            <Label for={option.key}>
-              <Item.Root variant="outline">
-                <Item.Content>
-                  <Item.Title>{option.label}</Item.Title>
-                </Item.Content>
-                <Item.Actions>
+          <Label for={option.key}>
+            <Item.Root variant="outline">
+              <Item.Content>
+                <Item.Title>{option.label}</Item.Title>
+              </Item.Content>
+              <Item.Actions>
+                {#if option.type === "checkbox"}
                   <Switch
                     id={option.key}
                     checked={settings[option.key] as boolean}
-                    onCheckedChange={(checked) => updateSetting(option.key, checked)}></Switch>
-                </Item.Actions>
-              </Item.Root>
-            </Label>
-          {:else if option.type === "color"}
-            <Label for={option.key}>
-              <Item.Root variant="outline">
-                <Item.Content>
-                  <Item.Title>{option.label}</Item.Title>
-                </Item.Content>
-                <Item.Actions>
+                    onCheckedChange={(checked) => (settings[option.key] = checked)} />
+                {:else}
                   <input
                     type="color"
                     id={option.key}
                     value={settings[option.key] as string}
-                    oninput={(e) => updateSetting(option.key, e.currentTarget.value)}
+                    oninput={(e) => (settings[option.key] = e.currentTarget.value)}
                     class="size-8 cursor-pointer rounded-xl border border-foreground/10 bg-transparent" />
-                </Item.Actions>
-              </Item.Root>
-            </Label>
-          {:else if option.type === "text"}
-            <Label for={option.key}>
-              <Item.Root variant="outline">
-                <Item.Content>
-                  <Item.Title>{option.label}</Item.Title>
-                </Item.Content>
-                <Item.Actions>
-                  <input
-                    type="text"
-                    id={option.key}
-                    value={settings[option.key] as string}
-                    oninput={(e) => updateSetting(option.key, e.currentTarget.value)}
-                    class="w-full max-w-40 rounded-xl border border-foreground/10 bg-foreground/5 px-2 py-1 text-sm text-foreground focus:border-primary focus:outline-none" />
-                </Item.Actions>
-              </Item.Root>
-            </Label>
-          {:else if option.type === "number"}
-            <Label for={option.key}>
-              <Item.Root variant="outline">
-                <Item.Content>
-                  <Item.Title>{option.label}</Item.Title>
-                </Item.Content>
-                <Item.Actions>
-                  <input
-                    type="number"
-                    id={option.key}
-                    value={settings[option.key] as number}
-                    oninput={(e) => updateSetting(option.key, Number(e.currentTarget.value))}
-                    class="w-full max-w-24 rounded-xl border border-foreground/10 bg-foreground/5 px-2 py-1 text-sm text-foreground focus:border-primary focus:outline-none" />
-                </Item.Actions>
-              </Item.Root>
-            </Label>
-          {/if}
+                {/if}
+              </Item.Actions>
+            </Item.Root>
+          </Label>
         {/each}
       </Collapsible.Content>
     </Collapsible.Root>
@@ -249,7 +183,7 @@
 {/snippet}
 
 {#snippet resetButton()}
-  <Button variant="destructive" onclick={resetToDefaults}>
+  <Button variant="destructive" onclick={() => selectPreset(selectedPreset)}>
     <RotateCcwIcon class="size-3.5" />
     Reset to Defaults
   </Button>
@@ -260,7 +194,7 @@
     <div class="flex items-center justify-between">
       <Label>Preview</Label>
       <div class="flex items-center gap-1">
-        <Button variant="outline" class="text-xs" onclick={copyImageUrl} title="Copy Image URL">
+        <Button variant="outline" class="text-xs" onclick={() => copy(imageUrl, "Image URL")} title="Copy Image URL">
           <ClipboardIcon class="size-3" />
           URL
         </Button>

@@ -9,9 +9,6 @@
 
   type TriggerProps = Record<string, unknown>;
   const isHover = getHoverContext();
-
-  // The builder pulls in the card presets and components, so load it only once the dialog opens.
-  const loadContent = () => import("./CardBuilderContent.svelte");
 </script>
 
 {#snippet triggerButton(props: TriggerProps)}
@@ -26,7 +23,8 @@
     {#snippet pending()}
       <div class="flex justify-center py-8"><Spinner /></div>
     {/snippet}
-    {const { default: CardBuilderContent } = $derived(await loadContent())}
+    <!-- The builder pulls in the card presets and components, so load it only once the dialog opens. -->
+    {const { default: CardBuilderContent } = $derived(await import("./CardBuilderContent.svelte"))}
     <CardBuilderContent class={className} />
   </svelte:boundary>
 {/snippet}
@@ -52,7 +50,7 @@
     </Dialog.Content>
   </Dialog.Root>
 {:else}
-  <Drawer.Root shouldScaleBackground={true} setBackgroundColorOnScale={false}>
+  <Drawer.Root setBackgroundColorOnScale={false}>
     <Drawer.Trigger>
       {#snippet child({ props })}
         {@render triggerButton(props)}
