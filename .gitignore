@@ -51,7 +51,6 @@ Temporary Items
 # website: https://kit.svelte.dev/
 
 .svelte-kit/
-package
 
 ### VisualStudioCode ###
 .vscode/*
@@ -61,9 +60,6 @@ package
 !.vscode/extensions.json
 !.vscode/*.code-snippets
 !.vscode/mcp.json
-
-# Local History for Visual Studio Code
-.history/
 
 # Built Visual Studio Code Extensions
 *.vsix
@@ -104,13 +100,11 @@ $RECYCLE.BIN/
 build/
 package/
 node_modules/
-vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .env
 .env.*
 !.env.example
 # Playwright
-test-results
 coverage/
 playwright-report/
 test-results/

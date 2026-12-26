@@ -1,7 +1,6 @@
 import path from "node:path";
 import js from "@eslint/js";
 import { plugin as shadcn } from "@shadcn/lint";
-import prettier from "eslint-config-prettier";
 import svelte from "eslint-plugin-svelte";
 import { defineConfig, includeIgnoreFile } from "eslint/config";
 import globals from "globals";
@@ -25,8 +24,6 @@ export default defineConfig(
   js.configs.recommended,
   ts.configs.recommended,
   svelte.configs.recommended,
-  prettier,
-  svelte.configs.prettier,
   {
     languageOptions: {
       globals: {
@@ -76,38 +73,11 @@ export default defineConfig(
           ignoreRestSiblings: true
         }
       ],
-      "no-console": [
-        "error",
-        {
-          allow: [
-            "info",
-            "warn",
-            "dir",
-            "timeLog",
-            "assert",
-            "clear",
-            "count",
-            "countReset",
-            "group",
-            "groupEnd",
-            "table",
-            "dirxml",
-            "error",
-            "groupCollapsed",
-            "Console",
-            "profile",
-            "profileEnd",
-            "timeStamp",
-            "context",
-            "debug"
-          ]
-        }
-      ]
+      "no-console": ["error", { allow: ["info"] }]
     }
   },
   {
     files: ["src/**/*.ts", "src/**/*.svelte"],
-    ignores: ["src/lib/components/ui/**", "src/lib/shared/api/*-generated*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -120,7 +90,6 @@ export default defineConfig(
   },
   {
     files: ["src/lib/components/**"],
-    ignores: ["src/lib/components/ui/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -150,24 +119,6 @@ export default defineConfig(
     ignores: ["**/*.spec.ts"],
     rules: { "no-console": "error" }
   },
-  {
-    ignores: [
-      "**/.DS_Store",
-      "**/node_modules/",
-      "**/build/",
-      "**/.svelte-kit/",
-      "**/package/",
-      "**/.env",
-      "**/.env.*",
-      "**/pnpm-lock.yaml",
-      "**/package-lock.json",
-      "**/yarn.lock",
-      "**/static/",
-      "**/cache/",
-      "**/api/*-generated.ts",
-      "**/api/*-generated-zod.ts",
-      "**/api/cms-generated.ts",
-      "**/components/ui/**"
-    ]
-  }
+  { files: [".claude/**"], rules: { "no-console": "off" } },
+  { ignores: ["src/lib/shared/api/*-generated*.ts", "src/lib/components/ui/"] }
 );
