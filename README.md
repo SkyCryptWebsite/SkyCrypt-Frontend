@@ -63,10 +63,8 @@ SkyCrypt Frontend uses a split license model:
 The brand assets are:
 
 - `static/apple-touch-icon.png`
-- `static/favicon-96x96.png`
 - `static/favicon.ico`
 - `static/favicon.png`
-- `static/favicon.svg`
 - `static/web-app-manifest-192x192.png`
 - `static/web-app-manifest-512x512.png`
 - `static/img/skycrypt-logo.avif`
