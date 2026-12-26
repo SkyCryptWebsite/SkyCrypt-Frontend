@@ -20,7 +20,6 @@ const discordAssetSchema = z.object({
     .nullish(),
   avatar: assetHash,
   banner: assetHash,
-  avatar_decoration: assetHash,
   avatar_decoration_data: z.object({ asset: z.string().regex(/^[a-zA-Z0-9_]+$/) }).nullish()
 });
 
@@ -34,11 +33,7 @@ export function parseDiscordProfile(profile: unknown) {
     primaryGuild: data.primary_guild ?? null,
     avatarHash: data.avatar ?? null,
     bannerHash: data.banner ?? null,
-    // Prefer the current Discord field; explicit null means the decoration was removed.
-    avatarDecorationHash:
-      data.avatar_decoration_data === undefined
-        ? (data.avatar_decoration ?? null)
-        : (data.avatar_decoration_data?.asset ?? null)
+    avatarDecorationHash: data.avatar_decoration_data?.asset ?? null
   };
 }
 

@@ -9,28 +9,17 @@ import { PUBLIC_PATREON_COLORED_HEART_CENTS, PUBLIC_PATREON_ANY_EMOJI_CENTS } fr
 import { and, DrizzleQueryError, eq, sql } from "drizzle-orm";
 import { db } from "#lib/server/db";
 import { account, patreonCreatorToken, patreonMembership } from "#lib/server/db/schema";
-import { claimPatreonVerification } from "#lib/server/patreon-cooldown";
 import {
   findPatreonMembership,
   getPatreonEntitlement,
   type PatreonCampaignMember,
-  type PatreonCampaignMembersResponse,
-  type PatreonEntitlement
+  type PatreonCampaignMembersResponse
 } from "#lib/server/patreon-entitlements";
-
-export { getPatreonVerificationRetryAt } from "#lib/server/patreon-cooldown";
+import { allowAction, nextActionAt } from "#lib/server/rate-limit";
 
 const PATREON_API_URL = "https://www.patreon.com/api/oauth2/v2";
 const PATREON_TOKEN_URL = "https://www.patreon.com/api/oauth2/token";
 const PATREON_TIMEOUT_MS = 10_000;
-
-export type PatreonMembershipStatus = {
-  entitlementLevel: PatreonEntitlement;
-  lifetimeSupportCents: number;
-  currentlyEntitledAmountCents: number;
-  patronStatus: string | null;
-  verifiedAt: Date;
-};
 
 export class PatreonVerificationError extends Error {
   constructor(
@@ -50,8 +39,10 @@ export class PatreonVerificationError extends Error {
   }
 }
 
-export async function getStoredPatreonMembership(userId: string): Promise<PatreonMembershipStatus | null> {
-  const [membership] = await db
+export const getPatreonVerificationRetryAt = (userId: string) => nextActionAt(`patreon:${userId}`);
+
+export async function getStoredPatreonMembership(userId: string) {
+  const rows = await db
     .select({
       entitlementLevel: patreonMembership.entitlementLevel,
       lifetimeSupportCents: patreonMembership.lifetimeSupportCents,
@@ -63,24 +54,17 @@ export async function getStoredPatreonMembership(userId: string): Promise<Patreo
     .where(eq(patreonMembership.userId, userId))
     .limit(1);
 
-  return (membership as PatreonMembershipStatus | undefined) ?? null;
+  return rows.at(0) ?? null;
 }
 
-async function refreshCreatorAccessToken(campaignId: string, staleAccessToken?: string) {
-  const clientId = PATREON_CLIENT_ID?.trim();
-  const clientSecret = PATREON_CLIENT_SECRET?.trim();
-  if (!clientId || !clientSecret) {
-    throw new PatreonVerificationError("Patreon creator access is not configured.", "not_configured");
-  }
-
+async function refreshCreatorAccessToken(campaignId: string, staleAccessToken: string) {
   const [stored] = await db
     .select()
     .from(patreonCreatorToken)
     .where(eq(patreonCreatorToken.campaignId, campaignId))
     .limit(1);
 
-  if (!stored) throw new PatreonVerificationError("Patreon creator access is not configured.", "not_configured");
-  if (staleAccessToken && stored.accessToken !== staleAccessToken) return stored.accessToken;
+  if (stored.accessToken !== staleAccessToken) return stored.accessToken;
 
   let response: Response;
   try {
@@ -90,8 +74,8 @@ async function refreshCreatorAccessToken(campaignId: string, staleAccessToken?: 
       body: new URLSearchParams({
         grant_type: "refresh_token",
         refresh_token: stored.refreshToken,
-        client_id: clientId,
-        client_secret: clientSecret
+        client_id: PATREON_CLIENT_ID,
+        client_secret: PATREON_CLIENT_SECRET
       }),
       signal: AbortSignal.timeout(PATREON_TIMEOUT_MS)
     });
@@ -127,8 +111,8 @@ async function refreshCreatorAccessToken(campaignId: string, staleAccessToken?: 
 }
 
 async function getCreatorAccessToken(campaignId: string) {
-  const accessToken = PATREON_CREATOR_ACCESS_TOKEN?.trim();
-  const refreshToken = PATREON_CREATOR_REFRESH_TOKEN?.trim();
+  const accessToken = PATREON_CREATOR_ACCESS_TOKEN.trim();
+  const refreshToken = PATREON_CREATOR_REFRESH_TOKEN.trim();
   if (!accessToken || !refreshToken || !PATREON_CLIENT_ID || !PATREON_CLIENT_SECRET) {
     throw new PatreonVerificationError("Patreon creator access is not configured.", "not_configured");
   }
@@ -151,6 +135,13 @@ async function fetchCampaignMembership(campaignId: string, patreonUserId: string
   let cursor: string | undefined;
   let creatorToken = initialCreatorToken;
   const signal = AbortSignal.timeout(PATREON_TIMEOUT_MS);
+  const load = (url: URL) =>
+    fetch(url, {
+      headers: { Accept: "application/vnd.api+json", Authorization: `Bearer ${creatorToken}` },
+      signal
+    }).catch((cause: unknown) => {
+      throw new PatreonVerificationError("Patreon verification is temporarily unavailable.", "unavailable", { cause });
+    });
 
   do {
     const url = new URL(`${PATREON_API_URL}/campaigns/${campaignId}/members`);
@@ -159,34 +150,13 @@ async function fetchCampaignMembership(campaignId: string, patreonUserId: string
       "fields[member]",
       "campaign_lifetime_support_cents,currently_entitled_amount_cents,patron_status"
     );
-    url.searchParams.set("fields[user]", "full_name");
     url.searchParams.set("page[count]", "1000");
     if (cursor) url.searchParams.set("page[cursor]", cursor);
 
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        headers: { Accept: "application/vnd.api+json", Authorization: `Bearer ${creatorToken}` },
-        signal
-      });
-    } catch (error) {
-      throw new PatreonVerificationError("Patreon verification is temporarily unavailable.", "unavailable", {
-        cause: error
-      });
-    }
-
+    let response = await load(url);
     if (response.status === 401) {
       creatorToken = await refreshCreatorAccessToken(campaignId, creatorToken);
-      try {
-        response = await fetch(url, {
-          headers: { Accept: "application/vnd.api+json", Authorization: `Bearer ${creatorToken}` },
-          signal
-        });
-      } catch (error) {
-        throw new PatreonVerificationError("Patreon verification is temporarily unavailable.", "unavailable", {
-          cause: error
-        });
-      }
+      response = await load(url);
     }
 
     if (response.status === 401 || response.status === 403) {
@@ -218,17 +188,19 @@ async function storePatreonMembership(
   userId: string,
   patreonUserId: string,
   campaignId: string,
-  membership: PatreonCampaignMember,
-  coloredHeartCents = Number(PUBLIC_PATREON_COLORED_HEART_CENTS ?? 500),
-  anyEmojiCents = Number(PUBLIC_PATREON_ANY_EMOJI_CENTS ?? 6000)
-): Promise<PatreonMembershipStatus> {
+  membership: PatreonCampaignMember
+) {
   const lifetimeSupportCents = membership.attributes?.campaign_lifetime_support_cents ?? 0;
   const currentlyEntitledAmountCents = membership.attributes?.currently_entitled_amount_cents ?? 0;
   const patronStatus = membership.attributes?.patron_status ?? null;
-  const entitlementLevel = getPatreonEntitlement(lifetimeSupportCents, coloredHeartCents, anyEmojiCents);
+  const entitlementLevel = getPatreonEntitlement(
+    lifetimeSupportCents,
+    PUBLIC_PATREON_COLORED_HEART_CENTS,
+    PUBLIC_PATREON_ANY_EMOJI_CENTS
+  );
   const verifiedAt = new Date();
 
-  const [stored] = await db
+  await db
     .insert(patreonMembership)
     .values({
       id: crypto.randomUUID(),
@@ -255,30 +227,12 @@ async function storePatreonMembership(
         verifiedAt,
         updatedAt: verifiedAt
       }
-    })
-    .returning({
-      entitlementLevel: patreonMembership.entitlementLevel,
-      lifetimeSupportCents: patreonMembership.lifetimeSupportCents,
-      currentlyEntitledAmountCents: patreonMembership.currentlyEntitledAmountCents,
-      patronStatus: patreonMembership.patronStatus,
-      verifiedAt: patreonMembership.verifiedAt
     });
-
-  return stored as PatreonMembershipStatus;
 }
 
-export async function verifyPatreonMembership(userId: string): Promise<PatreonMembershipStatus> {
-  const campaignId = PATREON_CAMPAIGN_ID?.trim();
-  const coloredHeartCents = Number(PUBLIC_PATREON_COLORED_HEART_CENTS ?? 500);
-  const anyEmojiCents = Number(PUBLIC_PATREON_ANY_EMOJI_CENTS ?? 6000);
-
-  if (
-    !campaignId ||
-    !Number.isSafeInteger(coloredHeartCents) ||
-    coloredHeartCents < 0 ||
-    !Number.isSafeInteger(anyEmojiCents) ||
-    anyEmojiCents < coloredHeartCents
-  ) {
+export async function verifyPatreonMembership(userId: string) {
+  const campaignId = PATREON_CAMPAIGN_ID.trim();
+  if (!campaignId) {
     throw new PatreonVerificationError("Patreon verification is not configured.", "not_configured");
   }
 
@@ -292,7 +246,7 @@ export async function verifyPatreonMembership(userId: string): Promise<PatreonMe
     throw new PatreonVerificationError("Link your Patreon account before verifying membership.", "not_linked");
   }
 
-  if (!claimPatreonVerification(userId)) {
+  if (!allowAction(`patreon:${userId}`, 1, 60_000)) {
     throw new PatreonVerificationError("Wait one minute before verifying Patreon again.", "rate_limited");
   }
   const creatorToken = await getCreatorAccessToken(campaignId);
@@ -305,14 +259,7 @@ export async function verifyPatreonMembership(userId: string): Promise<PatreonMe
   }
 
   try {
-    return await storePatreonMembership(
-      userId,
-      linkedAccount.patreonUserId,
-      campaignId,
-      membership,
-      coloredHeartCents,
-      anyEmojiCents
-    );
+    await storePatreonMembership(userId, linkedAccount.patreonUserId, campaignId, membership);
   } catch (error) {
     const cause = error instanceof DrizzleQueryError ? error.cause : null;
     if (cause && "constraint_name" in cause && cause.constraint_name === "patreon_membership_memberId_uidx") {

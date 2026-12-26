@@ -1,14 +1,10 @@
-import { log } from "evlog";
 import { BlockedImageError, fetchPublicImage, limitedBody, MAX_IMAGE_BYTES } from "#lib/server/image-proxy";
 import type { RequestHandler } from "./$types";
 
-// An internal endpoint used to proxy images for security/privacy reasons.
-export const GET: RequestHandler = async ({ request }) => {
+export const GET: RequestHandler = async ({ locals, request }) => {
   const url = new URL(request.url);
   const imageUrl = url.searchParams.get("url");
 
-  // Security: Only allow requests from our own website
-  // We check that the Referer header matches our own origin.
   const origin = url.origin;
   const referer = request.headers.get("referer");
 
@@ -30,7 +26,6 @@ export const GET: RequestHandler = async ({ request }) => {
 
     const contentType = response.headers["content-type"] || "application/octet-stream";
 
-    // Security: Ensure the response is actually an image
     if (!contentType.startsWith("image/")) {
       response.resume();
       return new Response("Invalid content type", { status: 400 });
@@ -56,7 +51,7 @@ export const GET: RequestHandler = async ({ request }) => {
       return new Response("Forbidden: Invalid image host", { status: 403 });
     }
     const upstream = error instanceof Error && ("code" in error || error.name === "TimeoutError");
-    log[upstream ? "warn" : "error"]({ action: "image_proxy.failed", error });
+    locals.log.set({ error });
     return new Response("Error fetching image", { status: upstream ? 502 : 500 });
   }
 };

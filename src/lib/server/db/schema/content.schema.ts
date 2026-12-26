@@ -33,7 +33,7 @@ export const post = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
-      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .$onUpdate(() => new Date())
       .notNull()
   },
   (table) => [index("post_status_publishedAt_idx").on(table.status, table.publishedAt)]
@@ -68,6 +68,6 @@ export const banner = pgTable("banner", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
+    .$onUpdate(() => new Date())
     .notNull()
 });
