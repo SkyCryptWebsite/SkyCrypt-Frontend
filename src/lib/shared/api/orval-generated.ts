@@ -43,38 +43,6 @@
  * property of their respective owners. OpenAPI spec version: 3.0
  */
 import { customFetch } from "./mutator/custom-instance.ts";
-export interface ErrorDetail {
-  /** Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
-  location?: string;
-  /** Error message text */
-  message?: string;
-  /** The value at the given location */
-  value?: unknown;
-}
-
-export interface APIError {
-  /** Machine-readable error code, such as PLAYER_NOT_FOUND, NOT_CACHED, or RATE_LIMITED. */
-  code?: string;
-  /** A human-readable explanation specific to this occurrence of the problem. */
-  detail?: string;
-  /**
-   * Optional list of individual error details
-   *
-   * @nullable
-   */
-  errors?: ErrorDetail[] | null;
-  /** A URI reference that identifies the specific occurrence of the problem. */
-  instance?: string;
-  /** HTTP status code */
-  status?: number;
-  /** A short, human-readable summary of the problem type. This value should not change between occurrences of the error. */
-  title?: string;
-  /** A URI reference to human-readable documentation for the error. */
-  type?: string;
-}
-
-export type ArmorResultStats = { [key: string]: number };
-
 export interface SourceTab {
   icon?: string;
   name?: string;
@@ -97,154 +65,6 @@ export interface StrippedItem {
   texture_pack?: string;
   texture_path?: string;
   wiki?: string;
-}
-
-export interface ArmorResult {
-  /** @nullable */
-  armor?: StrippedItem[] | null;
-  set_name?: string;
-  set_rarity?: string;
-  stats?: ArmorResultStats;
-}
-
-export interface AttributeShard {
-  abilityLevel?: number;
-  abilityMaxLevel?: number;
-  abilityName?: string;
-  capturedTimestamp?: number;
-  /** @nullable */
-  family?: string[] | null;
-  /** @nullable */
-  lore?: string[] | null;
-  maxSyphon?: number;
-  name?: string;
-  owned?: number;
-  rarity?: string;
-  shardId?: string;
-  syphoned?: number;
-  texture?: string;
-}
-
-export interface AttributeShardsOutput {
-  maxSyphoned?: number;
-  maxUnlocked?: number;
-  /** @nullable */
-  shards?: AttributeShard[] | null;
-  syphoned?: number;
-  unlocked?: number;
-}
-
-export interface BestRunOutput {
-  damage_dealt?: number;
-  damage_mitigated?: number;
-  deaths?: number;
-  dungeon_class?: string;
-  elapsed_time?: number;
-  grade?: string;
-  mobs_killed?: number;
-  score_bonus?: number;
-  score_exploration?: number;
-  score_skill?: number;
-  score_speed?: number;
-  secrets_found?: number;
-  timestamp?: number;
-}
-
-export interface BestiaryMobOutput {
-  kills?: number;
-  maxKills?: number;
-  maxTier?: number;
-  name?: string;
-  nextTierKills?: number;
-  texture?: string;
-  tier?: number;
-}
-
-export interface BestiaryCategoryOutput {
-  /** @nullable */
-  mobs?: BestiaryMobOutput[] | null;
-  mobsMaxed?: number;
-  mobsUnlocked?: number;
-  name?: string;
-  texture?: string;
-}
-
-export type BestiaryOutputCategories = { [key: string]: BestiaryCategoryOutput };
-
-export interface BestiaryOutput {
-  categories?: BestiaryOutputCategories;
-  familiesCompleted?: number;
-  familiesUnlocked?: number;
-  familyTiers?: number;
-  level?: number;
-  maxFamilyTiers?: number;
-  maxLevel?: number;
-  totalFamilies?: number;
-}
-
-export interface CenterOfTheForest {
-  level?: number;
-  maxLevel?: number;
-}
-
-export interface Skill {
-  level?: number;
-  levelCap?: number;
-  levelWithProgress?: number;
-  maxLevel?: number;
-  maxed?: boolean;
-  progress?: number;
-  texture?: string;
-  uncappedLevel?: number;
-  unlockableLevelWithProgress?: number;
-  xp?: number;
-  xpCurrent?: number;
-  xpForNext?: number;
-}
-
-export type ClassDataClasses = { [key: string]: Skill };
-
-export interface ClassData {
-  classAverage?: number;
-  classAverageWithProgress?: number;
-  classes?: ClassDataClasses;
-  selectedClass?: string;
-  totalClassExp?: number;
-}
-
-export interface CollectionCategoryItemAmount {
-  amount?: number;
-  username?: string;
-  uuid?: string;
-}
-
-export interface CollectionCategoryItem {
-  amount?: number;
-  /** @nullable */
-  amounts?: CollectionCategoryItemAmount[] | null;
-  id?: string;
-  maxTier?: number;
-  name?: string;
-  texture?: string;
-  tier?: number;
-  totalAmount?: number;
-}
-
-export interface CollectionCategory {
-  /** @nullable */
-  items?: CollectionCategoryItem[] | null;
-  maxTiers?: number;
-  name?: string;
-  texture?: string;
-  totalTiers?: number;
-}
-
-export type CollectionsOutputCategories = { [key: string]: CollectionCategory };
-
-export interface CollectionsOutput {
-  categories?: CollectionsOutputCategories;
-  maxedCollections?: number;
-  totalCollections?: number;
 }
 
 export interface EnrichmentsOutput {
@@ -291,6 +111,73 @@ export interface GetMissingAccessoresOutput {
   upgrades?: StrippedItem[] | null;
 }
 
+export interface BestiaryMobOutput {
+  kills?: number;
+  maxKills?: number;
+  maxTier?: number;
+  name?: string;
+  nextTierKills?: number;
+  texture?: string;
+  tier?: number;
+}
+
+export interface BestiaryCategoryOutput {
+  /** @nullable */
+  mobs?: BestiaryMobOutput[] | null;
+  mobsMaxed?: number;
+  mobsUnlocked?: number;
+  name?: string;
+  texture?: string;
+}
+
+export type BestiaryOutputCategories = { [key: string]: BestiaryCategoryOutput };
+
+export interface BestiaryOutput {
+  categories?: BestiaryOutputCategories;
+  familiesCompleted?: number;
+  familiesUnlocked?: number;
+  familyTiers?: number;
+  level?: number;
+  maxFamilyTiers?: number;
+  maxLevel?: number;
+  totalFamilies?: number;
+}
+
+export interface CollectionCategoryItemAmount {
+  amount?: number;
+  username?: string;
+  uuid?: string;
+}
+
+export interface CollectionCategoryItem {
+  amount?: number;
+  /** @nullable */
+  amounts?: CollectionCategoryItemAmount[] | null;
+  id?: string;
+  maxTier?: number;
+  name?: string;
+  texture?: string;
+  tier?: number;
+  totalAmount?: number;
+}
+
+export interface CollectionCategory {
+  /** @nullable */
+  items?: CollectionCategoryItem[] | null;
+  maxTiers?: number;
+  name?: string;
+  texture?: string;
+  totalTiers?: number;
+}
+
+export type CollectionsOutputCategories = { [key: string]: CollectionCategory };
+
+export interface CollectionsOutput {
+  categories?: CollectionsOutputCategories;
+  maxedCollections?: number;
+  totalCollections?: number;
+}
+
 export interface CrimsonIsleDojoChallenge {
   id?: string;
   name?: string;
@@ -331,6 +218,22 @@ export interface CrimsonIsleOutput {
   kuudra?: CrimsonIsleKuudra;
 }
 
+export interface BestRunOutput {
+  damage_dealt?: number;
+  damage_mitigated?: number;
+  deaths?: number;
+  dungeon_class?: string;
+  elapsed_time?: number;
+  grade?: string;
+  mobs_killed?: number;
+  score_bonus?: number;
+  score_exploration?: number;
+  score_skill?: number;
+  score_speed?: number;
+  secrets_found?: number;
+  timestamp?: number;
+}
+
 export interface MostDamageOutput {
   damage?: number;
   type?: string;
@@ -358,6 +261,31 @@ export interface FormattedDungeonFloor {
   texture?: string;
 }
 
+export interface Skill {
+  level?: number;
+  levelCap?: number;
+  levelWithProgress?: number;
+  maxLevel?: number;
+  maxed?: boolean;
+  progress?: number;
+  texture?: string;
+  uncappedLevel?: number;
+  unlockableLevelWithProgress?: number;
+  xp?: number;
+  xpCurrent?: number;
+  xpForNext?: number;
+}
+
+export type ClassDataClasses = { [key: string]: Skill };
+
+export interface ClassData {
+  classAverage?: number;
+  classAverageWithProgress?: number;
+  classes?: ClassDataClasses;
+  selectedClass?: string;
+  totalClassExp?: number;
+}
+
 export interface SecretsOutput {
   found?: number;
   secretsPerRun?: number;
@@ -378,6 +306,16 @@ export interface DungeonsOutput {
   /** @nullable */
   master_catacombs?: FormattedDungeonFloor[] | null;
   stats?: DungeonStatsOutput;
+}
+
+export type ArmorResultStats = { [key: string]: number };
+
+export interface ArmorResult {
+  /** @nullable */
+  armor?: StrippedItem[] | null;
+  set_name?: string;
+  set_rarity?: string;
+  stats?: ArmorResultStats;
 }
 
 export type EquipmentResultStats = { [key: string]: number };
@@ -816,6 +754,11 @@ export interface FishingOuput {
   waterSeaCreatures?: Kill[] | null;
 }
 
+export interface CenterOfTheForest {
+  level?: number;
+  maxLevel?: number;
+}
+
 export interface FishFamily {
   collected?: number;
   total?: number;
@@ -996,6 +939,33 @@ export interface ForagingOutput {
   whispers?: Whispers;
 }
 
+export interface AttributeShard {
+  abilityLevel?: number;
+  abilityMaxLevel?: number;
+  abilityName?: string;
+  capturedTimestamp?: number;
+  /** @nullable */
+  family?: string[] | null;
+  /** @nullable */
+  lore?: string[] | null;
+  maxSyphon?: number;
+  name?: string;
+  owned?: number;
+  rarity?: string;
+  shardId?: string;
+  syphoned?: number;
+  texture?: string;
+}
+
+export interface AttributeShardsOutput {
+  maxSyphoned?: number;
+  maxUnlocked?: number;
+  /** @nullable */
+  shards?: AttributeShard[] | null;
+  syphoned?: number;
+  unlocked?: number;
+}
+
 export interface Commissions {
   completions?: number;
   milestone?: number;
@@ -1151,21 +1121,60 @@ export interface CombinedOutput {
   slayers?: SlayersOutput;
 }
 
-export interface CropMilestone {
-  level?: Skill;
-  name?: string;
-  texture?: string;
+export interface ErrorDetail {
+  /** Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
+  location?: string;
+  /** Error message text */
+  message?: string;
+  /** The value at the given location */
+  value?: unknown;
 }
 
-export interface CropUpgrade {
-  level?: Skill;
-  name?: string;
-  texture?: string;
+export interface APIError {
+  /** Machine-readable error code, such as PLAYER_NOT_FOUND, NOT_CACHED, or RATE_LIMITED. */
+  code?: string;
+  /** A human-readable explanation specific to this occurrence of the problem. */
+  detail?: string;
+  /**
+   * Optional list of individual error details
+   *
+   * @nullable
+   */
+  errors?: ErrorDetail[] | null;
+  /** A URI reference that identifies the specific occurrence of the problem. */
+  instance?: string;
+  /** HTTP status code */
+  status?: number;
+  /** A short, human-readable summary of the problem type. This value should not change between occurrences of the error. */
+  title?: string;
+  /** A URI reference to human-readable documentation for the error. */
+  type?: string;
 }
 
-export interface DNAAnalysisMilestone {
-  level?: number;
-  maxLevel?: number;
+export interface ResourcePackConfig {
+  author?: string;
+  icon?: string;
+  id?: string;
+  name?: string;
+  priority?: number;
+  url?: string;
+  version?: string;
+}
+
+export interface StatData {
+  cap?: number;
+  category?: string;
+  color?: string;
+  description?: string;
+  disabledOnPrivateIsland?: boolean;
+  id?: string;
+  name?: string;
+  nameLore?: string;
+  nameShort?: string;
+  nameTiny?: string;
+  percent?: boolean;
+  suffix?: string;
+  symbol?: string;
 }
 
 export type EmbedDataDungeonsClasses = { [key: string]: number };
@@ -1219,12 +1228,24 @@ export interface EmbedData {
   uuid?: string;
 }
 
-export interface FairySouls {
-  found?: number;
-  total?: number;
+export type GardenComposter = { [key: string]: number };
+
+export interface CropMilestone {
+  level?: Skill;
+  name?: string;
+  texture?: string;
 }
 
-export type GardenComposter = { [key: string]: number };
+export interface CropUpgrade {
+  level?: Skill;
+  name?: string;
+  texture?: string;
+}
+
+export interface DNAAnalysisMilestone {
+  level?: number;
+  maxLevel?: number;
+}
 
 export interface GardenChip {
   amount?: number;
@@ -1297,42 +1318,6 @@ export interface Inventory {
   texture?: string;
 }
 
-export interface ItemTextureResolution {
-  texture?: string;
-  texture_pack?: string;
-}
-
-/** Level: value is a level and raw the XP. time: milliseconds. Otherwise value is the raw amount. */
-export type LeaderboardInfoUnit = (typeof LeaderboardInfoUnit)[keyof typeof LeaderboardInfoUnit];
-
-export const LeaderboardInfoUnit = {
-  level: "level",
-  xp: "xp",
-  amount: "amount",
-  coins: "coins",
-  time: "time"
-} as const;
-
-export interface LeaderboardInfo {
-  /** Lower ranks higher, as for dungeon run times. */
-  ascending?: boolean;
-  /** Splits big categories, such as collection categories or dungeon modes. */
-  group?: string;
-  id?: string;
-  name?: string;
-  /** Ranks whole profiles (coop collections, garden) instead of a player on a profile. */
-  profile?: boolean;
-  /** Level: value is a level and raw the XP. time: milliseconds. Otherwise value is the raw amount. */
-  unit?: LeaderboardInfoUnit;
-}
-
-export interface LeaderboardCategory {
-  id?: string;
-  /** @nullable */
-  leaderboards?: LeaderboardInfo[] | null;
-  name?: string;
-}
-
 export interface LeaderboardPlayer {
   username?: string;
   uuid?: string;
@@ -1367,13 +1352,28 @@ export interface LeaderboardEntry {
   value?: number;
 }
 
-export interface LeaderboardList {
-  /** @nullable */
-  categories?: LeaderboardCategory[] | null;
-  /** @nullable */
-  modes?: string[] | null;
-  /** How many entries each leaderboard keeps. */
-  size?: number;
+/** Level: value is a level and raw the XP. time: milliseconds. Otherwise value is the raw amount. */
+export type LeaderboardInfoUnit = (typeof LeaderboardInfoUnit)[keyof typeof LeaderboardInfoUnit];
+
+export const LeaderboardInfoUnit = {
+  level: "level",
+  xp: "xp",
+  amount: "amount",
+  coins: "coins",
+  time: "time"
+} as const;
+
+export interface LeaderboardInfo {
+  /** Lower ranks higher, as for dungeon run times. */
+  ascending?: boolean;
+  /** Splits big categories, such as collection categories or dungeon modes. */
+  group?: string;
+  id?: string;
+  name?: string;
+  /** Ranks whole profiles (coop collections, garden) instead of a player on a profile. */
+  profile?: boolean;
+  /** Level: value is a level and raw the XP. time: milliseconds. Otherwise value is the raw amount. */
+  unit?: LeaderboardInfoUnit;
 }
 
 export interface LeaderboardPage {
@@ -1387,6 +1387,22 @@ export interface LeaderboardPage {
   ready?: boolean;
   /** Entries on this board, at most size. */
   total?: number;
+}
+
+export interface LeaderboardCategory {
+  id?: string;
+  /** @nullable */
+  leaderboards?: LeaderboardInfo[] | null;
+  name?: string;
+}
+
+export interface LeaderboardList {
+  /** @nullable */
+  categories?: LeaderboardCategory[] | null;
+  /** @nullable */
+  modes?: string[] | null;
+  /** How many entries each leaderboard keeps. */
+  size?: number;
 }
 
 export interface LeaderboardRank {
@@ -1426,14 +1442,6 @@ export interface LeaderboardPlayerRanks {
   uuid?: string;
 }
 
-export interface MemberStats {
-  cute_name?: string;
-  profile_id?: string;
-  removed?: boolean;
-  username?: string;
-  uuid?: string;
-}
-
 export interface NetworthType {
   total?: number;
   unsoulboundTotal?: number;
@@ -1457,11 +1465,6 @@ export interface Networth {
   normal?: NetworthResult;
 }
 
-export interface PlayerResolve {
-  username?: string;
-  uuid?: string;
-}
-
 export type PlayerStatStatsInfo = { [key: string]: number };
 
 export interface PlayerStat {
@@ -1481,21 +1484,41 @@ export interface PlayerStat {
   symbol?: string;
 }
 
+export interface Stats {
+  /** @nullable */
+  stats?: PlayerStat[] | null;
+}
+
+export interface SourceInfo {
+  commit?: string;
+  license?: string;
+  license_spdx?: string;
+  name?: string;
+  notice?: string;
+  repository?: string;
+  source?: string;
+}
+
+export type StatsOutputApiSettings = { [key: string]: boolean };
+
+export interface FairySouls {
+  found?: number;
+  total?: number;
+}
+
+export interface MemberStats {
+  cute_name?: string;
+  profile_id?: string;
+  removed?: boolean;
+  username?: string;
+  uuid?: string;
+}
+
 export interface ProfilesStats {
   cute_name?: string;
   game_mode?: string;
   profile_id?: string;
   selected?: boolean;
-}
-
-export interface ResourcePackConfig {
-  author?: string;
-  icon?: string;
-  id?: string;
-  name?: string;
-  priority?: number;
-  url?: string;
-  version?: string;
 }
 
 export type SkillsSkills = { [key: string]: Skill };
@@ -1513,39 +1536,6 @@ export interface SocialMediaLinks {
   TWITCH?: string;
   TWITTER?: string;
 }
-
-export interface SourceInfo {
-  commit?: string;
-  license?: string;
-  license_spdx?: string;
-  name?: string;
-  notice?: string;
-  repository?: string;
-  source?: string;
-}
-
-export interface StatData {
-  cap?: number;
-  category?: string;
-  color?: string;
-  description?: string;
-  disabledOnPrivateIsland?: boolean;
-  id?: string;
-  name?: string;
-  nameLore?: string;
-  nameShort?: string;
-  nameTiny?: string;
-  percent?: boolean;
-  suffix?: string;
-  symbol?: string;
-}
-
-export interface Stats {
-  /** @nullable */
-  stats?: PlayerStat[] | null;
-}
-
-export type StatsOutputApiSettings = { [key: string]: boolean };
 
 export interface StatsOutput {
   apiSettings?: StatsOutputApiSettings;
@@ -1571,10 +1561,10 @@ export interface StatsOutput {
   uuid?: string;
 }
 
-export type ResolveItemImageParams = {
-  /** Resource packs to resolve with, in place of the enabledPacks cookie. */
-  enabledPacks?: string;
-};
+export interface PlayerResolve {
+  username?: string;
+  uuid?: string;
+}
 
 export type GetLeaderboardParams = {
   /** Game mode filter; all mixes them. */
@@ -2074,49 +2064,6 @@ export const getGardenStats = async (
   });
 };
 
-export type renderHeadImageResponse200 = {
-  data: Blob;
-  status: 200;
-};
-
-export type renderHeadImageResponse404 = {
-  data: APIError;
-  status: 404;
-};
-
-export type renderHeadImageResponse500 = {
-  data: APIError;
-  status: 500;
-};
-
-export type renderHeadImageResponseSuccess = renderHeadImageResponse200 & {
-  headers: Headers;
-};
-export type renderHeadImageResponseError = (renderHeadImageResponse404 | renderHeadImageResponse500) & {
-  headers: Headers;
-};
-
-export type renderHeadImageResponse = renderHeadImageResponseSuccess | renderHeadImageResponseError;
-
-export const getRenderHeadImageUrl = (textureId: string) => {
-  return `/api/head/${textureId}`;
-};
-
-/**
- * Renders a Minecraft player head texture as PNG bytes.
- *
- * @summary Render a player head
- */
-export const renderHeadImage = async (
-  textureId: string,
-  options?: Parameters<typeof customFetch>[1]
-): Promise<renderHeadImageResponse> => {
-  return customFetch<renderHeadImageResponse>(getRenderHeadImageUrl(textureId), {
-    ...options,
-    method: "GET"
-  });
-};
-
 export type searchProfileInventoryResponse200 = {
   data: StrippedItem[] | null;
   status: 200;
@@ -2273,109 +2220,6 @@ export const getProfileInventory = async (
   options?: Parameters<typeof customFetch>[1]
 ): Promise<getProfileInventoryResponse> => {
   return customFetch<getProfileInventoryResponse>(getGetProfileInventoryUrl(uuid, profileId), {
-    ...options,
-    method: "GET"
-  });
-};
-
-export type renderItemImageResponse200ImagePng = {
-  data: Blob;
-  status: 200;
-};
-
-export type renderItemImageResponse200ImageWebp = {
-  data: Blob;
-  status: 200;
-};
-
-export type renderItemImageResponse302 = {
-  data: void;
-  status: 302;
-};
-
-export type renderItemImageResponse500 = {
-  data: APIError;
-  status: 500;
-};
-
-export type renderItemImageResponseSuccess = (
-  | renderItemImageResponse200ImagePng
-  | renderItemImageResponse200ImageWebp
-) & {
-  headers: Headers;
-};
-export type renderItemImageResponseError = (renderItemImageResponse302 | renderItemImageResponse500) & {
-  headers: Headers;
-};
-
-export type renderItemImageResponse = renderItemImageResponseSuccess | renderItemImageResponseError;
-
-export const getRenderItemImageUrl = (itemId: string) => {
-  return `/api/item/${itemId}`;
-};
-
-/**
- * Renders a SkyBlock or Minecraft item as image bytes. Resource pack preferences supplied by cookie can affect which
- * texture is rendered. Some renderer results redirect to a canonical asset URL.
- *
- * @summary Render an item
- */
-export const renderItemImage = async (
-  itemId: string,
-  options?: Parameters<typeof customFetch>[1]
-): Promise<renderItemImageResponse> => {
-  return customFetch<renderItemImageResponse>(getRenderItemImageUrl(itemId), {
-    ...options,
-    method: "GET"
-  });
-};
-
-export type resolveItemImageResponse200 = {
-  data: ItemTextureResolution;
-  status: 200;
-};
-
-export type resolveItemImageResponse500 = {
-  data: APIError;
-  status: 500;
-};
-
-export type resolveItemImageResponseSuccess = resolveItemImageResponse200 & {
-  headers: Headers;
-};
-export type resolveItemImageResponseError = resolveItemImageResponse500 & {
-  headers: Headers;
-};
-
-export type resolveItemImageResponse = resolveItemImageResponseSuccess | resolveItemImageResponseError;
-
-export const getResolveItemImageUrl = (itemId: string, params?: ResolveItemImageParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/item/${itemId}/resolve?${stringifiedParams}`
-    : `/api/item/${itemId}/resolve`;
-};
-
-/**
- * Returns the final texture URL and the resource pack that supplied it.
- *
- * @summary Resolve an item texture
- */
-export const resolveItemImage = async (
-  itemId: string,
-  params?: ResolveItemImageParams,
-  options?: Parameters<typeof customFetch>[1]
-): Promise<resolveItemImageResponse> => {
-  return customFetch<resolveItemImageResponse>(getResolveItemImageUrl(itemId, params), {
     ...options,
     method: "GET"
   });
@@ -2595,55 +2439,6 @@ export const getPlayerLeaderboardRanks = async (
   });
 };
 
-export type renderLeatherArmorImageResponse200 = {
-  data: Blob;
-  status: 200;
-};
-
-export type renderLeatherArmorImageResponse404 = {
-  data: APIError;
-  status: 404;
-};
-
-export type renderLeatherArmorImageResponse500 = {
-  data: APIError;
-  status: 500;
-};
-
-export type renderLeatherArmorImageResponseSuccess = renderLeatherArmorImageResponse200 & {
-  headers: Headers;
-};
-export type renderLeatherArmorImageResponseError = (
-  | renderLeatherArmorImageResponse404
-  | renderLeatherArmorImageResponse500
-) & {
-  headers: Headers;
-};
-
-export type renderLeatherArmorImageResponse =
-  | renderLeatherArmorImageResponseSuccess
-  | renderLeatherArmorImageResponseError;
-
-export const getRenderLeatherArmorImageUrl = (type: string, color: string) => {
-  return `/api/leather/${type}/${color}`;
-};
-
-/**
- * Renders a dyed leather armor piece as PNG bytes for the requested armor piece and color.
- *
- * @summary Render leather armor
- */
-export const renderLeatherArmorImage = async (
-  type: string,
-  color: string,
-  options?: Parameters<typeof customFetch>[1]
-): Promise<renderLeatherArmorImageResponse> => {
-  return customFetch<renderLeatherArmorImageResponse>(getRenderLeatherArmorImageUrl(type, color), {
-    ...options,
-    method: "GET"
-  });
-};
-
 export type getProfileNetworthResponse200 = {
   data: Networth;
   status: 200;
@@ -2795,50 +2590,6 @@ export const getPlayerStats = async (
   options?: Parameters<typeof customFetch>[1]
 ): Promise<getPlayerStatsResponse> => {
   return customFetch<getPlayerStatsResponse>(getGetPlayerStatsUrl(uuid, profileId), {
-    ...options,
-    method: "GET"
-  });
-};
-
-export type renderPotionImageResponse200 = {
-  data: Blob;
-  status: 200;
-};
-
-export type renderPotionImageResponse404 = {
-  data: APIError;
-  status: 404;
-};
-
-export type renderPotionImageResponse500 = {
-  data: APIError;
-  status: 500;
-};
-
-export type renderPotionImageResponseSuccess = renderPotionImageResponse200 & {
-  headers: Headers;
-};
-export type renderPotionImageResponseError = (renderPotionImageResponse404 | renderPotionImageResponse500) & {
-  headers: Headers;
-};
-
-export type renderPotionImageResponse = renderPotionImageResponseSuccess | renderPotionImageResponseError;
-
-export const getRenderPotionImageUrl = (type: string, color: string) => {
-  return `/api/potion/${type}/${color}`;
-};
-
-/**
- * Renders a potion image for the requested potion type and color.
- *
- * @summary Render a potion
- */
-export const renderPotionImage = async (
-  type: string,
-  color: string,
-  options?: Parameters<typeof customFetch>[1]
-): Promise<renderPotionImageResponse> => {
-  return customFetch<renderPotionImageResponse>(getRenderPotionImageUrl(type, color), {
     ...options,
     method: "GET"
   });
