@@ -9,6 +9,9 @@ if (!DATABASE_URL) throw new Error("DATABASE_URL is not set");
 
 const client = postgres(DATABASE_URL, { min: 1, idle_timeout: 60, queue_timeout: 10, query_timeout: 30 });
 
+// The connection `min` keeps open stops the process from exiting.
+process.on("sveltekit:shutdown", () => client.end({ timeout: 2 }));
+
 dc.subscribe("tracing:postgres:query:error", (message) => {
   const { error } = message as { error: { code?: string } };
   if (error.code === "QUEUE_TIMEOUT" || error.code === "QUERY_TIMEOUT") {

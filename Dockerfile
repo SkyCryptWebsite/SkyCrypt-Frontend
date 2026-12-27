@@ -34,6 +34,8 @@ FROM node:26-alpine AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Docker kills the container 10 seconds after asking it to stop, and live streams stay open until this closes them.
+ENV SHUTDOWN_TIMEOUT=5
 
 ARG ORIGIN=http://localhost:5173
 ENV ORIGIN=$ORIGIN
