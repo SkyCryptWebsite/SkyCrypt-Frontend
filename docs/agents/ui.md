@@ -16,10 +16,31 @@
 
 Check every visual change with ads showing, whenever you check it in a browser.
 
-1. Open the changed pages on the dev server with `?nitro_demo=1&nitroads_debug=1&nitro_demand=nitro`, at 1920, 1440 and 390 pixels wide. Set the width before loading: ads are picked at load. The right rail only shows from 1768px, and never on stats pages.
+1. Open the changed pages on the dev server with `?nitro_demo=1&nitroads_debug=1&nitro_demand=nitro&nitro_outstream=nitro`, at 1920, 1440 and 390 pixels wide. Set the width before loading: ads are picked at load. The right rail only shows from 1768px, and never on stats pages.
 2. Use a normal browser, such as the browser preview. NitroPay skips Playwright and other automated browsers (`reason=bot`), so `check:pages`, e2e tests and headless screenshots show no ads. Never hide automation from NitroPay to get around that: it is their check for invalid traffic.
 3. Run `localStorage.removeItem("skycryptNewsroomNotifications")` and reload, so the newsroom toast shows if there is a post.
 4. Paste [`scripts/ad-overlap.js`](../../scripts/ad-overlap.js) into the browser's evaluate tool. `coveredAds` lists what sits on top of an ad and `hiddenControls` lists links and buttons stuck under one. An ad missing from `filledAds` was not checked. Open the menus, dialogs and toasts you changed and take a screenshot too: the script doesn't open them.
-5. Compare with the unchanged code and fix overlaps your change adds. Overlays the visitor opens, such as dialogs, may cover ads, and so may the newsroom toast: visitors dismiss it.
+5. Compare with the unchanged code and fix overlaps your change adds. Nothing that opens by itself may cover an ad, toasts included, also while scrolling: the stats page ad scrolls through where toasts sit. Only overlays the visitor opens, such as dialogs, may cover ads.
 
-The demo doesn't fill the floating video ad (bottom left, above the anchor), so keep that corner free: 300x169, or 178x100 on mobile. If you can't use a normal browser, report the ad check as not run.
+The floating video ad sits bottom left, above the anchor: 300x169, or 178x100 on mobile. It can arrive before the anchor, so check both moments. If you can't use a normal browser, report the ad check as not run.
+
+### NitroPay parameters
+
+NitroPay's ads script reads these from the page address. They come from reading `ads-2761.js` in December 2026, so they can change. The first four were tried; the others were not. Names and values are case-sensitive and go before any `#`.
+
+| Parameter         | Values              | Effect                                                                        |
+| ----------------- | ------------------- | ----------------------------------------------------------------------------- |
+| `nitro_demo`      | `0`, `1`            | Sample ads off or on                                                          |
+| `nitro_demand`    | `nitro`, `scalibur` | Who fills the ads                                                             |
+| `nitro_outstream` | `nitro`, `scalibur` | Who fills the floating video ad. The sample video only shows with `nitro`     |
+| `nitroads_debug`  | `0`, `1`, `2`       | Console logging: info, debug, trace                                           |
+| `nitro_exp`       | `name:on,name:off`  | Force experiments: `usfloor`, `railsizes`, `pbfloors`, `vrefresh`, `sclheavy` |
+| `nitro_skin`      | `demo` or a skin ID | Preview a page skin. An ID is remembered for an hour                          |
+| `nitro_test`      | none                | Mark requests to Google Ad Manager as a test                                  |
+| `safeframe`       | `0`, `1`            | SafeFrame rendering off or on                                                 |
+| `confiant`        | `0`, `1`            | Confiant's ad security off or on                                              |
+| `gdpr_debug`      | `1`                 | Act as if GDPR applies, for the consent popup                                 |
+| `usp_debug`       | `1`                 | Load the US privacy flow                                                      |
+| `pbjs_debug`      | `true`              | Prebid logging                                                                |
+
+In-app navigation drops the parameters. To keep a setting across pages, use localStorage: `nitro.override.demand` and `nitro.override.outstream` take the same values. Remove them afterwards. `nitroAds.getDebugInfo().overrides` shows what is active.
