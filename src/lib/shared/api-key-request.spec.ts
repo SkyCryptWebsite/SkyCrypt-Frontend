@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { apiKeyRequestSchema } from "./api-key-request";
+import { describe, expect, it, vi } from "vitest";
+import { apiKeyRequestSchema, needsProof } from "./api-key-request";
 
 const valid = {
   name: "My Bot",
@@ -37,5 +37,17 @@ describe("apiKeyRequestSchema", () => {
 
   it("rejects non-web links", () => {
     expect(apiKeyRequestSchema.safeParse({ ...valid, url: "javascript:alert(1)" }).success).toBe(false);
+  });
+});
+
+describe("needsProof", () => {
+  it("works in browsers without URL.parse", () => {
+    vi.spyOn(URL, "parse").mockImplementation(() => {
+      throw new TypeError("URL.parse is not a function");
+    });
+    expect(needsProof("https://github.com/example")).toBe(true);
+    expect(needsProof("https://github.com/example/my-bot")).toBe(false);
+    expect(needsProof("")).toBe(false);
+    vi.restoreAllMocks();
   });
 });

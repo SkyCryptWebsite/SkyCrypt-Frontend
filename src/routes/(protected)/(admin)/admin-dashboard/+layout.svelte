@@ -22,6 +22,7 @@
   // SvelteKit announces the title right after navigating, while the page and its own title are still loading.
   $effect.pre(() => {
     void pathname;
+    breadcrumb.title = "";
     document.title = `${sectionTitle ?? "Admin"} | SkyCrypt Admin`;
   });
   const nested = $derived(pathname !== section);

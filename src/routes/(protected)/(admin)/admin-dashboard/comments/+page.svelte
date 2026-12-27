@@ -38,7 +38,7 @@
   const selected = $derived(openId ? (data.rows.find((row) => row.id === openId) ?? (await getComment(openId))) : null);
   const select = (request: string, options?: { replace: boolean }) => params.set({ request }, options);
   const refresh = () =>
-    Promise.all([listComments(args).refresh(), getComment(openId).refresh(), getOverview().refresh()]);
+    Promise.all([listComments(args).refresh(), openId && getComment(openId).refresh(), getOverview().refresh()]);
   let removing = $state(false);
 
   const column = createColumnHelper<DataTableFeatures, Row>();
@@ -110,7 +110,7 @@
   request={selected}
   title={selected ? `Comment by ${selected.user.name}` : ""}
   missing={{ title: "Comment not found", description: "Its author may have deleted it." }}
-  noteHelp="The author sees this. Required when you deny."
+  noteHelp="Required when you deny. The author only sees it then."
   rows={data.rows}
   form={(id) => reviewComment.for(id)}
   updates={[listComments(args)]}
