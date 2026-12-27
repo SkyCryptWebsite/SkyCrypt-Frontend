@@ -1,9 +1,10 @@
 import { error } from "@sveltejs/kit";
 import { getSchema, type JSONContent } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
-import { renderToHTMLString } from "@tiptap/static-renderer/pm/html-string";
+import { renderToHTMLString, serializeChildrenToHTMLString as join } from "@tiptap/static-renderer/pm/html-string";
 import { log } from "evlog";
 import { getContentExtensions } from "#lib/components/edra/extensions";
+import { EMBED_SANDBOX } from "#lib/components/edra/tiptap/extensions/iframe";
 
 const extensions = getContentExtensions();
 const schema = getSchema(extensions);
@@ -22,24 +23,16 @@ const EMBED_HOSTS = new Set([
 const BANNER_NODES = new Set(["doc", "paragraph", "text", "hardBreak"]);
 const BANNER_MARKS = new Set(["bold", "italic", "underline", "strike", "code", "link"]);
 
-const parse = (url: unknown) => {
-  if (typeof url !== "string") return null;
-  try {
-    return new URL(url);
-  } catch {
-    return null;
-  }
-};
-
 /** Site-relative paths, anchors, and http(s) or mailto links. */
-export const isSafeHref = (href: unknown) =>
-  typeof href === "string" &&
-  (/^\/(?!\/)/.test(href) ||
-    href.startsWith("#") ||
-    ["http:", "https:", "mailto:"].includes(parse(href)?.protocol ?? ""));
+export function isSafeHref(href: unknown) {
+  if (typeof href !== "string") return false;
+  // Not a pattern, because browsers also read `/\host` as another site.
+  if (href.startsWith("/")) return URL.parse(href, "https://site.invalid")?.host === "site.invalid";
+  return href.startsWith("#") || ["http:", "https:", "mailto:"].includes(URL.parse(href)?.protocol ?? "");
+}
 
 const isSafeSrc = (type: string, src: unknown) => {
-  const url = parse(src);
+  const url = typeof src === "string" ? URL.parse(src) : null;
   if (url?.protocol !== "https:") return false;
   return type !== "iframe" || EMBED_HOSTS.has(url.hostname);
 };
@@ -93,8 +86,14 @@ const escape = (value: unknown) =>
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char
   );
 
-const join = (children: string | string[] | undefined) =>
-  Array.isArray(children) ? children.join("") : (children ?? "");
+/** An image, video or embed with the width, side and caption set in the editor. */
+function figure({ width, align, title }: Node["attrs"], media: string) {
+  // The default of 100% keeps the media at its own size, up to the width of the text.
+  const percent = /^\d{1,2}(?:\.\d+)?%$/.exec(String(width))?.[0];
+  const margin = { center: ";margin-inline:auto", right: ";margin-inline-start:auto" }[String(align)] ?? "";
+  const style = percent ? ` style="width:${percent}${margin}"` : "";
+  return `<figure${style}>${media}${title ? `<figcaption>${escape(title)}</figcaption>` : ""}</figure>`;
+}
 
 /** Server-side HTML for stored editor content; public pages never load the editor. */
 export function renderContent(doc: JSONContent) {
@@ -107,15 +106,25 @@ export function renderContent(doc: JSONContent) {
       options: {
         nodeMapping: {
           image: ({ node }) =>
-            `<figure><img src="${escape(node.attrs.src)}" alt="${escape(node.attrs.alt)}" loading="lazy" />${
-              node.attrs.title ? `<figcaption>${escape(node.attrs.title)}</figcaption>` : ""
-            }</figure>`,
+            figure(
+              node.attrs,
+              `<img src="${escape(node.attrs.src)}" alt="${escape(node.attrs.alt)}" loading="lazy" />`
+            ),
           video: ({ node }) =>
-            `<video src="${escape(node.attrs.src)}" controls preload="metadata" loading="lazy"></video>`,
+            figure(
+              node.attrs,
+              `<video src="${escape(node.attrs.src)}" controls preload="metadata" loading="lazy"></video>`
+            ),
           audio: ({ node }) =>
             `<audio src="${escape(node.attrs.src)}" controls preload="metadata" loading="lazy"></audio>`,
           iframe: ({ node }) =>
-            `<div class="embed"><iframe src="${escape(node.attrs.src)}" title="${escape(node.attrs.title || "Embedded content")}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"></iframe></div>`,
+            figure(
+              node.attrs,
+              `<iframe src="${escape(node.attrs.src)}" title="${escape(node.attrs.title || "Embedded content")}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="${EMBED_SANDBOX}"></iframe>`
+            ),
+          taskList: ({ children }) => `<ul class="contains-task-list">${join(children)}</ul>`,
+          taskItem: ({ node, children }) =>
+            `<li class="task-list-item"><input type="checkbox" disabled${node.attrs.checked ? " checked" : ""} aria-label="${escape(node.firstChild?.textContent)}" /><div>${join(children)}</div></li>`,
           callout: ({ node, children }) =>
             `<aside class="callout"><span class="callout-emoji" aria-hidden="true">${escape(node.attrs.emoji)}</span><div>${join(children)}</div></aside>`
         },

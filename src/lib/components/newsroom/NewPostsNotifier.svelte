@@ -11,43 +11,29 @@
 
   const { posts }: Props = $props();
 
+  const TOAST_ID = "newsroom-new-posts";
   const notifications = getNewsroomNotifications();
-  const unseenPosts = $derived(notifications.getUnseenPosts(posts));
-  const unreadCount = $derived(unseenPosts.length);
-  const newestUnseen = $derived(unseenPosts[0] ?? null);
-  const unreadSignature = $derived(unseenPosts.map((post) => post.id).join("|"));
-
-  let toastId: string | number | undefined;
-  let shownSignature = "";
+  const newestUnseen = $derived(notifications.getUnseenPosts(posts)[0]);
+  // svelte-sonner also calls onDismiss for the toast.dismiss() below, when the visitor only left the page.
+  let leaving = false;
 
   $effect(() => {
-    if (!newestUnseen || unreadCount === 0) {
-      if (toastId !== undefined) {
-        toast.dismiss(toastId);
-        toastId = undefined;
-      }
-      shownSignature = "";
+    if (!newestUnseen) {
+      toast.dismiss(TOAST_ID);
       return;
     }
-
-    if (unreadSignature === shownSignature) return;
-
-    shownSignature = unreadSignature;
-    toastId = toast.custom(NewPostsToast, {
-      id: "newsroom-new-posts",
+    toast.custom(NewPostsToast, {
+      id: TOAST_ID,
       duration: Number.POSITIVE_INFINITY,
-      dismissible: true,
-      componentProps: {
-        posts,
-        newestUnseen,
-        closeToast: () => toast.dismiss("newsroom-new-posts")
-      },
+      componentProps: { posts, newestUnseen },
       onDismiss: () => {
-        toastId = undefined;
-        shownSignature = "";
+        if (!leaving) notifications.markAllSeen(posts);
       }
     });
   });
 
-  onMount(() => () => toast.dismiss("newsroom-new-posts"));
+  onMount(() => () => {
+    leaving = true;
+    toast.dismiss(TOAST_ID);
+  });
 </script>

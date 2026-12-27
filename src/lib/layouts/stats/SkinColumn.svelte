@@ -28,10 +28,11 @@
 
 {#snippet noSkin()}{/snippet}
 
-<div class="@container fixed top-1/2 left-0 z-10 hidden h-dvh w-[30vw] -translate-y-1/2 @[75rem]/parent:block">
+<div
+  class="@container fixed top-1/2 left-0 z-10 hidden h-dvh w-[calc(var(--skin-size)*1vw)] -translate-y-1/2 @[75rem]/parent:block">
   {#if showStaticSkin}
-    <!-- Keyed so a new profile shows the skeleton again, as a boundary's pending snippet only shows on creation -->
-    {#key profileView}
+    <!-- Keyed so a new player shows the skeleton again, as a boundary's pending snippet only shows on creation -->
+    {#key ign}
       <!-- The page shows the error -->
       <svelte:boundary onerror={() => {}}>
         {#snippet pending()}

@@ -3,21 +3,14 @@
   import { cn } from "$utils.js";
   import data, { type EmojiMartData } from "@emoji-mart/data";
   import { Command as CommandPrimitive } from "bits-ui";
-  import { box } from "svelte-toolbelt";
-  import { makeValue, parseValue, useEmojiPickerList } from "./emoji-picker.svelte.js";
+  import { makeValue, useEmojiPickerList } from "./emoji-picker.svelte.js";
   import type { EmojiPickerListProps } from "./types";
 
-  let {
-    ref = $bindable(null),
-    emptyMessage = "No results.",
-    allowedEmojis,
-    class: className,
-    ...rest
-  }: EmojiPickerListProps = $props();
+  let { ref = $bindable(null), class: className, ...rest }: EmojiPickerListProps = $props();
 
   const emojiData = data as EmojiMartData;
 
-  const pickerState = useEmojiPickerList({ allowedEmojis: box.with(() => allowedEmojis) });
+  const pickerState = useEmojiPickerList();
 
   function loadMore(node: HTMLElement) {
     // Reobserve after each page so a tall viewport keeps filling while the sentinel is visible.
@@ -34,32 +27,7 @@
 </script>
 
 <Command.List bind:ref class={cn("relative h-[200px]", className)} {...rest}>
-  <Command.Empty class="absolute inset-0 flex place-items-center justify-center py-0">
-    {emptyMessage}
-  </Command.Empty>
-  {#if pickerState.recents.length > 0}
-    <CommandPrimitive.Group>
-      <CommandPrimitive.GroupHeading class="px-2 py-1 text-xs text-muted-foreground capitalize">
-        Recents
-      </CommandPrimitive.GroupHeading>
-      <CommandPrimitive.GroupItems class="grid grid-cols-4 px-2 sm:grid-cols-6">
-        {#each pickerState.recents as item (item)}
-          {const { name, skin } = $derived(parseValue(item))}
-          {const emoji = $derived(emojiData.emojis[name].skins[skin].native)}
-          <Command.Item
-            class="flex aspect-square size-11 place-items-center justify-center text-lg [&_svg]:hidden!"
-            aria-label={emojiData.emojis[name].name}
-            value="{item}:recent"
-            onSelect={() => {
-              pickerState.select(item);
-              pickerState.root.frecency?.use(item);
-            }}>
-            {emoji}
-          </Command.Item>
-        {/each}
-      </CommandPrimitive.GroupItems>
-    </CommandPrimitive.Group>
-  {/if}
+  <Command.Empty class="absolute inset-0 flex place-items-center justify-center py-0">No results.</Command.Empty>
   {#each pickerState.visibleGroups.groups as category (category.id)}
     <CommandPrimitive.Group>
       <CommandPrimitive.GroupHeading class="px-2 py-1 text-xs text-muted-foreground capitalize">
@@ -74,10 +42,7 @@
             class="flex aspect-square size-11 place-items-center justify-center text-lg [&_svg]:hidden!"
             aria-label={emoji.name}
             value={item}
-            onSelect={() => {
-              pickerState.select(key);
-              pickerState.root.frecency?.use(key);
-            }}>
+            onSelect={() => pickerState.select(key)}>
             {emoji.skins[emojiSkin].native}
           </Command.Item>
         {/each}

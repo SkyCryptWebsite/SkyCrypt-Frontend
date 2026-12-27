@@ -2,27 +2,19 @@
   import { getCombinedContext } from "$ctx";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import SectionSubtitle from "$src/lib/components/sections/SectionSubtitle.svelte";
-  import * as Chart from "$ui/chart";
   import { Label } from "$ui/label";
   import { Separator } from "$ui/separator";
+  import { Spinner } from "$ui/spinner";
   import LockIcon from "@lucide/svelte/icons/lock";
   import SkullIcon from "@lucide/svelte/icons/skull";
-  import { BarChart } from "layerchart";
-  import { format } from "numerable";
+  import { Notice } from "#lib/components/notices";
   import { Section } from "#lib/components/sections";
   import { AdditionStat, DungeonCataCard, Skillbar } from "#lib/components/stats";
-  import { formatNumber } from "#lib/shared/helper";
-
-  let { order }: { order: number } = $props();
+  import { format } from "#lib/shared/helper";
 
   const dungeons = $derived(getCombinedContext().current?.dungeons);
 
   const FLOORS = ["Entrance", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5", "Floor 6", "Floor 7"];
-  const completionsConfig = {
-    normal: { label: "Normal", color: "var(--chart-2)" },
-    master: { label: "Master", color: "var(--chart-4)" }
-  } satisfies Chart.ChartConfig;
-
   const completions = $derived(
     FLOORS.map((floor) => ({
       floor,
@@ -30,19 +22,14 @@
       master: dungeons?.master_catacombs?.find((f) => f.name === floor)?.stats?.tier_completions ?? 0
     })).filter((d) => d.normal > 0 || d.master > 0)
   );
-  const completionsSeries = $derived(
-    (["normal", "master"] as const)
-      .filter((key) => completions.some((d) => d[key] > 0))
-      .map((key) => ({ key, ...completionsConfig[key] }))
-  );
 </script>
 
-<Section id="Dungeons" {order}>
+<Section id="Dungeons">
   {#if dungeons}
     <div class="contents space-y-4">
       {#if dungeons.level && dungeons.level.xp === 0}
         <EmptyStat title="Locked" description="This player hasn't unlocked Dungeons yet" icon={LockIcon} />
-      {:else if dungeons}
+      {:else}
         <div class="flex flex-col flex-wrap justify-start gap-x-4 gap-y-2 rounded-xl border p-4 sm:flex-row">
           {#if dungeons.level}
             <Skillbar skill="Catacombs" skillData={dungeons.level} />
@@ -62,16 +49,10 @@
               <AdditionStat
                 text="Class Average"
                 data={format(dungeons.classes.classAverage)}
-                asterisk={true}
                 maxed={dungeons.classes.classAverage >= 50}>
                 <div class="max-w-xs space-y-2">
                   {#if dungeons.classes.totalClassExp != null}
-                    <div>
-                      <Label class="font-bold">
-                        Total Class XP: {format(dungeons.classes.totalClassExp.toFixed(2))}
-                      </Label>
-                      <p class="text-xs text-foreground/80 italic">Total Class XP gained in Catacombs.</p>
-                    </div>
+                    <Label class="font-bold">Total Class XP: {format(dungeons.classes.totalClassExp, 2)}</Label>
                   {/if}
 
                   {#if dungeons.classes.totalClassExp != null && dungeons.classes.classAverageWithProgress != null}
@@ -81,7 +62,7 @@
                   {#if dungeons.classes.classAverageWithProgress != null}
                     <div>
                       <Label class="font-bold">
-                        Average Level: {format(dungeons.classes.classAverageWithProgress.toFixed(2))}
+                        Average Level: {format(dungeons.classes.classAverageWithProgress, 2)}
                       </Label>
                       <p class="text-xs text-foreground/80 italic">
                         Average class level, includes progress to next level.
@@ -89,14 +70,9 @@
                     </div>
                   {/if}
                   <Separator />
-                  <div>
-                    <Label class="font-bold">
-                      Average Level without progress: {format(dungeons.classes.classAverage.toFixed(2))}
-                    </Label>
-                    <p class="text-xs text-foreground/80 italic">
-                      Average class level without including partial level progress.
-                    </p>
-                  </div>
+                  <Label class="font-bold">
+                    Average Level without progress: {format(dungeons.classes.classAverage, 2)}
+                  </Label>
                 </div>
               </AdditionStat>
             {/if}
@@ -116,47 +92,36 @@
             {/if}
             <AdditionStat
               text="Secrets Found"
-              data={format(dungeons.stats?.secrets?.found ?? 0)}
-              subData="({format((dungeons.stats?.secrets?.secretsPerRun ?? 0).toFixed(2))} S/R)" />
+              data={format(dungeons.stats.secrets?.found ?? 0)}
+              subData="({format(dungeons.stats.secrets?.secretsPerRun ?? 0, 2)} S/R)" />
           {/if}
         </div>
         {#if completions.length > 0}
           <div class="space-y-4 rounded-xl border p-4">
             <SectionSubtitle>Floor Completions</SectionSubtitle>
-            <Chart.Container config={completionsConfig} class="aspect-auto h-64 w-full">
-              <BarChart
-                data={completions}
-                x="floor"
-                series={completionsSeries}
-                seriesLayout="group"
-                groupPadding={0.1}
-                bandPadding={0.25}
-                legend={completionsSeries.length > 1}
-                rule={false}
-                props={{
-                  bars: { stroke: "none", rounded: "all", radius: 4 },
-                  highlight: { area: { fill: "none" } },
-                  xAxis: { format: (d: string) => (d === "Entrance" ? "E" : d.replace("Floor ", "F")) },
-                  yAxis: { format: (d: number) => formatNumber(d, 0) }
-                }}>
-                {#snippet tooltip()}
-                  <Chart.Tooltip />
-                {/snippet}
-              </BarChart>
-            </Chart.Container>
+            <!-- The chart library is by far the largest part of this tab. -->
+            <svelte:boundary>
+              {const { default: DungeonCompletions } = $derived(
+                await import("#lib/components/stats/DungeonCompletions.svelte")
+              )}
+              <DungeonCompletions {completions} />
+
+              {#snippet pending()}
+                <div class="flex h-64 items-center justify-center"><Spinner /></div>
+              {/snippet}
+              {#snippet failed(err, reset)}
+                <Notice type="error" title="Failed to load the chart" error={err} retry={reset} />
+              {/snippet}
+            </svelte:boundary>
           </div>
         {/if}
         <Section id="Catacombs" class="rounded-xl border p-4">
-          {#snippet subtitle()}
-            <SectionSubtitle>Catacombs</SectionSubtitle>
-          {/snippet}
+          <SectionSubtitle>Catacombs</SectionSubtitle>
           <DungeonCataCard catacombs={dungeons.catacombs} />
         </Section>
 
         <Section id="Master_Catacombs" class="rounded-xl border p-4">
-          {#snippet subtitle()}
-            <SectionSubtitle>Master Catacombs</SectionSubtitle>
-          {/snippet}
+          <SectionSubtitle>Master Catacombs</SectionSubtitle>
           <DungeonCataCard catacombs={dungeons.master_catacombs} master={true} />
         </Section>
       {/if}

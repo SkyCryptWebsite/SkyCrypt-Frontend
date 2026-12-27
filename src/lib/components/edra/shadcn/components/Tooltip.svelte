@@ -4,7 +4,8 @@
 
   interface Props {
     tooltip: string;
-    children: Snippet<[]>;
+    /** Spread the props on the button itself: a trigger around it would be a second, unnamed button. */
+    children: Snippet<[Record<string, unknown>]>;
     shortCut?: string;
   }
 
@@ -14,7 +15,9 @@
 <Tooltip.Provider delayDuration={100}>
   <Tooltip.Root>
     <Tooltip.Trigger>
-      {@render children()}
+      {#snippet child({ props })}
+        {@render children({ "aria-label": tooltip, ...props })}
+      {/snippet}
     </Tooltip.Trigger>
     <Tooltip.Content>
       <span>{tooltip}</span>

@@ -1,5 +1,91 @@
 # Changelog
 
+## 4.11.0-beta.7
+
+### Patch Changes
+
+- Confirming that you want to delete a comment now looks like the rest of SkyCrypt _[`54cfa57`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/54cfa57778faa847854ddbf4dc0ba7208a1466e6) [@DarthGigi](https://github.com/DarthGigi)_
+
+## 4.11.0-beta.6
+
+### Minor Changes
+
+- Theme links from before the current theme editor no longer work, and packs you turned off long ago are back on until you turn them off again _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`3c7f504`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3c7f50446889b933f82f8781080560661eb78d05) [@DarthGigi](https://github.com/DarthGigi)_
+
+### Patch Changes
+
+- Profiles say so when Hypixel's API is down and you're looking at cached stats _[`#425`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/425) [`f56fb3d`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/f56fb3dde45bc2a63d894acbd451f4ae732cd411) [@DarthGigi](https://github.com/DarthGigi)_
+- Profiles show % on percentage stats and the real bonus of each stat, the API warning stays open when you tap it, and medals, shards, golds and corpses get the right order and color _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Creating a theme no longer overwrites the custom theme you use, links to unsaved themes work, and the preview and color pickers stay right after you save or switch modes _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Settings, the theme editor, the newsroom and tooltips lost text and options that said or did nothing, error messages are readable again, and custom themes can no longer change the glint _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`5c6cbb8`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/5c6cbb88a061e18d17cd9cf84a6766088421a6fc) [@DarthGigi](https://github.com/DarthGigi)_
+- More of SkyCrypt works with a keyboard, screen reader or touch screen, Performance Mode stops more animations, and pages download less _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Pictures and videos in newsroom posts keep the size, side and caption the author chose, embedded videos can go fullscreen, and links to SkyCrypt show an image on X _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Pages download less code, Retry works after a section failed to download, and a failed inventory or networth says what went wrong _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`3fd5436`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3fd5436f365084862a66af2096abef68e62e9cb9) [@DarthGigi](https://github.com/DarthGigi)_
+- Comments can no longer contain links, and names in the co-op and profile menus are readable in light mode _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`4cafbc9`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/4cafbc9a81bfa91df832d4a8e74d5366b0b9aa8c) [@DarthGigi](https://github.com/DarthGigi)_
+- Shared theme and card links are checked more strictly before they are used _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`3c7f504`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3c7f50446889b933f82f8781080560661eb78d05) [@DarthGigi](https://github.com/DarthGigi)_
+- Search accepts UUIDs and "name/profile", and a failed sign-in, leaderboard or section says so without breaking the rest of the page _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Swiping away the newsroom notification dismisses it for good, like the Close button does _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`3fb54a9`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3fb54a9c7d62e62d7345d0e72f297ead538a176c) [@DarthGigi](https://github.com/DarthGigi)_
+- Notifications no longer cover ads, and the newsroom notification is much smaller _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`88df394`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/88df39424413373f7bf0bb376a9557dad0699ec0) [@DarthGigi](https://github.com/DarthGigi)_
+
+## 4.11.0-beta.5
+
+### Minor Changes
+
+- Drag the edge of the player skin on wide screens to resize or hide it. Your browser remembers the size _[`b1fc512`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/b1fc51271d2bcb99cfd367645459493b7ad1f407) [@DarthGigi](https://github.com/DarthGigi)_
+
+## 4.11.0-beta.4
+
+### Patch Changes
+
+- Ask you to try again when MC-ID is down while syncing Minecraft accounts, instead of asking you to reconnect it. _[`e9bce37`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/e9bce3752c2e870f7dc337591c02c161ee7fdeaf) [@DarthGigi](https://github.com/DarthGigi)_
+
+## 4.11.0-beta.3
+
+### Patch Changes
+
+- Show profiles as soon as the page arrives instead of after the site's code has loaded, load less code on every page, and load each profile tab's data when the tab is opened. _[`#422`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/422) [`798ec3a`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/798ec3a87dd6724884e92b8dabcfd18fbd51b279) [@DarthGigi](https://github.com/DarthGigi)_
+
+## 4.11.0-beta.2
+
+### Patch Changes
+
+- Show profiles sooner: stats no longer wait for coop member names, and sections load alongside the stats instead of after them. _[`#421`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/421) [`edf4ad8`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/edf4ad83d13201a15dbc2f2cc409c4bf13030eba) [@DuckySoLucky](https://github.com/DuckySoLucky)_
+
+## 4.11.0-beta.1
+
+### Minor Changes
+
+- Find a player on a leaderboard: type their name and the page jumps to their row. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`6d8676a`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/6d8676a0d826b2e72a258cc4262fb86e0bc36aaf) [@DarthGigi](https://github.com/DarthGigi)_
+- Find Leaderboards, Newsroom and About from the search menu. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`206426e`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/206426e4fe08d0070fa5c18b526cead959394b42) [@DarthGigi](https://github.com/DarthGigi)_
+
+### Patch Changes
+
+- The Catacombs leaderboard's page title no longer says Catacombs twice. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`98c78eb`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/98c78eb8d167a399544ba5f2c31a226d6efb3d2e) [@DarthGigi](https://github.com/DarthGigi)_
+- Pressing Enter in the homepage search before the page has finished loading no longer loses the name you typed. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`47121fb`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/47121fba83111323324d4d293f2cebde7088ab5f) [@DarthGigi](https://github.com/DarthGigi)_
+- The search menu keeps showing your other favorites while you view a favorite's profile. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`019b2f5`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/019b2f5128a6146c78e5814794f12883e8339281) [@DarthGigi](https://github.com/DarthGigi)_
+- Rank links on a profile highlight the player's row on the leaderboard again. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`9880447`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/9880447e5acdda9dcc3fdc4bf3f880d347f3c16a) [@DarthGigi](https://github.com/DarthGigi)_
+- Screen readers no longer read image file names on profiles, and announce Garden plots by name. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`7c754a8`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/7c754a89bbc7a595c896467503318972ad084b19) [@DarthGigi](https://github.com/DarthGigi)_
+- Shared leaderboard links preview the leaderboard instead of SkyCrypt in general. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`58b0a47`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/58b0a47bc909b1f2f79be701335ae820c0611a8d) [@DarthGigi](https://github.com/DarthGigi)_
+- The homepage and leaderboards no longer hang for minutes when the backend is stuck. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`6525c08`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/6525c08f5ccfed12bbc63f5b0151a11d31d0e19c) [@DarthGigi](https://github.com/DarthGigi)_
+- Screen readers announce the Performance Mode help button in the settings. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`246fa3a`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/246fa3af8218676535e075311d22a28acf72f7b8) [@DarthGigi](https://github.com/DarthGigi)_
+- When a player doesn't exist, the page says so and offers another search. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`97b8ffb`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/97b8ffbe1dfd7f36c4543a052cb46f8df3ea81b7) [@DarthGigi](https://github.com/DarthGigi)_
+- Leaderboards on phones shorten long amounts, so player names fit. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`88fa0fd`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/88fa0fdfe9280b76db0f17010c236b9cb6d0ebf8) [@DarthGigi](https://github.com/DarthGigi)_
+- Tabs in Skills, Minions, Bestiary and Collections are readable in light mode. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`13c3633`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/13c36335136f73461c2b47d94bef8023cdb5cb2d) [@DarthGigi](https://github.com/DarthGigi)_
+- Bring back recent searches in the search menu. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`a806d06`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/a806d0632c9708c65ad50a02380221c40f71ed1d) [@DarthGigi](https://github.com/DarthGigi)_
+- Removing a favorite on the homepage no longer opens that player's profile, and works with the keyboard. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`0af653f`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/0af653fed72cbe21a9c27e1969ca8b0b25abf5a5) [@DarthGigi](https://github.com/DarthGigi)_
+- Screen readers announce the settings button on phones. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`2414cfe`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/2414cfe8eb628bfa46756cde6d6852f71f90af4a) [@DarthGigi](https://github.com/DarthGigi)_
+- Leaderboards no longer fail to load when a player's name is missing. _[`#420`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/420) [`f1cccff`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/f1cccff1722133ed27eca8730d5c3e15ac216c81) [@DarthGigi](https://github.com/DarthGigi)_
+
+## 4.11.0-beta.0
+
+### Minor Changes
+
+- Check API access and rate limit requests with AI, so staff see possible problems before they review. Staff still make every decision. The privacy policy explains what is sent. _[`c116e64`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/c116e64172df18035571472431ad3572670a20aa) [@DarthGigi](https://github.com/DarthGigi)_
+- Check that GitHub links open when someone requests an API key, ask for a screenshot, video or code when the link is only a profile, ask mod developers where they keep the key, and explain in the API Policy what a request needs. _[`351db8b`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/351db8b7dcaac956d2a3b78df20ddab3ae1e8ba8) [@DarthGigi](https://github.com/DarthGigi)_
+- Add reactions and comments to newsroom posts. Comments can be replied to, edited and deleted. The best ones come first, or choose the newest or oldest, and replies can be folded. Comments by staff are marked. They appear right away when an automatic check finds nothing, and wait for staff otherwise. After signing in from a post, you return to that post. The terms and privacy policy explain the comment rules and what is checked. _[`acce235`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/acce235f43ce0bd6b22449bc4fc085ff8981bdf5) [@DarthGigi](https://github.com/DarthGigi)_
+- Rebuild the admin dashboard: admins can review each other's requests, denials need a reason, bans take all API access, editors can't overwrite each other's posts and banners, and every page works on phones. Scopes staff remove from a key stay removed when its owner replaces it. Fix unreadable menu items and the header search button in light mode, and report an expired session instead of a saved change. _[`42889a5`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/42889a511c3f73e7ac9aa78661c0872a17de6644) [@DarthGigi](https://github.com/DarthGigi)_
+- Rework the user dashboard. Settings load again when you signed in more than a day ago, errors say what went wrong, a new API key stays on screen until you copy it, hearts can be chosen with the keyboard, and the menu shows where you are. _[`2a8bcec`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/2a8bcec28cf4c0d1faac6b079f3049082d1f983e) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.10.1
 
 ### Patch Changes

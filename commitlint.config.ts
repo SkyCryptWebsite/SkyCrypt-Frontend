@@ -16,7 +16,10 @@ const config: UserConfig = {
     }
   ],
   rules: {
-    "no-ai-attribution": [2, "always"]
+    "no-ai-attribution": [2, "always"],
+    // Git and GitHub wrap long lines. The 100 character limit only rejected good commits, whose files then slipped into the next one.
+    "body-max-line-length": [0],
+    "footer-max-line-length": [0]
   }
 };
 

@@ -1,8 +1,21 @@
 import dc from "node:diagnostics_channel";
-import { SpanKind, SpanStatusCode, trace, type Span } from "@opentelemetry/api";
+import { context, propagation, SpanKind, SpanStatusCode, trace, type Span } from "@opentelemetry/api";
+import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
+import { W3CTraceContextPropagator } from "@opentelemetry/core";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
+import { registerInstrumentations } from "@opentelemetry/instrumentation";
 import { UndiciInstrumentation } from "@opentelemetry/instrumentation-undici";
-import { NodeSDK } from "@opentelemetry/sdk-node";
+import {
+  defaultResource,
+  detectResources,
+  envDetector,
+  hostDetector,
+  osDetector,
+  processDetector,
+  resourceFromAttributes,
+  serviceInstanceIdDetector
+} from "@opentelemetry/resources";
+import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 
 // Loaded before the app, so `$app/env` isn't available yet. Traces go to HyperDX alongside the evlog drain.
 const endpoint = process.env.HYPERDX_OTLP_ENDPOINT;
@@ -18,17 +31,29 @@ type QueryMessage = {
 };
 
 if (endpoint) {
-  const sdk = new NodeSDK({
-    serviceName: "skycrypt-frontend",
-    traceExporter: new OTLPTraceExporter({
-      url: `${endpoint}/v1/traces`,
-      headers: { authorization: process.env.HYPERDX_API_KEY ?? "" }
-    }),
-    instrumentations: [new UndiciInstrumentation()]
-  });
+  // Not NodeSDK, which also installs every gRPC, metrics, logs, Zipkin and Prometheus exporter.
+  const contextManager = new AsyncLocalStorageContextManager();
+  contextManager.enable();
+  context.setGlobalContextManager(contextManager);
+  propagation.setGlobalPropagator(new W3CTraceContextPropagator());
 
-  sdk.start();
-  process.on("sveltekit:shutdown", () => sdk.shutdown());
+  const detectors = [serviceInstanceIdDetector, processDetector, hostDetector, osDetector, envDetector];
+  const provider = new TracerProvider({
+    resource: defaultResource()
+      .merge(detectResources({ detectors }))
+      .merge(resourceFromAttributes({ "service.name": "skycrypt-frontend" })),
+    spanProcessors: [
+      new BatchSpanProcessor({
+        exporter: new OTLPTraceExporter({
+          url: `${endpoint}/v1/traces`,
+          headers: { authorization: process.env.HYPERDX_API_KEY ?? "" }
+        })
+      })
+    ]
+  });
+  trace.setGlobalTracerProvider(provider);
+  registerInstrumentations({ instrumentations: [new UndiciInstrumentation()] });
+  process.on("sveltekit:shutdown", () => provider.shutdown());
 
   const tracer = trace.getTracer("postgres.js");
   const spans = new WeakMap<object, Span>();

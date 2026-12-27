@@ -12,7 +12,6 @@ export type {
   EmojiPickerSkin,
   EmojiPickerRootPropsWithoutHTML,
   EmojiPickerRootProps,
-  EmojiPickerListPropsWithoutHTML,
   EmojiPickerListProps,
   EmojiPickerSearchProps,
   EmojiPickerFooterPropsWithoutHTML,

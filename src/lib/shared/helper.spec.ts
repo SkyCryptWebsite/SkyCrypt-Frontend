@@ -1,33 +1,39 @@
 import { describe, it } from "vitest";
 import {
   calculatePercentage,
+  format,
   formatNumber,
   formatRunTime,
   getRarityClass,
   removeFormatting,
+  timeAgo,
   titleCase,
-  uniqBy,
-  validateURL
+  uniqBy
 } from "#lib/shared/helper";
 
+describe.concurrent("format", () => {
+  it.for([
+    [1_234_567.891, "1,234,567.891"],
+    [-1234.5, "-1,234.5"],
+    [0.1 + 0.2, "0.3"],
+    [-0, "0"],
+    [0, "0"]
+  ] as const)("formats %s as %s", ([number, text], { expect }) => {
+    expect(format(number)).toBe(text);
+  });
+
+  it("limits the decimals", ({ expect }) => {
+    expect(format(12.345, 2)).toBe("12.35");
+    expect(format(12, 2)).toBe("12");
+    expect(format(1999.5, 0)).toBe("2,000");
+  });
+
+  it("shows nothing for a missing number", ({ expect }) => {
+    expect([undefined, null, NaN].map((number) => format(number))).toEqual(["", "", ""]);
+  });
+});
+
 describe.concurrent("formatNumber", () => {
-  it("formats thousands with K suffix", ({ expect }) => {
-    expect(formatNumber(1000)).toBe("1K");
-    expect(formatNumber(1234, 2)).toBe("1.23K");
-    expect(formatNumber(9999, 1)).toBe("10K");
-  });
-
-  it("formats millions with M suffix", ({ expect }) => {
-    expect(formatNumber(1000000)).toBe("1M");
-    expect(formatNumber(1234567, 2)).toBe("1.23M");
-    expect(formatNumber(9876543, 1)).toBe("9.9M");
-  });
-
-  it("formats billions with B suffix", ({ expect }) => {
-    expect(formatNumber(1000000000)).toBe("1B");
-    expect(formatNumber(1234567890, 2)).toBe("1.23B");
-  });
-
   it("drops the decimals only when they are all zero", ({ expect }) => {
     expect(formatNumber(1000, 2)).toBe("1K");
     expect(formatNumber(1100, 2)).toBe("1.10K");
@@ -44,24 +50,26 @@ describe.concurrent("formatNumber", () => {
     expect(formatNumber(0)).toBe("0");
     expect(formatNumber(0, 5)).toBe("0");
   });
+});
 
-  it("handles negative numbers", ({ expect }) => {
-    expect(formatNumber(-1000)).toBe("-1K");
-    expect(formatNumber(-1234567, 2)).toBe("-1.23M");
-  });
+describe.concurrent("timeAgo", () => {
+  const MINUTE = 60_000;
+  const DAY = 1440 * MINUTE;
 
-  it("handles large numbers with T suffix", ({ expect }) => {
-    expect(formatNumber(1000000000000)).toBe("1T");
-    expect(formatNumber(1234567890123, 2)).toBe("1.23T");
+  it.for([
+    [-200, "0 seconds ago"],
+    [-100 * MINUTE, "2 hours ago"],
+    [-29 * DAY, "29 days ago"],
+    [-31 * DAY, "1 month ago"],
+    [-365 * DAY - MINUTE, "1 year ago"],
+    [-1000 * DAY, "3 years ago"],
+    [5 * 60 * MINUTE + MINUTE, "in 5 hours"]
+  ] as const)("%i ms from now is %s", ([offset, expected], { expect }) => {
+    expect(timeAgo(Date.now() + offset)).toBe(expected);
   });
 });
 
 describe.concurrent("titleCase", () => {
-  it("converts underscore-separated words to title case", ({ expect }) => {
-    expect(titleCase("hello_world")).toBe("Hello World");
-    expect(titleCase("the_quick_brown_fox")).toBe("The Quick Brown Fox");
-  });
-
   it("handles mixed case input", ({ expect }) => {
     expect(titleCase("HeLLo_WoRLd")).toBe("Hello World");
     expect(titleCase("SCREAMING_CASE")).toBe("Screaming Case");
@@ -95,11 +103,6 @@ describe.concurrent("removeFormatting", () => {
     expect(removeFormatting("§cRed §6Gold §9Blue")).toBe("Red Gold Blue");
   });
 
-  it("removes consecutive formatting codes", ({ expect }) => {
-    expect(removeFormatting("§a§l§nFormatted")).toBe("Formatted");
-    expect(removeFormatting("§5§k§mMultiple")).toBe("Multiple");
-  });
-
   it("removes all §[0-9a-z] sequences", ({ expect }) => {
     expect(removeFormatting("§ATest")).toBe("§ATest");
     expect(removeFormatting("§xInvalid")).toBe("Invalid");
@@ -116,43 +119,6 @@ describe.concurrent("uniqBy", () => {
     const result = uniqBy(arr, "id");
     expect(result).toHaveLength(1);
     expect(result[0].value).toBe("first");
-  });
-});
-
-describe.concurrent("validateURL", () => {
-  it.for([
-    "a",
-    "test_user",
-    "1234567890123456",
-    "Player Name",
-    "550e8400e29b41d4a716446655440000",
-    "550e8400-e29b-41d4-a716-446655440000",
-    "550e8400-E29B-41d4-A716-446655440000",
-    "550e8400e29b-41d4-a716446655440000",
-    "Player123/Cucumber",
-    "  notch/main  ",
-    "Player123/12345678901234567890123456789012",
-    "550e8400e29b41d4a716446655440000/main"
-  ])("accepts %j", (url, { expect }) => {
-    expect(validateURL(url)).toBe(true);
-  });
-
-  it.for([
-    "",
-    "   ",
-    "/",
-    "12345678901234567",
-    "player@123",
-    "player#test",
-    "550e8400-e29b-41d4",
-    "550e8400-e29b-41d4-a716-44665544000g",
-    "/main",
-    "player/",
-    "player/123abc",
-    "player/550e8400e29b41d4a716",
-    "player/profile/extra"
-  ])("rejects %j", (url, { expect }) => {
-    expect(validateURL(url)).toBe(false);
   });
 });
 

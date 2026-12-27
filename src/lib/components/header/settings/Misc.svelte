@@ -2,16 +2,15 @@
   import { getPreferences } from "$ctx";
   import { Button } from "$ui/button";
   import * as Kbd from "$ui/kbd";
+  import * as Popover from "$ui/popover";
   import { ScrollArea } from "$ui/scroll-area";
   import * as Tabs from "$ui/tabs";
-  import * as Tooltip from "$ui/tooltip";
   import CircleQuestionMark from "@lucide/svelte/icons/circle-question-mark";
   import Fan from "@lucide/svelte/icons/fan";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import Keyboard from "@lucide/svelte/icons/keyboard";
   import Pickaxe from "@lucide/svelte/icons/pickaxe";
   import Rainbow from "@lucide/svelte/icons/rainbow";
-  import Settings2 from "@lucide/svelte/icons/settings-2";
   import Snowflake from "@lucide/svelte/icons/snowflake";
   import Sparkle from "@lucide/svelte/icons/sparkle";
   import { SettingsTab } from "#lib/components/header/types";
@@ -22,45 +21,36 @@
   const preferences = getPreferences();
 
   let isListening = $state(false);
+  let listeningTimeout: ReturnType<typeof setTimeout> | undefined;
 
   function handleKeybindKeydown(e: KeyboardEvent) {
-    if (isListening) {
-      e.preventDefault();
-      e.stopPropagation();
-      const key = e.key;
-      if (key.length === 1 && key.match(/[a-zA-Z0-9/\\.,;'"`~!@#$%^&*()_+\-=[\]{}|:<>?]/)) {
-        preferences.keybind = key;
-        isListening = false;
-      } else if (key === "Escape") {
-        isListening = false;
-        preferences.keybind = preferences.keybind || "/";
-      }
-    }
+    if (!isListening) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (/^[!-~]$/.test(e.key)) preferences.keybind = e.key;
+    else if (e.key !== "Escape") return;
+    isListening = false;
   }
 
   function handleKeybindClick() {
+    clearTimeout(listeningTimeout);
     isListening = true;
-    setTimeout(() => {
-      if (isListening) {
-        isListening = false;
-      }
-    }, 5000);
+    listeningTimeout = setTimeout(() => (isListening = false), 5000);
   }
 </script>
 
+{#snippet graphicsAcceleration()}
+  <a
+    href="https://www.google.com/search?q=enable+graphics+acceleration+in+%5Bbrowser%5D"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="text-primary underline">
+    Graphics Acceleration
+  </a>
+{/snippet}
+
 <Tabs.Content value={SettingsTab.Misc} class="space-y-4">
-  <div class="flex flex-col items-start">
-    <div class="flex items-center-safe gap-1">
-      <Settings2 class="size-6 h-lh shrink-0" />
-      <h4 class="text-lg font-semibold">Misc Settings</h4>
-    </div>
-    <div>
-      <div class="space-y-2 text-muted-foreground">
-        <p>These settings affect various parts of SkyCrypt.</p>
-        <p>They are saved in your browser and will persist across sessions.</p>
-      </div>
-    </div>
-  </div>
+  <p class="text-muted-foreground">These settings are saved in your browser and will persist across sessions.</p>
 
   <ScrollArea class="h-fit" type="always" viewportClasses="max-h-96" scrollbarYClasses="py-2">
     <div class="flex flex-col gap-4 pr-3">
@@ -77,46 +67,38 @@
         onCheckedChange={() => (preferences.performanceMode = !preferences.performanceMode)}>
         {#snippet icon()}
           <Fan
-            class="size-5 shrink-0 will-change-transform data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
+            class="size-5 shrink-0 data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
             data-performance={preferences.performanceMode} />
         {/snippet}
-        <Tooltip.Provider delayDuration={0}>
-          <Tooltip.Root>
-            <Tooltip.Trigger class="flex items-center gap-1">
-              <CircleQuestionMark class="size-4 h-lh text-muted-foreground" />
-            </Tooltip.Trigger>
+        <Popover.Root>
+          <Popover.Trigger
+            openOnHover
+            openDelay={100}
+            class="flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="About Performance Mode">
+            <CircleQuestionMark class="size-4 h-lh text-muted-foreground" />
+          </Popover.Trigger>
 
-            <Tooltip.Content
-              class="rounded-xl border glass bg-transparent p-4 text-sm text-foreground glass-bg-popover performance:bg-popover [&>div:last-child]:hidden">
-              <div class="space-y-2">
-                {#if preferences.performanceModeForced}
-                  <p>Performance Mode is locked on because SkyCrypt could not access hardware graphics acceleration.</p>
-                {:else}
-                  <p>
-                    You might not need this! We've noticed that often the reason for low performance is due to Graphics
-                    Acceleration being disabled in the browser settings.
-                  </p>
-                  <p>
-                    Graphics Acceleration gives the browsers access to your GPU for rendering, which can significantly
-                    improve performance; especially with opacity and blur effects.
-                  </p>
-                {/if}
-                <p>
-                  Enable
-                  <a
-                    href="https://www.google.com/search?q=enable+graphics+acceleration+in+%5Bbrowser%5D"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-primary underline">
-                    Graphics Acceleration
-                  </a>
-                  in your browser settings first, and if you still experience performance issues, then consider enabling
-                  Performance Mode.
-                </p>
-              </div>
-            </Tooltip.Content>
-          </Tooltip.Root>
-        </Tooltip.Provider>
+          <Popover.Content
+            class="w-fit max-w-xs gap-2 rounded-xl border glass text-foreground shadow-none ring-0 glass-bg-popover">
+            {#if preferences.performanceModeForced}
+              <p>Enable {@render graphicsAcceleration()} in your browser settings and reload.</p>
+            {:else}
+              <p>
+                You might not need this! We've noticed that often the reason for low performance is due to Graphics
+                Acceleration being disabled in the browser settings.
+              </p>
+              <p>
+                Graphics Acceleration gives the browsers access to your GPU for rendering, which can significantly
+                improve performance; especially with opacity and blur effects.
+              </p>
+              <p>
+                Enable {@render graphicsAcceleration()} in your browser settings first, and if you still experience
+                performance issues, then consider enabling Performance Mode.
+              </p>
+            {/if}
+          </Popover.Content>
+        </Popover.Root>
       </SettingToggleRow>
 
       <SettingToggleRow
@@ -133,7 +115,7 @@
       <SettingToggleRow
         id="mctooltip"
         title="Minecraft Styled Tooltips"
-        description="Enable Minecraft styled tooltips for items."
+        description="Shows items in the game’s tooltip box and font."
         checked={preferences.mctooltip}
         onCheckedChange={() => (preferences.mctooltip = !preferences.mctooltip)}>
         {#snippet icon()}
@@ -186,11 +168,12 @@
         <div class="flex flex-col items-start">
           <div class="flex items-center-safe gap-1">
             <Keyboard class="size-5 h-lh shrink-0" />
-            <h4 class="font-semibold">Keybind</h4>
+            <h3 class="font-semibold">Keybind</h3>
           </div>
 
           <p class="text-muted-foreground">Set the keybind to open the command menu</p>
         </div>
+        <!-- Safari only focuses a clicked button, and so sends it the key, when it has a tabindex. -->
         <Button variant="outline" onclick={handleKeybindClick} onkeydown={handleKeybindKeydown} tabindex={0}>
           <Kbd.Root>
             {#if isListening}

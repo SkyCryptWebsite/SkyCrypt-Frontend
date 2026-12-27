@@ -1,11 +1,7 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "useTabs": false,
-  "tabWidth": 2,
-  "singleQuote": false,
   "trailingComma": "none",
   "bracketSameLine": true,
-  "sortPackageJson": true,
   "printWidth": 120,
   "sortImports": {
     "newlinesBetween": false
@@ -17,17 +13,5 @@
     "attributes": ["class", "class:*", "class:name", "payload", "/.*Classes/"],
     "preserveWhitespace": false
   },
-  "svelte": {},
-  "ignorePatterns": [
-    "package-lock.json",
-    "pnpm-lock.yaml",
-    "yarn.lock",
-    "bun.lock",
-    "bun.lockb",
-    "/static/",
-    ".changeset/",
-    "/drizzle/",
-    "/src/routes/typeset.css",
-    ".agents/skills/**"
-  ]
+  "ignorePatterns": ["/static/", ".changeset/", "/drizzle/", "/src/routes/typeset.css", ".agents/skills/**"]
 }

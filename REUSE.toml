@@ -9,17 +9,16 @@ SPDX-License-Identifier = "AGPL-3.0-only"
 [[annotations]]
 path = [
   "static/apple-touch-icon.png",
-  "static/favicon-96x96.png",
   "static/favicon.ico",
   "static/favicon.png",
-  "static/favicon.svg",
   "static/web-app-manifest-192x192.png",
   "static/web-app-manifest-512x512.png",
   "static/img/skycrypt-logo.avif",
   "static/img/skycrypt-logo.png",
   "static/img/logo.avif",
   "static/img/logo_black.avif",
-  "static/img/newsroom.avif"
+  "static/img/newsroom.avif",
+  "static/img/newsroom.jpg"
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026-present SkyCrypt LLC"

@@ -14,6 +14,14 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261028" />
     <link rel="manifest" href="/site.webmanifest?v=20261028" />
     <script data-cfasync="false">
+      // Before the first paint, or the stats page jumps from the default to the visitor's own skin size.
+      try {
+        const saved = JSON.parse(localStorage.getItem("paneforge:skycryptStats"));
+        const size = Number(Object.values(saved).at(-1).layout[0]);
+        if (size >= 0 && size <= 40) document.documentElement.style.setProperty("--skin-size", size);
+      } catch {}
+    </script>
+    <script data-cfasync="false">
       window.nitroAds = window.nitroAds || {
         createAd: function () {
           return new Promise((e) => {

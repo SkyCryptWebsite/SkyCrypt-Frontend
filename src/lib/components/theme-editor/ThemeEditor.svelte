@@ -1,7 +1,6 @@
 <script lang="ts">
   import { getInternalState, getThemeContext } from "$ctx";
   import { Button } from "$ui/button";
-  import * as Item from "$ui/item";
   import { Label } from "$ui/label";
   import * as Select from "$ui/select";
   import { Separator } from "$ui/separator";
@@ -11,86 +10,63 @@
   import Moon from "@lucide/svelte/icons/moon";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import Sun from "@lucide/svelte/icons/sun";
-  import * as devalue from "devalue";
-  import { theme as activeModeWatcherTheme, mode, setMode, setTheme } from "mode-watcher";
-  import { onMount, untrack } from "svelte";
+  import { mode, setMode } from "mode-watcher";
+  import { untrack } from "svelte";
   import { toast } from "svelte-sonner";
-  import { DEFAULT_THEME } from "#lib/shared/themes/defaults";
-  import { mergeThemeWithDefaults, PREVIEW_THEME_ID, ThemeEngine } from "#lib/shared/themes/engine";
+  import { z } from "zod/v4-mini";
+  import { DEFAULT_THEME, newThemeId } from "#lib/shared/themes/defaults";
+  import { mergeThemeWithDefaults, ThemeEngine } from "#lib/shared/themes/engine";
   import { partialThemeV5Schema, themeV5Schema, type ThemeModeName, type ThemeV5 } from "#lib/shared/themes/schema";
   import BackgroundSection from "./BackgroundSection.svelte";
   import ColorSection from "./ColorSection.svelte";
   import MCColorSection from "./MCColorSection.svelte";
   import ThemeActions from "./ThemeActions.svelte";
 
+  // Zod Mini has no error messages by default.
+  z.config(z.locales.en());
+
   const internalState = getInternalState();
   const themeContext = getThemeContext();
-  const initialThemeId = resolveRestorableThemeId(activeModeWatcherTheme.current || "default");
-  const initialMode = mode.current ?? "dark";
-  let restoreThemeId = initialThemeId;
-  let restoreMode = initialMode;
-  let previewActive = false;
+  let restoreMode = mode.current ?? "dark";
 
-  function cloneTheme(theme: ThemeV5): ThemeV5 {
-    return devalue.parse(devalue.stringify(theme));
-  }
-
-  function ensureEditorDefaults(theme: ThemeV5): ThemeV5 {
+  function forkOf(base: ThemeV5): ThemeV5 {
+    const fork = $state.snapshot(base);
     return {
-      ...theme,
-      schema: 5,
-      modes: {
-        dark: {
-          cssVars: theme.modes.dark.cssVars ?? {},
-          extras: theme.modes.dark.extras
-        },
-        light: {
-          cssVars: theme.modes.light.cssVars ?? {},
-          extras: theme.modes.light.extras
-        }
-      }
+      ...fork,
+      metadata: { ...fork.metadata, id: newThemeId(), name: `${base.metadata.name} (Copy)`, author: "You" }
     };
   }
 
-  function resolveRestorableThemeId(id: string): string {
-    if (id === PREVIEW_THEME_ID) return "default";
-    return themeContext.allThemes.some((theme) => theme.metadata.id === id) ? id : "default";
-  }
-
   function getInitialTheme(): ThemeV5 {
-    if (internalState.themeEditorId) {
-      const existing = themeContext.allThemes.find((theme) => theme.metadata.id === internalState.themeEditorId);
-      if (existing) {
-        return ensureEditorDefaults(cloneTheme(existing));
-      }
-    }
-
-    return ensureEditorDefaults(cloneTheme(themeContext.activeTheme ?? DEFAULT_THEME));
+    const existing = themeContext.userThemes.find((theme) => theme.metadata.id === internalState.themeEditorId);
+    return existing ? $state.snapshot(existing) : forkOf(themeContext.activeTheme ?? DEFAULT_THEME);
   }
 
-  const initialEditorTheme = getInitialTheme();
-  let sourceTheme = $state.raw<ThemeV5>(initialEditorTheme);
+  let sourceTheme = $state.raw<ThemeV5>(getInitialTheme());
+  let startFrom = $state("");
   // The editable draft: assigning a new source starts it over.
-  let workingTheme = $derived.deep(ensureEditorDefaults(cloneTheme(sourceTheme)));
-  let editingMode = $state<ThemeModeName>((mode.current ?? "dark") === "light" ? "light" : "dark");
-  let jsonString = $state(untrack(() => JSON.stringify(workingTheme, null, 2)));
-  let jsonError = $state<string | null>(null);
+  let workingTheme = $derived.deep($state.snapshot(sourceTheme));
+  let editingMode = $state<ThemeModeName>(mode.current ?? "dark");
+  const themeJson = $derived(JSON.stringify(workingTheme, null, 2));
+  // What was typed in the code box, for as long as nothing else changes the theme. Showing the formatted JSON
+  // right away would move the cursor.
+  let typed = $state.raw<{ text: string; error: string | null; theme: string } | null>(null);
+  const currentlyTyped = $derived(typed?.theme === themeJson ? typed : null);
 
   function restoreInitialTheme() {
     ThemeEngine.clearPreview();
-    setTheme(restoreThemeId);
     setMode(restoreMode);
   }
 
   function handleReset() {
-    workingTheme = ensureEditorDefaults(cloneTheme(sourceTheme));
+    workingTheme = $state.snapshot(sourceTheme);
+    typed = null;
   }
 
-  function handleSave() {
-    const themeToSave = cloneTheme(workingTheme);
-    if (themeContext.isFirstParty(themeToSave.metadata.id)) {
-      themeToSave.metadata.id = `custom-${Date.now()}`;
-    }
+  async function handleSave() {
+    const themeToSave = $state.snapshot(workingTheme);
+    // The code box can bring in a built-in theme's id.
+    if (themeContext.isFirstParty(themeToSave.metadata.id)) themeToSave.metadata.id = newThemeId();
 
     const result = themeV5Schema.safeParse(themeToSave);
     if (!result.success) {
@@ -98,64 +74,43 @@
       return;
     }
 
-    themeContext.saveTheme(result.data);
+    await themeContext.saveTheme(result.data);
     themeContext.activeThemeId = result.data.metadata.id;
-    restoreThemeId = result.data.metadata.id;
     restoreMode = mode.current ?? editingMode;
-    sourceTheme = ensureEditorDefaults(cloneTheme(result.data));
+    sourceTheme = result.data;
     toast.success("Theme saved!");
   }
 
-  function handleJsonChange(e: Event) {
-    const target = e.target as HTMLTextAreaElement;
-    jsonString = target.value;
-
+  /** Returns what is wrong with the JSON, if anything. */
+  function applyJson(text: string): string | null {
     try {
-      const parsed = JSON.parse(jsonString);
+      const parsed = JSON.parse(text);
       const full = themeV5Schema.safeParse(parsed);
       if (full.success) {
-        workingTheme = ensureEditorDefaults(full.data);
-        jsonError = null;
-        return;
+        workingTheme = full.data;
+        return null;
       }
 
       const partial = partialThemeV5Schema.safeParse(parsed);
-      if (partial.success && (partial.data.schema === 5 || partial.data.schema === undefined)) {
-        workingTheme = ensureEditorDefaults(
-          mergeThemeWithDefaults({ ...partial.data, metadata: { ...workingTheme.metadata, ...partial.data.metadata } })
-        );
-        jsonError = null;
-        return;
-      }
-
-      jsonError = partial.success ? "Theme JSON must use schema version 5." : partial.error.issues[0]?.message;
+      if (!partial.success) return partial.error.issues[0]?.message ?? "Theme is invalid.";
+      workingTheme = mergeThemeWithDefaults({
+        ...partial.data,
+        metadata: { ...workingTheme.metadata, ...partial.data.metadata }
+      });
+      return null;
     } catch (err) {
-      jsonError = (err as Error).message;
+      return (err as Error).message;
     }
   }
 
-  function onTabChange(value: string) {
-    if (value === "code") {
-      jsonString = JSON.stringify(workingTheme, null, 2);
-    }
+  function handleJsonChange(text: string) {
+    const error = applyJson(text);
+    typed = { text, error, theme: themeJson };
   }
 
   function handleFork(themeId: string) {
     const base = themeContext.allThemes.find((theme) => theme.metadata.id === themeId);
-    if (!base) return;
-
-    sourceTheme = ensureEditorDefaults(cloneTheme(base));
-    workingTheme.metadata.id = `custom-${Date.now()}`;
-    workingTheme.metadata.name = `${base.metadata.name} (Copy)`;
-    workingTheme.metadata.author = "You";
-  }
-
-  function handleNameChange(name: string) {
-    workingTheme.metadata.name = name;
-  }
-
-  function handleAuthorChange(author: string) {
-    workingTheme.metadata.author = author;
+    if (base) sourceTheme = forkOf(base);
   }
 
   function setEditingMode(nextMode: ThemeModeName) {
@@ -165,12 +120,12 @@
 
   function copyModeTo(targetMode: ThemeModeName) {
     const sourceMode: ThemeModeName = targetMode === "dark" ? "light" : "dark";
-    workingTheme.modes[targetMode] = devalue.parse(devalue.stringify(workingTheme.modes[sourceMode]));
+    workingTheme.modes[targetMode] = $state.snapshot(workingTheme.modes[sourceMode]);
     toast.success(`${sourceMode === "dark" ? "Dark" : "Light"} mode copied.`);
   }
 
   function resetCurrentMode() {
-    workingTheme.modes[editingMode] = cloneTheme(sourceTheme).modes[editingMode];
+    workingTheme.modes[editingMode] = $state.snapshot(sourceTheme.modes[editingMode]);
     toast.success(`${editingMode === "dark" ? "Dark" : "Light"} mode reset.`);
   }
 
@@ -186,47 +141,31 @@
   });
 
   $effect(() => {
-    const isOpen = internalState.themeEditorOpen;
+    if (!internalState.themeEditorOpen) return;
+
     untrack(() => {
-      if (isOpen) {
-        if (!previewActive) {
-          const initialTheme = getInitialTheme();
-          sourceTheme = initialTheme;
-          jsonString = JSON.stringify(initialTheme, null, 2);
-          jsonError = null;
-          editingMode = (mode.current ?? initialMode) === "light" ? "light" : "dark";
-          previewActive = true;
-          ThemeEngine.activatePreviewTheme();
-        }
-        return;
-      }
-
-      if (previewActive) {
-        previewActive = false;
-        restoreInitialTheme();
-      }
+      sourceTheme = getInitialTheme();
+      startFrom = "";
+      typed = null;
+      restoreMode = editingMode = mode.current ?? "dark";
     });
-  });
-
-  onMount(() => () => {
-    if (previewActive) {
-      previewActive = false;
-      restoreInitialTheme();
-    }
+    return restoreInitialTheme;
   });
 </script>
 
 <div class="flex h-full w-full flex-col">
-  <ThemeActions {workingTheme} onReset={handleReset} onSave={handleSave} {handleNameChange} {handleAuthorChange} />
+  <ThemeActions bind:workingTheme onReset={handleReset} onSave={handleSave} />
 
   <div class="mt-4 flex-1 space-y-4">
     <Separator />
     <div class="flex flex-col gap-2">
       <Label for="fork-select">Start From</Label>
 
-      <Select.Root type="single" onValueChange={(value) => handleFork(value)}>
+      <Select.Root type="single" bind:value={startFrom} onValueChange={handleFork}>
         <Select.Trigger id="fork-select" class="w-full">
-          <span>{workingTheme.metadata.name || "Select a theme..."}</span>
+          <span>
+            {themeContext.allThemes.find((theme) => theme.metadata.id === startFrom)?.metadata.name ?? "Choose a theme"}
+          </span>
         </Select.Trigger>
         <Select.Content>
           {#each themeContext.allThemes as theme (theme.metadata.id)}
@@ -236,46 +175,33 @@
       </Select.Root>
     </div>
 
-    <Tabs.Root value="visual" onValueChange={onTabChange} class="w-full">
+    <Tabs.Root value="visual" class="w-full">
       <Tabs.List class="w-full border bg-transparent">
         <Tabs.Trigger value="visual">Visual</Tabs.Trigger>
         <Tabs.Trigger value="code">Code (JSON)</Tabs.Trigger>
       </Tabs.List>
 
       <Tabs.Content value="visual" class="flex flex-col gap-4">
-        <Item.Root variant="outline">
-          <Item.Media variant="icon">
-            {#if editingMode === "light"}
-              <Sun />
-            {:else}
-              <Moon />
-            {/if}
-          </Item.Media>
-          <Item.Content>
-            <Item.Title>{editingMode === "light" ? "Editing Light Mode" : "Editing Dark Mode"}</Item.Title>
-            <Item.Description>Switch branches without changing the selected theme</Item.Description>
-          </Item.Content>
-          <Item.Actions>
-            <div class="flex items-center gap-1">
-              <Button
-                type="button"
-                size="sm"
-                variant={editingMode === "dark" ? "default" : "outline"}
-                onclick={() => setEditingMode("dark")}>
-                <Moon class="size-4" />
-                Dark
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={editingMode === "light" ? "default" : "outline"}
-                onclick={() => setEditingMode("light")}>
-                <Sun class="size-4" />
-                Light
-              </Button>
-            </div>
-          </Item.Actions>
-        </Item.Root>
+        <div class="flex items-center gap-1" role="group" aria-label="Mode to edit">
+          <Button
+            type="button"
+            size="sm"
+            variant={editingMode === "dark" ? "default" : "outline"}
+            aria-pressed={editingMode === "dark"}
+            onclick={() => setEditingMode("dark")}>
+            <Moon class="size-4" />
+            Dark
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={editingMode === "light" ? "default" : "outline"}
+            aria-pressed={editingMode === "light"}
+            onclick={() => setEditingMode("light")}>
+            <Sun class="size-4" />
+            Light
+          </Button>
+        </div>
 
         <div class="flex flex-wrap gap-2">
           <Button
@@ -300,9 +226,14 @@
       </Tabs.Content>
 
       <Tabs.Content value="code" class="mt-4 flex flex-col gap-2">
-        <Textarea value={jsonString} oninput={handleJsonChange} class="h-125 font-mono text-xs" spellcheck="false" />
-        {#if jsonError}
-          <div class="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">Error: {jsonError}</div>
+        <Textarea
+          aria-label="Theme JSON"
+          value={currentlyTyped?.text ?? themeJson}
+          oninput={(event) => handleJsonChange(event.currentTarget.value)}
+          class="h-125 font-mono text-xs"
+          spellcheck="false" />
+        {#if currentlyTyped?.error}
+          <div class="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">Error: {currentlyTyped.error}</div>
         {/if}
       </Tabs.Content>
     </Tabs.Root>

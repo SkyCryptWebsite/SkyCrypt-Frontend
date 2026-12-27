@@ -9,22 +9,20 @@
   import { toast } from "svelte-sonner";
   import { prefersReducedMotion } from "svelte/motion";
   import { slide } from "svelte/transition";
-  import strings from "../../../strings";
-  import { BubbleMenu, getEditor, useEditorState } from "../../../tiptap";
+  import { BubbleMenu, getEditor, useEditorTransaction } from "../../../tiptap";
   import Tooltip from "../Tooltip.svelte";
 
   const editor = getEditor();
 
-  const editorState = useEditorState({
-    editor,
-    selector: ({ editor }) => ({
-      link: editor.getAttributes("link").href as string
-    })
+  const transaction = useEditorTransaction(editor);
+  const href = $derived.by(() => {
+    void transaction.version;
+    return editor.getAttributes("link").href as string;
   });
 
   let isEditing = $state(false);
 
-  let linkInput = $derived(editorState.current.link);
+  let linkInput = $derived(href);
 
   function handleSubmit(e: Event) {
     e.preventDefault();
@@ -55,63 +53,68 @@
   }}
   class="flex h-fit w-fit items-center gap-1 rounded-lg border bg-popover p-0!">
   {#if !isEditing}
-    <Tooltip tooltip={strings.menu.link.open}>
-      <Button
-        variant="ghost"
-        title={strings.menu.link.open}
-        size="icon"
-        href={editorState.current.link}
-        target="_blank">
-        <Link />
-      </Button>
+    <Tooltip tooltip="Open Link">
+      {#snippet children(props)}
+        <Button {...props} variant="ghost" size="icon" {href} target="_blank">
+          <Link />
+        </Button>
+      {/snippet}
     </Tooltip>
-    <Tooltip tooltip={strings.menu.link.edit}>
-      <Button
-        variant="ghost"
-        size="icon"
-        title={strings.menu.link.edit}
-        onclick={() => {
-          isEditing = true;
-          editor.commands.blur();
-        }}>
-        <Edit />
-      </Button>
+    <Tooltip tooltip="Edit Link">
+      {#snippet children(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon"
+          onclick={() => {
+            isEditing = true;
+            editor.commands.blur();
+          }}>
+          <Edit />
+        </Button>
+      {/snippet}
     </Tooltip>
-    <Tooltip tooltip={strings.menu.link.copy}>
-      <Button
-        variant="ghost"
-        title={strings.menu.link.copy}
-        size="icon"
-        onclick={async () => {
-          try {
-            await navigator.clipboard.writeText(editorState.current.link);
-            toast.success("Link copied.");
-          } catch {
-            toast.error("Couldn't copy the link.");
-          }
-        }}>
-        <Copy />
-      </Button>
+    <Tooltip tooltip="Copy Link">
+      {#snippet children(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon"
+          onclick={async () => {
+            try {
+              await navigator.clipboard.writeText(href);
+              toast.success("Link copied.");
+            } catch {
+              toast.error("Couldn't copy the link.");
+            }
+          }}>
+          <Copy />
+        </Button>
+      {/snippet}
     </Tooltip>
-    <Tooltip tooltip={strings.menu.link.remove}>
-      <Button
-        variant="ghost"
-        title={strings.menu.link.remove}
-        size="icon"
-        onclick={() => editor.chain().focus().extendMarkRange("link").unsetLink().run()}>
-        <Trash2 />
-      </Button>
+    <Tooltip tooltip="Remove Link">
+      {#snippet children(props)}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon"
+          onclick={() => editor.chain().focus().extendMarkRange("link").unsetLink().run()}>
+          <Trash2 />
+        </Button>
+      {/snippet}
     </Tooltip>
   {:else}
     <form
       transition:slide={{ axis: "x", duration: prefersReducedMotion.current ? 0 : 400 }}
       onsubmit={handleSubmit}
       class="flex w-96 items-center gap-0.5">
-      <Input bind:value={linkInput} required type="url" placeholder={strings.menu.link.enterLinkPlaceholder} />
-      <Tooltip tooltip={strings.menu.link.enterLinkButton}>
-        <Button type="submit" size="icon">
-          <Check />
-        </Button>
+      <Input bind:value={linkInput} required type="url" aria-label="Link" placeholder="Type or paste a link" />
+      <Tooltip tooltip="Set new link">
+        {#snippet children(props)}
+          <Button {...props} type="submit" size="icon">
+            <Check />
+          </Button>
+        {/snippet}
       </Tooltip>
     </form>
   {/if}

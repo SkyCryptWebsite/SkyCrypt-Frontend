@@ -1,8 +1,10 @@
 import { command, form, query } from "$app/server";
-import { invalid } from "@sveltejs/kit";
-import { and, desc, eq } from "drizzle-orm";
+import { error, invalid } from "@sveltejs/kit";
+import { and, asc, count, desc, eq, ilike, inArray, like } from "drizzle-orm";
 import { z } from "zod";
-import { audit, requireOutranks, requireStaff } from "#lib/server/admin";
+import { activeBan, audit, auditEntries, contains, requireOutranks, requireStaff } from "#lib/server/admin";
+import { revokeApiAccess } from "#lib/server/api-access";
+import { getEffectiveStatus } from "#lib/server/api-key-requests";
 import { auth } from "#lib/server/auth";
 import { db } from "#lib/server/db";
 import {
@@ -11,20 +13,22 @@ import {
   apikey,
   apiKeyRequest,
   rateLimitRequest,
+  session,
   user as userTable
 } from "#lib/server/db/schema";
 import { getStoredMinecraftAccounts } from "#lib/server/minecraft-accounts";
 import { getStoredPatreonMembership } from "#lib/server/patreon";
-import { BAN_DURATIONS, listArgs, USER_FILTERS } from "#lib/shared/admin";
-import { can, primaryRole, roleRank, STAFF_ROLES, UserRole } from "#lib/shared/roles";
+import { BAN_DURATIONS, isBanned, listArgs, reviewNote, USER_FILTERS } from "#lib/shared/admin";
+import { can, outranks, primaryRole, roleRank, STAFF_ROLES, UserRole } from "#lib/shared/roles";
+import { getOverview } from "../admin.remote";
 
 const discordId = (email: string) => email.split("@")[0];
 
-function filterQuery(filter: (typeof USER_FILTERS)[number]) {
-  if (filter === "all") return {};
-  if (filter === "banned") return { filterField: "banned", filterValue: true, filterOperator: "eq" as const };
-  if (filter === "staff") return { filterField: "role", filterValue: [...STAFF_ROLES], filterOperator: "in" as const };
-  return { filterField: "role", filterValue: filter, filterOperator: "eq" as const };
+function filterWhere(filter: (typeof USER_FILTERS)[number]) {
+  if (filter === "all") return undefined;
+  if (filter === "banned") return activeBan(new Date());
+  if (filter === "staff") return inArray(userTable.role, [...STAFF_ROLES]);
+  return eq(userTable.role, filter);
 }
 
 export const listUsers = query(
@@ -34,34 +38,30 @@ export const listUsers = query(
     dir: z.enum(["asc", "desc"]).default("desc")
   }),
   async ({ page, size, q, filter, sort, dir }) => {
-    const { headers } = await requireStaff({ user: ["list"] });
+    await requireStaff({ user: ["list"] });
     // Discord sign-ins store `<discord id>@discord.placeholder.invalid` as the email.
-    const byDiscordId = /^\d{5,}$/.test(q);
-    const result = await auth.api.listUsers({
-      headers,
-      query: {
-        limit: size,
-        offset: (page - 1) * size,
-        sortBy: sort,
-        sortDirection: dir,
-        ...(q && {
-          searchValue: byDiscordId ? `${q}@` : q,
-          searchField: byDiscordId ? "email" : "name",
-          searchOperator: byDiscordId ? "starts_with" : "contains"
-        }),
-        ...filterQuery(filter)
-      }
-    });
+    const matches = /^\d{5,}$/.test(q) ? like(userTable.email, `${q}%`) : ilike(userTable.name, contains(q));
+    const where = and(filterWhere(filter), q ? matches : undefined);
+    const [rows, [{ total }]] = await Promise.all([
+      db
+        .select()
+        .from(userTable)
+        .where(where)
+        .orderBy((dir === "asc" ? asc : desc)(userTable[sort]), asc(userTable.id))
+        .limit(size)
+        .offset((page - 1) * size),
+      db.select({ total: count() }).from(userTable).where(where)
+    ]);
     return {
-      total: result.total,
-      rows: result.users.map((user) => ({
+      total,
+      rows: rows.map((user) => ({
         id: user.id,
         name: user.name,
-        image: user.image ?? null,
+        image: user.image,
         discordId: discordId(user.email),
         role: primaryRole(user.role),
-        banned: !!user.banned,
-        banExpires: user.banExpires ?? null,
+        banned: isBanned(user),
+        banExpires: user.banExpires,
         createdAt: user.createdAt
       }))
     };
@@ -70,10 +70,9 @@ export const listUsers = query(
 
 export const getUserDetail = query(z.string().min(1), async (id) => {
   const { staff, headers } = await requireStaff({ user: ["get"] });
-  const target = await auth.api.getUser({ query: { id }, headers });
-  const [[settings], accounts, minecraft, membership, sessions, requests, rateLimits, history] = await Promise.all([
-    // Better Auth's `getUser` result doesn't include additional fields.
-    db.select({ developerMode: userTable.developerMode }).from(userTable).where(eq(userTable.id, id)),
+  const [target] = await db.select().from(userTable).where(eq(userTable.id, id));
+  if (!target) error(404, "User not found.");
+  const [accounts, minecraft, membership, sessions, requests, rateLimits, history] = await Promise.all([
     db
       .select({ providerId: account.providerId, accountId: account.accountId, createdAt: account.createdAt })
       .from(account)
@@ -105,50 +104,41 @@ export const getUserDetail = query(z.string().min(1), async (id) => {
       .from(rateLimitRequest)
       .where(eq(rateLimitRequest.userId, id))
       .orderBy(desc(rateLimitRequest.createdAt)),
-    can(staff.role, { auditLog: ["list"] })
-      ? db
-          .select({
-            id: adminAuditLog.id,
-            action: adminAuditLog.action,
-            note: adminAuditLog.note,
-            createdAt: adminAuditLog.createdAt
-          })
-          .from(adminAuditLog)
-          .where(eq(adminAuditLog.targetUserId, id))
-          .orderBy(desc(adminAuditLog.createdAt))
-          .limit(20)
-      : Promise.resolve(null)
+    can(staff.role, { auditLog: ["list"] }) ? auditEntries(eq(adminAuditLog.targetUserId, id), 20) : null
   ]);
   return {
     user: {
       id: target.id,
       name: target.name,
-      image: target.image ?? null,
+      image: target.image,
       discordId: discordId(target.email),
       role: primaryRole(target.role),
-      banned: !!target.banned,
-      banReason: target.banReason ?? null,
-      banExpires: target.banExpires ?? null,
-      developerMode: !!settings?.developerMode,
+      banned: isBanned(target),
+      banReason: target.banReason,
+      banExpires: target.banExpires,
+      developerMode: !!target.developerMode,
       createdAt: target.createdAt
     },
-    outranked: target.id !== staff.id && roleRank(target.role) < roleRank(staff.role),
+    outranked: outranks(staff, target),
     accounts,
     minecraft,
     membership,
-    sessions: sessions.sessions.map(({ id, userAgent, createdAt, expiresAt, impersonatedBy }) => ({
+    sessions: sessions.sessions.map(({ id, userAgent, createdAt, expiresAt }) => ({
       id,
       userAgent,
       createdAt,
-      expiresAt,
-      impersonated: !!impersonatedBy
+      expiresAt
     })),
-    requests,
+    requests: requests.map((request) => ({
+      ...request,
+      status: getEffectiveStatus(request.status, request.keyEnabled ?? undefined)
+    })),
     rateLimits,
     history
   };
 });
 
+// Not through Better Auth's admin API, which commits by itself: no change may go through without its audit entry.
 export const banUser = form(
   z.object({
     userId: z.string().min(1),
@@ -156,45 +146,54 @@ export const banUser = form(
     duration: z.enum(Object.keys(BAN_DURATIONS) as [keyof typeof BAN_DURATIONS], "Choose a ban duration.")
   }),
   async ({ userId, reason, duration }) => {
-    const { staff, headers } = await requireStaff({ user: ["ban"] });
+    const { staff } = await requireStaff({ user: ["ban"] });
     await requireOutranks(staff, userId);
-    // Better Auth also revokes every session of the banned user.
-    await auth.api.banUser({
-      headers,
-      body: { userId, banReason: reason, banExpiresIn: BAN_DURATIONS[duration].seconds ?? undefined }
-    });
+    const { seconds } = BAN_DURATIONS[duration];
     await db.transaction(async (tx) => {
+      const [target] = await tx.select().from(userTable).where(eq(userTable.id, userId)).for("no key update");
+      if (target && isBanned(target)) invalid("Someone already banned this user. Reload the page to see why.");
+      await tx
+        .update(userTable)
+        .set({ banned: true, banReason: reason, banExpires: seconds ? new Date(Date.now() + seconds * 1000) : null })
+        .where(eq(userTable.id, userId));
+      await tx.delete(session).where(eq(session.userId, userId));
       // Disabled keys count as revoked access, so after an unban the user requests API access again.
-      const disabled = await tx
-        .update(apikey)
-        .set({ enabled: false })
-        .where(and(eq(apikey.referenceId, userId), eq(apikey.enabled, true)))
-        .returning({ id: apikey.id });
+      const disabledKeys = await revokeApiAccess(tx, userId, staff.id);
       await audit(tx, {
         actorId: staff.id,
         action: "user.ban",
         targetUserId: userId,
         note: reason,
-        details: { duration, disabledKeys: disabled.length }
+        details: { duration, disabledKeys }
       });
+    });
+    await Promise.all([getUserDetail(userId).refresh(), getOverview().refresh()]);
+  }
+);
+
+export const unbanUser = command(
+  z.object({ userId: z.string().min(1), note: reviewNote }),
+  async ({ userId, note }) => {
+    const { staff } = await requireStaff({ user: ["ban"] });
+    await requireOutranks(staff, userId);
+    await db.transaction(async (tx) => {
+      await tx
+        .update(userTable)
+        .set({ banned: false, banReason: null, banExpires: null })
+        .where(eq(userTable.id, userId));
+      await audit(tx, { actorId: staff.id, action: "user.unban", targetUserId: userId, note });
     });
     await getUserDetail(userId).refresh();
   }
 );
 
-export const unbanUser = command(z.string().min(1), async (userId) => {
-  const { staff, headers } = await requireStaff({ user: ["ban"] });
-  await requireOutranks(staff, userId);
-  await auth.api.unbanUser({ headers, body: { userId } });
-  await audit(db, { actorId: staff.id, action: "user.unban", targetUserId: userId });
-  await getUserDetail(userId).refresh();
-});
-
 export const revokeUserSessions = command(z.string().min(1), async (userId) => {
-  const { staff, headers } = await requireStaff({ session: ["revoke"] });
+  const { staff } = await requireStaff({ session: ["revoke"] });
   await requireOutranks(staff, userId);
-  await auth.api.revokeUserSessions({ headers, body: { userId } });
-  await audit(db, { actorId: staff.id, action: "user.revoke_sessions", targetUserId: userId });
+  await db.transaction(async (tx) => {
+    await tx.delete(session).where(eq(session.userId, userId));
+    await audit(tx, { actorId: staff.id, action: "user.revoke_sessions", targetUserId: userId });
+  });
   await getUserDetail(userId).refresh();
 });
 
@@ -204,16 +203,18 @@ export const setUserRole = form(
     role: z.enum(Object.values(UserRole), "Choose a role.")
   }),
   async ({ userId, role }, issue) => {
-    const { staff, headers } = await requireStaff({ user: ["set-role"] });
+    const { staff } = await requireStaff({ user: ["set-role"] });
     const target = await requireOutranks(staff, userId);
     // Nobody can hand out a rank equal to their own, so new admins are added directly in the database.
     if (roleRank(role) >= roleRank(staff.role)) invalid(issue.role("You can only assign roles below your own."));
-    await auth.api.setRole({ headers, body: { userId, role } });
-    await audit(db, {
-      actorId: staff.id,
-      action: "user.set_role",
-      targetUserId: userId,
-      details: { from: primaryRole(target.role), to: role }
+    await db.transaction(async (tx) => {
+      await tx.update(userTable).set({ role }).where(eq(userTable.id, userId));
+      await audit(tx, {
+        actorId: staff.id,
+        action: "user.set_role",
+        targetUserId: userId,
+        details: { from: primaryRole(target.role), to: role }
+      });
     });
     await getUserDetail(userId).refresh();
   }
@@ -222,14 +223,16 @@ export const setUserRole = form(
 export const setDeveloperMode = command(
   z.object({ userId: z.string().min(1), enabled: z.boolean() }),
   async ({ userId, enabled }) => {
-    const { staff, headers } = await requireStaff({ user: ["update"] });
+    const { staff } = await requireStaff({ user: ["update"] });
     await requireOutranks(staff, userId);
-    await auth.api.adminUpdateUser({ headers, body: { userId, data: { developerMode: enabled } } });
-    await audit(db, {
-      actorId: staff.id,
-      action: "user.update",
-      targetUserId: userId,
-      details: { developerMode: enabled }
+    await db.transaction(async (tx) => {
+      await tx.update(userTable).set({ developerMode: enabled }).where(eq(userTable.id, userId));
+      await audit(tx, {
+        actorId: staff.id,
+        action: "user.update",
+        targetUserId: userId,
+        details: { developerMode: enabled }
+      });
     });
     await getUserDetail(userId).refresh();
   }

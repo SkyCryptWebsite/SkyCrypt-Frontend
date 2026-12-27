@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRateLimiter, sanitizeClientLog } from "./client-logs";
+import { sanitizeClientLog } from "./client-logs";
 
 describe("sanitizeClientLog", () => {
   it("keeps tag/message and nests everything under client", () => {
@@ -78,6 +78,20 @@ describe("sanitizeClientLog", () => {
     expect(sanitizeClientLog({ level: "error", message: "ResizeObserver is not defined" })).not.toBeNull();
   });
 
+  it("drops service workers that couldn't be fetched, keeps broken ones", () => {
+    const failed = (reason: string) =>
+      sanitizeClientLog({
+        level: "error",
+        error: {
+          name: "TypeError",
+          message: `Failed to register a ServiceWorker for scope ('https://sky.shiiyu.moe/') with script ('https://sky.shiiyu.moe/service-worker.js'): ${reason}`
+        }
+      });
+    expect(failed("An unknown error occurred when fetching the script.")).toBeNull();
+    expect(failed("A bad HTTP response code (404) was received when fetching the script.")).not.toBeNull();
+    expect(failed("ServiceWorker script evaluation failed")).not.toBeNull();
+  });
+
   it("ignores an invalid timestamp", () => {
     expect(sanitizeClientLog({ level: "info", timestamp: "not a date" })!.client).not.toHaveProperty("timestamp");
   });
@@ -89,15 +103,5 @@ describe("sanitizeClientLog", () => {
     expect(levelOf("Failed to fetch dynamically imported module: https://sky.shiiyu.moe/_app/x.js")).toBe("warn");
     expect(levelOf("Failed to fetch something else")).toBe("error");
     expect(levelOf("Cannot read properties of undefined")).toBe("error");
-  });
-});
-
-describe("createRateLimiter", () => {
-  it("allows up to the limit per window, then resets", () => {
-    let t = 0;
-    const allow = createRateLimiter(2, 1000, () => t);
-    expect([allow("a"), allow("a"), allow("a"), allow("b")]).toEqual([true, true, false, true]);
-    t = 1001;
-    expect(allow("a")).toBe(true);
   });
 });

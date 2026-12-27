@@ -1,31 +1,11 @@
-<script lang="ts" module>
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Module-scoped promise cache is deliberately non-reactive.
-  const componentPromises = new Map<string, Promise<unknown>>();
-
-  function loadSection<T>(sectionName: string, loader: () => Promise<T>) {
-    const cached = componentPromises.get(sectionName) as Promise<T> | undefined;
-    if (cached) return cached;
-
-    const promise = loader();
-    componentPromises.set(sectionName, promise);
-    void promise.catch(() => {
-      if (componentPromises.get(sectionName) === promise) {
-        componentPromises.delete(sectionName);
-      }
-    });
-
-    return promise;
-  }
-</script>
-
 <script lang="ts">
-  import { getCombinedContext, getInternalState, getPreferences } from "$ctx";
+  import { getCombinedContext, getInternalState } from "$ctx";
   import { Spinner } from "$ui/spinner";
   import { Notice } from "#lib/components/notices";
+  import { isDataSection } from "#lib/sections/constants";
   import type { SectionName } from "#lib/sections/types";
   import { titleCase } from "#lib/shared/helper";
 
-  const preferences = getPreferences();
   const internalState = getInternalState();
   const combinedCtx = getCombinedContext();
 
@@ -45,48 +25,36 @@
     Misc: () => import("#lib/sections/stats/MiscSection.svelte"),
     Leaderboards: () => import("#lib/sections/stats/Leaderboards.svelte")
   } satisfies Record<SectionName, () => Promise<{ default: unknown }>>;
-  const componentPromise = $derived(loadSection(internalState.tabValue, COMPONENTS[internalState.tabValue]));
+  // The template only imports it once the data has arrived.
+  $effect.pre(() => void COMPONENTS[internalState.tabValue]().catch(() => {}));
 
-  function findIndex(id: SectionName) {
-    return preferences.sectionOrder.findIndex((section) => section.name === id);
-  }
+  /** Chrome before 155 answers a failed import from its cache until the page reloads. */
+  const retry = (sectionName: SectionName, reset: () => void) =>
+    COMPONENTS[sectionName]().then(reset, () => (navigator.onLine ? location.reload() : reset()));
 </script>
 
 {#key internalState.tabValue}
   {const sectionName = internalState.tabValue}
-  {#if sectionName in COMPONENTS}
-    <svelte:boundary>
-      {#snippet pending()}
-        {@render loadingState(sectionName)}
-      {/snippet}
-      {#snippet failed(err, reset)}
-        {@render sectionError(sectionName, err, reset)}
-      {/snippet}
+  <div class="mt-4" data-section={sectionName}>
+    {#if isDataSection(sectionName) && !combinedCtx.current && combinedCtx.error}
+      {@render sectionError(sectionName, combinedCtx.error, () => combinedCtx.retry())}
+    {:else if isDataSection(sectionName) && !combinedCtx.current}
+      {@render loadingState(sectionName)}
+    {:else}
+      <svelte:boundary>
+        {const { default: Component } = $derived(await COMPONENTS[sectionName]())}
+        <Component />
 
-      <div class="mt-4" data-section={sectionName} role="tabpanel">
-        {#if sectionName !== "Inventory" && !combinedCtx.current}
+        {#snippet pending()}
           {@render loadingState(sectionName)}
-        {:else}
-          <svelte:boundary>
-            {const { default: Component } = $derived(await componentPromise)}
-            <Component order={findIndex(sectionName)} />
+        {/snippet}
 
-            {#snippet pending()}
-              {@render loadingState(sectionName)}
-            {/snippet}
-
-            {#snippet failed(err, reset)}
-              {@render sectionError(sectionName, err, reset)}
-            {/snippet}
-          </svelte:boundary>
-        {/if}
-      </div>
-    </svelte:boundary>
-  {:else}
-    <Notice type="error" title={`Invalid Section: ${sectionName}`}>
-      <p class="text-foreground/80">This section does not exist or is not implemented.</p>
-    </Notice>
-  {/if}
+        {#snippet failed(err, reset)}
+          {@render sectionError(sectionName, err, () => retry(sectionName, reset))}
+        {/snippet}
+      </svelte:boundary>
+    {/if}
+  </div>
 {/key}
 
 {#snippet loadingState(sectionName: SectionName)}
@@ -99,11 +67,5 @@
 {/snippet}
 
 {#snippet sectionError(sectionName: SectionName, err: unknown, retry: () => void)}
-  <Notice
-    type="error"
-    title={`Failed to load section ${sectionName}`}
-    error={err instanceof Error ? err.message : String(err)}
-    {retry}>
-    <p class="text-foreground/80">This section may not be available or there was an error loading it.</p>
-  </Notice>
+  <Notice type="error" title="Failed to load {titleCase(sectionName)}" error={err} {retry} />
 {/snippet}

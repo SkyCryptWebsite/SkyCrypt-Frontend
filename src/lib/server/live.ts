@@ -36,10 +36,16 @@ export function publish(event: LiveEvent) {
  */
 export async function* watch<T>(event: LiveEvent, load: () => Promise<T>, key = "", signal?: AbortSignal) {
   const memoKey = `${event}:${key}`;
-  yield await memoized(memoKey, load);
+  if (signal?.aborted) return;
+  // Listens before the first load, so a publish during it isn't missed.
+  const changes = on(events, event, { signal });
   try {
-    for await (const _ of on(events, event, { signal })) yield await memoized(memoKey, load);
+    yield await memoized(memoKey, load);
+    for await (const _ of changes) yield await memoized(memoKey, load);
   } catch (error) {
     if (!signal?.aborted) throw error;
+  } finally {
+    // A client that leaves after the first value never entered the loop that would remove the listener.
+    await changes.return?.();
   }
 }

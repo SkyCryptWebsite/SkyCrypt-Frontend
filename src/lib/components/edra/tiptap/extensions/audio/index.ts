@@ -1,49 +1,24 @@
-import { Node, nodeInputRule } from "@tiptap/core";
-
-export interface AudioOptions {
-  HTMLAttributes: Record<string, unknown>;
-}
+import { Node } from "@tiptap/core";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     audio: {
-      /** Set a audio node */
-      setAudio: ({ src }: { src: string }) => ReturnType;
-      /** Remove a audio */
-      removeAudio: () => ReturnType;
+      setAudio: (options: { src: string }) => ReturnType;
     };
   }
 }
 
-const AUDIO_INPUT_REGEX = /!\[(.+|:?)]\((\S+)(?:(?:\s+)["'](\S+)["'])?\)/;
-
-export const Audio = Node.create<AudioOptions>({
+export const Audio = Node.create({
   name: "audio",
   group: "block",
   draggable: true,
   isolating: true,
   atom: true,
-  addOptions() {
-    return {
-      HTMLAttributes: {}
-    };
-  },
   addAttributes() {
-    return {
-      src: {
-        default: null,
-        parseHTML: (el) => (el as HTMLSpanElement).getAttribute("src"),
-        renderHTML: (attrs) => ({ src: attrs.src })
-      }
-    };
+    return { src: { default: null } };
   },
   parseHTML() {
-    return [
-      {
-        tag: "audio",
-        getAttrs: (el) => ({ src: (el as HTMLAudioElement).getAttribute("src") })
-      }
-    ];
+    return [{ tag: "audio" }];
   },
 
   renderHTML({ HTMLAttributes }) {
@@ -52,27 +27,9 @@ export const Audio = Node.create<AudioOptions>({
   addCommands() {
     return {
       setAudio:
-        ({ src }: { src: string }) =>
+        ({ src }) =>
         ({ commands }) =>
-          commands.insertContent(`<audio preload="none" controls autoplay="false" style="width: 100%;" src="${src}"/>`),
-
-      removeAudio:
-        () =>
-        ({ commands }) =>
-          commands.deleteNode(this.name)
+          commands.insertContent({ type: this.name, attrs: { src } })
     };
-  },
-  addInputRules() {
-    return [
-      nodeInputRule({
-        find: AUDIO_INPUT_REGEX,
-        type: this.type,
-        getAttributes: (match) => {
-          const [, , src] = match;
-
-          return { src };
-        }
-      })
-    ];
   }
 });

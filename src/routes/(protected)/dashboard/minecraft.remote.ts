@@ -5,6 +5,7 @@ import {
   fetchMcIdProfile,
   getMcIdLinks,
   getStoredMinecraftAccounts,
+  needsMcIdReconnect,
   storeMinecraftAccounts
 } from "#lib/server/minecraft-accounts";
 
@@ -19,22 +20,17 @@ export const syncMinecraftAccounts = command(async () => {
   if (!locals.user) error(401, "Sign in to sync Minecraft accounts.");
   const links = await getMcIdLinks(locals.user.id);
   if (!links.length) error(400, "Link MC-ID before syncing Minecraft accounts.");
-  let banned = false;
   for (const link of links) {
     let accessToken: string;
     try {
       ({ accessToken } = await auth.api.getAccessToken({ headers: request.headers, body: { accountId: link.id } }));
-    } catch {
-      return { reconnect: true };
+    } catch (cause) {
+      if (needsMcIdReconnect(cause)) return { reconnect: true };
+      throw cause;
     }
-    try {
-      const profile = await fetchMcIdProfile(accessToken);
-      if (!profile) return { reconnect: true };
-      banned = await storeMinecraftAccounts(link, profile);
-    } catch {
-      error(502, "Couldn’t sync Minecraft accounts from MC-ID. Try again or reconnect MC-ID.");
-    }
-    if (banned) error(403, "Your account was banned for ban evasion.");
+    const profile = await fetchMcIdProfile(accessToken);
+    if (!profile) return { reconnect: true };
+    if (await storeMinecraftAccounts(link, profile)) error(403, "Your account was banned for ban evasion.");
   }
   await getMinecraftAccounts().refresh();
   return { reconnect: false };

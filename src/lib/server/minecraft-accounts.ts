@@ -1,7 +1,9 @@
 import { and, asc, desc, eq, gt, inArray, isNull, ne, or } from "drizzle-orm";
 import { z } from "zod";
+import { revokeApiAccess } from "#lib/server/api-access";
 import { db } from "#lib/server/db";
-import { account, adminAuditLog, apikey, minecraftAccount, session, user } from "#lib/server/db/schema";
+import { account, adminAuditLog, minecraftAccount, session, user } from "#lib/server/db/schema";
+import { isBanned } from "#lib/shared/admin";
 import { roleRank } from "#lib/shared/roles";
 
 const minecraftUuid = z
@@ -94,16 +96,16 @@ export async function storeMinecraftAccounts(link: McIdLink, profile: McIdProfil
   );
 }
 
-export const BAN_EVASION_REASON = "Ban evasion: this account linked a Minecraft account from a banned account.";
+const BAN_EVASION_REASON = "Ban evasion: this account linked a Minecraft account from a banned account.";
 
-/**
- * Bans a user who links a Minecraft account that also belongs to a currently banned user, for as long as that ban
- * lasts. Returns whether the user was banned.
- */
-export async function banIfEvading(userId: string, uuids: string[]) {
+/** The new ban ends when the other account's does. Returns whether the user was banned. */
+async function banIfEvading(userId: string, uuids: string[]) {
   if (!uuids.length) return false;
   const [[target], [source]] = await Promise.all([
-    db.select({ role: user.role, banned: user.banned }).from(user).where(eq(user.id, userId)),
+    db
+      .select({ role: user.role, banned: user.banned, banExpires: user.banExpires })
+      .from(user)
+      .where(eq(user.id, userId)),
     db
       .select({ id: user.id, banExpires: user.banExpires, uuid: minecraftAccount.uuid })
       .from(minecraftAccount)
@@ -122,17 +124,14 @@ export async function banIfEvading(userId: string, uuids: string[]) {
       .limit(1)
   ]);
   // Staff are never banned automatically, so a mistake can't lock them out.
-  if (!target || target.banned || roleRank(target.role) > 0 || !source) return false;
+  if (!target || isBanned(target) || roleRank(target.role) > 0 || !source) return false;
   await db.transaction(async (tx) => {
     await tx
       .update(user)
       .set({ banned: true, banReason: BAN_EVASION_REASON, banExpires: source.banExpires })
       .where(eq(user.id, userId));
     await tx.delete(session).where(eq(session.userId, userId));
-    await tx
-      .update(apikey)
-      .set({ enabled: false })
-      .where(and(eq(apikey.referenceId, userId), eq(apikey.enabled, true)));
+    await revokeApiAccess(tx, userId, null);
     await tx.insert(adminAuditLog).values({
       id: crypto.randomUUID(),
       actorId: null,
@@ -145,6 +144,14 @@ export async function banIfEvading(userId: string, uuids: string[]) {
   return true;
 }
 
+/** Whether a failed `getAccessToken` needs a reconnect, rather than MC-ID being unreachable. */
+export function needsMcIdReconnect(error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined;
+  if (!cause) return true;
+  return typeof cause === "object" && "status" in cause && [400, 401, 403].includes(Number(cause.status));
+}
+
+/** `null` means MC-ID has to be reconnected. */
 export async function fetchMcIdProfile(accessToken: string) {
   const response = await fetch("https://mc-id.com/api/auth/oauth2/userinfo", {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -153,8 +160,5 @@ export async function fetchMcIdProfile(accessToken: string) {
   });
   if (response.status === 401 || response.status === 403) return null;
   if (!response.ok) throw new Error("MC-ID could not return your Minecraft accounts.");
-  const profile = parseMcIdProfile(await response.json());
-  if (!profile)
-    throw new Error("MC-ID returned incomplete Minecraft account data. Reconnect MC-ID to grant profile access.");
-  return profile;
+  return parseMcIdProfile(await response.json());
 }

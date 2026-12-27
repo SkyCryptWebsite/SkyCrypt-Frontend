@@ -1,17 +1,14 @@
 import { R2_ACCESS_KEY_ID, R2_ACCOUNT_ID, R2_BUCKET, R2_SECRET_ACCESS_KEY } from "$app/env/private";
 import { PUBLIC_MEDIA_URL } from "$app/env/public";
-import { error } from "@sveltejs/kit";
 import { AwsClient } from "aws4fetch";
 
 let client: AwsClient | undefined;
 
-/**
- * A short-lived URL the browser PUTs the file to, straight to R2. The type and size are signed, so R2 rejects any other
- * file. The bucket needs a CORS rule allowing PUT with `content-type` from the site origins.
- */
+/** The bucket needs a CORS rule allowing PUT with `content-type` from the site origins. */
 export async function presignUpload(key: string, type: string, size: number) {
   if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET || !PUBLIC_MEDIA_URL) {
-    error(503, "Uploads aren’t configured on this server.");
+    // Not error(), whose message neither the editor nor the log would show.
+    throw new Error("The R2 settings for uploads are missing.");
   }
   client ??= new AwsClient({
     accessKeyId: R2_ACCESS_KEY_ID,

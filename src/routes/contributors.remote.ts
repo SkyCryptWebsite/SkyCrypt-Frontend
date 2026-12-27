@@ -34,28 +34,17 @@ const contributorIds = [
 export const getContributors = prerender(
   z.string(),
   async (version) => {
-    const getUsernames = async (uuid: string): Promise<PlayerResolve> => {
-      try {
-        return await resolveUsernameByUuid({ uuid, version });
-      } catch (error) {
-        log.error({ action: "contributors.resolve_username", uuid, error });
-        return {
-          uuid: uuid,
-          username: "???"
-        };
-      }
-    };
-
-    const contributors = async () => {
-      const usernames = await Promise.all(contributorIds.map(({ id }) => getUsernames(id)));
-
-      return contributorIds.map((contributor, index) => ({
-        ...contributor,
-        username: usernames[index].username
-      })) satisfies Contributor[];
-    };
-
-    return contributors();
+    return Promise.all(
+      contributorIds.map(async (contributor): Promise<Contributor> => {
+        try {
+          const { username } = await resolveUsernameByUuid({ uuid: contributor.id, version });
+          return { ...contributor, username };
+        } catch (error) {
+          log.error({ action: "contributors.resolve_username", uuid: contributor.id, error });
+          return contributor;
+        }
+      })
+    );
   },
   { dynamic: true, inputs: () => [__PRERENDER_VERSION__] }
 );

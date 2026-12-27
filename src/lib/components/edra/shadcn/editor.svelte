@@ -2,7 +2,8 @@
   import { cn } from "$utils";
   import "./editor.css";
   import TiptapContent from "../tiptap/components/TiptapContent.svelte";
-  import { Link, TableColMenu, TableRowMenu } from "./components/menu";
+  import Link from "./components/menu/Link.svelte";
+  import TableMenu from "./components/menu/TableMenu.svelte";
 
   interface Props {
     class?: string;
@@ -11,6 +12,6 @@
 </script>
 
 <Link />
-<TableColMenu />
-<TableRowMenu />
+<TableMenu axis="column" />
+<TableMenu axis="row" />
 <TiptapContent class={cn("relative", className)} />

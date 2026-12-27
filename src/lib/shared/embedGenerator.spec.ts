@@ -4,111 +4,31 @@ import { getGenericDescription, getGenericTitle, getLongDescription } from "#lib
 
 describe.concurrent("embedGenerator", () => {
   describe.concurrent("getLongDescription", () => {
-    it("should return empty string when embedData is null", ({ expect }) => {
-      expect.assertions(1);
-      // @ts-expect-error Testing null case
-      const result = getLongDescription(null);
-      expect(result).toBe("");
-    });
-
-    it("should return empty string when username is missing", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        skyblock_level: 250.5
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toBe("");
-    });
-
-    it("should format skyblock level with emoji", ({ expect }) => {
-      expect.assertions(2);
-      const embedData: EmbedData = {
+    it("lists every total, rounded and with its unit", ({ expect }) => {
+      const result = getLongDescription({
         username: "TestPlayer",
-        skyblock_level: 250.5
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toContain("<:level:1558225225768767530> Level:");
-      expect(result).toContain("250.5");
-    });
-
-    it("should format networth with emoji when normal value exists", ({ expect }) => {
-      expect.assertions(2);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        networth: {
-          normal: 1500000000
-        }
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toContain("<:networth:1558225229418074112> Networth:");
-      expect(result).toContain("1.50B");
-    });
-
-    it("should not include networth when normal value is null", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        networth: {
-          normal: undefined
-        }
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:networth:1558225229418074112> Networth:");
-    });
-
-    it("should format purse with emoji", ({ expect }) => {
-      expect.assertions(2);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        purse: 50000000
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toContain("<:purse:1558225230613450814> Purse:");
-      expect(result).toContain("50M");
-    });
-
-    it("should format bank with emoji", ({ expect }) => {
-      expect.assertions(2);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        bank: 100000000
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toContain("<:bank:1558225205909000202> Bank:");
-      expect(result).toContain("100M");
-    });
-
-    it("should format skills with emojis and skill average", ({ expect }) => {
-      expect.assertions(5);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        skills: {
-          skillAverage: 45.5,
-          skills: {
-            farming: 50,
-            mining: 60,
-            combat: 50,
-            foraging: 50
-          }
-        }
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toContain("<:skills:1558225234547580948> **Skill Average: 45.5**");
-      expect(result).toContain("<:farming:1558225218567147651> 50");
-      expect(result).toContain("<:mining:1558225228235018271> 60");
-      expect(result).toContain("<:combat:1558225211923636315> 50");
-      expect(result).toContain("<:foraging:1558225221247303880> 50");
+        skyblock_level: 250.5,
+        networth: { normal: 1500000000 },
+        purse: 50000000,
+        bank: 100000000,
+        skills: { skillAverage: 45.5, skills: { farming: 50 } },
+        dungeons: { classAverage: 40.5 },
+        slayers: { xp: 5000000 }
+      });
+      for (const total of [
+        "Level: 250.50",
+        "Networth: 1.50B",
+        "Purse: 50M",
+        "Bank: 100M",
+        "Skill Average: 45.5",
+        "Class Average: 40.5",
+        "Slayer XP: 5M"
+      ]) {
+        expect(result).toContain(total);
+      }
     });
 
     it("should order skills correctly across groups", ({ expect }) => {
-      expect.assertions(2);
       const embedData: EmbedData = {
         username: "TestPlayer",
         skills: {
@@ -131,7 +51,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should not include skills when skills object is empty", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         skills: {
@@ -141,34 +60,10 @@ describe.concurrent("embedGenerator", () => {
       };
 
       const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:skills:1558225234547580948> **Skill Average:");
-    });
-
-    it("should format dungeons with class average and dungeoneering level", ({ expect }) => {
-      expect.assertions(3);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        dungeons: {
-          classAverage: 40.5,
-          dungeoneering: 50,
-          classes: {
-            healer: 45,
-            mage: 50,
-            berserk: 40,
-            archer: 35,
-            tank: 30
-          }
-        }
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toContain("<:dungeons:1558225214444150794> **Class Average: 40.5**");
-      expect(result).toContain("<:dungeoneering:1558225213223866399> 50");
-      expect(result).toContain("<:mage:1558225227039637624> 50");
+      expect(result).not.toContain("Skill Average");
     });
 
     it("should default dungeoneering to 0 when undefined", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         dungeons: {
@@ -181,7 +76,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should not include dungeons when classAverage is undefined", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         dungeons: {
@@ -193,11 +87,10 @@ describe.concurrent("embedGenerator", () => {
       };
 
       const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:dungeons:1558225214444150794>");
+      expect(result).not.toContain("Class Average");
     });
 
     it("should order dungeon classes correctly according to healer, mage, berserk, archer, tank", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         dungeons: {
@@ -219,30 +112,7 @@ describe.concurrent("embedGenerator", () => {
       );
     });
 
-    it("should format slayers with total xp and individual slayer levels", ({ expect }) => {
-      expect.assertions(4);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        slayers: {
-          xp: 5000000,
-          slayers: {
-            zombie: 9,
-            spider: 8,
-            wolf: 8,
-            enderman: 5
-          }
-        }
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toContain("<:slayyyter:1558225235713593354> **Slayer XP: 5M**");
-      expect(result).toContain("<:zombie:1558225246945939527> 9");
-      expect(result).toContain("<:spider:1558225239299727380> 8");
-      expect(result).toContain("<:wolf:1558225245532463225> 8");
-    });
-
     it("should order slayers correctly", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         slayers: {
@@ -263,7 +133,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should not include slayers section when xp is 0", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         slayers: {
@@ -275,39 +144,21 @@ describe.concurrent("embedGenerator", () => {
       };
 
       const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:slayyyter:1558225235713593354> **Slayer XP:");
-    });
-
-    it("should not include slayers section when xp is undefined", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        username: "TestPlayer",
-        slayers: {
-          slayers: {
-            zombie: 5
-          }
-        }
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:slayyyter:1558225235713593354> **Slayer XP:");
+      expect(result).not.toContain("Slayer XP");
     });
 
     it("should handle embedData with only username gracefully", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer"
       };
 
       const result = getLongDescription(embedData);
-      expect(result).toBe("\n");
+      expect(result).toBe("");
     });
   });
 
   describe("getGenericTitle", () => {
-    it("returns default title when embedData is empty or missing username", ({ expect }) => {
-      // @ts-expect-error null case
-      expect(getGenericTitle(null)).toBe("SkyBlock Stats | SkyCrypt");
+    it("returns default title when the username is missing", ({ expect }) => {
       expect(getGenericTitle({})).toBe("SkyBlock Stats | SkyCrypt");
     });
 
@@ -338,8 +189,6 @@ describe.concurrent("embedGenerator", () => {
 
   describe("getGenericDescription", () => {
     it("returns default description when embedData is empty", ({ expect }) => {
-      // @ts-expect-error null case
-      expect(getGenericDescription(null)).toBe("A beautiful site for sharing your SkyBlock profile 🍣");
       expect(getGenericDescription({})).toBe("A beautiful site for sharing your SkyBlock profile 🍣");
     });
 

@@ -1,9 +1,3 @@
-export class QueueFullError extends Error {}
-
-/**
- * Limits concurrent work; extra callers wait in a bounded queue until a slot frees, the wait times out or `signal`
- * aborts.
- */
 export function createSemaphore({
   limit,
   maxQueue,
@@ -22,7 +16,7 @@ export function createSemaphore({
       active++;
       return;
     }
-    if (queue.length >= maxQueue) throw new QueueFullError("Queue is full");
+    if (queue.length >= maxQueue) throw new Error("Queue is full");
 
     const { promise, resolve, reject } = Promise.withResolvers<void>();
     const wait = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]);
@@ -48,14 +42,5 @@ export function createSemaphore({
     else active--;
   }
 
-  return {
-    acquire,
-    release,
-    get active() {
-      return active;
-    },
-    get queued() {
-      return queue.length;
-    }
-  };
+  return { acquire, release };
 }

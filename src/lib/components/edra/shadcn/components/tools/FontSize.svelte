@@ -31,20 +31,25 @@
 
 <DropdownMenu.Root>
   <Tooltip tooltip="Font Size">
-    <DropdownMenu.Trigger
-      class={buttonVariants({
-        variant: "ghost"
-      })}>
-      <span>{currentLabel}</span>
-      <ChevronDown class="size-2! text-muted-foreground" />
-    </DropdownMenu.Trigger>
+    {#snippet children(props)}
+      <DropdownMenu.Trigger
+        {...props}
+        aria-label="Font size: {currentLabel}"
+        class={buttonVariants({
+          variant: "ghost"
+        })}>
+        <span>{currentLabel}</span>
+        <ChevronDown class="size-2! text-muted-foreground" />
+      </DropdownMenu.Trigger>
+    {/snippet}
   </Tooltip>
   <DropdownMenu.Content class="w-fit" portalProps={{ to: editor.view.dom.parentElement ?? undefined }}>
     <DropdownMenu.Label>Font Size</DropdownMenu.Label>
     {#each FONT_SIZE as fontSize (fontSize)}
       <DropdownMenu.Item
         onclick={() => {
-          editor.chain().focus().setFontSize(fontSize.value).run();
+          const chain = editor.chain().focus();
+          (fontSize.value ? chain.setFontSize(fontSize.value) : chain.unsetFontSize()).run();
         }}>
         {fontSize.label}
         <DropdownMenu.Shortcut>

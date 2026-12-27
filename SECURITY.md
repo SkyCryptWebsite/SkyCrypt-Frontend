@@ -2,4 +2,6 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability within this project, please report it in our [Discord server](https://discord.gg/cNgADv2kEQ) or by opening an issue in the repository. We take security seriously and will respond promptly to any reports.
+Report vulnerabilities [privately on GitHub](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/security/advisories/new). Only you and the maintainers can read the report.
+
+Please don't open a public issue or share details on Discord: others could use the problem before it is fixed.

@@ -1,17 +1,18 @@
 <script lang="ts">
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-  import { getCardDataContext } from "../index";
+  import type { StatsOutput } from "#lib/shared/api/orval-generated";
+  import { GAME_MODE_EMOJI } from "#lib/shared/constants/game-modes";
 
-  const { profile } = getCardDataContext();
+  const { profile }: { profile: StatsOutput } = $props();
 
-  const apiSettings = $derived(Object.entries(profile?.apiSettings ?? {}).filter(([_, value]) => !value));
+  const apiSettings = $derived(Object.entries(profile.apiSettings ?? {}).filter(([_, value]) => !value));
 </script>
 
 <div class="flex flex-wrap items-center gap-x-2 text-3xl text-foreground">
   Stats for
   <div
     class="inline-flex items-center gap-2 rounded-full bg-foreground/10 px-1.5 py-1.5 pr-3 align-middle text-2xl font-semibold whitespace-nowrap">
-    {#if profile != null && profile.rank?.rankColor}
+    {#if profile.rank?.rankColor}
       <div
         class="relative flex items-center justify-center overflow-hidden rounded-full px-2 py-1"
         style="background-color: {profile.rank.rankColor}">
@@ -26,33 +27,21 @@
         </div>
       </div>
     {/if}
-    <span>{profile?.username}</span>
+    <span>{profile.username}</span>
   </div>
   on
   <div
     class="relative inline-flex items-center gap-2 rounded-full bg-foreground/10 align-middle text-2xl font-semibold data-[warning=false]:px-3 data-[warning=false]:py-1.5 data-[warning=true]:border-2 data-[warning=true]:border-accent-4/20 data-[warning=true]:px-2.5 data-[warning=true]:py-1"
-    data-warning={apiSettings?.length > 0}>
+    data-warning={apiSettings.length > 0}>
     <div class="rounded-full">
-      <span>{profile?.profile_cute_name}</span>
-      <span>{@render profileIcon(profile?.game_mode ?? "")}</span>
+      <span>{profile.profile_cute_name}</span>
+      <span>{GAME_MODE_EMOJI[profile.game_mode ?? ""]}</span>
     </div>
 
-    {#if apiSettings?.length}
+    {#if apiSettings.length}
       <div class="rounded-full bg-accent-4/20 px-2 py-1">
         <TriangleAlert class="size-6 text-accent-4" />
       </div>
     {/if}
   </div>
 </div>
-
-{#snippet profileIcon(gameMode: string)}
-  {#if gameMode === "bingo"}
-    🎲
-  {/if}
-  {#if gameMode === "ironman"}
-    ♻️
-  {/if}
-  {#if gameMode === "island"}
-    🌴
-  {/if}
-{/snippet}

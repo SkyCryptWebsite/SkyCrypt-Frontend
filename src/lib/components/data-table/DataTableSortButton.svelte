@@ -9,7 +9,7 @@
   let { label, direction, onclick }: Props = $props();
 </script>
 
-<Button variant="ghost" size="sm" class="-ms-2.5 h-8" {onclick}>
+<Button variant="ghost" size="sm" class="-ms-3 h-8" {onclick}>
   {label}
   {#if direction === "asc"}
     <ArrowUpIcon />
@@ -18,7 +18,4 @@
   {:else}
     <ArrowUpDownIcon class="text-muted-foreground" />
   {/if}
-  <span class="sr-only">
-    {direction ? `, sorted ${direction === "asc" ? "ascending" : "descending"}` : ", not sorted"}
-  </span>
 </Button>

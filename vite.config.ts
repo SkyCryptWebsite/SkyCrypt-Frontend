@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
-import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
 import evlog from "evlog/vite";
@@ -20,7 +19,7 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, root, "");
   // In dev the browser loads item images and data straight from the local backend over plain http, which "https:" in
   // the CSP doesn't cover. Vite loads .env only after this file runs, so NODE_ENV can't tell dev apart here.
-  const localBackend = command === "serve" ? (["http://localhost:8080"] as const) : [];
+  const localBackend = command === "serve" ? [new URL(env.PUBLIC_SERVER_API_URL).origin as "http://localhost"] : [];
 
   return {
     plugins: [
@@ -29,9 +28,6 @@ export default defineConfig(({ command, mode }) => {
       evlog({ strip: ["debug"], sourceLocation: "dev" }),
       mdsvex({ extensions: [".svx", ".md"], smart_punctuation: true }),
       sveltekit({
-        // Consult https://svelte.dev/docs/kit/integrations
-        // for more information about preprocessors
-        preprocess: [vitePreprocess()],
         compilerOptions: { experimental: { async: true }, runes: true },
         experimental: {
           remoteFunctions: true,
@@ -41,19 +37,9 @@ export default defineConfig(({ command, mode }) => {
         output: { linkHeaderPreload: true },
         adapter: adapter(),
         paths: {
-          // Root-relative build paths. With relative paths the service worker registered as `../service-worker.js` from
-          // the URL at window load, which the stats page may already have rewritten (it then resolved under /stats/).
+          // Relative build paths resolve against the current URL, which the stats page rewrites after it loads.
           relative: false,
-          origin: env.PUBLIC_ORIGIN || env.ORIGIN || process.env.PUBLIC_ORIGIN || process.env.ORIGIN
-        },
-        csrf: {
-          trustedOrigins: [
-            "https://sky.shiiyu.moe",
-            "http://localhost:5173",
-            "http://localhost:4173",
-            "http://localhost:3000",
-            "http://localhost:8080"
-          ]
+          origin: env.ORIGIN
         },
         csp: {
           mode: "auto",
@@ -84,10 +70,7 @@ export default defineConfig(({ command, mode }) => {
       alias: {
         // Mirrors the `#lib` import map in package.json, but lets Vite resolve imports without file extensions.
         "#lib": `${root}/src/lib`,
-        $params: `${root}/src/params`,
         $types: `${root}/src/lib/types`,
-        $db: `${root}/src/db`,
-        $constants: `${root}/src/lib/server/constants`,
         $ctx: `${root}/src/context`,
         $routes: `${root}/src/routes`,
         $src: `${root}/src`,
@@ -95,22 +78,36 @@ export default defineConfig(({ command, mode }) => {
         $utils: `${root}/src/lib/shared/utils.ts`,
         $hooks: `${root}/src/lib/hooks`,
         $components: `${root}/src/lib/components`,
-        "$utils.js": `${root}/src/lib/shared/utils.ts`
+        "$utils.js": `${root}/src/lib/shared/utils.ts`,
+        "@tiptap/extension-collaboration": `${root}/src/lib/components/edra/no-collaboration.ts`,
+        "@tiptap/y-tiptap": `${root}/src/lib/components/edra/no-collaboration.ts`
       }
     },
-    build: { sourcemap: true },
+    build: {
+      sourcemap: true,
+      // The supported browsers listed in AGENTS.md and README.md. Pinned because Vite's default moves with each major.
+      target: ["chrome111", "edge111", "firefox128", "safari16.4", "ios16.4"],
+      rolldownOptions: {
+        treeshake: {
+          // These only re-export. Without this, importing one component from a barrel ships all its siblings to the page.
+          moduleSideEffects: [
+            {
+              test: /\/src\/(context|lib\/components\/(item|leaderboards|misc|notices|stats))\/index\.ts$/,
+              sideEffects: false
+            }
+          ]
+        }
+      }
+    },
     test: {
       expect: { requireAssertions: true },
       // Measured with `vitest doctor`: more workers queue on the single Vite server. Rerun it if the suite grows a lot.
       maxWorkers: 3,
-      coverage: {
-        provider: "v8",
-        reporter: ["text", "html"],
-        reportsDirectory: "./coverage"
-      },
       projects: [
         {
           extends: "./vite.config.ts",
+          // A dependency that Vite only finds during the run reloads the page and fails the test.
+          optimizeDeps: { entries: ["src/**/*.svelte"] },
           test: {
             name: "client",
             browser: {

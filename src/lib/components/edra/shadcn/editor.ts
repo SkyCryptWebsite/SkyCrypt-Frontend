@@ -1,74 +1,76 @@
-import type { Content, EditorOptions, Extensions } from "@tiptap/core";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import TableOfContents, { getHierarchicalIndexes } from "@tiptap/extension-table-of-contents";
-import { common, createLowlight } from "lowlight";
+import type { Content, EditorEvents, EditorOptions } from "@tiptap/core";
 import { getDefaultExtensions } from "../extensions";
-import {
-  Callout,
-  IFrameExtended,
-  ImageExtended,
-  SlashCommand,
-  SvelteNodeViewRenderer,
-  useEditor,
-  VideoExtended
-} from "../tiptap";
+import { keepBoldShortcut } from "../keep-bold-shortcut";
+import { SvelteNodeViewRenderer, useEditor } from "../tiptap";
+import { Callout, IFrameExtended, ImageExtended, SlashCommand, VideoExtended } from "../tiptap/extensions";
 import { MediaPlaceholder } from "../tiptap/extensions/MediaPlaceHolder";
 import CalloutComp from "./components/Callout.svelte";
-import CodeBlock from "./components/CodeBlock.svelte";
 import IFrameComp from "./components/IFrame.svelte";
 import ImageExtendedComp from "./components/ImageExtended.svelte";
 import MediaPlaceholderComp from "./components/MediaPlaceHolder.svelte";
 import SlashCommandComp from "./components/SlashCommand.svelte";
 import VideoExtendedComp from "./components/VideoExtended.svelte";
-import { setTocItems } from "./toc.svelte";
-
-const lowlight = createLowlight(common);
 
 export interface EdraEditorProps {
   /** Initial document, usually stored `editor.getJSON()` output. */
-  content?: Content;
-  extensions?: Extensions;
+  content: Content;
   /** Receives `{ editor, transaction }`; read the document with `editor.getJSON()`. */
-  onUpdate?: EditorOptions["onUpdate"];
-  /**
-   * When true, disables StarterKit history (undo/redo) for use with Yjs Collaboration. Required because Collaboration
-   * handles its own history.
-   */
-  collaborative?: boolean;
-  /**
-   * Callback function to handle file uploads when a user drags/drops, pastes, or selects a media file (image, video,
-   * audio) to insert. It should upload the file to your storage (e.g., S3, Vercel Blob, etc.) and return a promise
-   * resolving to the public URL of the uploaded file.
-   *
-   * @param file The file to be uploaded.
-   * @returns A promise resolving to the uploaded file's URL.
-   */
-  onFileUpload?: (file: File) => Promise<string>;
+  onUpdate: EditorOptions["onUpdate"];
+  label: string;
+  /** Uploads a picked, pasted or dropped file and resolves to its public URL. Shows its own errors. */
+  onFileUpload: (file: File) => Promise<string>;
 }
 
-export const createEditor = (props?: EdraEditorProps) =>
-  useEditor({
-    content: props?.content ?? "",
+export const createEditor = ({ content, onUpdate, label, onFileUpload }: EdraEditorProps) => {
+  async function insertFiles(files: File[], position: number) {
+    // The text can change during the upload.
+    const follow = ({ transaction }: EditorEvents["transaction"]) => {
+      position = transaction.mapping.map(position);
+    };
+    editor?.on("transaction", follow);
+    for (const file of files) {
+      try {
+        const src = await onFileUpload(file);
+        // Uploads are images, videos or audio, and so are the names of these nodes.
+        const type = file.type.split("/")[0];
+        editor?.commands.insertContentAt(position, { type, attrs: { src } }, { updateSelection: false });
+      } catch {
+        // onFileUpload already shows the error.
+      }
+    }
+    editor?.off("transaction", follow);
+  }
+
+  const editor = useEditor({
+    content,
+    editorProps: {
+      handleDOMEvents: keepBoldShortcut,
+      attributes: { "aria-label": label },
+      handlePaste: (view, { clipboardData }) => {
+        // Office apps add a picture of the text they copy, next to its HTML.
+        if (!clipboardData?.files.length || clipboardData.getData("text/html")) return false;
+        void insertFiles([...clipboardData.files], view.state.selection.to);
+        return true;
+      },
+      handleDrop: (view, { dataTransfer, clientX, clientY }, _slice, moved) => {
+        if (moved || !dataTransfer?.files.length) return false;
+        const position = view.posAtCoords({ left: clientX, top: clientY })?.pos ?? view.state.selection.to;
+        void insertFiles([...dataTransfer.files], position);
+        return true;
+      }
+    },
     extensions: [
-      ...getDefaultExtensions({ undoRedo: !props?.collaborative }),
-      ...(props?.extensions || []),
-      CodeBlockLowlight.configure({ lowlight }).extend({
-        addNodeView: () => SvelteNodeViewRenderer(CodeBlock)
-      }),
-      MediaPlaceholder.configure({ onUpload: props?.onFileUpload }).extend({
+      ...getDefaultExtensions(),
+      MediaPlaceholder.configure({ onUpload: onFileUpload }).extend({
         addNodeView: () => SvelteNodeViewRenderer(MediaPlaceholderComp)
       }),
       ImageExtended.extend({ addNodeView: () => SvelteNodeViewRenderer(ImageExtendedComp) }),
       VideoExtended.extend({ addNodeView: () => SvelteNodeViewRenderer(VideoExtendedComp) }),
       IFrameExtended.extend({ addNodeView: () => SvelteNodeViewRenderer(IFrameComp) }),
       Callout.extend({ addNodeView: () => SvelteNodeViewRenderer(CalloutComp) }),
-      SlashCommand(SlashCommandComp),
-      TableOfContents.configure({
-        getIndex: getHierarchicalIndexes,
-        onUpdate: (indexes) => {
-          setTocItems(indexes);
-        }
-      })
+      SlashCommand(SlashCommandComp)
     ],
-    onUpdate: props?.onUpdate ?? (() => {})
+    onUpdate
   });
+  return editor;
+};

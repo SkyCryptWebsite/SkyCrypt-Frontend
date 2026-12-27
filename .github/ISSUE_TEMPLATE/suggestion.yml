@@ -1,7 +1,7 @@
 name: 💡 Suggestions
 description: Suggest a new feature, improvement, or idea
 title: "[SUGGESTION] <title>"
-labels: ["suggestion", "triage"]
+labels: ["enhancement"]
 
 body:
   - type: markdown
@@ -45,12 +45,11 @@ body:
     attributes:
       label: Describe alternatives you've considered
       description: A clear and concise description of any alternative solutions or features you've considered.
-    placeholder: |
-      I have considered the following alternatives:
-      - Alternative 1
-      - Alternative 2
-      - Alternative 3
-    render: markdown
+      placeholder: |
+        I have considered the following alternatives:
+        - Alternative 1
+        - Alternative 2
+        - Alternative 3
     validations:
       required: false
 
@@ -61,6 +60,5 @@ body:
       description: Add any other context or screenshots about the feature request here.
       placeholder: |
         ![Screenshot](https://example.com/screenshot.png)
-      render: markdown
     validations:
       required: false

@@ -1,7 +1,4 @@
-/**
- * Minecraft color palettes extracted from layout.css utilities Each palette maps §0–§f color codes to OKLCH color
- * values
- */
+/** Each palette maps §0–§f color codes to OKLCH color values. */
 
 export const MC_PALETTES = {
   "nice-dark": {
@@ -81,21 +78,12 @@ export const MC_PALETTES = {
 /** Palette names as a tuple for Zod schema validation */
 export const paletteNames = ["nice-dark", "nice-light", "true-colors", "april-fools-2024"] as const;
 
-/**
- * Get palette colors with optional overrides
- *
- * @param palette - The palette name
- * @param overrides - Optional record of color code overrides
- * @returns Record of 16 MC color codes to OKLCH values
- */
-export function getPaletteColors(palette: string, overrides?: Record<string, string>): Record<string, string> {
-  const paletteColors = MC_PALETTES[palette as keyof typeof MC_PALETTES];
-  if (!paletteColors) {
-    throw new Error(`Unknown palette: ${palette}`);
-  }
-
-  const normalizedOverrides = Object.fromEntries(
-    Object.entries(overrides ?? {}).map(([code, color]) => [code.startsWith("§") ? code : `§${code}`, color])
-  );
-  return { ...paletteColors, ...normalizedOverrides };
+export function getPaletteColors(
+  palette: keyof typeof MC_PALETTES,
+  overrides: Record<string, string> = {}
+): Record<string, string> {
+  return {
+    ...MC_PALETTES[palette],
+    ...Object.fromEntries(Object.entries(overrides).map(([code, color]) => [`§${code}`, color]))
+  };
 }

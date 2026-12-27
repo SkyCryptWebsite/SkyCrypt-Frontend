@@ -1,4 +1,4 @@
-import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import { user } from "./auth.schema";
 
 export const discordProfile = pgTable("discord_profile", {
@@ -15,6 +15,5 @@ export const discordProfile = pgTable("discord_profile", {
   }>(),
   avatarHash: text("avatar_hash"),
   bannerHash: text("banner_hash"),
-  avatarDecorationHash: text("avatar_decoration_hash"),
-  syncedAt: timestamp("synced_at").defaultNow().notNull()
+  avatarDecorationHash: text("avatar_decoration_hash")
 });

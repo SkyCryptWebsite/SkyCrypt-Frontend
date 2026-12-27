@@ -1,0 +1,1 @@
+ALTER TABLE "api_key_request" ADD COLUMN "proof" text;

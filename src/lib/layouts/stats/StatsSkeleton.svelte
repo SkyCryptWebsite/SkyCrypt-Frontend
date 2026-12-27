@@ -3,8 +3,9 @@
 </script>
 
 <!-- Mirrors the right half of Main.svelte while the profile loads -->
-<div class="fixed top-12 right-0 min-h-dvh w-full @[75rem]/parent:w-[70%] dark:bg-background/50"></div>
-<main class="@container relative mx-auto @[75rem]/parent:ml-[30%]" aria-busy="true">
+<div
+  class="fixed top-12 right-0 min-h-dvh w-full @[75rem]/parent:w-[calc(100%-var(--skin-size)*1%)] dark:bg-background/50"></div>
+<main class="@container relative mx-auto" aria-busy="true">
   <span class="sr-only">Loading profile...</span>
   <div class="space-y-5 p-4 @[75rem]/parent:p-8" aria-hidden="true">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-3">

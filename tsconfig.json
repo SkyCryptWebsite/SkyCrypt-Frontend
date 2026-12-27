@@ -2,14 +2,10 @@
   "extends": "$app/tsconfig",
   "compilerOptions": {
     "strict": true,
-    "sourceMap": true,
     "types": ["$app/types", "node"],
     "paths": {
       "#lib/*": ["./src/lib/*"],
-      "$params": ["./src/params"],
       "$types": ["./src/lib/types"],
-      "$db": ["./src/db"],
-      "$constants": ["./src/lib/server/constants"],
       "$ctx": ["./src/context"],
       "$routes": ["./src/routes"],
       "$src": ["./src"],
@@ -17,28 +13,22 @@
       "$utils": ["./src/lib/shared/utils.ts"],
       "$hooks": ["./src/lib/hooks"],
       "$components": ["./src/lib/components"],
-      "$params/*": ["./src/params/*"],
       "$types/*": ["./src/lib/types/*"],
-      "$db/*": ["./src/db/*"],
-      "$constants/*": ["./src/lib/server/constants/*"],
       "$ctx/*": ["./src/context/*"],
       "$routes/*": ["./src/routes/*"],
       "$src/*": ["./src/*"],
       "$ui/*": ["./src/lib/components/ui/*"],
-      "$utils/*": ["./src/lib/shared/*"],
       "$utils.js": ["./src/lib/shared/utils.ts"],
       "$hooks/*": ["./src/lib/hooks/*"],
       "$components/*": ["./src/lib/components/*"]
     }
   },
   "include": [
-    ".svelte-kit/ambient.d.ts",
     "src",
     "vite.config.ts",
     "evlog.config.ts",
     "drizzle.config.ts",
     "playwright.config.ts",
     "eslint.config.ts"
-  ],
-  "exclude": ["src/service-worker"]
+  ]
 }

@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/stargazers"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/SkyCryptWebsite/SkyCrypt-Frontend?style=for-the-badge" /></a>
   &nbsp;
-  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/actions/workflows/deploy.yml"><img alt="GitHub Repo stars" src="https://img.shields.io/github/actions/workflow/status/SkyCryptWebsite/SkyCrypt-Frontend/deploy.yml?branch=prod&style=for-the-badge" /></a>
+  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://img.shields.io/github/actions/workflow/status/SkyCryptWebsite/SkyCrypt-Frontend/deploy.yml?branch=prod&style=for-the-badge" /></a>
 </p>
 
 A website that provides per-player information about the game Hypixel SkyBlock.
@@ -32,6 +32,14 @@ This repo is built from the ground up to replace the [original SkyCrypt](https:/
 
 ![Screenshot](static/img/screenshots/desktop.avif)
 
+<h2 align="center">Browser Support</h2>
+
+| Browser                | Minimum version | Released   |
+| ---------------------- | --------------- | ---------- |
+| Chrome                 | 111             | March 2023 |
+| Safari (macOS and iOS) | 16.4            | March 2023 |
+| Firefox                | 128             | July 2024  |
+
 <h2 align="center">Contributing</h2>
 
 You are free to report bugs or contribute to this project. Just open <a href="../../issues">Issues</a> or <a href="../../pulls">Pull Requests</a> and the team will look into them.
@@ -51,21 +59,6 @@ SkyCrypt Frontend uses a split license model:
 | Earlier versions and pre-change contributions previously released under MIT                                                                                       | MIT                                                             | Existing MIT grants are preserved and are not revoked by this transition.                                                                                                                      |
 | SkyCrypt brand/logo assets                                                                                                                                        | [All rights reserved](./LICENSES/LicenseRef-SkyCrypt-Brand.txt) | Use only to refer or link to SkyCrypt. Deployments of SkyCrypt must use their own branding. Listed in [`NOTICE`](./NOTICE) and [`static/BRAND_ASSETS_LICENSE`](./static/BRAND_ASSETS_LICENSE). |
 | Third-party libraries, resources, APIs, fonts, and textures                                                                                                       | Their respective licenses                                       | See upstream projects and package metadata for their terms.                                                                                                                                    |
-
-The brand assets are:
-
-- `static/apple-touch-icon.png`
-- `static/favicon-96x96.png`
-- `static/favicon.ico`
-- `static/favicon.png`
-- `static/favicon.svg`
-- `static/web-app-manifest-192x192.png`
-- `static/web-app-manifest-512x512.png`
-- `static/img/skycrypt-logo.avif`
-- `static/img/skycrypt-logo.png`
-- `static/img/logo.avif`
-- `static/img/logo_black.avif`
-- `static/img/newsroom.avif`
 
 Unless a file has a more specific license notice, new contributions to this repository are accepted under GNU AGPLv3.
 

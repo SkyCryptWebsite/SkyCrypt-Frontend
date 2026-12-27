@@ -10,19 +10,13 @@
   }: { as?: string; class?: string; children?: Snippet; [key: string]: unknown } = $props();
 
   let onDragStartCtx = getContext<() => (event: DragEvent) => void>("onDragStart");
-  let decorationClassesCtx = getContext<(() => string) | string | undefined>("decorationClasses");
-
-  let combinedClass = $derived(
-    [typeof decorationClassesCtx === "function" ? decorationClassesCtx() : decorationClassesCtx, className]
-      .filter(Boolean)
-      .join(" ") || undefined
-  );
+  let decorationClasses = getContext<() => string>("decorationClasses");
 </script>
 
 <svelte:element
   this={as}
-  data-node-view-wrapper="hello"
-  class={combinedClass}
+  data-node-view-wrapper=""
+  class={[decorationClasses(), className]}
   style="white-space: normal"
   ondragstart={onDragStartCtx()}
   {...props}>

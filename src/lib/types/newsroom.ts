@@ -13,12 +13,8 @@ export interface MediaImage {
   height: number;
 }
 
-/**
- * The public face of a user: their primary Minecraft account, with their Discord profile on interaction. Never add
- * private fields (email, role, IDs of linked accounts) here; it is sent to every visitor.
- */
+/** Sent to every visitor: never add private fields such as email, role or linked account IDs. */
 export interface PublicProfile {
-  id: string;
   name: string;
   avatarUrl: string | null;
   discordUsername: string | null;
@@ -41,13 +37,6 @@ export interface Post {
   updatedAt: string;
   author: PublicProfile | null;
   html?: string;
-}
-
-export interface PostListResponse {
-  docs: Post[];
-  page: number;
-  totalPages: number;
-  totalDocs: number;
 }
 
 export interface Banner {

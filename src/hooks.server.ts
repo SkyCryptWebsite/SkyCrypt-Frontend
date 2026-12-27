@@ -3,7 +3,7 @@ import { HYPERDX_API_KEY, HYPERDX_OTLP_ENDPOINT } from "$app/env/private";
 import { PUBLIC_RELEASE_CHANNEL } from "$app/env/public";
 import { runMigrations } from "$src/lib/server/db/migrate";
 import { isSpanContextValid } from "@opentelemetry/api";
-import { redirect } from "@sveltejs/kit";
+import { error, redirect } from "@sveltejs/kit";
 import { sequence, type Handle, type HandleServerError, type ServerInit } from "@sveltejs/kit/hooks";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { initLogger, log, toLoggerConfig, toMiddlewareOptions, type DrainContext } from "evlog";
@@ -13,6 +13,7 @@ import { createHyperDXDrain } from "evlog/hyperdx";
 import { createDrainPipeline } from "evlog/pipeline";
 import { createEvlogHooks } from "evlog/sveltekit";
 import { auth } from "#lib/server/auth";
+import { SESSION_EXPIRED } from "#lib/shared/error-message";
 import { can } from "#lib/shared/roles";
 import evlogConfig from "../evlog.config";
 
@@ -39,8 +40,7 @@ initLogger({
 
 const { handle: evlogHandle } = createEvlogHooks({ ...toMiddlewareOptions(evlogConfig), drain });
 
-// Not evlog's own handleError: since 2.33.1 it returns the right status (evloghq/evlog#911), but it still logs every Error as
-// level error, so each bot-scan 404 would page as an error.
+// Not evlog's own handleError: it logs every Error as level error, so each bot-scan 404 would page as an error.
 // Only unexpected errors are logged; returning nothing keeps SvelteKit's default status and message.
 export const handleError: HandleServerError = ({ kind, error, event }) => {
   if (kind !== "unknown") return;
@@ -59,8 +59,7 @@ export const init: ServerInit = async () => {
   }
   await runMigrations();
 
-  // Node 24's default --unhandled-rejections=throw kills the process on any orphaned
-  // promise rejection (e.g. losing-side promises in Promise.all). Log it instead.
+  // By default Node kills the process when a rejected promise has no handler.
   process.on("unhandledRejection", (reason) => {
     log.error({ action: "process.unhandled_rejection", error: reason });
   });
@@ -75,29 +74,19 @@ const headersHandler = (async ({ event, resolve }) => {
       (input.type === "font" && input.filename.endsWith("montserrat-latin-wght-normal.woff2"))
   });
 
-  // Security headers
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set(
     "Permissions-Policy",
-    "accelerometer=(), autoplay=(), camera=(), encrypted-media=(), fullscreen=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), sync-xhr=(), usb=(), xr-spatial-tracking=(), geolocation=()"
+    "accelerometer=(), autoplay=(), camera=(), encrypted-media=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), sync-xhr=(), usb=(), xr-spatial-tracking=(), geolocation=()"
   );
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
 
-  // Clickjacking protection.
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.append("Content-Security-Policy", "frame-ancestors 'none'");
 
-  // Cross-Origin policies
-  // COEP intentionally unsafe-none: tightening would require all cross-origin
-  // resources (textures.minecraft.net, nmsr.nickac.dev, etc.) to send CORP
-  // headers, which they don't control.
-  response.headers.set("Cross-Origin-Embedder-Policy", "unsafe-none");
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set("Cross-Origin-Resource-Policy", "cross-origin");
-
-  // Legacy XSS protection
-  response.headers.set("X-XSS-Protection", "1; mode=block");
 
   // Signed-in responses can carry the user (header avatar, remote queries), so shared caches must not store them.
   const cacheControl = response.headers.get("cache-control") ?? "";
@@ -117,13 +106,10 @@ const traceHandler: Handle = ({ event, resolve }) => {
   return resolve(event);
 };
 
-// evlog times a streamed response until it closes, so a live query's durationMs is how long the tab stayed open.
+// A live query logs when its tab closes, so the event only says how long that took.
 const streamHandler: Handle = async ({ event, resolve }) => {
-  const startedAt = performance.now();
   const response = await resolve(event);
-  if (response.headers.get("content-type")?.includes("text/event-stream")) {
-    event.locals.log.set({ stream: { firstByteMs: Math.round(performance.now() - startedAt) } });
-  }
+  if (response.headers.get("content-type")?.includes("text/event-stream")) event.locals.log.discard();
   return response;
 };
 
@@ -148,24 +134,23 @@ const betterAuthHandler: Handle = async ({ event, resolve }) => {
 
 const protectedHandler = (async ({ event, resolve }) => {
   const { locals, route } = event;
-  if (!locals.user) {
-    if (route.id?.includes(protectedRouteGroupName)) {
-      locals.log.set({ redirect: { to: signInPath, reason: "unauthenticated" } });
-      redirect(307, signInPath);
-    }
+  if (!locals.user && route.id?.includes(protectedRouteGroupName)) {
+    // The client takes a redirected remote call for an empty success, so forms would report unsaved work as saved.
+    if (event.isRemoteRequest) error(401, SESSION_EXPIRED);
+    locals.log.set({ redirect: { to: signInPath, reason: "unauthenticated" } });
+    redirect(307, signInPath);
   }
-  if (locals.user) {
-    // Coarse gate only; every admin remote function checks its own permission and staff rank.
-    if (route.id?.includes(protectedAdminRouteGroupName) && !can(locals.user.role, { dashboard: ["view"] })) {
-      locals.log.set({ redirect: { to: "/dashboard", reason: "missing_staff_role" } });
-      redirect(307, "/dashboard");
-    }
+  // Coarse gate only; every admin remote function checks its own permission and staff rank.
+  if (
+    locals.user &&
+    route.id?.includes(protectedAdminRouteGroupName) &&
+    !can(locals.user.role, { dashboard: ["view"] })
+  ) {
+    if (event.isRemoteRequest) error(403, "You don’t have access to the admin dashboard.");
+    locals.log.set({ redirect: { to: "/dashboard", reason: "missing_staff_role" } });
+    redirect(307, "/dashboard");
   }
-  if (locals.user && locals.session) {
-    if (route.id?.startsWith(signInPath)) {
-      redirect(307, "/dashboard");
-    }
-  }
+  if (locals.user && route.id?.startsWith(signInPath)) redirect(307, "/dashboard");
   return resolve(event);
 }) satisfies Handle;
 

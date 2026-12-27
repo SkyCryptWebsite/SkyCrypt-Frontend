@@ -1,36 +1,39 @@
 <script lang="ts">
   import { buttonVariants } from "$ui/button";
   import * as DropdownMenu from "$ui/dropdown-menu";
-  import { cn } from "$utils";
   import Check from "@lucide/svelte/icons/check";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
-  import { getEditor, useEditorState } from "../../../tiptap";
+  import { getEditor, useEditorTransaction } from "../../../tiptap";
   import { quickcolors } from "../../../utils";
   import Tooltip from "../Tooltip.svelte";
 
-  let open = $state(false);
   const editor = getEditor();
-  const editorState = useEditorState({
-    editor,
-    selector: ({ editor }) => ({
-      currentColor: editor.getAttributes("textStyle").color,
-      currentHighlight: editor.getAttributes("highlight").color
-    })
+  const transaction = useEditorTransaction(editor);
+  const currentColor = $derived.by(() => {
+    void transaction.version;
+    return editor.getAttributes("textStyle").color;
+  });
+  const currentHighlight = $derived.by(() => {
+    void transaction.version;
+    return editor.getAttributes("highlight").color;
   });
 </script>
 
-<DropdownMenu.Root bind:open>
+<DropdownMenu.Root>
   <Tooltip tooltip="Quick Colors">
-    <DropdownMenu.Trigger
-      class={buttonVariants({
-        variant: "ghost",
-        size: "icon",
-        class: cn("gap-0.5")
-      })}
-      style={`color: ${editorState.current.currentColor || ""}; background-color: ${editorState.current.currentHighlight || ""};`}>
-      <span>A</span>
-      <ChevronDown class="size-2! text-muted-foreground" />
-    </DropdownMenu.Trigger>
+    {#snippet children(props)}
+      <DropdownMenu.Trigger
+        {...props}
+        class={buttonVariants({
+          variant: "ghost",
+          size: "icon",
+          class: "gap-0.5"
+        })}
+        style={`color: ${currentColor || ""}; background-color: ${currentHighlight || ""};`}>
+        <span>A</span>
+        <ChevronDown class="size-2! text-muted-foreground" />
+      </DropdownMenu.Trigger>
+    {/snippet}
   </Tooltip>
   <DropdownMenu.Content
     class="max-h-96 min-w-48 overflow-auto rounded-lg duration-300"
@@ -38,14 +41,11 @@
     <DropdownMenu.Group>
       <DropdownMenu.Label>Text Colors</DropdownMenu.Label>
       {#each quickcolors as color (color.label)}
-        {const isActive = $derived(
-          color.value === "" ? !editorState.current.currentColor : editorState.current.currentColor === color.value
-        )}
+        {const isActive = $derived(color.value === "" ? !currentColor : currentColor === color.value)}
         <DropdownMenu.Item
-          title={color.label}
           class="flex cursor-pointer items-center justify-between"
           onclick={() => {
-            if (color.value === "" || color.label === "Default") {
+            if (color.value === "") {
               editor.chain().focus().unsetColor().run();
             } else {
               editor.chain().focus().setColor(color.value).run();
@@ -65,16 +65,11 @@
     <DropdownMenu.Group>
       <DropdownMenu.Label>Background Colors</DropdownMenu.Label>
       {#each quickcolors as color (color.label)}
-        {const isActive = $derived(
-          color.value === ""
-            ? !editorState.current.currentHighlight
-            : editorState.current.currentHighlight === `${color.value}50`
-        )}
+        {const isActive = $derived(color.value === "" ? !currentHighlight : currentHighlight === `${color.value}50`)}
         <DropdownMenu.Item
-          title={color.label}
           class="flex cursor-pointer items-center justify-between"
           onclick={() => {
-            if (color.value === "" || color.label === "Default") {
+            if (color.value === "") {
               editor.chain().focus().unsetHighlight().run();
             } else {
               editor

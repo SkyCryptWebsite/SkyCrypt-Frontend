@@ -1,18 +1,23 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { Button } from "$ui/button";
-  import { Spinner } from "$ui/spinner";
+  import type { ButtonVariant } from "$ui/button";
   import { toast } from "svelte-sonner";
   import { authClient } from "#lib/shared/auth-client";
+  import ActionButton from "./ActionButton.svelte";
 
   let {
     provider,
     reconnect = false,
+    variant = "outline",
     callbackURL = "/(protected)/dashboard"
   }: {
     provider: "patreon" | "mc-id";
     reconnect?: boolean;
-    callbackURL?: "/(protected)/dashboard" | "/(protected)/dashboard/donator-perks";
+    variant?: ButtonVariant;
+    callbackURL?:
+      | "/(protected)/dashboard"
+      | "/(protected)/dashboard/donator-perks"
+      | "/(protected)/dashboard/developer";
   } = $props();
   let pending = $state(false);
   const label = $derived(provider === "patreon" ? "Patreon" : "Minecraft");
@@ -20,29 +25,24 @@
   async function link() {
     pending = true;
     try {
-      const result = await authClient.linkSocial({
+      const { error } = await authClient.linkSocial({
         provider,
         callbackURL: resolve(callbackURL) + (provider === "patreon" ? "?linked=patreon" : ""),
         errorCallbackURL: resolve(callbackURL)
       });
-      if (result.error) toast.error(result.error.message ?? `Unable to link ${label}.`);
+      // Stays busy: the browser is leaving for the provider.
+      if (!error) return;
+      toast.error(error.message ?? `Unable to link ${label}.`);
     } catch {
       toast.error(`Unable to connect to ${label}. Please try again.`);
-    } finally {
-      pending = false;
     }
+    pending = false;
   }
 </script>
 
-<Button variant="outline" class="w-full sm:w-auto" onclick={link} disabled={pending} aria-busy={pending}>
-  {#if pending}
-    <Spinner data-icon="inline-start" />
-  {/if}
-  {#if pending}
-    Connecting…
-  {:else if reconnect}
-    Reconnect MC-ID
-  {:else}
-    Link {label}
-  {/if}
-</Button>
+<!-- The back button restores the page with `pending` still set. -->
+<svelte:window onpageshow={(event) => event.persisted && (pending = false)} />
+
+<ActionButton {variant} class="w-full sm:w-auto" onclick={link} busy={pending}>
+  {#if pending}Connecting…{:else if reconnect}Reconnect MC-ID{:else}Link {label}{/if}
+</ActionButton>
