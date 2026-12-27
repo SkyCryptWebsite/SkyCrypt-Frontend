@@ -11,7 +11,6 @@
   const formatted = $derived(formatLeaderboardValue(board, rank.value, rank.raw));
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in leaderboards.ts. -->
 <a
   href={rankHref(rank, profileId, uuid)}
   data-sveltekit-preload-data="tap"

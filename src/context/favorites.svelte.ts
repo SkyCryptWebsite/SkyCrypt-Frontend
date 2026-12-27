@@ -35,10 +35,6 @@ export class FavoritesContext {
 
 const [getFavorites, setFavorites] = createContext<FavoritesContext>();
 
-function initFavorites() {
-  const favorites = new FavoritesContext();
-  setFavorites(favorites);
-  return favorites;
-}
+const initFavorites = () => setFavorites(new FavoritesContext());
 
 export { getFavorites, initFavorites };

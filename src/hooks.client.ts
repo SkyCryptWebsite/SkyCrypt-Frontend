@@ -1,4 +1,5 @@
 import { dev, version } from "$app/env";
+import { navigating } from "$app/state";
 import type { HandleClientError } from "@sveltejs/kit/hooks";
 import { initLog, log, setIdentity } from "evlog/client";
 
@@ -28,6 +29,8 @@ export const handleError: HandleClientError = ({ kind, error, event }) => {
 
 // Tabs opened before a deploy ask for chunks it removed. Reload once per release, so a broken build can't loop.
 window.addEventListener("vite:preloadError", (e) => {
+  // Hovering a link preloads its page, and a reload then could lose a typed comment. Safari doesn't name the file.
+  if (!navigating.to && (e.payload.message.includes("/nodes/") || document.querySelector("a:hover"))) return;
   try {
     if (sessionStorage.getItem("preload-reload") === version) return;
     sessionStorage.setItem("preload-reload", version);
@@ -35,7 +38,8 @@ window.addEventListener("vite:preloadError", (e) => {
     return;
   }
   e.preventDefault();
-  location.reload();
+  if (navigating.to) location.href = navigating.to.url.href;
+  else location.reload();
 });
 
 window.addEventListener("unhandledrejection", (e) => {

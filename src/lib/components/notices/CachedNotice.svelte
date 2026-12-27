@@ -1,7 +1,7 @@
 <script lang="ts">
   import * as Alert from "$ui/alert";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-  import { formatDistanceToNowStrict } from "date-fns";
+  import { timeAgo } from "#lib/shared/helper";
 
   const { since }: { since: string } = $props();
 </script>
@@ -11,8 +11,6 @@
   <Alert.Title>These stats are cached</Alert.Title>
   <Alert.Description>
     Hypixel's API isn't working right now, so you're seeing data from
-    {formatDistanceToNowStrict(since, {
-      addSuffix: true
-    })}. Reload later for new stats.
+    {timeAgo(since)}. Reload later for new stats.
   </Alert.Description>
 </Alert.Root>

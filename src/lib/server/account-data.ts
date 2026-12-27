@@ -108,8 +108,7 @@ export async function exportAccountData(userId: string) {
             reviewedAt: apiKeyRequest.reviewedAt,
             apiKeyId: apiKeyRequest.apiKeyId,
             termsAcceptedAt: apiKeyRequest.termsAcceptedAt,
-            createdAt: apiKeyRequest.createdAt,
-            updatedAt: apiKeyRequest.updatedAt
+            createdAt: apiKeyRequest.createdAt
           })
           .from(apiKeyRequest)
           .where(eq(apiKeyRequest.userId, userId)),
@@ -122,8 +121,7 @@ export async function exportAccountData(userId: string) {
             status: rateLimitRequest.status,
             reviewNote: rateLimitRequest.reviewNote,
             reviewedAt: rateLimitRequest.reviewedAt,
-            createdAt: rateLimitRequest.createdAt,
-            updatedAt: rateLimitRequest.updatedAt
+            createdAt: rateLimitRequest.createdAt
           })
           .from(rateLimitRequest)
           .where(eq(rateLimitRequest.userId, userId)),

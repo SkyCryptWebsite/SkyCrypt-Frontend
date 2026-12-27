@@ -1,11 +1,15 @@
 <script>
-  import SvelteSeo from "svelte-seo";
+  import { PUBLIC_DISCORD_INVITE, PUBLIC_PATREON } from "$app/env/public";
+  import { PageSeo } from "#lib/components/misc";
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
 
-<SvelteSeo
+<PageSeo
   title="Terms of Service | SkyCrypt"
   description="The rules for using SkyCrypt, your SkyCrypt account and the SkyCrypt API."
-  canonical="https://sky.shiiyu.moe/terms-of-service" />
+  url="{SITE_URL}/terms-of-service"
+  ogTitle={SITE_TITLE}
+  ogDescription={SITE_DESCRIPTION} />
 
 # Terms of Service
 
@@ -39,7 +43,7 @@ When you use SkyCrypt, you agree not to:
 
 - scrape the site, or send automated requests other than through the SkyCrypt API;
 - try to get around rate limits, bans, bot protection or other security measures;
-- attack the site, overload it, or look for weaknesses in it without permission (to report a security issue, contact us on [Discord](https://discord.gg/cNgADv2kEQ));
+- attack the site, overload it, or look for weaknesses in it without permission (to report a security issue, contact us on <a href={PUBLIC_DISCORD_INVITE}>Discord</a>);
 - pretend to be SkyCrypt, its staff or another person;
 - use SkyCrypt to harass other players or to break the law.
 
@@ -55,7 +59,7 @@ We can change the API, lower your rate limit or revoke your key at any time, esp
 
 ## Patreon perks
 
-When you support SkyCrypt on [Patreon](https://www.patreon.com/shiiyu) and connect your Patreon account, you unlock supporter perks such as a profile emoji. Patreon processes all payments under its own terms, and questions about charges or refunds go to Patreon.
+When you support SkyCrypt on <a href={PUBLIC_PATREON}>Patreon</a> and connect your Patreon account, you unlock supporter perks such as a profile emoji. Patreon processes all payments under its own terms, and questions about charges or refunds go to Patreon.
 
 Which perks exist, and what support level unlocks them, can change over time. Perks you choose, such as your profile emoji, are visible to everyone who views your Minecraft account on SkyCrypt. Staff can remove a perk that is used to break the rules, such as an offensive emoji.
 
@@ -72,11 +76,12 @@ You need an account to comment or react. Write comments in English, so everyone 
 - private information about someone, such as their real name, address or phone number;
 - scams, or trades of coins, items, accounts or services for anything outside the game, such as real money;
 - cheats, macros, bots or exploits;
-- advertising, spam or links that have nothing to do with the post.
+- advertising or spam;
+- links or email addresses.
 
 Comments with the best share of positive reactions come first, unless you choose another order. Any reaction except a thumbs down counts as positive, and reactions to your own comment don't count. If many people give a comment a thumbs down, its replies start folded, but you can always open them.
 
-An automatic check reads every comment. If it passes, it appears right away. If not, or if it has a link, it waits until our staff have looked at it. Staff can remove a published comment and tell you why. If you think they got it wrong, contact us on [Discord](https://discord.gg/cNgADv2kEQ).
+An automatic check reads every comment. If it passes, it appears right away. If not, it waits until our staff have looked at it. Staff can remove a published comment and tell you why. If you think they got it wrong, contact us on <a href={PUBLIC_DISCORD_INVITE}>Discord</a>.
 
 ## SkyCrypt's code
 
@@ -98,4 +103,4 @@ These terms are governed by the laws of the State of Maryland, United States. If
 
 ## Contact
 
-Questions about these terms can go to [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe) or our [Discord server](https://discord.gg/cNgADv2kEQ).
+Questions about these terms can go to [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe) or our <a href={PUBLIC_DISCORD_INVITE}>Discord server</a>.

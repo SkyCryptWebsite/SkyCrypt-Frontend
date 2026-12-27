@@ -31,7 +31,7 @@
   <div class="flex flex-col items-start gap-2">
     <div class="flex items-center-safe gap-1">
       {@render icon()}
-      <h4 class={cn("font-semibold", titleClass)}>{title}</h4>
+      <h3 class={cn("font-semibold", titleClass)}>{title}</h3>
       {@render children?.()}
     </div>
     <p class="text-muted-foreground">{description}</p>

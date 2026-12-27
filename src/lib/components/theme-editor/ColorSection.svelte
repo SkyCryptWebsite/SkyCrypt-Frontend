@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Input } from "$ui/input";
   import { Label } from "$ui/label";
-  import { hexToOklch, oklchToHex } from "#lib/shared/themes/color-utils";
-  import { readComputedThemeCssVars } from "#lib/shared/themes/computed-css-vars";
+  import { oklchToHex } from "#lib/shared/themes/color-utils";
+  import { readDefaultThemeCssVars } from "#lib/shared/themes/computed-css-vars";
   import type { ShadcnThemeVarKey, ThemeModeName, ThemeV5 } from "#lib/shared/themes/schema";
 
   let {
@@ -39,20 +39,11 @@
     },
     {
       name: "Charts",
-      keys: ["chart1", "chart2", "chart3", "chart4", "chart5"]
+      keys: ["chart2", "chart3", "chart4"]
     },
     {
       name: "Sidebar",
-      keys: [
-        "sidebar",
-        "sidebarForeground",
-        "sidebarPrimary",
-        "sidebarPrimaryForeground",
-        "sidebarAccent",
-        "sidebarAccentForeground",
-        "sidebarBorder",
-        "sidebarRing"
-      ]
+      keys: ["sidebar", "sidebarForeground", "sidebarAccent", "sidebarAccentForeground", "sidebarBorder", "sidebarRing"]
     }
   ];
 
@@ -60,12 +51,10 @@
     return key.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase());
   }
 
-  function getColorValue(key: ShadcnThemeVarKey): string {
-    return workingTheme.modes[editingMode].cssVars[key] ?? readComputedThemeCssVars()[key] ?? "oklch(0.5 0 0)";
-  }
+  const defaults = $derived(readDefaultThemeCssVars(editingMode));
 
-  function setColorValue(key: ShadcnThemeVarKey, hex: string) {
-    workingTheme.modes[editingMode].cssVars[key] = hexToOklch(hex);
+  function getColorValue(key: ShadcnThemeVarKey): string {
+    return workingTheme.modes[editingMode].cssVars[key] ?? defaults[key] ?? "oklch(0.5 0 0)";
   }
 </script>
 
@@ -81,9 +70,7 @@
               id="color-{key}"
               type="color"
               value={oklchToHex(getColorValue(key))}
-              oninput={(e) => {
-                setColorValue(key, e.currentTarget.value);
-              }}
+              oninput={(e) => (workingTheme.modes[editingMode].cssVars[key] = e.currentTarget.value)}
               class="p-0" />
           </div>
         {/each}
@@ -95,7 +82,7 @@
     <Label for="theme-radius" class="text-xs font-semibold text-foreground/80">Base Corner Radius</Label>
     <Input
       id="theme-radius"
-      value={workingTheme.modes[editingMode].cssVars.radius ?? readComputedThemeCssVars().radius ?? "0.625rem"}
+      value={workingTheme.modes[editingMode].cssVars.radius ?? defaults.radius ?? "0.625rem"}
       oninput={(e) => (workingTheme.modes[editingMode].cssVars.radius = e.currentTarget.value)} />
   </div>
 </div>

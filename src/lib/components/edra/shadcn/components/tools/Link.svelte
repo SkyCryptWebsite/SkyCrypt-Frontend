@@ -38,11 +38,9 @@
       </Popover.Trigger>
     {/snippet}
   </Tooltip>
-  <Popover.Content
-    portalProps={{ to: document.getElementById("nota-editor") ?? undefined }}
-    class="h-fit w-80 rounded-lg p-0!">
+  <Popover.Content class="h-fit w-80 rounded-lg p-0!">
     <form class="flex items-center gap-0.5" onsubmit={handleSubmit}>
-      <Input placeholder="Type or paste a link..." bind:value required type="url" />
+      <Input aria-label="Link" placeholder="Type or paste a link..." bind:value required type="url" />
       <Tooltip tooltip="Insert link">
         {#snippet children(props)}
           <Button {...props} type="submit" size="icon">

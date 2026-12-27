@@ -11,30 +11,24 @@
   import { calculatePercentage } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
-  let { order }: { order: number } = $props();
-
   const minions = $derived(getCombinedContext().current?.minions);
 
   const romanTiers = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-  const arabicTiers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-  const categoryTabs = $derived.by(() => {
-    if (!minions?.minions) return [];
-
-    return Object.entries(minions.minions).map(([key, data]) => ({
-      value: key,
-      label: key,
-      items: (data.minions ?? []).filter((minion) => minion.tiers),
-      triggerClass: "text-foreground"
-    }));
-  });
+  const categoryTabs = $derived(
+    Object.entries(minions?.minions ?? {}).map(([value, data]) => ({
+      value,
+      label: value,
+      items: (data.minions ?? []).filter((minion) => minion.tiers)
+    }))
+  );
 </script>
 
-<Section id="Minions" {order}>
+<Section id="Minions">
   <div class="contents space-y-4">
     <Item.Root
       variant="outline"
-      class="mx-auto w-fit rounded-full duration-150 ease-out interact:scale-95 [a]:transition-[scale,background-color] [a]:hover:bg-foreground/10">
+      class="mx-auto w-fit rounded-full duration-150 ease-out interact:scale-95 [a]:transition-[scale,background-color] [a]:interact:bg-foreground/10">
       {#snippet child({ props })}
         <a href="https://minionah.com/" target="_blank" {...props}>
           <Item.Media>
@@ -90,8 +84,7 @@
         tabs={categoryTabs}
         placeholder="Search minions"
         searchKeys={(minion) => [minion.name]}
-        itemKey={(minion, index) => minion.name ?? index}
-        noResultsLabel="No minions match your search.">
+        itemKey={(minion, index) => minion.name ?? index}>
         {#snippet tabHeader(value)}
           {const data = $derived(minions.minions?.[value])}
           {#if data}
@@ -106,20 +99,20 @@
         {/snippet}
         {#snippet item(minion)}
           {const tiers = $derived(minion.tiers ?? [])}
-          {const hasTier = $derived(tiers[tiers.length - 1])}
+          {const hasTier = $derived(tiers.at(-1))}
           {const hasMaxed = $derived(hasTier === minion.maxTier)}
           <Chip image={{ src: minion.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasTier })}>
-            <div class={cn("flex flex-col", { "text-accent-2": hasMaxed })}>
+            <div class="flex flex-col">
               <div class="font-bold whitespace-nowrap">
                 <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{minion.name}</span>
-                <span class={cn({ "text-accent-4": hasMaxed })}>{hasTier ? tiers[tiers.length - 1] : 0}</span>
+                <span class={cn({ "text-accent-4": hasMaxed })}>{hasTier ?? 0}</span>
               </div>
             </div>
             {#snippet tooltip()}
               <div class="flex gap-1">
-                {#each arabicTiers.slice(0, minion.maxTier) as tier (tier)}
-                  {const unlocked = $derived(tiers.includes(tier))}
-                  <span class={cn("text-sm font-medium", { "text-primary": unlocked })}>{romanTiers[tier - 1]}</span>
+                {#each romanTiers.slice(0, minion.maxTier) as roman, index (roman)}
+                  {const unlocked = $derived(tiers.includes(index + 1))}
+                  <span class={cn("text-sm font-medium", { "text-primary": unlocked })}>{roman}</span>
                 {/each}
               </div>
             {/snippet}

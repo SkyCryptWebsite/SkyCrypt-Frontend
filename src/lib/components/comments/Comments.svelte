@@ -21,8 +21,8 @@
   const loading = $derived($effect.pending() > 0);
   type Reply = (typeof data.comments)[number]["replies"][number];
 
-  function announce(status: string) {
-    if (status === "approved") toast.success("Comment posted.");
+  function announce(status: string, published = "Comment posted.") {
+    if (status === "approved") toast.success(published);
     else toast("Your comment is waiting for review.", { description: "Only you can see it until then." });
   }
 
@@ -35,8 +35,10 @@
     }).updates(list);
     announce(status);
     closeForm?.();
-    if (place) await thread.showComment(id, place);
+    if (place) await thread.showComment(id, place, parentId);
   }
+
+  const onSaved = (status: string) => announce(status, "Comment saved.");
 
   /** Leaves out what is below a comment whose replies the reader hid. */
   function visible(replies: Reply[]) {
@@ -66,7 +68,7 @@
       Comments
     {/if}
   </h2>
-  {#if data.comments.length > 1}
+  {#if data.total > 1}
     <div class="flex items-center gap-2 text-sm">
       <span class="text-foreground/80" aria-hidden="true">Sort by</span>
       <Select.Root type="single" bind:value={thread.sort}>
@@ -96,7 +98,6 @@
   </CommentForm>
 {:else}
   <div class="flex flex-wrap items-center gap-3">
-    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved in sign-in.ts. -->
     <Button href={signInHref()} variant="outline">Sign in to comment</Button>
   </div>
 {/if}
@@ -113,10 +114,9 @@
         <Comment
           {comment}
           line={comment.replies.length ? "solid" : undefined}
-          {list}
           {thread}
           signedIn={data.signedIn}
-          onSaved={announce}
+          {onSaved}
           onReply={post} />
         {#if comment.replies.length && !thread.hidden.has(comment.id)}
           <ol aria-label="Replies">
@@ -134,10 +134,9 @@
                   replyTo={reply.replyTo}
                   quote={reply.depth > MAX_INDENT ? replies.find(({ id }) => id === reply.parentId) : undefined}
                   linked={replies[index - 1]?.id === reply.parentId}
-                  {list}
                   {thread}
                   signedIn={data.signedIn}
-                  onSaved={announce}
+                  {onSaved}
                   onReply={post} />
               </li>
             {/each}
@@ -156,7 +155,7 @@
     {/each}
   </ol>
 {:else}
-  <p class="text-sm text-foreground/80">No comments yet. Be the first to write one.</p>
+  <p class="text-sm text-foreground/80">No comments yet.</p>
 {/if}
 
 <Pagination

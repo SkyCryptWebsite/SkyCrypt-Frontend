@@ -5,7 +5,4 @@
   let { params }: PageProps = $props();
 </script>
 
-<!-- A fresh editor per post, so local edits never carry over to another post. -->
-{#key params.id}
-  <PostEditor id={params.id} />
-{/key}
+<PostEditor id={params.id} />

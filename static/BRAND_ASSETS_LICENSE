@@ -7,10 +7,8 @@ assets. The authoritative list is in the NOTICE file of the SkyCrypt Frontend
 source repository.
 
 - static/apple-touch-icon.png
-- static/favicon-96x96.png
 - static/favicon.ico
 - static/favicon.png
-- static/favicon.svg
 - static/web-app-manifest-192x192.png
 - static/web-app-manifest-512x512.png
 - static/img/skycrypt-logo.avif
@@ -18,6 +16,7 @@ source repository.
 - static/img/logo.avif
 - static/img/logo_black.avif
 - static/img/newsroom.avif
+- static/img/newsroom.jpg
 
 These files are not licensed under the GNU AGPLv3 or the MIT License. You may
 use them only to refer or link to SkyCrypt, for example in a "View on

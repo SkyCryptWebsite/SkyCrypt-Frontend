@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import { getPreferences } from "$ctx";
   import { Button } from "$ui/button";
   import * as Item from "$ui/item";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
@@ -8,10 +9,10 @@
   import TrophyIcon from "@lucide/svelte/icons/trophy";
   import { prefersReducedMotion } from "svelte/motion";
   import { fade } from "svelte/transition";
+  import PlayerHead from "#lib/components/misc/PlayerHead.svelte";
   import { getLeaderboard } from "#lib/shared/api/skycrypt-api.remote";
   import { formatLeaderboardValue, playerHref, playerName } from "#lib/shared/leaderboards";
   import OutdatedMark from "./OutdatedMark.svelte";
-  import PlayerFace from "./PlayerFace.svelte";
 
   const BOARDS = [
     "skyblock_level",
@@ -26,23 +27,26 @@
   ];
   const PER_PAGE = 3;
 
+  const preferences = getPreferences();
+
   // Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page.
-  const boards = $derived(
+  const loaded = $derived(
     await Promise.all(
-      BOARDS.map((leaderboard) => getLeaderboard({ leaderboard, mode: "all", page: 1, limit: 5 }))
-    ).catch(() => [])
+      BOARDS.map((leaderboard) => getLeaderboard({ leaderboard, mode: "all", page: 1, limit: 5 }).catch(() => null))
+    )
   );
+  const boards = $derived(loaded.filter((board) => board !== null));
   const pageCount = $derived(Math.ceil(boards.length / PER_PAGE));
 
   let current = $state(0);
   let paused = $state(false);
   let interacting = $state(false);
-  const rotating = $derived(!paused && !interacting && !prefersReducedMotion.current);
+  const still = $derived(prefersReducedMotion.current || preferences.performanceMode);
+  const rotating = $derived(!paused && !interacting && !still);
 </script>
 
 {#if boards.length > 0}
-  <section
-    class="flex flex-col gap-4 rounded-xl border glass px-4 py-3.5 glass-brightness-150 glass-contrast-60 dark:glass-brightness-50 dark:glass-contrast-100">
+  <section class="flex flex-col gap-4 rounded-xl border glass px-4 py-3.5">
     <Item.Root class="p-0">
       <Item.Media variant="icon">
         <TrophyIcon class="size-6" />
@@ -52,10 +56,7 @@
         <Item.Description>The top players SkyCrypt has seen</Item.Description>
       </Item.Content>
       <Item.Actions>
-        <Button href={resolve("/leaderboards")} data-sveltekit-preload-data="hover" variant="outline">
-          View all
-          <ArrowRight class="size-4" />
-        </Button>
+        <Button href={resolve("/leaderboards")} variant="outline">View all</Button>
       </Item.Actions>
     </Item.Root>
 
@@ -71,16 +72,15 @@
       {#key current}
         <div
           class="col-start-1 row-start-1 grid scroll-fade-x snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto @xl:grid-flow-row @xl:grid-cols-2 @xl:overflow-visible @4xl:grid-cols-3"
-          transition:fade={{ duration: prefersReducedMotion.current ? 0 : 300 }}>
+          transition:fade={{ duration: still ? 0 : 300 }}>
           {#each boards.slice(current * PER_PAGE, (current + 1) * PER_PAGE) as board (board.leaderboard?.id)}
             {const info = $derived(board.leaderboard ?? {})}
             <div class="snap-start rounded-xl border p-2">
               <a
                 href={resolve("/leaderboards/[leaderboard]", { leaderboard: info.id ?? "" })}
-                data-sveltekit-preload-data="hover"
                 class="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 font-bold transition-colors interact:bg-foreground/10">
                 {info.name}
-                <ArrowRight class="size-4 text-muted-foreground" aria-hidden="true" />
+                <ArrowRight class="size-4 text-muted-foreground" />
               </a>
               <ol class="mt-1">
                 {#each board.entries ?? [] as entry (entry.profile_id + (entry.uuid ?? ""))}
@@ -95,7 +95,7 @@
                       <span class="text-right text-muted-foreground tabular-nums group-data-[top=true]:text-accent-2">
                         {entry.rank}
                       </span>
-                      <PlayerFace uuid={player?.uuid} class="size-6 rounded-md" />
+                      <PlayerHead uuid={player?.uuid} class="size-6 rounded-md after:border-none" />
                       <span class="truncate">{playerName(player)}</span>
                       <span class="tabular-nums">
                         {formatLeaderboardValue(info, entry.value, entry.raw).value}{#if entry.outdated}
@@ -127,8 +127,8 @@
                 {#if index === current}
                   <span
                     class={[
-                      "absolute inset-y-0 left-0 rounded-full bg-foreground",
-                      prefersReducedMotion.current ? "w-full" : "animate-progress",
+                      "absolute inset-0 origin-left rounded-full bg-foreground",
+                      !still && "animate-progress",
                       !rotating && "paused"
                     ]}
                     onanimationend={() => (current = (current + 1) % pageCount)}></span>

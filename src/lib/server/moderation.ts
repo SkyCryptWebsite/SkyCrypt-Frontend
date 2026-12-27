@@ -19,7 +19,7 @@ const responseSchema = z.object({
 type State = { text: string } & Record<string, string | undefined>;
 
 /** Links and email addresses often identify the writer. */
-export const withoutLinks = (text: string) => text.replace(/\b(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+/gi, "[link]");
+export const withoutLinks = (text: string) => text.replace(/\S+/g, (word) => (hasLink(word) ? "[link]" : word));
 
 async function scoreContent(type: ModeratedContent, state: State): Promise<ModerationScores> {
   const policy = MODERATION_POLICIES[type];
@@ -75,10 +75,7 @@ async function scoreSelfHarm(text: string) {
   return Math.max(...Object.values(result.category_scores));
 }
 
-/**
- * Checks saved content and stores the scores for staff. `null` means it wasn't checked: anything that publishes on a
- * clean check must hold the content then. Never send names, IDs or IP addresses in `state`.
- */
+/** `null` means unchecked, so hold the content. Never send names, IDs or IP addresses in `state`. */
 export async function checkContent(
   content: { type: ModeratedContent; id: string; userId: string },
   state: State,
@@ -123,7 +120,7 @@ export async function checkComment(row: typeof comment.$inferSelect) {
   const text = withoutLinks(row.text);
   return checkContent({ type: "comment", id: row.id, userId: row.userId }, { text }, async () => {
     const [scores, selfHarm] = await Promise.all([scoreContent("comment", { text }), scoreSelfHarm(text)]);
-    // The AI can't open links, so staff look at each one.
+    // Only comments from before links were refused can have one, and the AI can't open it.
     return { ...scores, self_harm: Math.max(scores.self_harm ?? 0, selfHarm), link: hasLink(row.text) ? 1 : 0 };
   });
 }

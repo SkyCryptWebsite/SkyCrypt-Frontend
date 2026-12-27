@@ -105,7 +105,7 @@
     bind:this={ref}
     class={cn(
       // Custom modification to shadcn
-      "grid min-w-32 items-start gap-1.5 rounded-xl border glass bg-transparent px-2.5 py-1.5 text-xs glass-bg-popover performance:bg-popover",
+      "grid min-w-32 items-start gap-1.5 rounded-xl border glass px-2.5 py-1.5 text-xs glass-bg-popover",
       className
     )}
     {...restProps}>

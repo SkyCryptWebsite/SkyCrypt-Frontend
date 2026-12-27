@@ -2,43 +2,25 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { getInternalState, getRecentSearches } from "$ctx";
-  import { schema } from "$routes/schema";
   import * as Command from "$ui/command";
   import { Spinner } from "$ui/spinner";
   import Search from "@lucide/svelte/icons/search";
   import { isHttpError } from "@sveltejs/kit";
   import { computeCommandScore } from "bits-ui";
-  import { resolveUuidByUsername } from "#lib/shared/api/skycrypt-api.remote";
+  import { findPlayer, parsePlayerSearch } from "#lib/shared/player-search";
   import CommandPagesGroup from "./CommandPagesGroup.svelte";
   import CommandSearchGroup from "./CommandSearchGroup.svelte";
   import CommandSettingsGroup from "./CommandSettingsGroup.svelte";
 
-  let { ign = "", loading = $bindable(false) } = $props();
+  let { ign = "" }: { ign?: string } = $props();
 
   let commandValue = $state("");
   let searchQuery = $state<string>("");
   let submittedSearchLoading = $state(false);
   let submittedSearchError = $state<string>();
 
-  const searchQueryValidated = $derived(schema.safeParse({ query: searchQuery }));
   const internalState = getInternalState();
   const recentSearches = getRecentSearches();
-
-  function getErrorMessage(err: unknown) {
-    const httpError = err as { body?: unknown };
-
-    if (
-      isHttpError(err) &&
-      typeof httpError.body === "object" &&
-      httpError.body !== null &&
-      "message" in httpError.body &&
-      typeof httpError.body.message === "string"
-    ) {
-      return httpError.body.message;
-    }
-
-    return "Something went wrong";
-  }
 
   function resetSearchState() {
     commandValue = "";
@@ -48,11 +30,7 @@
   }
 
   function customFilter(commandValue: string, search: string, commandKeywords?: string[]): number {
-    const score = computeCommandScore(commandValue, search, commandKeywords);
-    if (commandValue === "search" || commandValue === "actions") {
-      return 0.98;
-    }
-    return score;
+    return commandValue === "search" ? 0.98 : computeCommandScore(commandValue, search, commandKeywords);
   }
 
   function setCommandOpen(open: boolean) {
@@ -67,20 +45,19 @@
   }
 
   async function submitSearch() {
-    if (submittedSearchLoading || loading || !searchQueryValidated.success) return;
-
-    const username = searchQuery.trim();
-    if (!username) return;
+    const search = parsePlayerSearch(searchQuery);
+    if (submittedSearchLoading || !search) return;
 
     submittedSearchLoading = true;
     submittedSearchError = undefined;
 
     try {
-      const { username: ign = username, uuid } = await resolveUuidByUsername({ username });
-      recentSearches.add({ ign, uuid });
-      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign }));
+      const { ign, uuid } = await findPlayer(search.ign);
+      if (uuid) recentSearches.add({ ign, uuid });
+      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign, profile: search.profile }));
+      closeCommand();
     } catch (err) {
-      submittedSearchError = getErrorMessage(err);
+      submittedSearchError = isHttpError(err) ? err.body.message : "Something went wrong";
     } finally {
       submittedSearchLoading = false;
     }
@@ -98,7 +75,7 @@
 </script>
 
 <Command.Dialog
-  class="glass *:data-[slot='command']:bg-transparent standard:bg-transparent"
+  class="glass glass-bg-popover *:data-[slot='command']:bg-transparent"
   bind:open={() => internalState.openCommand, setCommandOpen}
   bind:value={commandValue}
   filter={customFilter}>
@@ -110,20 +87,12 @@
 
   <Command.List class="">
     {#if submittedSearchError}
-      <Command.Empty>
+      <Command.Empty forceMount role="alert">
         {submittedSearchError}
-      </Command.Empty>
-    {:else}
-      <Command.Empty>
-        {#if submittedSearchError}
-          {submittedSearchError}
-        {:else}
-          Press Enter to search
-        {/if}
       </Command.Empty>
     {/if}
 
-    <CommandSearchGroup {ign} />
+    <CommandSearchGroup {ign} {closeCommand} />
 
     <CommandPagesGroup {closeCommand} />
 
@@ -137,7 +106,7 @@
           onSelect={() => {
             void submitSearch();
           }}>
-          {#if submittedSearchLoading || loading}
+          {#if submittedSearchLoading}
             <Spinner />
           {:else}
             <Search class="size-4 text-foreground" />

@@ -16,15 +16,7 @@
   import { listUsers } from "./users.remote";
 
   type Filter = (typeof USER_FILTERS)[number];
-  const filterLabels: Record<Filter, string> = {
-    all: "All users",
-    staff: "All staff",
-    banned: "Banned",
-    [UserRole.TrialModerator]: roleLabels[UserRole.TrialModerator],
-    [UserRole.Moderator]: roleLabels[UserRole.Moderator],
-    [UserRole.HeadModerator]: roleLabels[UserRole.HeadModerator],
-    [UserRole.Admin]: roleLabels[UserRole.Admin]
-  };
+  const filterLabels = { ...roleLabels, all: "All users", staff: "All staff", banned: "Banned" };
 
   const params = useSearchParams(
     {
@@ -39,7 +31,6 @@
   );
   const args = $derived(params.current);
   const data = $derived(await listUsers(args));
-  const loading = $derived($effect.pending() > 0);
   const sorting = $derived<SortingState>([{ id: args.sort, desc: args.dir === "desc" }]);
 
   type Row = (typeof data.rows)[number];
@@ -74,7 +65,6 @@
       <Avatar.Fallback class="text-xs">{row.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
     </Avatar.Root>
     <div class="flex min-w-0 flex-col">
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
       <a class="truncate font-medium underline-offset-4 hover:underline" href={userHref(row.id)}>{row.name}</a>
       <span class="truncate font-mono text-xs text-muted-foreground">{row.discordId}</span>
     </div>
@@ -109,7 +99,7 @@
       <Select.Trigger class="w-full xl:w-48" aria-label="Filter users">{filterLabels[args.filter]}</Select.Trigger>
       <Select.Content>
         {#each USER_FILTERS as filter (filter)}
-          <Select.Item value={filter} label={filterLabels[filter]}>{filterLabels[filter]}</Select.Item>
+          <Select.Item value={filter} label={filterLabels[filter]} />
           {#if filter === "banned"}<Select.Separator />{/if}
         {/each}
       </Select.Content>
@@ -128,7 +118,6 @@
     rowCount={data.total}
     page={args.page}
     size={args.size}
-    {loading}
     {sorting}
     onSortingChange={([next]) =>
       params.set({
@@ -136,7 +125,6 @@
         dir: next && !next.desc ? "asc" : "desc"
       })
     }
-    getRowId={(row) => row.id}
     corner="createdAt"
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     onRowClick={(row) => goto(userHref(row.id))}

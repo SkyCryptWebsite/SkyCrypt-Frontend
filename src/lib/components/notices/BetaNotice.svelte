@@ -16,7 +16,7 @@
   <Button
     variant="ghost"
     class="relative mx-auto w-fit border! border-border glass transition-[scale] duration-150 ease-out glass-bg-popover interact:scale-95"
-    onpointerdown={() => (noticeOpen = !noticeOpen)}>
+    onclick={() => (noticeOpen = true)}>
     <p class="flex items-center gap-x-1.5"><TriangleAlert class="size-5" />You are using the SkyCrypt beta</p>
   </Button>
 </footer>
@@ -29,7 +29,7 @@
 
 {#snippet desktopNotice()}
   <Dialog.Root bind:open={noticeOpen}>
-    <Dialog.Content class="glass glass-bg-popover standard:bg-transparent">
+    <Dialog.Content class="glass glass-bg-popover">
       <Dialog.Title>Beta Notice</Dialog.Title>
       {@render notice()}
     </Dialog.Content>
@@ -37,8 +37,8 @@
 {/snippet}
 
 {#snippet mobileNotice()}
-  <Drawer.Root bind:open={noticeOpen} shouldScaleBackground={false} setBackgroundColorOnScale={false}>
-    <Drawer.Content class="gap-4 p-6 before:glass before:glass-bg-popover standard:dark:before:bg-transparent">
+  <Drawer.Root bind:open={noticeOpen} shouldScaleBackground={false}>
+    <Drawer.Content class="gap-4 p-6 before:glass before:glass-bg-popover">
       <Drawer.Title>Beta Notice</Drawer.Title>
       {@render notice?.()}
     </Drawer.Content>
@@ -46,13 +46,7 @@
 {/snippet}
 
 {#snippet notice()}
-  <p>
-    You're using the beta version of SkyCrypt. It has the latest features and updates, but it may also have bugs or
-    unfinished features.
-  </p>
-  <p>
-    Please report any issues you run into. You can go back to the stable version at any time, or later with Beta Version
-    in the settings.
-  </p>
+  <p>The beta has the latest features, but it may also have bugs. Please report any issues.</p>
+  <p>You can also switch later with Beta Version in the settings.</p>
   <Button onclick={switchReleaseChannel}>Switch to stable</Button>
 {/snippet}

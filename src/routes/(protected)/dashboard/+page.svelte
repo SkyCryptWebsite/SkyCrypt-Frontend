@@ -13,8 +13,8 @@
   import MinecraftAccounts from "./minecraft-accounts.svelte";
   import { syncMinecraftAccounts } from "./minecraft.remote";
 
-  const { user, accounts, discord } = $derived(await getDashboard());
-  const linked = $derived(accounts.some((account) => account.providerId === "mc-id"));
+  const { user, providers, discord } = $derived(await getDashboard());
+  const linked = $derived(providers.includes("mc-id"));
   const avatar = $derived(
     discord?.avatarHash
       ? `https://cdn.discordapp.com/avatars/${discord.discordUserId}/${discord.avatarHash}?size=512&animated=true`
@@ -43,7 +43,7 @@
           class="pointer-events-none relative z-20 aspect-video size-full max-h-64 overflow-clip rounded-none select-none after:rounded-none after:border-none">
           <Avatar.Image
             class="size-full rounded-none object-cover"
-            src="https://cdn.discordapp.com/banners/{discord?.discordUserId}/{discord?.bannerHash}?size=1024&animated=true"
+            src="https://cdn.discordapp.com/banners/{discord.discordUserId}/{discord.bannerHash}?size=1024&animated=true"
             alt="" />
         </Avatar.Root>
       {:else}
@@ -57,44 +57,38 @@
             <Avatar.Image
               loading="lazy"
               class="size-full origin-center overflow-visible after:border-none"
-              src="https://cdn.discordapp.com/avatar-decoration-presets/{discord?.avatarDecorationHash}"
+              src="https://cdn.discordapp.com/avatar-decoration-presets/{discord.avatarDecorationHash}"
               alt="" />
           </Avatar.Root>
         {/if}
 
-        <Avatar.Root class="relative size-32 overflow-visible bg-transparent after:border-none">
-          <Avatar.Root class="absolute z-0 size-32 overflow-hidden rounded-full bg-card">
-            {#if avatar}<Avatar.Image loading="lazy" src={avatar} alt="" />{/if}
+        <Avatar.Root class="size-32 overflow-hidden bg-card">
+          {#if avatar}<Avatar.Image loading="lazy" src={avatar} alt="" />{/if}
 
-            <Avatar.Fallback>{user.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
-          </Avatar.Root>
+          <Avatar.Fallback>{user.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
         </Avatar.Root>
       </div>
     </div>
-    <div class="relative mt-16 flex flex-row items-center gap-4 p-4">
-      <div class="flex flex-col gap-1 break-all">
-        <div class="flex flex-row items-center-safe gap-2">
-          <h1 id="page-title" tabindex="-1" class="text-2xl font-semibold outline-none">{user.name}</h1>
-          {#if discord?.primaryGuild && discord?.primaryGuild?.identity_enabled}
-            <Badge variant="outline" class="px-2 py-3.5 text-base">
-              <Avatar.Root class="size-4 rounded-none after:rounded-none after:border-none">
-                <Avatar.Image
-                  src="https://cdn.discordapp.com/guild-tag-badges/{discord?.primaryGuild?.identity_guild_id}/{discord
-                    ?.primaryGuild?.badge}"
-                  alt="" />
-                <Avatar.Fallback>{discord.primaryGuild?.tag?.slice(0, 2).toUpperCase()}</Avatar.Fallback>
-              </Avatar.Root>
-              {discord.primaryGuild?.tag}
-            </Badge>
-          {/if}
-        </div>
-
-        <span class="text-sm">{discord?.username}</span>
-
-        <div class="flex flex-row items-center gap-1">
-          <p class="text-sm text-muted-foreground">{discord?.discordUserId}</p>
-        </div>
+    <div class="relative mt-16 flex flex-col gap-1 p-4 break-all">
+      <div class="flex flex-row items-center-safe gap-2">
+        <h1 id="page-title" tabindex="-1" class="text-2xl font-semibold outline-none">{user.name}</h1>
+        {#if discord?.primaryGuild?.identity_enabled}
+          {const guild = $derived(discord.primaryGuild)}
+          <Badge variant="outline" class="px-2 py-3.5 text-base">
+            <Avatar.Root class="size-4 rounded-none after:rounded-none after:border-none">
+              <Avatar.Image
+                src="https://cdn.discordapp.com/guild-tag-badges/{guild.identity_guild_id}/{guild.badge}"
+                alt="" />
+              <Avatar.Fallback>{guild.tag?.slice(0, 2).toUpperCase()}</Avatar.Fallback>
+            </Avatar.Root>
+            {guild.tag}
+          </Badge>
+        {/if}
       </div>
+
+      <span class="text-sm">{discord?.username}</span>
+
+      <p class="text-sm text-muted-foreground">{discord?.discordUserId}</p>
     </div>
   </div>
 

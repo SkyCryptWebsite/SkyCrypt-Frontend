@@ -12,21 +12,13 @@
     /** In the viewer's local time zone; `null` when unset. */
     value: Date | null;
     id?: string;
-    placeholder?: string;
+    placeholder: string;
     /** Disallow days before today, e.g. when scheduling. */
     future?: boolean;
     "aria-describedby"?: string;
-    class?: string;
   };
 
-  let {
-    value = $bindable(),
-    id,
-    placeholder = "Pick a date",
-    future = false,
-    "aria-describedby": describedBy,
-    class: className
-  }: Props = $props();
+  let { value = $bindable(), id, placeholder, future = false, "aria-describedby": describedBy }: Props = $props();
 
   const zone = getLocalTimeZone();
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -59,7 +51,7 @@
         variant="outline"
         {...props}
         aria-describedby={describedBy}
-        class={cn("w-full justify-start font-normal", !value && "text-muted-foreground", className)}>
+        class={cn("w-full justify-start font-normal", !value && "text-muted-foreground")}>
         <CalendarIcon data-icon="inline-start" />
         {value ? formatLocalDateTime(value) : placeholder}
       </Button>

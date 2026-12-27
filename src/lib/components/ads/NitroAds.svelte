@@ -62,11 +62,14 @@
     let destroyed = false;
     const active = rails ? [...placements, ...railPlacements] : placements;
     const videoObserver = new ResizeObserver(reserveVideoSpace);
-    Promise.all(active.map(([id, options]) => window.nitroAds.createAd(id, { ...options, demo: dev }))).then(() => {
-      if (destroyed) return removeAds(active);
-      const video = document.getElementById("skycrypt-video");
-      if (video) videoObserver.observe(video);
-    });
+    for (const [id, options] of active) {
+      // Not Promise.all: the anchor can stay pending until the first scroll, and the video ad would overlap toasts until then.
+      Promise.resolve(window.nitroAds.createAd(id, { ...options, demo: dev })).then(() => {
+        if (destroyed) return removeAds(active);
+        const video = id === "skycrypt-video" && document.getElementById(id);
+        if (video) videoObserver.observe(video);
+      });
+    }
 
     // Skipped once reported: the check costs up to three pixel requests on every navigation.
     if (!blockReported) {

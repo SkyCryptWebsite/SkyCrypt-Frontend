@@ -20,10 +20,8 @@ are not offered under the GNU AGPLv3 or the MIT License, and all rights are
 reserved by SkyCrypt LLC except as granted in that license:
 
 - static/apple-touch-icon.png
-- static/favicon-96x96.png
 - static/favicon.ico
 - static/favicon.png
-- static/favicon.svg
 - static/web-app-manifest-192x192.png
 - static/web-app-manifest-512x512.png
 - static/img/skycrypt-logo.avif
@@ -31,6 +29,7 @@ reserved by SkyCrypt LLC except as granted in that license:
 - static/img/logo.avif
 - static/img/logo_black.avif
 - static/img/newsroom.avif
+- static/img/newsroom.jpg
 
 That license only allows use of these assets to refer or link to SkyCrypt.
 Public deployments of SkyCrypt, modified or not, must replace them with their

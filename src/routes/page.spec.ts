@@ -7,6 +7,7 @@ const unavailable = vi.hoisted(() => () => Promise.reject(new Error("unavailable
 vi.mock("$ctx", () => ({
   getFavorites: () => ({ current: [] }),
   getInternalState: () => ({}),
+  getPreferences: () => ({ performanceMode: false }),
   getRecentSearches: () => ({})
 }));
 vi.mock("$routes/contributors.remote", () => ({ getContributors: () => Promise.resolve([]) }));

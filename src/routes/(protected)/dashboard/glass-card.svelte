@@ -8,7 +8,7 @@
   const id = $props.id();
 </script>
 
-<Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent" role="region" aria-labelledby={id}>
+<Card.Root class="border glass ring-0 glass-bg-card" role="region" aria-labelledby={id}>
   <Card.Header>
     <Card.Title><h2 {id}>{title}</h2></Card.Title>
     {#if description}

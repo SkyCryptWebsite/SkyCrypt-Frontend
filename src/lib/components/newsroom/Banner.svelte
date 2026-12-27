@@ -34,7 +34,7 @@
 
 <div role="status" class={cn("flex min-h-10 items-center gap-3 border-b px-4 py-1.5 text-sm", style.class, className)}>
   <style.icon class={cn("size-4 shrink-0", style.iconClass)} aria-label={BANNER_LABELS[variant]} />
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -- rendered on the server from the editor schema, see renderContent. -->
+  <!-- Safe as raw HTML: renderContent builds it on the server from the editor schema. -->
   <div class="min-w-0 flex-1 [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4">{@html html}</div>
   {#if onDismiss}
     <Button variant="ghost" size="icon-sm" class="-me-2 shrink-0" aria-label="Dismiss banner" onclick={onDismiss}>

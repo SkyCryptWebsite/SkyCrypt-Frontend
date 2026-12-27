@@ -1,76 +1,27 @@
 import { mount, unmount, type Component } from "svelte";
 
-export interface SvelteRendererOptions {
-  props?: Record<string, unknown>;
-}
-
 export class SvelteRenderer {
-  private container: Element;
+  readonly props = $state<Record<string, unknown>>({});
 
-  private componentInstance: Record<string, unknown> | null = null;
+  /** The component's exports; null once destroyed. */
+  ref: Record<string, unknown> | null;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private component: Component<any>;
-
-  private store = $state<Record<string, unknown>>({});
-
-  destroyed = false;
-
-  el: Element | null = null;
+  readonly element: HTMLElement;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  constructor(component: Component<any>, { props = {} }: SvelteRendererOptions = {}) {
-    this.component = component;
-    this.container = document.createElement("div");
-    Object.assign(this.store, props);
-    this.mountComponent();
+  constructor(component: Component<any>, props: Record<string, unknown>) {
+    const container = document.createElement("div");
+    Object.assign(this.props, props);
+    this.ref = mount(component, { target: container, props: this.props });
+    this.element = container.firstElementChild as HTMLElement;
   }
 
-  get element(): Element | null {
-    return this.el;
+  updateProps(props: Record<string, unknown>) {
+    Object.assign(this.props, props);
   }
 
-  get props(): Record<string, unknown> {
-    return this.store;
-  }
-
-  get ref(): Record<string, unknown> | null {
-    return this.componentInstance;
-  }
-
-  private mountComponent() {
-    if (this.destroyed) {
-      return;
-    }
-
-    this.componentInstance = mount(this.component, {
-      target: this.container,
-      props: this.store
-    });
-
-    this.el = this.container.firstElementChild as Element | null;
-  }
-
-  updateProps(props: Record<string, unknown> = {}): void {
-    if (this.destroyed) {
-      return;
-    }
-
-    Object.assign(this.store, props);
-  }
-
-  destroy(): void {
-    if (this.destroyed) {
-      return;
-    }
-
-    this.destroyed = true;
-
-    if (this.componentInstance) {
-      unmount(this.componentInstance);
-      this.componentInstance = null;
-    }
-
-    this.el = null;
+  destroy() {
+    if (this.ref) void unmount(this.ref);
+    this.ref = null;
   }
 }

@@ -4,16 +4,15 @@
   import { cn } from "$src/lib/shared/utils";
   import { Progress } from "bits-ui";
   import { formatNumber } from "#lib/shared/helper";
-  import { getDefaultCardSettingsContext } from "./Base.svelte";
 
   type SkillProps = {
     skill: string;
     skillData: Skill;
     apiEnabled?: boolean;
-    class?: string | null | undefined;
+    showXP?: boolean;
   };
 
-  const { skill, skillData, apiEnabled, class: className }: SkillProps = $props();
+  const { skill, skillData, apiEnabled, showXP }: SkillProps = $props();
 
   const isMaxed = $derived(skillData.maxed);
   const calculatedXP = $derived(
@@ -27,15 +26,12 @@
         calculatePercentage(skillData.xpCurrent ?? 0, isMaxed ? (skillData.xpCurrent ?? 0) : (skillData.xpForNext ?? 0))
       )
   );
-
-  const showXP = $derived(getDefaultCardSettingsContext().showXP);
 </script>
 
 <div
   class={cn(
     "group relative isolate flex grow basis-full flex-col sm:basis-1/3 sm:last:odd:grow sm:last:odd:basis-1/2",
-    !apiEnabled && "opacity-50 grayscale",
-    className
+    !apiEnabled && "opacity-50 grayscale"
   )}
   data-maxed={isMaxed}>
   <div class="relative ml-10 flex gap-1 text-sm font-semibold text-foreground capitalize">
@@ -46,7 +42,6 @@
   </div>
 
   <Progress.Root
-    aria-label="{skill} progress"
     value={skillData.xpCurrent}
     max={isMaxed ? skillData.xpCurrent : skillData.xpForNext}
     class="relative ml-2 flex h-4 overflow-hidden rounded-full border bg-foreground/30"
@@ -68,8 +63,7 @@
     data-maxed={isMaxed}
     data-api={apiEnabled}>
     <img
-      loading="lazy"
-      class="pointer-events-none size-6.5 [image-rendering:pixelated] data-[api=false]:grayscale"
+      class="size-6.5 [image-rendering:pixelated] data-[api=false]:grayscale"
       src={skillData.texture}
       alt={skill}
       data-api={apiEnabled} />

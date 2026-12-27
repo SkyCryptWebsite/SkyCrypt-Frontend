@@ -79,7 +79,7 @@
         done();
         return;
       }
-      const refusal = form.fields.allIssues()?.find(({ path }) => path.length === 0);
+      const refusal = form.fields.issues()?.[0];
       if (refusal) {
         toast.error(refusal.message);
         onRefused();
@@ -119,7 +119,7 @@
       {/each}
     </div>
   </Field.Field>
-  <Field.FieldError errors={form.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
+  <Field.FieldError errors={form.fields.issues()} />
   {#if approveBlock}<p class="text-sm text-muted-foreground">{approveBlock}</p>{/if}
   <div class="sticky bottom-0 grid grid-cols-2 gap-2 bg-popover py-3">
     <ActionButton

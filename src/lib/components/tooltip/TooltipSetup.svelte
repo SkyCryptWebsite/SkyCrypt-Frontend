@@ -25,11 +25,7 @@
               <div {...wrapperProps}>
                 <div {...props} transition:flyAndScale|global>
                   {#key payload}
-                    {#if payload?.children}
-                      {@render payload.children()}
-                    {:else if payload?.tooltipContent}
-                      {payload.tooltipContent}
-                    {/if}
+                    {@render payload?.children?.()}
                   {/key}
                 </div>
               </div>

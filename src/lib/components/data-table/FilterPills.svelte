@@ -5,10 +5,9 @@
     options: readonly T[];
     value: T;
     onSelect: (value: T) => void;
-    label: string;
   };
 
-  let { options, value, onSelect, label }: Props = $props();
+  let { options, value, onSelect }: Props = $props();
 </script>
 
 <!-- Pressing the active filter would clear the group, but one always applies. -->
@@ -16,7 +15,7 @@
   type="single"
   spacing={2}
   class="min-w-0 flex-wrap"
-  aria-label={label}
+  aria-label="Filter by status"
   bind:value={() => value as string, (next) => next && onSelect(next as T)}>
   {#each options as option (option)}
     <ToggleGroup.Item

@@ -1,6 +1,5 @@
-import { formatDistanceToNowStrict } from "date-fns";
 import type { EmbedData } from "#lib/shared/api/orval-generated";
-import { formatNumber } from "#lib/shared/helper";
+import { formatNumber, timeAgo } from "#lib/shared/helper";
 
 const skillEmojis = {
   combat: "<:combat:1558225211923636315>",
@@ -45,10 +44,6 @@ const miscEmojis = {
 } as const;
 
 function getLongDescription(embedData: EmbedData): string {
-  if (!embedData || !embedData.username) {
-    return "";
-  }
-
   const lines: string[] = [];
 
   // Profile Header
@@ -87,8 +82,8 @@ function getLongDescription(embedData: EmbedData): string {
 
     for (const skillGroup of skillsOrder) {
       const row = skillGroup
-        .filter((skill) => skills[skill as keyof typeof skills] != null)
-        .map((skill) => `${skillEmojis[skill]} ${skills[skill as keyof typeof skills]}`)
+        .filter((skill) => skills[skill] != null)
+        .map((skill) => `${skillEmojis[skill]} ${skills[skill]}`)
         .join(" ︲ ");
 
       if (row.length > 0) {
@@ -108,7 +103,7 @@ function getLongDescription(embedData: EmbedData): string {
     const classOrder: SkillKey[] = ["healer", "mage", "berserk", "archer", "tank"];
     if (classes) {
       for (const dclass of classOrder) {
-        const level = classes[dclass as keyof typeof classes];
+        const level = classes[dclass];
         if (level != null) {
           const emoji = skillEmojis[dclass];
           dungeonEntries.push(`${emoji} ${level}`);
@@ -141,15 +136,15 @@ function getLongDescription(embedData: EmbedData): string {
     }
   }
 
-  return lines.join("\n").trim() + "\n";
+  return lines.join("\n").trim();
 }
 
 function getGenericDescription(embedData: EmbedData): string {
-  if (!embedData || !embedData.username) {
+  if (!embedData.username) {
     return "A beautiful site for sharing your SkyBlock profile 🍣";
   }
 
-  const name = embedData.username || "Player";
+  const name = embedData.username;
   const profileName = embedData.profile_cute_name ? ` (${embedData.profile_cute_name})` : "";
   const parts: string[] = [];
 
@@ -178,14 +173,14 @@ function getGenericDescription(embedData: EmbedData): string {
   }
 
   if (embedData.joined) {
-    return `${name} has been playing SkyBlock for ${formatDistanceToNowStrict(new Date(embedData.joined))} on SkyCrypt.`;
+    return `${name} has been playing SkyBlock for ${timeAgo(embedData.joined).replace(" ago", "")} on SkyCrypt.`;
   }
 
   return `View ${name}'s Hypixel SkyBlock stats, skills, networth, dungeons, and gear on SkyCrypt.`;
 }
 
 function getGenericTitle(embedData: EmbedData): string {
-  if (!embedData || !embedData.username) {
+  if (!embedData.username) {
     return "SkyBlock Stats | SkyCrypt";
   }
 

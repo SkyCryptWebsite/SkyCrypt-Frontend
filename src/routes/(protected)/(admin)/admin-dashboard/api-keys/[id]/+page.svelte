@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
+  import { goto, refreshAll } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { Badge } from "$ui/badge";
@@ -19,7 +19,7 @@
   import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
   import Fact from "#lib/components/dashboard/Fact.svelte";
   import { focusInvalid } from "#lib/components/dashboard/focus";
-  import { formatDate, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
+  import { formatDate, formatDateTime, formatMinutes, formatNumber } from "#lib/components/dashboard/format";
   import Panel from "#lib/components/dashboard/Panel.svelte";
   import { API_KEY_SCOPES, API_USE_CASES, type ApiKeyScope } from "#lib/shared/constants/developer";
   import { errorMessage } from "#lib/shared/error-message";
@@ -44,6 +44,12 @@
   const open = (kind: KeyAction["kind"]) => (action = { kind, key, ownerName: detail.owner.name });
 
   const scopes = Object.keys(API_KEY_SCOPES) as ApiKeyScope[];
+  async function backToList() {
+    await goto(listHref);
+    // The list may still be cached from before, with the deleted key in it.
+    void refreshAll();
+  }
+
   const useCaseLabel = (value: string) => API_USE_CASES.find((useCase) => useCase.value === value)?.label ?? value;
 
   /** The form as it was opened, to keep edits when the dialog is closed by accident. */
@@ -98,7 +104,6 @@
   {/snippet}
 </PageHeader>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts, or the owner's external link. -->
 <div class="grid items-start gap-4 lg:grid-cols-2">
   <div class="flex min-w-0 flex-col gap-4">
     <Panel title="Usage and limits">
@@ -112,7 +117,7 @@
         </Fact>
         <Fact label="Rate limit" class="tabular-nums">
           {key.rateLimitEnabled && key.rateLimitMax
-            ? `${formatNumber(key.rateLimitMax)} per ${(key.rateLimitTimeWindow ?? 300_000) / 60_000} minutes`
+            ? `${formatNumber(key.rateLimitMax)} per ${formatMinutes(key.rateLimitTimeWindow ?? 300_000)}`
             : "None"}
         </Fact>
         <Fact label="Requests" class="tabular-nums">{formatNumber(key.requestCount)}</Fact>
@@ -151,7 +156,7 @@
               href={detail.request.url}
               target="_blank"
               rel="noopener noreferrer nofollow">
-              {detail.request.url}<ExternalLinkIcon class="ms-1 inline size-3.5" aria-hidden="true" />
+              {detail.request.url}<ExternalLinkIcon class="ms-1 inline size-3.5" />
             </a>
           </Fact>
         </dl>
@@ -168,7 +173,6 @@
     </Panel>
   {/if}
 </div>
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 <Dialog.Root bind:open={editOpen}>
   <Dialog.Content class="max-h-[calc(100svh-2rem)] overflow-y-auto">
@@ -184,7 +188,7 @@
           }
           await focusInvalid();
           // Refused as outdated, so opening it again has to show the new values.
-          if (editForm.fields.allIssues()?.some(({ path }) => path.length === 0)) await getApiKeyDetail(id).refresh();
+          if (editForm.fields.issues()) await getApiKeyDetail(id).refresh();
         } catch (error) {
           toast.error(errorMessage(error, "Unable to update the key. Please try again."));
         }
@@ -252,7 +256,7 @@
           <Textarea id="key-edit-note" {...editForm.fields.note.as("text")} rows={2} maxlength={1000} />
           <Field.FieldDescription>Saved in the audit log. The owner can’t see it.</Field.FieldDescription>
         </Field.Field>
-        <Field.FieldError errors={editForm.fields.allIssues()?.filter(({ path }) => path.length === 0)} />
+        <Field.FieldError errors={editForm.fields.issues()} />
       </Field.FieldGroup>
       <Dialog.Footer>
         <Button
@@ -271,4 +275,4 @@
   </Dialog.Content>
 </Dialog.Root>
 
-<KeyActionDialog bind:action updates={[getApiKeyDetail(id)]} ondeleted={() => goto(listHref)} />
+<KeyActionDialog bind:action updates={[getApiKeyDetail(id)]} ondeleted={backToList} />

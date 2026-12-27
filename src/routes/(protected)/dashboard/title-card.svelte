@@ -7,7 +7,7 @@
   let { title, description, action, children }: Props = $props();
 </script>
 
-<Card.Root class="border glass ring-0 glass-bg-card standard:bg-transparent">
+<Card.Root class="border glass ring-0 glass-bg-card">
   <Card.Header>
     <h1 id="page-title" tabindex="-1" class="text-3xl font-semibold text-balance outline-none">{title}</h1>
     <Card.Description>{description}</Card.Description>

@@ -1,7 +1,6 @@
 import { command, query, requested } from "$app/server";
 import { error } from "@sveltejs/kit";
-import type { JSONContent } from "@tiptap/core";
-import { and, count, desc, eq, gt, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gt, ilike, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { audit, contains, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
@@ -23,6 +22,9 @@ import {
 
 const requireEditor = () => requireStaff({ content: ["manage"] });
 
+/** Browsers keep the lists someone looked at for a while; entries over this limit show an error instead. */
+const MAX_LISTS = 20;
+
 const workingTitle = sql<string>`coalesce(${post.draft}->>'title', ${post.title})`;
 
 export const listPosts = query(
@@ -30,13 +32,12 @@ export const listPosts = query(
   async ({ page, size, q, status }) => {
     await requireEditor();
     const now = new Date();
-    const filters: (SQL | undefined)[] = [
+    const where = and(
       status === "draft" ? eq(post.status, "draft") : undefined,
       status === "scheduled" ? and(eq(post.status, "published"), gt(post.publishedAt, now)) : undefined,
       status === "published" ? and(eq(post.status, "published"), lte(post.publishedAt, now)) : undefined,
       q ? or(ilike(workingTitle, contains(q)), ilike(post.slug, contains(q))) : undefined
-    ];
-    const where = and(...filters);
+    );
     const [rows, [{ total }]] = await Promise.all([
       db
         .select({
@@ -66,8 +67,6 @@ export const listPosts = query(
   }
 );
 
-const emptyDoc: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
-
 export const createPost = command(async () => {
   const { staff } = await requireEditor();
   const id = crypto.randomUUID();
@@ -77,7 +76,7 @@ export const createPost = command(async () => {
       slug: `untitled-${id.slice(0, 8)}`,
       title: "",
       type: "news",
-      content: emptyDoc,
+      content: { type: "doc", content: [{ type: "paragraph" }] },
       authorId: staff.id
     });
     await audit(tx, { actorId: staff.id, action: "post.create", targetId: id });
@@ -92,7 +91,7 @@ const toData = (row: typeof post.$inferSelect): PostData => ({
   type: row.type,
   tags: row.tags,
   featured: row.featured,
-  heroImage: row.heroImage ?? null,
+  heroImage: row.heroImage,
   content: row.content,
   seoTitle: row.seoTitle,
   seoDescription: row.seoDescription
@@ -127,7 +126,7 @@ async function checkData(id: string, data: PostData) {
   const [taken] = await db
     .select({ id: post.id })
     .from(post)
-    .where(and(eq(post.slug, data.slug), sql`${post.id} <> ${id}`));
+    .where(and(eq(post.slug, data.slug), ne(post.id, id)));
   if (taken) error(409, "Another post already uses this slug.");
 }
 
@@ -152,8 +151,8 @@ export const savePost = command(
         .set({ updatedAt, ...(row.status === "published" ? { draft: data } : { ...data, draft: null }) })
         .where(eq(post.id, id));
     });
-    // The editor reads `hasChanges` from it.
-    await getPost(id).refresh();
+    // The editor reads `hasChanges` from getPost.
+    await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
     return updatedAt;
   }
 );
@@ -189,7 +188,7 @@ export const publishPost = command(
       return date;
     });
     publish("posts");
-    await Promise.all([requested(listPosts, 1).refreshAll(), getPost(id).refresh()]);
+    await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
     return { publishedAt: date, updatedAt };
   }
 );
@@ -206,12 +205,12 @@ export const unpublishPost = command(postVersion, async ({ id, version }) => {
       ? await tx
           .select({ id: post.id })
           .from(post)
-          .where(and(eq(post.slug, row.draft.slug), sql`${post.id} <> ${id}`))
+          .where(and(eq(post.slug, row.draft.slug), ne(post.id, id)))
       : [];
     await tx
       .update(post)
       .set({
-        ...(row.draft ?? {}),
+        ...row.draft,
         // Another post may have taken the draft's slug since; the live one is still this post's own.
         ...(taken && { slug: row.slug }),
         draft: null,
@@ -223,7 +222,7 @@ export const unpublishPost = command(postVersion, async ({ id, version }) => {
     await audit(tx, { actorId: staff.id, action: "post.unpublish", targetId: id, details: { title: row.title } });
   });
   publish("posts");
-  await Promise.all([requested(listPosts, 1).refreshAll(), getPost(id).refresh()]);
+  await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
   return updatedAt;
 });
 
@@ -245,7 +244,6 @@ export const keepDraft = command(z.object({ id: z.string(), data: postData }), a
   await db
     .insert(postRevision)
     .values({ id: crypto.randomUUID(), postId: id, data, kind: "draft", publishedBy: staff.id });
-  await listRevisions(id).refresh();
 });
 
 export const deletePost = command(postVersion, async ({ id, version }) => {
@@ -270,25 +268,32 @@ export const deletePost = command(postVersion, async ({ id, version }) => {
     await audit(tx, { actorId: staff.id, action: "post.delete", targetId: id, details: { title: row.title } });
   });
   publish("posts");
-  await requested(listPosts, 1).refreshAll();
+  await requested(listPosts, MAX_LISTS).refreshAll();
 });
 
 export const listRevisions = query(z.string(), async (postId) => {
   await requireEditor();
   const rows = await db
-    .select()
+    .select({
+      id: postRevision.id,
+      title: sql<string>`${postRevision.data}->>'title'`,
+      kind: postRevision.kind,
+      createdAt: postRevision.createdAt,
+      publishedBy: postRevision.publishedBy
+    })
     .from(postRevision)
     .where(eq(postRevision.postId, postId))
     .orderBy(desc(postRevision.createdAt))
     .limit(50);
   const profiles = await getPublicProfiles(rows.map((row) => row.publishedBy));
-  return rows.map((row) => ({
-    id: row.id,
-    data: row.data,
-    kind: row.kind,
-    createdAt: row.createdAt,
-    publishedBy: (row.publishedBy && profiles.get(row.publishedBy)) || null
-  }));
+  return rows.map((row) => ({ ...row, publishedBy: (row.publishedBy && profiles.get(row.publishedBy)) || null }));
+});
+
+export const getRevision = query(z.string(), async (id) => {
+  await requireEditor();
+  const [row] = await db.select({ data: postRevision.data }).from(postRevision).where(eq(postRevision.id, id));
+  if (!row) error(404, "This version no longer exists.");
+  return row.data;
 });
 
 /** A signed URL to upload a file straight to R2; returns where it will be served from. */

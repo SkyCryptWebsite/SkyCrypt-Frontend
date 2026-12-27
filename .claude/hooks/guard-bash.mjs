@@ -18,9 +18,11 @@ function shellCode(command) {
 export function blockReason(command) {
   const code = shellCode(command);
   // "-P <pid>" only reaches children of a process the agent started itself.
-  const start = String.raw`(?:^|[\n;&|(]|\bdo|\bthen|\bxargs(?:\s+-\S+)*)\s*`;
+  const start = String.raw`(?:^|[\n;&|(]|\bdo|\bthen|\bxargs(?:\s+-\S+)*)\s*(?:sudo\s+(?:-\S+\s+)*|timeout\s+(?:-\S+\s+)*\S+\s+)*`;
+  const args = String.raw`[^\n;&|]*\s`;
   const lookup = String.raw`(?:\$\(|\`)[^)\`]*\b(?:lsof|pgrep(?!\s+-P)|fuser)\b`;
-  if (new RegExp(`${start}(?:pkill(?!\\s+(?:-\\w+\\s+)?-P)|killall)\\b`).test(code)) return KILL;
+  if (new RegExp(`${start}(?:(?:pkill(?!\\s+(?:-\\w+\\s+)?-P)|killall)\\b|fuser\\b${args}-\\w*k)`).test(code))
+    return KILL;
   // Checking the folder first is the documented way to stop a server whose PID wasn't kept.
   if (!/\blsof\b[^\n;]*-d cwd/.test(command)) {
     if (/\b(?:lsof|pgrep(?!\s+-P)|fuser)\b[^\n;]*\|[^\n;]*\bkill\b/.test(code)) return KILL;
@@ -29,10 +31,12 @@ export function blockReason(command) {
     if (found && new RegExp(`\\bkill\\b[^\\n;]*\\$\\{?${found}\\b`).test(code)) return KILL;
   }
 
-  const git = String.raw`${start}git\s+(?:-C\s+\S+\s+)?`;
+  const git = String.raw`${start}git\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*`;
+  const everything = String.raw`\.(?=[\s;&|)]|$)`;
+  const onlyUnstages = `(?=${args}(?:--staged|-S)\\b)(?!${args}(?:--worktree|-W)\\b)`;
   if (
     new RegExp(
-      `${git}(?:stash(?!\\s+(?:list|show)\\b)|reset\\s+--hard|clean\\s+-\\w*f|(?:checkout|restore)\\s+(?:--\\s+)?\\.(?:\\s|$))`,
+      `${git}(?:stash(?!\\s+(?:list|show)\\b)|reset\\b${args}--hard\\b|clean\\b${args}(?:-\\w*f|--force\\b)|checkout\\b${args}(?:-f\\b|--force\\b|${everything})|restore\\b(?!${onlyUnstages})${args}${everything})`,
       "m"
     ).test(code)
   )

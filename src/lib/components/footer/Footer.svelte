@@ -57,7 +57,7 @@
 
 <footer class="relative z-20 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
   <div
-    class="mx-auto flex w-full flex-col border border-b-0 glass px-6 pb-[calc(max(1rem,env(safe-area-inset-bottom))+var(--anchor-height,0px))] glass-bg-popover md:px-8 standard:bg-transparent">
+    class="mx-auto flex w-full flex-col border border-b-0 glass px-6 pb-[calc(max(1rem,env(safe-area-inset-bottom))+var(--anchor-height,0px))] glass-bg-popover md:px-8">
     <div class="grid w-full gap-8 py-6 md:grid-cols-3 md:py-8">
       <div>
         <a href={resolve("/")} class="inline-flex items-center gap-1 rounded-md font-bold">
@@ -74,7 +74,6 @@
             <ul class="mt-4 space-y-2 text-sm text-muted-foreground">
               {#each section.links as link (link.title)}
                 <li>
-                  <!-- eslint-disable svelte/no-navigation-without-resolve -- internal links are resolved above -->
                   <a
                     class="rounded-sm transition-colors hover:text-foreground focus-visible:text-foreground"
                     href={link.href}
@@ -82,7 +81,6 @@
                     target={link.external ? "_blank" : undefined}>
                     {link.title}
                   </a>
-                  <!-- eslint-enable svelte/no-navigation-without-resolve -->
                 </li>
               {/each}
               {#if section.label === "Privacy"}

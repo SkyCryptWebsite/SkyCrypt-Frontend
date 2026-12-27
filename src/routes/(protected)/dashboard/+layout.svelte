@@ -36,9 +36,8 @@
   </a>
   <AppSidebar />
   <main class="min-w-0 flex-1 text-pretty">
-    <header
-      class="flex h-16 items-center gap-4 border-b bg-sidebar px-4 sm:px-8 standard:glass standard:bg-transparent">
-      <div class="md:hidden"><MenuButton label="Menu" /></div>
+    <header class="flex h-16 items-center gap-4 border-b bg-sidebar px-4 sm:px-8 standard:glass">
+      <div class="md:hidden"><MenuButton /></div>
       <Breadcrumb.Root class="min-w-0">
         <Breadcrumb.List>
           {#if pathname === resolve("dashboard")}
@@ -56,7 +55,7 @@
       tabindex="-1"
       class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 outline-none sm:py-10 lg:px-0">
       {#if linkError}
-        <Alert.Root variant="destructive" class="standard:glass standard:bg-transparent">
+        <Alert.Root variant="destructive" class="standard:glass">
           <Alert.Title>Your account wasn’t linked</Alert.Title>
           <Alert.Description>
             {linkErrors[linkError] ?? "Something went wrong. Try linking it again."}
@@ -67,7 +66,7 @@
         <svelte:boundary>
           {@render children()}
           {#snippet pending()}
-            <div class="flex flex-1 items-center justify-center py-24" role="status" aria-label="Loading">
+            <div class="flex flex-1 items-center justify-center py-24">
               <Spinner class="size-6 text-muted-foreground" />
             </div>
           {/snippet}

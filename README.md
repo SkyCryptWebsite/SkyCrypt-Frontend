@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/stargazers"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/SkyCryptWebsite/SkyCrypt-Frontend?style=for-the-badge" /></a>
   &nbsp;
-  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/actions/workflows/deploy.yml"><img alt="GitHub Repo stars" src="https://img.shields.io/github/actions/workflow/status/SkyCryptWebsite/SkyCrypt-Frontend/deploy.yml?branch=prod&style=for-the-badge" /></a>
+  <a href="https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://img.shields.io/github/actions/workflow/status/SkyCryptWebsite/SkyCrypt-Frontend/deploy.yml?branch=prod&style=for-the-badge" /></a>
 </p>
 
 A website that provides per-player information about the game Hypixel SkyBlock.
@@ -59,21 +59,6 @@ SkyCrypt Frontend uses a split license model:
 | Earlier versions and pre-change contributions previously released under MIT                                                                                       | MIT                                                             | Existing MIT grants are preserved and are not revoked by this transition.                                                                                                                      |
 | SkyCrypt brand/logo assets                                                                                                                                        | [All rights reserved](./LICENSES/LicenseRef-SkyCrypt-Brand.txt) | Use only to refer or link to SkyCrypt. Deployments of SkyCrypt must use their own branding. Listed in [`NOTICE`](./NOTICE) and [`static/BRAND_ASSETS_LICENSE`](./static/BRAND_ASSETS_LICENSE). |
 | Third-party libraries, resources, APIs, fonts, and textures                                                                                                       | Their respective licenses                                       | See upstream projects and package metadata for their terms.                                                                                                                                    |
-
-The brand assets are:
-
-- `static/apple-touch-icon.png`
-- `static/favicon-96x96.png`
-- `static/favicon.ico`
-- `static/favicon.png`
-- `static/favicon.svg`
-- `static/web-app-manifest-192x192.png`
-- `static/web-app-manifest-512x512.png`
-- `static/img/skycrypt-logo.avif`
-- `static/img/skycrypt-logo.png`
-- `static/img/logo.avif`
-- `static/img/logo_black.avif`
-- `static/img/newsroom.avif`
 
 Unless a file has a more specific license notice, new contributions to this repository are accepted under GNU AGPLv3.
 

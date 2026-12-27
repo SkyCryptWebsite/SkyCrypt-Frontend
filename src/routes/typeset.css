@@ -187,7 +187,7 @@
       margin-block-start: 0.5em;
       padding-inline-start: 0.4em;
     }
-    &:where(li > p, li > ul, li > ol) {
+    &:where(li > p, li > ul, li > ol, li.task-list-item > div > :is(p, ul, ol)) {
       margin-block-start: 0.5em;
     }
     &:where(ul > li)::marker {
@@ -202,10 +202,16 @@
       list-style-type: none;
       padding-inline-start: 0.25em;
     }
+    &:where(li.task-list-item) {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5em;
+    }
     &:where(li.task-list-item > input[type="checkbox"]) {
-      margin-inline-end: 0.5em;
-      vertical-align: -0.1em;
       accent-color: var(--color-primary, currentColor);
+    }
+    &:where(li.task-list-item > div) {
+      min-width: 0;
     }
 
     /* Disclosures. */
@@ -331,6 +337,15 @@
     &:where(p img) {
       margin-block-start: 0;
     }
+    &:where(iframe) {
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius, 0.5em);
+      width: 100%;
+    }
+    /* Resized in the post editor. */
+    &:where(figure[style] > img, figure[style] > video) {
+      width: 100%;
+    }
     &:where(figure) {
       margin-block-start: var(--typeset-flow);
       margin-block-end: 0;
@@ -427,7 +442,7 @@
   /* First child adds no space above. Last so it wins ties. */
   .typeset > :where(:first-child):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)),
   .typeset > :where(:first-child) > :where(:first-child):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)),
-  .typeset :where(li > :first-child, blockquote > :first-child, td > :first-child, th > :first-child, dd > :first-child, figure > :first-child, figure > picture > img):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)) {
+  .typeset :where(li > :first-child, blockquote > :first-child, td > :first-child, th > :first-child, dd > :first-child, li.task-list-item > div > :first-child, figure > :first-child, figure > picture > img):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)) {
     margin-block-start: 0;
   }
 }

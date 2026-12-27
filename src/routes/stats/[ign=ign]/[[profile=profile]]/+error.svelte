@@ -22,7 +22,7 @@
 
 <main class="flex h-[calc(100dvh-3rem)] w-full flex-col items-center justify-center">
   <Empty.Root class="w-full max-w-md grow-0 border glass">
-    <Empty.Header class="rounded">
+    <Empty.Header>
       <Empty.Media variant="icon" class="border bg-inherit">
         <CircleXIcon />
       </Empty.Media>
@@ -34,7 +34,7 @@
       {/if}
       <Empty.Description>{page.status}: {page.error?.message}</Empty.Description>
     </Empty.Header>
-    <Empty.Content class="flex flex-row items-center-safe justify-center-safe gap-4">
+    <Empty.Content class="flex-row items-center-safe justify-center-safe gap-4">
       {#if notFound}
         <Button onclick={() => (internalState.openCommand = true)}>
           <SearchIcon />
@@ -42,7 +42,7 @@
         </Button>
         <Button href="/" variant="outline">Go home</Button>
       {:else}
-        <Button href="/" variant="default">Go home</Button>
+        <Button href="/">Go home</Button>
 
         <Button href={PUBLIC_DISCORD_INVITE} variant="outline" target="_blank">Join our Discord</Button>
       {/if}

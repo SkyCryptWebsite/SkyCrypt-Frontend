@@ -1,8 +1,12 @@
 <script lang="ts">
+  import { getPreferences } from "$ctx";
   import { onAnimationFrame, onMount } from "svelte";
+  import { prefersReducedMotion } from "svelte/motion";
 
   let { class: className = "" }: { class?: string } = $props();
 
+  const preferences = getPreferences();
+  const still = $derived(prefersReducedMotion.current || preferences.performanceMode);
   let canvas = $state<HTMLCanvasElement>();
 
   const VERTEX = `#version 300 es
@@ -122,19 +126,18 @@ void main() {
     const uRes = gl.getUniformLocation(program, "uRes");
     const uTime = gl.getUniformLocation(program, "uTime");
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let visible = $state(true);
     const draw = (now: number) => {
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(uRes, el.width, el.height);
-      gl.uniform1f(uTime, reduce ? 0 : now / 1000);
+      gl.uniform1f(uTime, still ? 0 : now / 1000);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    // With reduced motion, the ResizeObserver's first callback draws the only frame.
+    // A still hat gets its only frame from the ResizeObserver's first callback.
     $effect(() => {
-      if (visible && !reduce) onAnimationFrame(draw);
+      if (visible && !still) onAnimationFrame(draw);
     });
 
     const resize = new ResizeObserver(() => {

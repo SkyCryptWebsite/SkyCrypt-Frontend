@@ -1,11 +1,13 @@
 <script lang="ts">
   import { dev } from "$app/env";
   import { page } from "$app/state";
+  import { getInternalState } from "$ctx";
   import { cn } from "$utils";
   import { AD_REPORT } from "#lib/shared/ads";
   import { getAdFree } from "#lib/shared/ads.remote";
 
   let { id }: { id: string } = $props();
+  const internalState = getInternalState();
 
   // Unfilled and blocked placements fire no render event, so the holder stays collapsed until an ad arrives.
   let filled = $state(false);
@@ -14,9 +16,16 @@
   // NitroPay picks from these by the holder's rendered width. Capped at 100px tall to match the stats layout.
   function createAd(node: HTMLElement) {
     filled = false;
+    // This ad scrolls through where toasts sit. 280px fits the header, the newsroom toast and the ad, so toasts can be on top while the ad is lower than that.
+    const belowTopToast = new IntersectionObserver(
+      (entries) => (internalState.toastsOnTop = entries.at(-1)!.isIntersecting),
+      { rootMargin: "-280px 0px 100px" }
+    );
     const onRendered = (event: Event) => {
       const detail = (event as CustomEvent<{ id?: string; adInfo?: { bidder?: string } }>).detail;
-      if (detail?.id === node.id) filled = detail.adInfo?.bidder !== "blank";
+      if (detail?.id !== node.id) return;
+      filled = detail.adInfo?.bidder !== "blank";
+      if (filled) belowTopToast.observe(node);
     };
     document.addEventListener("nitroAds.rendered", onRendered);
     window.nitroAds.createAd(node.id, {
@@ -38,6 +47,8 @@
     observer.observe(node);
     return () => {
       observer.disconnect();
+      belowTopToast.disconnect();
+      internalState.toastsOnTop = false;
       document.removeEventListener("nitroAds.rendered", onRendered);
     };
   }

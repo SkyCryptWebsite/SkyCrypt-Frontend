@@ -1,4 +1,4 @@
-import { prerender, query } from "$app/server";
+import { getRequestEvent, prerender, query } from "$app/server";
 import { APIEndpointName } from "$types";
 import { error, isHttpError } from "@sveltejs/kit";
 import { log } from "evlog";
@@ -52,15 +52,22 @@ import {
 /** The body of a response's successful (200) case. */
 type ExtractSuccessData<TResponse> = Extract<TResponse, { status: 200 }> extends { data: infer TData } ? TData : never;
 
-/**
- * Generic helper function to handle API fetching with consistent error handling Reduces boilerplate for API section
- * fetching Automatically infers the return type from the API response, excluding error types
- *
- * @param sectionName - Name of the section being fetched (used for logging)
- * @param apiFetcher - Function that calls the API endpoint
- * @returns The body of the successful response
- * @throws SvelteKit error if the API returns an error or the request fails
- */
+function logFailure(section: string, level: "warn" | "error", failure: object) {
+  const { isDataRequest, locals } = getRequestEvent();
+  const backend = { [section]: failure };
+  if (isDataRequest) {
+    // The stats page streams its embed, which settles after the request's wide event was sent.
+    const { path, requestId } = locals.log.getContext();
+    log[level]({ action: "skycrypt_api.fetch_section", path, requestId, backend });
+  } else if (level === "error") {
+    locals.log.set({ backend });
+    locals.log.setLevel("error");
+  } else {
+    // Not setLevel, which would lower an earlier error.
+    locals.log.warn(`${section} failed`, { backend });
+  }
+}
+
 async function fetchSection<TResponse extends { data: unknown; status: number }>(
   sectionName: APIEndpointName,
   apiFetcher: () => Promise<TResponse>
@@ -70,9 +77,7 @@ async function fetchSection<TResponse extends { data: unknown; status: number }>
     if (status >= 400) {
       // Errors are RFC 9457 problem details; code (NOT_CACHED, PLAYER_NOT_FOUND, ...) says which.
       const problem = typeof data === "object" && data !== null ? (data as APIError) : undefined;
-      log[status >= 500 ? "error" : "warn"]({
-        action: "skycrypt_api.fetch_section",
-        section: sectionName,
+      logFailure(sectionName, status >= 500 ? "error" : "warn", {
         status,
         code: problem?.code,
         detail: problem?.detail ?? data
@@ -82,8 +87,8 @@ async function fetchSection<TResponse extends { data: unknown; status: number }>
     return data as ExtractSuccessData<TResponse>;
   } catch (err) {
     if (isHttpError(err)) throw err;
-    log.error({ action: "skycrypt_api.fetch_section_failed", section: sectionName, error: err });
-    error(500, `Failed to fetch ${sectionName} section data`);
+    logFailure(sectionName, "error", { error: err });
+    error(503, apiErrorMessage(undefined));
   }
 }
 
@@ -96,12 +101,10 @@ function fetchCurrentStats(request: () => Promise<getProfileStatsResponse | getS
   });
 }
 
-/** Fetch player stats for a specific profile */
 export const getProfileStats = query(GetProfileStatsParams, async ({ uuid, profileId }) => {
   return fetchCurrentStats(() => getProfileStatsRequest(uuid, profileId));
 });
 
-/** Fetch player stats for the selected profile */
 export const getSelectedProfileStats = query(GetSelectedProfileStatsParams, async ({ uuid }) => {
   return fetchCurrentStats(() => getSelectedProfileStatsRequest(uuid));
 });
@@ -117,7 +120,6 @@ export const getSavedProfileStats = query(
   }
 );
 
-/** Fetch combined section data for a specific profile */
 export const getCombinedProfileStats = query(GetCombinedProfileStatsParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.COMBINED, () => getCombinedProfileStatsRequest(uuid, profileId));
 });
@@ -130,22 +132,18 @@ export const getProfileSection = query(
   }
 );
 
-/** Fetch additional stats data for a specific profile */
 export const getPlayerStats = query(GetPlayerStatsParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.STATS, () => getPlayerStatsRequest(uuid, profileId));
 });
 
-/** Fetch networth data for a specific profile */
 export const getProfileNetworth = query(GetProfileNetworthParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.NETWORTH, () => getProfileNetworthRequest(uuid, profileId));
 });
 
-/** Fetch all inventory tabs for a specific profile */
 export const getProfileInventory = query(GetProfileInventoryParams, async ({ uuid, profileId }) => {
   return (await fetchSection(APIEndpointName.INVENTORY, () => getProfileInventoryRequest(uuid, profileId))) ?? [];
 });
 
-/** Search all inventories for matching items */
 export const searchProfileInventory = query(SearchProfileInventoryParams, async ({ uuid, profileId, searchParam }) => {
   return (
     (await fetchSection(APIEndpointName.INVENTORY, () =>
@@ -154,7 +152,6 @@ export const searchProfileInventory = query(SearchProfileInventoryParams, async 
   );
 });
 
-/** Fetch garden data for a specific profile */
 export const getGardenStats = query(GetGardenStatsParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.GARDEN, async () => {
     const response = await getGardenStatsRequest(uuid, profileId);
@@ -165,17 +162,14 @@ export const getGardenStats = query(GetGardenStatsParams, async ({ uuid, profile
   });
 });
 
-/** Fetch embed data for a specific profile */
 export const getProfileEmbed = query(GetProfileEmbedParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.EMBED, () => getProfileEmbedRequest(uuid, profileId));
 });
 
-/** Fetch embed data for the selected profile */
 export const getSelectedProfileEmbed = query(GetSelectedProfileEmbedParams, async ({ uuid }) => {
   return fetchSection(APIEndpointName.EMBED, () => getSelectedProfileEmbedRequest(uuid));
 });
 
-/** Resolve a username to a UUID */
 export const resolveUuidByUsername = query(ResolveUuidByUsernameParams, async ({ username }) => {
   return fetchSection(APIEndpointName.SEARCH, () => resolveUuidByUsernameRequest(username));
 });
@@ -185,7 +179,6 @@ export const getUsername = query(ResolveUsernameByUuidParams, async ({ uuid }) =
   return fetchSection(APIEndpointName.USERNAME, () => resolveUsernameByUuidRequest(uuid));
 });
 
-/** Resolve a UUID to a username */
 export const resolveUsernameByUuid = prerender(
   ResolveUsernameByUuidParams.extend({ version: z.string() }),
   async ({ uuid }) => fetchSection(APIEndpointName.USERNAME, () => resolveUsernameByUuidRequest(uuid)),
@@ -199,7 +192,6 @@ export const listResourcePacks = prerender(
   { dynamic: true, inputs: () => [__PRERENDER_VERSION__] }
 );
 
-/** Fetch stats list */
 export const getAllStats = prerender(
   z.string(),
   async (_version) => (await fetchSection(APIEndpointName.STATS, () => getStatsConstantsRequest())) ?? [],
@@ -216,34 +208,44 @@ export const listEnchantments = prerender(
 // The homepage waits for leaderboards, and without a limit a stuck backend holds it for fetch's own 5 minutes.
 const leaderboardTimeout = () => AbortSignal.timeout(10_000);
 
-/** List every leaderboard by category */
 export const listLeaderboards = query(async () =>
   fetchSection(APIEndpointName.LEADERBOARDS, () => listLeaderboardsRequest({ signal: leaderboardTimeout() }))
 );
 
-/** Fetch a page of a leaderboard */
-export const getLeaderboard = query(
+// Every board is a backend call, and anyone can send a batch. The homepage asks for nine.
+const MAX_LEADERBOARDS = 10;
+
+export const getLeaderboard = query.batch(
   GetLeaderboardParams.extend(GetLeaderboardQueryParams.shape),
-  async ({ leaderboard, ...params }) =>
-    fetchSection(APIEndpointName.LEADERBOARDS, () =>
-      getLeaderboardRequest(leaderboard, undefined, { query: params, signal: leaderboardTimeout() })
-    )
+  async (boards) => {
+    if (boards.length > MAX_LEADERBOARDS) error(400, "Too many leaderboards");
+    const results = await Promise.allSettled(
+      boards.map(({ leaderboard, ...params }) =>
+        fetchSection(APIEndpointName.LEADERBOARDS, () =>
+          getLeaderboardRequest(leaderboard, undefined, { query: params, signal: leaderboardTimeout() })
+        )
+      )
+    );
+    return (_, index) => {
+      const result = results[index];
+      if (result.status === "rejected") throw result.reason;
+      return result.value;
+    };
+  }
 );
 
-/** Fetch every leaderboard rank of a player's profiles */
 export const getPlayerLeaderboardRanks = query(GetPlayerLeaderboardRanksParams, async ({ player }) =>
   fetchSection(APIEndpointName.LEADERBOARDS, () =>
     getPlayerLeaderboardRanksRequest(player, { signal: leaderboardTimeout() })
   )
 );
 
-/** Fetch the source information for the currently running backend service. */
 export const getSourceInfo = query(async (): Promise<SourceInfo | null> => {
   try {
     const response = await getSourceInfoRequest({ cache: "no-store" });
     return response.status === 200 ? response.data : null;
   } catch (error) {
-    log.warn({ action: "skycrypt_api.get_source_info", error });
+    logFailure("Source Info", "warn", { error });
     return null;
   }
 });

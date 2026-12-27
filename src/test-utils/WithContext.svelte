@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AllStatsContext, setAllStatsContext, setHoverContext } from "$ctx";
+  import { setAllStatsContext, setHoverContext, Source } from "$ctx";
   import { initInternalState } from "$ctx/internal.svelte";
   import { initTheme } from "$ctx/themes.svelte";
   import { Tooltip } from "bits-ui";
@@ -17,7 +17,7 @@
   let { component: TestComponent, componentProps = {}, withTooltipProvider = false }: Props = $props();
 
   setHoverContext({ current: true } as IsHover);
-  setAllStatsContext(new AllStatsContext());
+  setAllStatsContext(new Source(() => []));
   initInternalState();
   initTheme();
 </script>

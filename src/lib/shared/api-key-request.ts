@@ -2,8 +2,14 @@ import { z } from "zod";
 import { API_USE_CASES, MAX_REQUESTED_RATE_LIMIT } from "#lib/shared/constants/developer";
 
 export function parseGitHubLink(link: string) {
-  const url = URL.parse(link);
-  if (!url || !["github.com", "www.github.com"].includes(url.hostname)) return null;
+  // Not `URL.parse`, which needs Chrome 126 or Safari 18.
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  if (!["github.com", "www.github.com"].includes(url.hostname)) return null;
   const [owner, repo] = url.pathname.split("/").filter(Boolean);
   return { owner, repo };
 }

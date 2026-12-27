@@ -22,9 +22,7 @@
 <Command.Group heading="Pages">
   {#each PAGES as page (page.href)}
     <Command.LinkItem value={page.href} href={page.href} keywords={page.keywords} onSelect={closeCommand}>
-      <div class="rounded-xl bg-primary/80 p-1">
-        <page.icon class="size-4" />
-      </div>
+      <page.icon class="size-4 text-foreground" />
       {page.label}
     </Command.LinkItem>
   {/each}

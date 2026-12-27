@@ -1,10 +1,11 @@
 <script lang="ts">
   import { ScrollArea } from "$ui/scroll-area";
   import { cn } from "$utils";
-  import type { ScrollAreaRootProps, ScrollAreaScrollbarProps } from "bits-ui";
+  import type { ScrollAreaScrollbarProps } from "bits-ui";
   import type { Snippet } from "svelte";
+  import { scrollSideways } from "./ScrollAreaPrimitive.svelte";
 
-  type Props = ScrollAreaRootProps & {
+  type Props = {
     children: Snippet;
     class?: string;
     orientation?: ScrollAreaScrollbarProps["orientation"];
@@ -12,57 +13,15 @@
     border?: boolean;
   };
 
-  let {
-    children,
-    class: className,
-    orientation = "vertical",
-    viewportClasses,
-    border = false,
-    ref = $bindable(null),
-    type = "auto",
-    ...restProps
-  }: Props = $props();
+  let { children, class: className, orientation = "vertical", viewportClasses, border = false }: Props = $props();
 
-  let viewportRef = $state<ScrollAreaRootProps["ref"]>(null);
-
-  const handleWheel = (e: WheelEvent) => {
-    if (!viewportRef) return;
-
-    const maxScroll = viewportRef.scrollWidth - viewportRef.clientWidth;
-    const atRightEdge = viewportRef.scrollLeft >= maxScroll - 1;
-    const atLeftEdge = viewportRef.scrollLeft <= 1;
-
-    const scrollAmount = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-
-    if (atRightEdge && scrollAmount > 0) return;
-    if (atLeftEdge && scrollAmount < 0) return;
-
-    e.preventDefault();
-    viewportRef.scrollLeft += scrollAmount;
-  };
-
-  $effect(() => {
-    const viewport = viewportRef;
-    if (viewport && orientation === "horizontal") {
-      viewport.addEventListener("wheel", handleWheel, { passive: false });
-
-      return () => {
-        viewport.removeEventListener("wheel", handleWheel);
-      };
-    }
-  });
+  let viewportRef = $state<HTMLElement | null>(null);
 </script>
 
 <ScrollArea
-  bind:ref
   bind:viewportRef
-  class={cn(
-    // eslint-disable-next-line shadcn/no-unknown-classes
-    "data-[orientation=vertical]/scroll:w-fit data-[orientation=horizontal]/scroll:max-w-full group/scroll h-fit",
-    { "rounded-xl border": border },
-    className
-  )}
-  {type}
+  class={cn("group/scroll h-fit", { "rounded-xl border": border }, className)}
+  type="auto"
   {orientation}
   scrollbarYClasses="py-2"
   scrollbarXClasses="px-2"
@@ -71,7 +30,7 @@
     viewportClasses
   )}
   data-orientation={orientation}
-  {...restProps}>
+  onwheel={orientation === "horizontal" ? (event) => scrollSideways(viewportRef, event) : undefined}>
   <div
     class="relative flex gap-2 pt-4 group-data-[orientation=horizontal]/scroll:w-max group-data-[orientation=horizontal]/scroll:flex-nowrap group-data-[orientation=vertical]/scroll:flex-wrap sm:gap-4">
     {@render children?.()}

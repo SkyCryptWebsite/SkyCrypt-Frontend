@@ -1,13 +1,15 @@
 <script lang="ts">
   import * as Popover from "$ui/popover";
   import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
-  import { formatDate } from "date-fns";
   import type { Snippet } from "svelte";
 
   let { updatedAt, children }: { updatedAt?: string; children?: Snippet } = $props();
 
+  const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
   const label = $derived(
-    updatedAt ? `Hasn't updated since ${formatDate(updatedAt, "PP")}` : "Hasn't updated since it left the API"
+    updatedAt
+      ? `Hasn't updated since ${dateFormat.format(new Date(updatedAt))}`
+      : "Hasn't updated since it left the API"
   );
 </script>
 
@@ -24,14 +26,14 @@
           {#if children}
             {@render children()}
           {:else}
-            <TriangleAlertIcon class="ml-1 size-4" aria-hidden="true" />
+            <TriangleAlertIcon class="ml-1 size-4" />
             <span class="sr-only">{label}</span>
           {/if}
         </span>
       {/snippet}
     </Popover.Trigger>
     <Popover.Content
-      class="w-64 gap-1 rounded-xl border glass bg-transparent p-3 text-sm text-pretty shadow-none ring-0 glass-bg-popover performance:bg-popover"
+      class="w-64 gap-1 rounded-xl border glass p-3 text-sm text-pretty shadow-none ring-0 glass-bg-popover"
       sideOffset={8}>
       <p class="font-semibold text-foreground">{label}</p>
       <p class="text-muted-foreground">

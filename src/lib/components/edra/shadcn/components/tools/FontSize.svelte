@@ -48,7 +48,8 @@
     {#each FONT_SIZE as fontSize (fontSize)}
       <DropdownMenu.Item
         onclick={() => {
-          editor.chain().focus().setFontSize(fontSize.value).run();
+          const chain = editor.chain().focus();
+          (fontSize.value ? chain.setFontSize(fontSize.value) : chain.unsetFontSize()).run();
         }}>
         {fontSize.label}
         <DropdownMenu.Shortcut>

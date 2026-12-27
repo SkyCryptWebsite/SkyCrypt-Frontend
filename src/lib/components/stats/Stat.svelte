@@ -4,32 +4,26 @@
   import { Label } from "$ui/label";
   import { Separator } from "$ui/separator";
   import * as Tooltip from "$ui/tooltip";
-  import { format } from "numerable";
   import type { PlayerStat } from "#lib/shared/api/orval-generated";
+  import { format } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
-  type Props = {
-    data: PlayerStat;
-    class?: string | null | undefined;
-  };
+  let { data }: { data: PlayerStat } = $props();
 
-  let { data, class: className = undefined }: Props = $props();
-
-  let open = $state(false);
   let iconRef = $state<HTMLElement | null>(null);
 
   const internalState = getInternalState();
+  // The total includes the base value.
+  const bonus = $derived(format((data.statsInfo?.total ?? 0) - (data.statsInfo?.base ?? 0), 2));
   const statIconClass = "grid size-4 shrink-0 place-items-center font-skyblock-icons text-base leading-none";
 </script>
 
 <Tooltip.Trigger
-  class={cn("flex-nowrap gap-2 p-0", `text-minecraft-${data.color}`, className)}
-  onpointerdown={() => (open = !open)}
+  class="flex-nowrap gap-2 p-0 text-minecraft-{data.color}"
   onclick={() => (internalState.content = tooltipContent)}
   tether={genericTooltipTether}
   payload={{
-    class:
-      "z-50 space-y-2 rounded-xl border glass bg-transparent p-4 text-sm glass-bg-popover performance:bg-popover [&>div]:leading-7 [&>span]:invisible",
+    class: "z-50 space-y-2 rounded-xl border glass p-4 text-sm glass-bg-popover [&>div]:leading-7 [&>span]:invisible",
     side: "top",
     sideOffset: 4,
     align: "center",
@@ -44,7 +38,7 @@
       <Item.Content>
         <Item.Title class="text-sm font-bold whitespace-nowrap">
           <span class="capitalize">{data.name?.replace(/_/g, " ")}</span>
-          <span class="text-foreground">{format(data.statsInfo?.total ?? 0)}{#if data.statsInfo?.percent}%{/if}</span>
+          <span class="text-foreground">{format(data.statsInfo?.total ?? 0)}{#if data.percent}%{/if}</span>
         </Item.Title>
       </Item.Content>
     </Item.Root>
@@ -67,12 +61,12 @@
   </Label>
   <p>Base value every player has at the beginning of their SkyBlock adventure!</p>
 
-  {#if data.statsInfo?.total}
+  {#if data.statsInfo && bonus !== "0"}
     <Separator />
 
     <Label class="font-bold capitalize text-minecraft-{data.color}">
       Bonus {data.name?.replace(/_/g, " ")}:
-      <span class="text-foreground">{format(data.statsInfo?.total)}</span>
+      <span class="text-foreground">{bonus}</span>
     </Label>
     <p>Bonus value obtained from:</p>
 

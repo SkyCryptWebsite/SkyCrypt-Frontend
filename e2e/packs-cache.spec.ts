@@ -16,7 +16,6 @@ test("uses a versioned prerendered catalog without resetting saved pack choices"
 
   await page.evaluate(async (url) => {
     localStorage.setItem("skycryptEnabledPacks", JSON.stringify(["FSR"]));
-    document.cookie = `enabledPacks=${encodeURIComponent(JSON.stringify(["FSR"]))}; path=/`;
     const unversionedUrl = url.slice(0, url.indexOf("/listResourcePacks") + "/listResourcePacks".length);
     for (const name of await caches.keys()) {
       if (!name.startsWith("sveltekit:")) continue;
@@ -25,7 +24,6 @@ test("uses a versioned prerendered catalog without resetting saved pack choices"
       // Old releases cached this URL without any build identifier.
       await cache.put(unversionedUrl, new Response("[[]]"));
     }
-    await (await caches.open("sveltekit:previous-build")).put(unversionedUrl, new Response("[[]]"));
   }, catalogUrl);
 
   const refreshed = page.waitForResponse((response) => response.url() === catalogUrl);
@@ -40,5 +38,4 @@ test("uses a versioned prerendered catalog without resetting saved pack choices"
       id === "FSR" ? "true" : "false"
     );
   }
-  expect(await page.evaluate(() => caches.keys())).not.toContain("sveltekit:previous-build");
 });

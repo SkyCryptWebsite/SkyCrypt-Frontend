@@ -3,7 +3,7 @@
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
   import Fact from "#lib/components/dashboard/Fact.svelte";
-  import { formatAgo, formatDate, formatDateTime } from "#lib/components/dashboard/format";
+  import { formatDate } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
@@ -11,13 +11,14 @@
   import { useSearchParams } from "#lib/hooks/search-params.svelte.js";
   import { PAGE_SIZES } from "#lib/shared/admin";
   import { API_USE_CASES } from "#lib/shared/constants/developer";
-  import { MODERATION_RULES } from "#lib/shared/moderation";
   import { getOverview, getStaffContext } from "../admin.remote";
+  import Ago from "../ago.svelte";
   import { keyHref, userHref } from "../links";
   import ModerationFlags from "../moderation-flags.svelte";
   import { checkRequest } from "../moderation.remote";
   import PageHeader from "../page-header.svelte";
   import Person from "../person.svelte";
+  import ReviewNotes from "../review-notes.svelte";
   import ReviewSheet from "../review-sheet.svelte";
   import StatusBadge from "../status-badge.svelte";
   import { getApiRequest, listApiRequests, reviewApiRequest } from "./api-requests.remote";
@@ -34,13 +35,8 @@
     { page: 1, size: 25, q: "", status: "pending" as (typeof statuses)[number], request: "" },
     { size: PAGE_SIZES, status: statuses }
   );
-  const openId = $derived(params.current.request);
-  const args = $derived.by(() => {
-    const { request: _, ...rest } = params.current;
-    return rest;
-  });
+  const { request: openId, ...args } = $derived(params.current);
   const [data, staff] = $derived(await Promise.all([listApiRequests(args), getStaffContext()]));
-  const loading = $derived($effect.pending() > 0);
 
   type Row = (typeof data.rows)[number];
   const selected = $derived(
@@ -49,7 +45,7 @@
   const useCaseLabel = (value: string) => API_USE_CASES.find((useCase) => useCase.value === value)?.label ?? value;
   const select = (request: string, options?: { replace: boolean }) => params.set({ request }, options);
   const refresh = () =>
-    Promise.all([listApiRequests(args).refresh(), getApiRequest(openId).refresh(), getOverview().refresh()]);
+    Promise.all([listApiRequests(args).refresh(), openId && getApiRequest(openId).refresh(), getOverview().refresh()]);
 
   const column = createColumnHelper<DataTableFeatures, Row>();
   const allColumns = column.columns([
@@ -65,7 +61,10 @@
       header: "Status",
       cell: ({ getValue }) => renderComponent(StatusBadge, { status: getValue() })
     }),
-    column.accessor("createdAt", { header: "Submitted", cell: ({ getValue }) => renderSnippet(dateCell, getValue()) })
+    column.accessor("createdAt", {
+      header: "Submitted",
+      cell: ({ getValue }) => renderComponent(Ago, { value: getValue() })
+    })
   ]);
   // Every row has the same status unless all of them are shown.
   const columns = $derived(args.status === "all" ? allColumns : allColumns.filter(({ id }) => id !== "status"));
@@ -79,35 +78,16 @@
     onclick={() => select(row.id)}>
     {row.name}
   </Button>
-  {#if staff.permissions.reviewRequests && row.status === "pending" && row.reviewBlock}
-    <span class="block text-xs text-muted-foreground">Needs another reviewer</span>
-  {/if}
-  {#if row.status === "pending" && row.flags?.length}
-    <span class="block text-xs whitespace-normal text-muted-foreground">
-      Flagged: {row.flags.map((rule) => MODERATION_RULES[rule]).join(", ")}
-    </span>
-  {/if}
-{/snippet}
-
-{#snippet dateCell(value: Date)}
-  <span title={formatDateTime(value)}>{formatAgo(value)}</span>
+  <ReviewNotes {row} canReview={staff.permissions.reviewRequests} />
 {/snippet}
 
 <PageHeader
   title="Access requests"
-  description={
-    staff.permissions.reviewRequests
-      ? "Decide who gets an API key. The longest waiting request comes first."
-      : "Who asked for an API key. Moderators and higher review them."
-  } />
+  description={staff.permissions.reviewRequests ? undefined : "Moderators and higher review these."} />
 
 <div class="flex flex-col gap-4">
   <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
-    <FilterPills
-      options={statuses}
-      value={args.status}
-      onSelect={(status) => params.set({ status })}
-      label="Filter by status" />
+    <FilterPills options={statuses} value={args.status} onSelect={(status) => params.set({ status })} />
     <DataTableSearch
       value={args.q}
       onSearch={(q) => params.set({ q }, { replace: true })}
@@ -122,15 +102,11 @@
     rowCount={data.total}
     page={args.page}
     size={args.size}
-    {loading}
-    getRowId={(row) => row.id}
     corner="createdAt"
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     onRowClick={(row) => select(row.id)}
     empty={
-      args.status === "pending" && !args.q
-        ? "All caught up. No requests are waiting for review."
-        : "No requests match these filters."
+      args.status === "pending" && !args.q ? "No requests are waiting for review." : "No requests match these filters."
     }
     onClearFilters={args.q || args.status !== "pending" ? () => params.set({ q: "", status: "pending" }) : undefined} />
 </div>
@@ -164,17 +140,14 @@
         </p>
       </section>
     {/if}
-    {#key selected.id}
-      <ModerationFlags
-        flags={selected.flags}
-        pending={selected.status === "pending"}
-        check={
-          staff.permissions.reviewRequests
-            ? () => checkRequest({ type: "api_key_request", id: openId }).then(refresh)
-            : undefined
-        } />
-    {/key}
-    <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts, or a user's external link. -->
+    <ModerationFlags
+      flags={selected.flags}
+      pending={selected.status === "pending"}
+      check={
+        staff.permissions.reviewRequests
+          ? () => checkRequest({ type: "api_key_request", id: openId }).then(refresh)
+          : undefined
+      } />
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Link">
         <!-- User-submitted URL: shown in full and opened without referrer or opener. -->
@@ -183,7 +156,7 @@
           href={selected.url}
           target="_blank"
           rel="noopener noreferrer nofollow">
-          {selected.url}<ExternalLinkIcon class="ms-1 inline size-3.5" aria-hidden="true" />
+          {selected.url}<ExternalLinkIcon class="ms-1 inline size-3.5" />
         </a>
       </Fact>
       <Fact label="Use case">{useCaseLabel(selected.useCase)}</Fact>
@@ -203,6 +176,5 @@
         </Fact>
       {/if}
     </dl>
-    <!-- eslint-enable svelte/no-navigation-without-resolve -->
   {/if}
 </ReviewSheet>

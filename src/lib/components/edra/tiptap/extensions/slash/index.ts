@@ -1,8 +1,6 @@
-import { autoUpdate, computePosition, flip, offset, type Placement } from "@floating-ui/dom";
 import Lightbulb from "@lucide/svelte/icons/lightbulb";
 import Minus from "@lucide/svelte/icons/minus";
 import Quote from "@lucide/svelte/icons/quote";
-import SquareCode from "@lucide/svelte/icons/square-code";
 import { Extension } from "@tiptap/core";
 import { EditorState, PluginKey } from "@tiptap/pm/state";
 import Suggestion, { type SuggestionKeyDownProps, type SuggestionProps } from "@tiptap/suggestion";
@@ -29,14 +27,6 @@ const GROUPS: Group[] = [
         tooltip: "Blockquote",
         onClick: (editor: Editor) => {
           editor.chain().focus().setBlockquote().run();
-        }
-      },
-      {
-        icon: SquareCode,
-        name: "codeBlock",
-        tooltip: "Code Block",
-        onClick: (editor: Editor) => {
-          editor.chain().focus().setCodeBlock().run();
         }
       },
       ...commands.lists
@@ -77,50 +67,16 @@ export default (menuList: Component<any, any, "">): Extension =>
 
     priority: 200,
 
-    addStorage() {
-      return {
-        rect: {
-          width: 0,
-          height: 0,
-          left: 0,
-          top: 0,
-          right: 0,
-          bottom: 0
-        },
-        // Instance-scoped popup state (no module-level singleton)
-        popupElement: null as HTMLElement | null,
-        popupCleanup: null as (() => void) | null
-      };
-    },
-
-    onCreate() {
-      // Create popup container scoped to this editor instance
-      const el = document.createElement("div");
-      // The top layer keeps the menu above portaled overlays; z-index is the fallback without popover support.
-      if ("popover" in HTMLElement.prototype) el.setAttribute("popover", "manual");
-      el.style.cssText =
-        "position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; z-index: 9999; max-width: 16rem; visibility: hidden; pointer-events: none";
-      el.className = "slash-command-popup";
-      document.body.appendChild(el);
-      this.storage.popupElement = el;
-    },
-
-    onDestroy() {
-      this.storage.popupCleanup?.();
-      this.storage.popupElement?.remove();
-      this.storage.popupElement = null;
-      this.storage.popupCleanup = null;
-    },
-
     addProseMirrorPlugins() {
-      const storage = this.storage;
-
       return [
         Suggestion({
           editor: this.editor,
           char: "/",
           allowSpaces: true,
           pluginKey: new PluginKey(extensionName),
+          placement: "bottom-start",
+          offset: { mainAxis: 8, crossAxis: 16 },
+          floatingUi: { strategy: "fixed" },
           allow: ({ state, range }: { state: EditorState; range: { from: number; to: number } }) => {
             const $from = state.doc.resolve(range.from);
             const afterContent = $from.parent.textContent?.substring($from.parent.textContent?.indexOf("/"));
@@ -129,8 +85,6 @@ export default (menuList: Component<any, any, "">): Extension =>
             return isValidAfterContent;
           },
           command: ({ editor, range, props }) => {
-            // Use Suggestion's provided range to cleanly delete the /query text
-            // instead of manual positional math.
             editor.chain().focus().deleteRange(range).run();
             props.onClick?.(editor);
           },
@@ -143,123 +97,29 @@ export default (menuList: Component<any, any, "">): Extension =>
             })).filter((group) => group.commands.length > 0);
           },
           render: () => {
-            const showPopup = () => {
-              const el = storage.popupElement;
-              if (!el) return;
-              el.style.visibility = "visible";
-              el.style.pointerEvents = "auto";
-              if (el.hasAttribute("popover") && !el.matches(":popover-open")) el.showPopover();
-            };
-            const hidePopup = () => {
-              const el = storage.popupElement;
-              if (!el) return;
-              el.style.visibility = "hidden";
-              el.style.pointerEvents = "none";
-              if (el.hasAttribute("popover") && el.matches(":popover-open")) el.hidePopover();
-            };
-
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            let component: any;
-            let currentClientRect: (() => DOMRect | null) | null = null;
-            let contextElement: Element | null = null;
-
-            const updatePosition = () => {
-              if (!storage.popupElement || !currentClientRect) return;
-
-              const rect = currentClientRect();
-              if (!rect) return;
-
-              const referenceElement = {
-                getBoundingClientRect: () => rect,
-                ...(contextElement ? { contextElement } : {})
-              };
-
-              computePosition(referenceElement, storage.popupElement, {
-                placement: "bottom-start" as Placement,
-                strategy: "fixed",
-                middleware: [
-                  offset({ mainAxis: 8, crossAxis: 16 }),
-                  flip({ fallbackPlacements: ["top-start", "bottom-start"] })
-                ]
-              }).then(({ x, y }: { x: number; y: number }) => {
-                if (storage.popupElement) {
-                  storage.popupElement.style.left = `${x}px`;
-                  storage.popupElement.style.top = `${y}px`;
-                }
-              });
-            };
+            let component: SvelteRenderer;
+            let unmount: () => void;
 
             return {
               onStart: (props: SuggestionProps) => {
-                component = new SvelteRenderer(menuList, {
-                  props: { ...props }
-                });
-
-                currentClientRect = props.clientRect ?? null;
-                contextElement = props.editor.view.dom;
-
-                if (storage.popupElement) {
-                  storage.popupElement.appendChild(component.element);
-                  showPopup();
-
-                  updatePosition();
-
-                  // autoUpdate handles scroll and resize repositioning —
-                  // no manual scroll listener needed.
-                  if (currentClientRect) {
-                    storage.popupCleanup = autoUpdate(
-                      {
-                        getBoundingClientRect: () => currentClientRect?.() || new DOMRect(),
-                        ...(contextElement ? { contextElement } : {})
-                      },
-                      storage.popupElement,
-                      updatePosition
-                    );
-                  }
-                }
+                component = new SvelteRenderer(menuList, { ...props });
+                const { element } = component;
+                // The top layer keeps the menu above portaled overlays; browsers without popovers use its z-index.
+                element.popover = "manual";
+                unmount = props.mount(element);
+                // `mount` sets max-content, which would override the menu's own width.
+                element.style.width = "";
+                element.showPopover?.();
               },
 
-              onUpdate(props: SuggestionProps) {
-                component.updateProps(props);
-                currentClientRect = props.clientRect ?? null;
-                contextElement = props.editor.view.dom;
+              onUpdate: (props: SuggestionProps) => component.updateProps({ ...props }),
 
-                // Re-show popup if it was hidden (e.g., after Escape)
-                showPopup();
+              onKeyDown: ({ event }: SuggestionKeyDownProps) =>
+                (component.ref?.handleKeyDown as ((event: KeyboardEvent) => boolean) | undefined)?.(event) ?? false,
 
-                updatePosition();
-
-                if (currentClientRect) {
-                  const rect = currentClientRect();
-                  if (rect) {
-                    storage.rect = rect;
-                  }
-                }
-              },
-
-              onKeyDown(props: SuggestionKeyDownProps) {
-                if (props.event.key === "Escape") {
-                  hidePopup();
-                  return true;
-                }
-
-                // Delegate keyboard handling to the mounted Svelte component
-                // instead of relying on a global <svelte:window> listener.
-                return component.ref?.handleKeyDown?.(props.event) ?? false;
-              },
-
-              onExit() {
-                hidePopup();
-                storage.popupElement?.replaceChildren();
-
-                if (storage.popupCleanup) {
-                  storage.popupCleanup();
-                  storage.popupCleanup = null;
-                }
-
-                currentClientRect = null;
-                contextElement = null;
-                component?.destroy();
+              onExit: () => {
+                unmount();
+                component.destroy();
               }
             };
           }

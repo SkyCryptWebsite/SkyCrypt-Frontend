@@ -1,11 +1,15 @@
 <script>
-  import SvelteSeo from "svelte-seo";
+  import { PUBLIC_DISCORD_INVITE } from "$app/env/public";
+  import { PageSeo } from "#lib/components/misc";
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
 
-<SvelteSeo
+<PageSeo
   title="Privacy Policy | SkyCrypt"
   description="What data SkyCrypt collects, why, how long we keep it, and how to get it removed."
-  canonical="https://sky.shiiyu.moe/privacy-policy" />
+  url="{SITE_URL}/privacy-policy"
+  ogTitle={SITE_TITLE}
+  ogDescription={SITE_DESCRIPTION} />
 
 # Privacy Policy
 
@@ -17,7 +21,7 @@ This policy explains what data SkyCrypt collects when you use [sky.shiiyu.moe](h
 
 SkyCrypt is run by SkyCrypt LLC, a limited liability company registered in Maryland, United States (Department ID W27651397). Its principal office is at 306 W Redwood St, Ste 200, Baltimore, MD 21201, United States. The people who build and run SkyCrypt are based in the European Union, and our servers are in the EU. SkyCrypt LLC is the controller of the personal data described here.
 
-To ask a question about your data or to use any of the rights below, email [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe). You can also reach the team on our [Discord server](https://discord.gg/cNgADv2kEQ), but you never need a Discord account to contact us about privacy.
+To ask a question about your data or to use any of the rights below, email [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe). You can also reach the team on our <a href={PUBLIC_DISCORD_INVITE}>Discord server</a>, but you never need a Discord account to contact us about privacy.
 
 ## Looking up players
 
@@ -118,7 +122,7 @@ SkyCrypt staff can see your account details to review requests and handle abuse.
 
 When you request API access or a higher rate limit, an AI model checks what you wrote for things our staff should look at, such as too little information or a project that makes money. We send it your description or reason, the use case and where a mod keeps its key. We remove links and email addresses first, and we don't send your name, account or IP address, but the model does receive anything personal you write in the text itself. We store the result with your request. A staff member reviews every request and the AI does not decide anything.
 
-Every comment is checked by AI too, when you post it and when you edit it. One model looks for things our [comment rules](/terms-of-service#comments-and-reactions) don't allow, and a second one looks for signs that someone may hurt themselves, so our staff can look at it first. They only receive the text of the comment. We remove web links and email addresses first, and we don't send your name, account or IP address. A comment that passes appears right away. If the check flags something, finds a link or doesn't work, the comment waits until a staff member decides. The AI never removes a comment for good. We store the result with your comment.
+Every comment is checked by AI too, when you post it and when you edit it. One model looks for things our [comment rules](/terms-of-service#comments-and-reactions) don't allow, and a second one looks for signs that someone may hurt themselves, so our staff can look at it first. They only receive the text of the comment. We remove web links and email addresses first, and we don't send your name, account or IP address. A comment that passes appears right away. If the check flags something or doesn't work, the comment waits until a staff member decides. The AI never removes a comment for good. We store the result with your comment.
 
 To stop banned users from coming back on a new account, we compare the Minecraft accounts you link through MC-ID with the Minecraft accounts of banned users. If one matches, your account is banned automatically for as long as the original ban lasts, and the match is recorded in the staff log. Staff can review and lift these bans. A banned account keeps its Discord and Minecraft links while the ban lasts, so it can't be deleted and recreated with the same accounts.
 

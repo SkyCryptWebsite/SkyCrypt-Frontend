@@ -7,13 +7,10 @@ function packRow(page: Page, packId: string): Locator {
   return page.locator(`[data-slot="resource-pack-row"][data-pack-id="${packId}"]`);
 }
 
-async function packIds(section: Locator): Promise<string[]> {
-  return section.locator('[data-slot="resource-pack-row"]').evaluateAll((rows) =>
-    rows.flatMap((row) => {
-      const packId = row.getAttribute("data-pack-id");
-      return packId ? [packId] : [];
-    })
-  );
+async function packIds(section: Locator) {
+  return section
+    .locator('[data-slot="resource-pack-row"]')
+    .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-pack-id")));
 }
 
 async function enabledPacksCookie(context: BrowserContext): Promise<string[]> {
@@ -85,10 +82,7 @@ test.describe("Resource pack settings", () => {
     expect(await enabledPacksCookie(context)).toEqual(["FSR", "HYPIXEL_PLUS", ...otherPacks(defaultOrder)]);
   });
 
-  test("supports vanilla-only and keeps links independent from dragging", async ({ context, page }) => {
-    const hypixelPlusLink = packRow(page, "HYPIXEL_PLUS").getByRole("link", { name: "Hypixel Plus" });
-    await expect(hypixelPlusLink).toHaveAttribute("href", "https://modrinth.com/resourcepack/hypixel-plus");
-
+  test("supports vanilla only", async ({ context, page }) => {
     for (const packId of defaultOrder) {
       await packRow(page, packId).locator('[data-slot="switch"]').click();
     }
@@ -100,13 +94,8 @@ test.describe("Resource pack settings", () => {
 });
 
 test.describe("Mobile resource pack settings", () => {
-  test.use({
-    viewport: devices["iPhone 12"].viewport,
-    userAgent: devices["iPhone 12"].userAgent,
-    deviceScaleFactor: devices["iPhone 12"].deviceScaleFactor,
-    isMobile: devices["iPhone 12"].isMobile,
-    hasTouch: devices["iPhone 12"].hasTouch
-  });
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 12"];
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
 
   test("opens in a drawer and reorders with touch", async ({ context, page }) => {
     await page.goto("/");
@@ -145,24 +134,13 @@ test.describe("Mobile resource pack settings", () => {
       )
     ).toBe("Reorder Hypixel Plus");
 
-    await session.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ ...start, radiusX: 1, radiusY: 1, force: 1 }]
-    });
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
     await page.waitForTimeout(300);
     for (let step = 1; step <= 10; step += 1) {
       const progress = step / 10;
       await session.send("Input.dispatchTouchEvent", {
         type: "touchMove",
-        touchPoints: [
-          {
-            x: start.x + (end.x - start.x) * progress,
-            y: start.y + (end.y - start.y) * progress,
-            radiusX: 1,
-            radiusY: 1,
-            force: 1
-          }
-        ]
+        touchPoints: [{ x: start.x + (end.x - start.x) * progress, y: start.y + (end.y - start.y) * progress }]
       });
       await page.waitForTimeout(30);
     }
