@@ -927,7 +927,6 @@ export type ForagingOutputTreeGift = { [key: string]: TreeGift };
 export interface ForagingOutput {
   cotf?: CenterOfTheForest;
   fishFamily?: FishFamily;
-  foragingLevel?: Skill;
   gear?: SkillGear;
   hinaChapter?: HinaChapter;
   /** @nullable */
@@ -1060,7 +1059,6 @@ export interface MiningOutput {
   /** @nullable */
   hotm?: ProcessedItem[] | null;
   level?: Skill;
-  miningLevel?: Skill;
   peakOfTheMountain?: PeakOfTheMountain;
   powder?: PowderOutput;
   selectedPickaxeAbility?: string;
