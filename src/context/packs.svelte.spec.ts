@@ -40,6 +40,23 @@ describe("EnabledPacksContext", () => {
     });
   });
 
+  it("keeps the saved choice when the pack list comes back empty", ({ expect }) => {
+    localStorage.setItem("skycryptEnabledPacks", JSON.stringify(["FSR"]));
+
+    inEffectRoot(() => {
+      const context = new EnabledPacksContext();
+
+      context.configure([]);
+      flushSync();
+      expect(context.current).toEqual(["FSR"]);
+      expect(JSON.parse(localStorage.getItem("skycryptEnabledPacks")!)).toEqual(["FSR"]);
+      expect(readEnabledPacksCookie()).toBeNull();
+
+      context.configure(packs);
+      expect(context.current).toEqual(["FSR"]);
+    });
+  });
+
   it("persists ordered changes and treats order as significant", ({ expect }) => {
     inEffectRoot(() => {
       const context = new EnabledPacksContext();

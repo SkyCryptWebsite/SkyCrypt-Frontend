@@ -21,3 +21,5 @@ export const DEFAULT_THEME: ThemeV5 = {
 };
 
 export const FIRST_PARTY_THEMES = [DEFAULT_THEME];
+
+export const newThemeId = () => `custom-${Math.random().toString(36).slice(2)}`;

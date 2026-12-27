@@ -2,7 +2,7 @@
   import { Input } from "$ui/input";
   import { Label } from "$ui/label";
   import { oklchToHex } from "#lib/shared/themes/color-utils";
-  import { readComputedThemeCssVars } from "#lib/shared/themes/computed-css-vars";
+  import { readDefaultThemeCssVars } from "#lib/shared/themes/computed-css-vars";
   import type { ShadcnThemeVarKey, ThemeModeName, ThemeV5 } from "#lib/shared/themes/schema";
 
   let {
@@ -51,8 +51,10 @@
     return key.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase());
   }
 
+  const defaults = $derived(readDefaultThemeCssVars(editingMode));
+
   function getColorValue(key: ShadcnThemeVarKey): string {
-    return workingTheme.modes[editingMode].cssVars[key] ?? readComputedThemeCssVars()[key] ?? "oklch(0.5 0 0)";
+    return workingTheme.modes[editingMode].cssVars[key] ?? defaults[key] ?? "oklch(0.5 0 0)";
   }
 </script>
 
@@ -80,7 +82,7 @@
     <Label for="theme-radius" class="text-xs font-semibold text-foreground/80">Base Corner Radius</Label>
     <Input
       id="theme-radius"
-      value={workingTheme.modes[editingMode].cssVars.radius ?? readComputedThemeCssVars().radius ?? "0.625rem"}
+      value={workingTheme.modes[editingMode].cssVars.radius ?? defaults.radius ?? "0.625rem"}
       oninput={(e) => (workingTheme.modes[editingMode].cssVars.radius = e.currentTarget.value)} />
   </div>
 </div>

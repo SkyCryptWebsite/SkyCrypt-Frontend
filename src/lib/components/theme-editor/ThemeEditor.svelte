@@ -10,12 +10,12 @@
   import Moon from "@lucide/svelte/icons/moon";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import Sun from "@lucide/svelte/icons/sun";
-  import { mode, setMode, setTheme } from "mode-watcher";
+  import { mode, setMode } from "mode-watcher";
   import { untrack } from "svelte";
   import { toast } from "svelte-sonner";
   import { z } from "zod/v4-mini";
-  import { DEFAULT_THEME } from "#lib/shared/themes/defaults";
-  import { mergeThemeWithDefaults, PREVIEW_THEME_ID, ThemeEngine } from "#lib/shared/themes/engine";
+  import { DEFAULT_THEME, newThemeId } from "#lib/shared/themes/defaults";
+  import { mergeThemeWithDefaults, ThemeEngine } from "#lib/shared/themes/engine";
   import { partialThemeV5Schema, themeV5Schema, type ThemeModeName, type ThemeV5 } from "#lib/shared/themes/schema";
   import BackgroundSection from "./BackgroundSection.svelte";
   import ColorSection from "./ColorSection.svelte";
@@ -27,42 +27,46 @@
 
   const internalState = getInternalState();
   const themeContext = getThemeContext();
-  let restoreThemeId = themeContext.activeTheme?.metadata.id ?? "default";
   let restoreMode = mode.current ?? "dark";
 
-  function getInitialTheme(): ThemeV5 {
-    if (internalState.themeEditorId) {
-      const existing = themeContext.allThemes.find((theme) => theme.metadata.id === internalState.themeEditorId);
-      if (existing) {
-        return $state.snapshot(existing);
-      }
-    }
+  function forkOf(base: ThemeV5): ThemeV5 {
+    const fork = $state.snapshot(base);
+    return {
+      ...fork,
+      metadata: { ...fork.metadata, id: newThemeId(), name: `${base.metadata.name} (Copy)`, author: "You" }
+    };
+  }
 
-    return $state.snapshot(themeContext.activeTheme ?? DEFAULT_THEME);
+  function getInitialTheme(): ThemeV5 {
+    const existing = themeContext.userThemes.find((theme) => theme.metadata.id === internalState.themeEditorId);
+    return existing ? $state.snapshot(existing) : forkOf(themeContext.activeTheme ?? DEFAULT_THEME);
   }
 
   let sourceTheme = $state.raw<ThemeV5>(getInitialTheme());
+  let startFrom = $state("");
   // The editable draft: assigning a new source starts it over.
   let workingTheme = $derived.deep($state.snapshot(sourceTheme));
   let editingMode = $state<ThemeModeName>(mode.current ?? "dark");
-  let jsonString = $state("");
-  let jsonError = $state<string | null>(null);
+  const themeJson = $derived(JSON.stringify(workingTheme, null, 2));
+  // What was typed in the code box, for as long as nothing else changes the theme. Showing the formatted JSON
+  // right away would move the cursor.
+  let typed = $state.raw<{ text: string; error: string | null; theme: string } | null>(null);
+  const currentlyTyped = $derived(typed?.theme === themeJson ? typed : null);
 
   function restoreInitialTheme() {
     ThemeEngine.clearPreview();
-    setTheme(restoreThemeId);
     setMode(restoreMode);
   }
 
   function handleReset() {
     workingTheme = $state.snapshot(sourceTheme);
+    typed = null;
   }
 
-  function handleSave() {
+  async function handleSave() {
     const themeToSave = $state.snapshot(workingTheme);
-    if (themeContext.isFirstParty(themeToSave.metadata.id)) {
-      themeToSave.metadata.id = `custom-${Date.now()}`;
-    }
+    // The code box can bring in a built-in theme's id.
+    if (themeContext.isFirstParty(themeToSave.metadata.id)) themeToSave.metadata.id = newThemeId();
 
     const result = themeV5Schema.safeParse(themeToSave);
     if (!result.success) {
@@ -70,57 +74,43 @@
       return;
     }
 
-    themeContext.saveTheme(result.data);
+    await themeContext.saveTheme(result.data);
     themeContext.activeThemeId = result.data.metadata.id;
-    restoreThemeId = result.data.metadata.id;
     restoreMode = mode.current ?? editingMode;
     sourceTheme = result.data;
     toast.success("Theme saved!");
   }
 
-  function handleJsonChange(e: Event) {
-    const target = e.target as HTMLTextAreaElement;
-    jsonString = target.value;
-
+  /** Returns what is wrong with the JSON, if anything. */
+  function applyJson(text: string): string | null {
     try {
-      const parsed = JSON.parse(jsonString);
+      const parsed = JSON.parse(text);
       const full = themeV5Schema.safeParse(parsed);
       if (full.success) {
         workingTheme = full.data;
-        jsonError = null;
-        return;
+        return null;
       }
 
       const partial = partialThemeV5Schema.safeParse(parsed);
-      if (partial.success) {
-        workingTheme = mergeThemeWithDefaults({
-          ...partial.data,
-          metadata: { ...workingTheme.metadata, ...partial.data.metadata }
-        });
-        jsonError = null;
-        return;
-      }
-
-      jsonError = partial.error.issues[0]?.message;
+      if (!partial.success) return partial.error.issues[0]?.message ?? "Theme is invalid.";
+      workingTheme = mergeThemeWithDefaults({
+        ...partial.data,
+        metadata: { ...workingTheme.metadata, ...partial.data.metadata }
+      });
+      return null;
     } catch (err) {
-      jsonError = (err as Error).message;
+      return (err as Error).message;
     }
   }
 
-  function onTabChange(value: string) {
-    if (value === "code") {
-      jsonString = JSON.stringify(workingTheme, null, 2);
-    }
+  function handleJsonChange(text: string) {
+    const error = applyJson(text);
+    typed = { text, error, theme: themeJson };
   }
 
   function handleFork(themeId: string) {
     const base = themeContext.allThemes.find((theme) => theme.metadata.id === themeId);
-    if (!base) return;
-
-    sourceTheme = $state.snapshot(base);
-    workingTheme.metadata.id = `custom-${Date.now()}`;
-    workingTheme.metadata.name = `${base.metadata.name} (Copy)`;
-    workingTheme.metadata.author = "You";
+    if (base) sourceTheme = forkOf(base);
   }
 
   function setEditingMode(nextMode: ThemeModeName) {
@@ -155,9 +145,9 @@
 
     untrack(() => {
       sourceTheme = getInitialTheme();
-      jsonError = null;
-      editingMode = mode.current ?? "dark";
-      setTheme(PREVIEW_THEME_ID);
+      startFrom = "";
+      typed = null;
+      restoreMode = editingMode = mode.current ?? "dark";
     });
     return restoreInitialTheme;
   });
@@ -171,9 +161,11 @@
     <div class="flex flex-col gap-2">
       <Label for="fork-select">Start From</Label>
 
-      <Select.Root type="single" onValueChange={(value) => handleFork(value)}>
+      <Select.Root type="single" bind:value={startFrom} onValueChange={handleFork}>
         <Select.Trigger id="fork-select" class="w-full">
-          <span>{workingTheme.metadata.name || "Select a theme..."}</span>
+          <span>
+            {themeContext.allThemes.find((theme) => theme.metadata.id === startFrom)?.metadata.name ?? "Choose a theme"}
+          </span>
         </Select.Trigger>
         <Select.Content>
           {#each themeContext.allThemes as theme (theme.metadata.id)}
@@ -183,7 +175,7 @@
       </Select.Root>
     </div>
 
-    <Tabs.Root value="visual" onValueChange={onTabChange} class="w-full">
+    <Tabs.Root value="visual" class="w-full">
       <Tabs.List class="w-full border bg-transparent">
         <Tabs.Trigger value="visual">Visual</Tabs.Trigger>
         <Tabs.Trigger value="code">Code (JSON)</Tabs.Trigger>
@@ -234,9 +226,14 @@
       </Tabs.Content>
 
       <Tabs.Content value="code" class="mt-4 flex flex-col gap-2">
-        <Textarea value={jsonString} oninput={handleJsonChange} class="h-125 font-mono text-xs" spellcheck="false" />
-        {#if jsonError}
-          <div class="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">Error: {jsonError}</div>
+        <Textarea
+          aria-label="Theme JSON"
+          value={currentlyTyped?.text ?? themeJson}
+          oninput={(event) => handleJsonChange(event.currentTarget.value)}
+          class="h-125 font-mono text-xs"
+          spellcheck="false" />
+        {#if currentlyTyped?.error}
+          <div class="rounded-xl bg-destructive/10 p-3 text-xs text-destructive">Error: {currentlyTyped.error}</div>
         {/if}
       </Tabs.Content>
     </Tabs.Root>

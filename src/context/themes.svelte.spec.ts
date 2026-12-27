@@ -1,19 +1,19 @@
-import { inEffectRoot } from "$src/test-utils/effect-root.svelte";
 import * as devalue from "devalue";
 import { log } from "evlog/client";
 import { flushSync, untrack } from "svelte";
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_THEME } from "#lib/shared/themes/defaults";
+import { RUNTIME_THEMES_STYLE_ID } from "#lib/shared/themes/engine";
 import type { ThemeV5 } from "#lib/shared/themes/schema";
 import { ThemeContext } from "./themes.svelte";
 
-function customTheme(id = "custom"): ThemeV5 {
+function customTheme(id = "custom", name = "Custom Theme"): ThemeV5 {
   return {
     ...DEFAULT_THEME,
     metadata: {
       ...DEFAULT_THEME.metadata,
       id,
-      name: "Custom Theme",
+      name,
       author: "Tester"
     },
     modes: {
@@ -31,14 +31,30 @@ function customTheme(id = "custom"): ThemeV5 {
   };
 }
 
+const store = (themes: unknown[]) => localStorage.setItem("skycryptThemes", devalue.stringify(themes));
+const savedNames = (themes: ThemeContext) => themes.userThemes.map((theme) => theme.metadata.name);
+
 describe("ThemeContext", () => {
   const originalStartViewTransition = document.startViewTransition;
+  let cleanup: (() => void) | undefined;
+
+  function createThemes() {
+    let themes!: ThemeContext;
+    cleanup = $effect.root(() => {
+      themes = untrack(() => new ThemeContext());
+    });
+    flushSync();
+    return themes;
+  }
 
   beforeEach(() => {
     localStorage.clear();
   });
 
   afterEach(() => {
+    cleanup?.();
+    cleanup = undefined;
+    document.getElementById(RUNTIME_THEMES_STYLE_ID)?.remove();
     localStorage.clear();
     Object.defineProperty(document, "startViewTransition", {
       configurable: true,
@@ -47,71 +63,97 @@ describe("ThemeContext", () => {
     });
   });
 
-  it("drops persisted V3 and V4 custom themes and keeps V5 themes", ({ expect }) => {
-    localStorage.setItem(
-      "skycryptThemes",
-      devalue.stringify([
-        {
-          schema: 3,
-          colors: {
-            icon: "oklch(0.5 0.1 100)"
-          }
-        },
-        {
-          schema: 4,
-          mode: "dark",
-          cssVars: { primary: "oklch(0.5 0.1 100)" },
-          metadata: { ...DEFAULT_THEME.metadata, id: "legacy-custom" }
-        },
-        customTheme()
-      ])
-    );
+  it("drops persisted V3 and V4 custom themes and keeps V5 themes", async () => {
+    store([
+      {
+        schema: 3,
+        colors: {
+          icon: "oklch(0.5 0.1 100)"
+        }
+      },
+      {
+        schema: 4,
+        mode: "dark",
+        cssVars: { primary: "oklch(0.5 0.1 100)" },
+        metadata: { ...DEFAULT_THEME.metadata, id: "legacy-custom" }
+      },
+      customTheme()
+    ]);
+    localStorage.setItem("skycryptActiveTheme", "custom");
 
-    inEffectRoot(() => {
-      const themes = new ThemeContext();
-      flushSync();
+    const themes = createThemes();
 
-      expect(themes.userThemes).toHaveLength(1);
-      expect(themes.userThemes[0].metadata.id).toBe("custom");
-    });
+    await vi.waitFor(() => expect(savedNames(themes)).toEqual(["Custom Theme"]));
+    expect(devalue.parse(localStorage.getItem("skycryptThemes")!)).toHaveLength(1);
+    expect(themes.activeThemeId).toBe("custom");
   });
 
-  it("resets malformed persisted custom themes", ({ expect }) => {
+  it("resets malformed persisted custom themes", async () => {
     localStorage.setItem("skycryptThemes", JSON.stringify([customTheme()]));
     localStorage.setItem("skycryptActiveTheme", "custom");
 
-    inEffectRoot(() => {
-      const themes = new ThemeContext();
-      flushSync();
+    const themes = createThemes();
 
-      expect(themes.userThemes).toHaveLength(0);
-      expect(themes.activeThemeId).toBe("default");
-    });
+    await vi.waitFor(() => expect(themes.activeThemeId).toBe("default"));
+    expect(themes.userThemes).toHaveLength(0);
   });
 
-  it("falls back to default when active custom theme is missing", ({ expect }) => {
+  it("falls back to default when active custom theme is missing", () => {
     localStorage.setItem("skycryptActiveTheme", devalue.stringify("missing-theme"));
 
-    inEffectRoot(() => {
-      const themes = new ThemeContext();
-      flushSync();
+    const themes = createThemes();
 
-      expect(themes.activeThemeId).toBe("default");
-      expect(themes.activeTheme?.metadata.id).toBe("default");
-    });
+    expect(themes.activeThemeId).toBe("default");
+    expect(themes.activeTheme?.metadata.id).toBe("default");
   });
 
-  it("prevents saving over first-party themes", ({ expect }) => {
-    inEffectRoot(() => {
-      const themes = new ThemeContext();
+  it("applies the first theme that another tab saves", async () => {
+    const themes = createThemes();
 
-      themes.saveTheme(customTheme("default"));
+    store([customTheme("from-other-tab")]);
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: "skycryptThemes",
+        newValue: localStorage.getItem("skycryptThemes"),
+        storageArea: localStorage
+      })
+    );
 
-      expect(themes.userThemes).toHaveLength(0);
-    });
+    await vi.waitFor(() => expect(savedNames(themes)).toEqual(["Custom Theme"]));
+    await vi.waitFor(() =>
+      expect(document.getElementById(RUNTIME_THEMES_STYLE_ID)?.textContent).toContain("from-other-tab")
+    );
   });
 
-  it("ignores skipped view transition rejections when selecting a theme", async ({ expect }) => {
+  it("refuses to save over first-party themes", async () => {
+    const themes = createThemes();
+
+    await expect(themes.saveTheme(customTheme("default"))).rejects.toThrow();
+
+    expect(themes.userThemes).toHaveLength(0);
+  });
+
+  it("gives an imported theme its own id when another theme here has it", async () => {
+    store([customTheme("shared", "My version")]);
+    const themes = createThemes();
+
+    const id = await themes.importTheme(customTheme("shared", "Shared version"));
+    const fromDefault = await themes.importTheme(customTheme("default", "Unsaved draft"));
+
+    expect(savedNames(themes)).toEqual(["My version", "Shared version", "Unsaved draft"]);
+    expect(new Set([id, fromDefault, "shared", "default"]).size).toBe(4);
+  });
+
+  it("imports the same theme only once", async () => {
+    const themes = createThemes();
+
+    const id = await themes.importTheme(customTheme("default"));
+
+    expect(await themes.importTheme(customTheme("default"))).toBe(id);
+    expect(themes.userThemes).toHaveLength(1);
+  });
+
+  it("ignores skipped view transition rejections when selecting a theme", async () => {
     const startViewTransition = vi.fn((callback: () => void) => {
       callback();
 
@@ -130,15 +172,9 @@ describe("ThemeContext", () => {
       writable: true
     });
 
-    const cleanup = $effect.root(() => {
-      const themes = new ThemeContext();
-      flushSync();
-
-      untrack(() => {
-        themes.saveTheme(customTheme("custom-transition"));
-        themes.activeThemeId = "custom-transition";
-      });
-    });
+    const themes = createThemes();
+    await themes.saveTheme(customTheme("custom-transition"));
+    themes.activeThemeId = "custom-transition";
 
     await Promise.resolve();
 
@@ -146,6 +182,5 @@ describe("ThemeContext", () => {
     expect(warn).not.toHaveBeenCalled();
 
     warn.mockRestore();
-    cleanup();
   });
 });

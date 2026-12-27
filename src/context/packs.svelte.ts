@@ -32,7 +32,8 @@ export class EnabledPacksContext {
   }
 
   configure(resourcePacks: ResourcePackConfig[]) {
-    if (!browser || this.initialized) return;
+    // An empty catalog is a backend failure, and saving [] would clear the visitor's choice.
+    if (!browser || this.initialized || !resourcePacks.length) return;
 
     const defaultPackIds = resourcePacks.flatMap((pack) => (pack.id ? [pack.id] : []));
     const reconciledPacks = reconcileEnabledPacks(
