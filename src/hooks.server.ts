@@ -106,13 +106,10 @@ const traceHandler: Handle = ({ event, resolve }) => {
   return resolve(event);
 };
 
-// evlog times a streamed response until it closes, so a live query's durationMs is how long the tab stayed open.
+// A live query logs when its tab closes, so the event only says how long that took.
 const streamHandler: Handle = async ({ event, resolve }) => {
-  const startedAt = performance.now();
   const response = await resolve(event);
-  if (response.headers.get("content-type")?.includes("text/event-stream")) {
-    event.locals.log.set({ stream: { firstByteMs: Math.round(performance.now() - startedAt) } });
-  }
+  if (response.headers.get("content-type")?.includes("text/event-stream")) event.locals.log.discard();
   return response;
 };
 

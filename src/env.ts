@@ -1,5 +1,6 @@
 import { defineEnvVars } from "@sveltejs/kit/env";
 
+/** For features that stay off when their variable is missing. */
 const schema = (input: string | undefined) => input ?? "";
 const cents = (input: string | undefined) => {
   const value = Number(input);
@@ -8,11 +9,11 @@ const cents = (input: string | undefined) => {
 };
 
 export const variables = defineEnvVars({
-  PUBLIC_DISCORD_INVITE: { public: true, schema },
-  PUBLIC_PATREON: { public: true, schema },
+  PUBLIC_DISCORD_INVITE: { public: true },
+  PUBLIC_PATREON: { public: true },
   PUBLIC_PATREON_ANY_EMOJI_CENTS: { public: true, schema: cents },
   PUBLIC_PATREON_COLORED_HEART_CENTS: { public: true, schema: cents },
-  PUBLIC_SERVER_API_URL: { public: true, schema },
+  PUBLIC_SERVER_API_URL: { public: true },
   PUBLIC_GA_MEASUREMENT_ID: {
     public: true,
     schema,
@@ -27,26 +28,24 @@ export const variables = defineEnvVars({
   },
   ADDRESS_HEADER: { schema },
   BETTER_AUTH_SECRET: {
-    schema,
     description:
       "Secret used to sign tokens. For production use 32 characters generated with high entropy. See [Better Auth installation](https://www.better-auth.com/docs/installation)."
   },
-  DISCORD_CLIENT_ID: { schema },
-  DISCORD_CLIENT_SECRET: { schema },
+  DISCORD_CLIENT_ID: {},
+  DISCORD_CLIENT_SECRET: {},
   MC_ID_CLIENT_ID: { schema },
   MC_ID_CLIENT_SECRET: { schema },
   ORIGIN: {
-    schema,
     description: "The app origin (base URL), e.g. `http://localhost:5173`."
   },
-  SERVER_API_TOKEN: { schema },
+  SERVER_API_TOKEN: {},
   PATREON_CLIENT_ID: { schema },
   PATREON_CLIENT_SECRET: { schema },
   PATREON_CREATOR_ACCESS_TOKEN: { schema },
   PATREON_CREATOR_REFRESH_TOKEN: { schema },
   PATREON_CAMPAIGN_ID: { schema },
-  DATABASE_URL: { schema },
-  TURNSTILE_SECRET_KEY: { schema },
+  DATABASE_URL: {},
+  TURNSTILE_SECRET_KEY: {},
   OPENROUTER_API_KEY: {
     schema,
     description: "OpenRouter key for AI checks of what users submit. Nothing is checked or sent when empty."
@@ -61,7 +60,7 @@ export const variables = defineEnvVars({
       "Base URL of the HyperDX OTLP HTTP intake (without `/v1/logs`). Receives logs and traces; logs only go to stdout and tracing stays off when empty."
   },
   HYPERDX_API_KEY: { schema, description: "HyperDX ingestion API key (Team Settings → API Keys)." },
-  PUBLIC_TURNSTILE_SITE_KEY: { public: true, schema },
+  PUBLIC_TURNSTILE_SITE_KEY: { public: true },
   R2_ACCOUNT_ID: { schema, description: "Cloudflare account ID that owns the media bucket." },
   R2_ACCESS_KEY_ID: { schema, description: "R2 API token access key with read and write access to `R2_BUCKET`." },
   R2_SECRET_ACCESS_KEY: { schema },

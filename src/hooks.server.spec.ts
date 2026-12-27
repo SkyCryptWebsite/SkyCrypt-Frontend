@@ -26,16 +26,19 @@ vi.mock("@sveltejs/kit/hooks", () => ({
 const admin = "/(protected)/(admin)/admin-dashboard";
 const dashboard = "/(protected)/dashboard";
 
-async function visit(route: string, role: string | null, isRemoteRequest = false) {
-  getSession.mockResolvedValue(role && { user: { id: "user", role }, session: { id: "session" } });
-  const event = {
-    locals: { log: { set: vi.fn() } },
+const createEvent = (route: string, isRemoteRequest = false) =>
+  ({
+    locals: { log: { set: vi.fn(), discard: vi.fn() } },
     route: { id: route },
     request: new Request("http://localhost/"),
     isRemoteRequest,
     tracing: { root: { spanContext: () => ({ traceId: "", spanId: "" }) } }
-  } as unknown as RequestEvent;
+  }) as unknown as RequestEvent;
+
+async function visit(route: string, role: string | null, isRemoteRequest = false) {
+  getSession.mockResolvedValue(role && { user: { id: "user", role }, session: { id: "session" } });
   try {
+    const event = createEvent(route, isRemoteRequest);
     return (await handle({ event, resolve: async () => new Response("page") })).status;
   } catch (thrown) {
     if (thrown instanceof Error) throw thrown;
@@ -64,4 +67,14 @@ describe("route guard", () => {
     expect(await visit(admin, "user", true)).toBe(403);
     expect(await visit(admin, "admin", true)).toBe(200);
   });
+});
+
+it.for([
+  ["text/event-stream", 1],
+  ["text/html", 0]
+] as const)("writes no log event for live queries: %s", async ([contentType, discarded]) => {
+  getSession.mockResolvedValue(null);
+  const event = createEvent("/");
+  await handle({ event, resolve: async () => new Response("", { headers: { "content-type": contentType } }) });
+  expect(event.locals.log.discard).toHaveBeenCalledTimes(discarded);
 });
