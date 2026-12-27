@@ -35,9 +35,5 @@
     {/each}
   </div>
 {:else}
-  <EmptyStat
-    title="No items found"
-    description="No items found in {inventoryId}"
-    icon={PackageSearchIcon}
-    class="mt-2" />
+  <EmptyStat title="No items in {inventoryId}" icon={PackageSearchIcon} class="mt-2" />
 {/if}

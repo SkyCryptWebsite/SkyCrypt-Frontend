@@ -8,7 +8,6 @@
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import { type StrippedPet } from "$src/lib/shared/api/orval-generated";
   import * as Collapsible from "$ui/collapsible";
-  import { Label } from "$ui/label";
   import PawPrintIcon from "@lucide/svelte/icons/paw-print";
   import { formatNumber, getRarityClass, renderLore, uniqBy } from "#lib/shared/helper";
   import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
@@ -42,7 +41,6 @@
         {#if pets.petScore != null}
           <AdditionStat text="Pet Score" data={`${pets.petScore.amount} (+${pets.petScore.stats?.magic_find} MF) `}>
             <div class="max-w-xs space-y-4">
-              <Label class="font-bold">Pet Score</Label>
               <h3 class="text-foreground">
                 Pet score is calculated based on how many unique pets you have and the rarity of these pets.
               </h3>

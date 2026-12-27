@@ -21,7 +21,6 @@
   {#if misc}
     <div class="contents space-y-4">
       <Chips {misc} />
-      <!-- TODO: Essence Shop -->
       <Kills {misc} />
       {@render statCard("Gifts", misc.gifts)}
       {@render statCard("Season of Jerry", misc.season_of_jerry)}

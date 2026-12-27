@@ -63,12 +63,7 @@
                 maxed={dungeons.classes.classAverage >= 50}>
                 <div class="max-w-xs space-y-2">
                   {#if dungeons.classes.totalClassExp != null}
-                    <div>
-                      <Label class="font-bold">
-                        Total Class XP: {format(dungeons.classes.totalClassExp.toFixed(2))}
-                      </Label>
-                      <p class="text-xs text-foreground/80 italic">Total Class XP gained in Catacombs.</p>
-                    </div>
+                    <Label class="font-bold">Total Class XP: {format(dungeons.classes.totalClassExp.toFixed(2))}</Label>
                   {/if}
 
                   {#if dungeons.classes.totalClassExp != null && dungeons.classes.classAverageWithProgress != null}
@@ -86,14 +81,9 @@
                     </div>
                   {/if}
                   <Separator />
-                  <div>
-                    <Label class="font-bold">
-                      Average Level without progress: {format(dungeons.classes.classAverage.toFixed(2))}
-                    </Label>
-                    <p class="text-xs text-foreground/80 italic">
-                      Average class level without including partial level progress.
-                    </p>
-                  </div>
+                  <Label class="font-bold">
+                    Average Level without progress: {format(dungeons.classes.classAverage.toFixed(2))}
+                  </Label>
                 </div>
               </AdditionStat>
             {/if}

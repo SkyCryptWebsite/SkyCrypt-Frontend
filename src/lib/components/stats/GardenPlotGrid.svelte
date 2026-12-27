@@ -26,14 +26,9 @@
   {/if}
 </div>
 
-<div class="space-y-0.5">
-  {#if plot?.unlocked != null && plot?.total != null}
-    <AdditionStat text="Unlocked Plots" data={`${plot.unlocked}/${plot?.total}`} maxed={plot.unlocked === plot.total} />
-  {/if}
-  {#if plot?.barnSkin}
-    <AdditionStat text="Barn Skin" data={plot.barnSkin} />
-  {/if}
-</div>
+{#if plot?.barnSkin}
+  <AdditionStat text="Barn Skin" data={plot.barnSkin} />
+{/if}
 {#if plot}
   <ScrollAreaItems border={true} class="mt-4 w-full">
     <div class="relative mx-auto">
