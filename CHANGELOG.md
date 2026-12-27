@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.0-beta.7
+
+### Patch Changes
+
+- Confirming that you want to delete a comment now looks like the rest of SkyCrypt _[`54cfa57`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/54cfa57778faa847854ddbf4dc0ba7208a1466e6) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.0-beta.6
 
 ### Minor Changes
