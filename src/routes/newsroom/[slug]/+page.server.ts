@@ -15,8 +15,9 @@ export const load: PageServerLoad = async ({ params, url, request, setHeaders })
     return { post, preview: true };
   }
 
-  setHeaders({ "cache-control": "public, s-maxage=60, stale-while-revalidate=600" });
   const post = await getPublishedPost(params.slug);
+  // After the query, or nginx would keep an error page for everyone.
+  setHeaders({ "cache-control": "public, s-maxage=60, stale-while-revalidate=600" });
   if (!post) error(404, "Not found");
   return { post, preview: false };
 };

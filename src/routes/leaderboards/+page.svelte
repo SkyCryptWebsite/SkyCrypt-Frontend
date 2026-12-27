@@ -6,11 +6,11 @@
   import { Separator } from "$ui/separator";
   import SearchIcon from "@lucide/svelte/icons/search";
   import SearchXIcon from "@lucide/svelte/icons/search-x";
-  import { format } from "numerable";
   import { JsonLd, PageSeo } from "#lib/components/misc";
   import { SectionSubtitle } from "#lib/components/sections";
   import type { LeaderboardInfo } from "#lib/shared/api/orval-generated";
   import { listLeaderboards } from "#lib/shared/api/skycrypt-api.remote";
+  import { format } from "#lib/shared/helper";
   import { groupBoards } from "#lib/shared/leaderboards";
   import { breadcrumbs, SITE_URL } from "#lib/shared/seo";
   import { tabCrossfade } from "#lib/shared/tab-crossfade";
@@ -180,10 +180,8 @@
         </nav>
         <div class="min-w-0 space-y-4">
           {#each groupBoards(selected.leaderboards ?? []) as [group, boards] (group)}
-            <section class="space-y-4 rounded-xl border p-4" aria-labelledby="group-{selected.id}-{group}">
-              <SectionSubtitle>
-                <span id="group-{selected.id}-{group}">{group || selected.name}</span>
-              </SectionSubtitle>
+            <section class="space-y-4 rounded-xl border p-4" aria-label={group || selected.name}>
+              <SectionSubtitle>{group || selected.name}</SectionSubtitle>
               {@render boardLinks(boards)}
             </section>
           {/each}

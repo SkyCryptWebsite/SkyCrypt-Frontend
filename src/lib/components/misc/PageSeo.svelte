@@ -24,7 +24,7 @@
     ogTitle = title,
     ogDescription = description,
     type = "website",
-    image = { url: `${SITE_URL}/img/skycrypt-logo.avif`, width: 500, height: 500, alt: "SkyCrypt Logo" },
+    image = { url: `${SITE_URL}/img/skycrypt-logo.png`, width: 500, height: 500, alt: "SkyCrypt Logo" },
     card = "summary",
     article,
     noindex,

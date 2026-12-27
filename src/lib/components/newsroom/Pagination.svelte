@@ -42,7 +42,7 @@
 
     {#each buttons as { label, icon: Icon, to, off } (label)}
       <Button
-        class="aria-disabled:opacity-50"
+        class="aria-disabled:pointer-events-none aria-disabled:opacity-50"
         href={off ? undefined : hrefFor(to)}
         onclick={off ? undefined : () => onSelect?.(to)}
         aria-disabled={off}

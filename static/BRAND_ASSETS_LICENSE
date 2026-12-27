@@ -16,6 +16,7 @@ source repository.
 - static/img/logo.avif
 - static/img/logo_black.avif
 - static/img/newsroom.avif
+- static/img/newsroom.jpg
 
 These files are not licensed under the GNU AGPLv3 or the MIT License. You may
 use them only to refer or link to SkyCrypt, for example in a "View on

@@ -1,4 +1,5 @@
 <script>
+  import { PUBLIC_DISCORD_INVITE } from "$app/env/public";
   import { PageSeo } from "#lib/components/misc";
   import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
@@ -12,7 +13,7 @@
 
 # API Policy
 
-Last updated: 24 December 2026
+Last updated: 27 December 2026
 
 This policy covers everything you build with a SkyCrypt API key. It applies on top of our [Terms of Service](/terms-of-service). If you break it, we can revoke your key and ban your account, and we don't have to warn you first.
 
@@ -85,12 +86,12 @@ If you want to make money from your project, use the Hypixel API directly and fo
 
 ## Abuse
 
-Don't use the API to attack SkyCrypt or anyone else, to overload our servers, or to look for weaknesses without permission. To report a security issue, contact us on [Discord](https://discord.gg/cNgADv2kEQ).
+Don't use the API to attack SkyCrypt or anyone else, to overload our servers, or to look for weaknesses without permission. To report a security issue, contact us on <a href={PUBLIC_DISCORD_INVITE}>Discord</a>.
 
 ## Changes to this policy
 
-We will update this policy when the API or the Hypixel API Policy changes. We announce changes that add a restriction or remove a permission in the [newsroom](/newsroom) which apply instantly. If Hypixel changes its policy with less notice, we may apply the same change sooner. If you keep using your key after a change applies, the new policy applies to you.
+We will update this policy when the API or the Hypixel API Policy changes. We announce changes that add a restriction or remove a permission in the [newsroom](/newsroom), and they apply instantly. If you keep using your key after a change applies, the new policy applies to you.
 
 ## Contact
 
-Questions about this policy can go to [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe) or our [Discord server](https://discord.gg/cNgADv2kEQ).
+Questions about this policy can go to [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe) or our <a href={PUBLIC_DISCORD_INVITE}>Discord server</a>.
