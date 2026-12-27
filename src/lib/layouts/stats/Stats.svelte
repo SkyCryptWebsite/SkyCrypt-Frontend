@@ -23,7 +23,7 @@
   <Collapsible.Root bind:open={openState}>
     <Collapsible.Content
       forceMount={true}
-      class="columns-[12.5rem] *:motion-preset-focus *:motion-preset-slide-down *:motion-delay-[calc(sibling-index()*0.01s)]">
+      class="columns-[12.5rem] *:animate-appear *:animation-delay-[calc(sibling-index()*0.01s)] *:slide-in-from-top-1/4">
       {#snippet child({ props, open })}
         {#if open}
           {#if statsQuery?.error}
@@ -47,7 +47,7 @@
       <Collapsible.Trigger
         class={buttonVariants({
           variant: "outline",
-          class: "flex-1 motion-preset-focus bg-foreground/5 font-semibold hover:bg-muted/5 data-[state=open]:mt-3.5"
+          class: "flex-1 animate-appear bg-foreground/5 font-semibold hover:bg-muted/5 data-[state=open]:mt-3.5"
         })}>
         {#if statsQuery?.loading}
           <Spinner />
@@ -58,7 +58,7 @@
       {#if openState}
         <Button
           variant="outline"
-          class="mt-3.5 flex-1 motion-preset-focus bg-foreground/5 font-semibold hover:bg-muted/5"
+          class="mt-3.5 flex-1 animate-appear bg-foreground/5 font-semibold hover:bg-muted/5"
           onclick={() => (showAllStats = !showAllStats)}>
           {showAllStats ? "Hide Stats With Zero Values" : "Show All Stats"}
         </Button>

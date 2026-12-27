@@ -131,6 +131,8 @@
         viewer!.resetCape();
       }
 
+      if (isStale()) return;
+
       loadedUuid = targetUuid;
       loadedUsername = username.toLowerCase();
       canvasIsLoading = false;
@@ -194,7 +196,7 @@
 
 <div
   class={cn(
-    "relative size-full overflow-hidden opacity-0 data-[loading=false]:motion-preset-focus data-[loading=false]:motion-preset-slide-right data-[loading=false]:opacity-100",
+    "relative size-full overflow-hidden opacity-0 data-[loading=false]:animate-appear data-[loading=false]:opacity-100 data-[loading=false]:slide-in-from-left-1/4",
     className
   )}
   data-loading={canvasIsLoading}>

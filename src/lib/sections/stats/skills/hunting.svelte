@@ -1,11 +1,10 @@
 <script lang="ts">
   import { getCombinedContext } from "$ctx";
-  import { format } from "numerable";
   import { Chip, SearchTabs } from "#lib/components/misc";
   import { AdditionStat } from "#lib/components/stats";
   import type { AttributeShard } from "#lib/shared/api/orval-generated";
   import { RARITIES } from "#lib/shared/constants/rarities";
-  import { dateTime, getRarityClass, renderLore, titleCase } from "#lib/shared/helper";
+  import { dateTime, format, getRarityClass, renderLore, titleCase } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
   const hunting = $derived(getCombinedContext().current?.skills?.hunting);
@@ -16,7 +15,7 @@
   const isMaxed = (shard: AttributeShard) =>
     (shard.maxSyphon ?? 0) > 0 && (shard.syphoned ?? 0) >= (shard.maxSyphon ?? 0);
   const hasProgress = (shard: AttributeShard) =>
-    (shard.owned ?? 0) > 0 || (shard.syphoned ?? 0) > 0 || shard.capturedTimestamp != null;
+    (shard.owned ?? 0) > 0 || (shard.syphoned ?? 0) > 0 || !!shard.capturedTimestamp;
   const getBucket = (shard: AttributeShard) => {
     if (isMaxed(shard)) return 0;
     if (hasProgress(shard)) return 1;

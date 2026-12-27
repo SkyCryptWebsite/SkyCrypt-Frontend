@@ -37,7 +37,7 @@
       {/snippet}
     </Dialog.Trigger>
     <Dialog.Content
-      class="max-h-[calc(96%-3rem)]! overflow-x-clip overflow-y-scroll glass glass-bg-popover sm:max-w-2xl standard:bg-transparent"
+      class="max-h-[calc(96%-3rem)]! overflow-x-clip overflow-y-scroll glass glass-bg-popover sm:max-w-2xl"
       showCloseButton={false}>
       <Dialog.Header>
         <Dialog.Title>Generate your SkyCrypt card</Dialog.Title>
@@ -52,8 +52,9 @@
         {@render triggerButton(props)}
       {/snippet}
     </Drawer.Trigger>
-    <Drawer.Content class="px-6 py-4 before:bg-background/80">
-      {@render content("mt-4 overflow-y-scroll")}
+    <Drawer.Content class="gap-4 px-6 py-4 before:bg-background/80">
+      <Drawer.Title>Generate your SkyCrypt card</Drawer.Title>
+      {@render content("overflow-y-scroll")}
     </Drawer.Content>
   </Drawer.Root>
 {/if}

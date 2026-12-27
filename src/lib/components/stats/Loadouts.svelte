@@ -41,7 +41,9 @@
   </ScrollAreaItems>
   {#each loadouts as loadout, index (index)}
     <Tabs.Content value={tabId(loadout, index)}>
-      <LoadoutCard {loadout} />
+      {#if tabValue === tabId(loadout, index)}
+        <LoadoutCard {loadout} />
+      {/if}
     </Tabs.Content>
   {/each}
 </Tabs.Root>

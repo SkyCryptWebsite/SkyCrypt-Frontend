@@ -8,17 +8,19 @@
   import { Progress } from "$ui/progress";
   import { Separator } from "$ui/separator";
   import LockIcon from "@lucide/svelte/icons/lock";
-  import { format } from "numerable";
   import { Chip } from "#lib/components/misc";
   import { SectionBoundary, SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, GardenPlotGrid } from "#lib/components/stats";
   import { type Garden } from "#lib/shared/api/orval-generated";
   import { getGardenStats } from "#lib/shared/api/skycrypt-api.remote";
-  import { formatNumber, getRarityClass } from "#lib/shared/helper";
+  import { RARITIES } from "#lib/shared/constants/rarities";
+  import { format, formatNumber, getRarityClass } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
   const profile = $derived(getProfileContext().current);
   const profileId = $derived(profile.profile_id);
+  const byRarity = <T>(data: Record<string, T> = {}) =>
+    Object.entries(data).toSorted(([a], [b]) => RARITIES.indexOf(a.toLowerCase()) - RARITIES.indexOf(b.toLowerCase()));
   const gardenLocked = $derived((profile.skyblock_level?.level ?? 0) <= 5);
 </script>
 
@@ -75,7 +77,7 @@
               {/each}
             </AdditionStat>
             <AdditionStat text="Visitors" data={format(garden.visitors?.completed)}>
-              {#each Object.entries(garden.visitors?.visitors ?? {}) as [key, value], index (index)}
+              {#each byRarity(garden.visitors?.visitors) as [key, value], index (index)}
                 <Label>
                   <span class={cn("capitalize", getRarityClass(key, "text"))}>{key.toLowerCase()}:</span>
                   <span class="font-bold">
@@ -85,7 +87,7 @@
               {/each}
             </AdditionStat>
             <AdditionStat text="Unique Visitors" data={garden.visitors?.uniqueVisitors ?? 0}>
-              {#each Object.entries(garden.visitors?.visitors ?? {}) as [key, value], index (index)}
+              {#each byRarity(garden.visitors?.visitors) as [key, value], index (index)}
                 <Label>
                   <span class={cn("capitalize", getRarityClass(key, "text"))}>{key.toLowerCase()}:</span>
                   <span class="font-bold">
@@ -230,9 +232,10 @@
 
       {#if allMaxed}
         <span class="text-accent-4">Max!</span>
-      {:else if garden.cropUpgrades}
+      {:else}
         <span class="text-foreground/80">
-          ({garden.cropMilestones.filter((upgrade) => upgrade.level?.maxed).length} / {garden.cropUpgrades.length} max)
+          ({garden.cropMilestones.filter((upgrade) => upgrade.level?.maxed).length} /
+          {garden.cropMilestones.length} max)
         </span>
       {/if}
     </div>

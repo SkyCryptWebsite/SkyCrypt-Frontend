@@ -33,7 +33,7 @@
       {/snippet}
     </Popover.Trigger>
     <Popover.Content
-      class="w-64 gap-1 rounded-xl border glass bg-transparent p-3 text-sm text-pretty shadow-none ring-0 glass-bg-popover performance:bg-popover"
+      class="w-64 gap-1 rounded-xl border glass p-3 text-sm text-pretty shadow-none ring-0 glass-bg-popover"
       sideOffset={8}>
       <p class="font-semibold text-foreground">{label}</p>
       <p class="text-muted-foreground">

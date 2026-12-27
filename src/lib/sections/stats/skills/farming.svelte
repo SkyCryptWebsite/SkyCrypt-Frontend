@@ -13,6 +13,10 @@
   import Garden from "#lib/sections/stats/farming/garden.svelte";
   import { formatNumber } from "#lib/shared/helper";
 
+  // As many as the backend has in CROPS.
+  const CROP_COUNT = 13;
+  const MEDALS = ["bronze", "silver", "gold", "platinum", "diamond"];
+
   const farming = $derived(getCombinedContext().current?.skills?.farming);
   const { username, profile_cute_name } = $derived(getProfileContext().current);
 </script>
@@ -54,7 +58,7 @@
             <AdditionStat text="Contests Attended" data={farming.contestsAttended} />
           {/if}
           {#if farming.uniqueGolds}
-            <AdditionStat text="Unique Golds" data={farming.uniqueGolds} maxed={farming.uniqueGolds === 10} />
+            <AdditionStat text="Unique Golds" data={farming.uniqueGolds} maxed={farming.uniqueGolds >= CROP_COUNT} />
           {/if}
         </div>
       </div>
@@ -63,8 +67,9 @@
     {#if farming.medals}
       <div class="rounded-xl border p-4">
         <div class="space-y-0.5">
-          {#each Object.entries(farming.medals) as [medal, medalData], index (index)}
-            {#if medalData.total}
+          {#each MEDALS as medal (medal)}
+            {const medalData = $derived(farming.medals[medal])}
+            {#if medalData?.total}
               <AdditionStat text={medal} data={medalData.total}>
                 <div class="space-y-1">
                   {#each Object.entries(medalData) as [key, value], index (index)}

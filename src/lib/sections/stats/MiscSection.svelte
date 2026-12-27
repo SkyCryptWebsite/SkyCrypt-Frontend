@@ -2,9 +2,9 @@
   import { getCombinedContext } from "$ctx";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import DicesIcon from "@lucide/svelte/icons/dices";
-  import { format } from "numerable";
   import { Section, SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat } from "#lib/components/stats";
+  import { format } from "#lib/shared/helper";
   import Auctions from "./misc/auctions.svelte";
   import Chips from "./misc/chips.svelte";
   import Claimed from "./misc/claimed.svelte";
@@ -44,7 +44,7 @@
       <SectionSubtitle>{title}</SectionSubtitle>
       <div class="space-y-0.5">
         {#each Object.entries(stats) as [text, data], index (index)}
-          <AdditionStat text={text.replaceAll("_", " ")} data={format(data.toFixed(3))} />
+          <AdditionStat text={text.replaceAll("_", " ")} data={format(data, 3)} />
         {/each}
       </div>
     </div>

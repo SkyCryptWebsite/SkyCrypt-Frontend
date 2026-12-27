@@ -80,7 +80,9 @@
               <InventorySearch bind:search={searchValue} {uuid} {profileId} {itemSnippet} />
             {/if}
           {:else if ["Backpack", "Museum", "Sacks"].includes(selectedTabName)}
-            {@render multipleInventorySection(currentInventory.items ?? [], currentInventory)}
+            {#key selectedTabName}
+              {@render multipleInventorySection(currentInventory.items ?? [], currentInventory)}
+            {/key}
           {:else}
             <InventoryGrid
               inventoryId={selectedTabName}
@@ -124,46 +126,49 @@
 {/snippet}
 
 {#snippet multipleInventorySection(items: StrippedItem[], currentInventory: Inventory)}
-  <Tabs.Root value={currentInventory.name}>
+  {let openContainer = $state("")}
+  <Tabs.Root bind:value={openContainer}>
     <Tabs.List
       class="grid grid-cols-[repeat(9,minmax(1.875rem,4.875rem))] place-content-center gap-1 @md:gap-1.5 @xl:gap-2">
       {#each items as item, index (index)}
-        <Tabs.Trigger value={item.texture_path ? index.toString() : "undefined"} class="group">
-          {#snippet child({ props })}
-            <div {...props}>
-              {#if item.texture_path}
+        {#if item.texture_path}
+          <Tabs.Trigger value={index.toString()} class="group">
+            {#snippet child({ props })}
+              <div {...props}>
                 <div
                   class="relative flex aspect-square items-center justify-center overflow-clip rounded-xl border group-data-[state=active]:bg-foreground/10 group-data-[state=inactive]:bg-foreground/5">
                   {@render itemSnippet(item)}
                 </div>
-              {:else}
-                <div class="aspect-square rounded-xl border bg-foreground/5"></div>
-              {/if}
-            </div>
-          {/snippet}
-        </Tabs.Trigger>
+              </div>
+            {/snippet}
+          </Tabs.Trigger>
+        {:else}
+          <div class="aspect-square rounded-xl border bg-foreground/5"></div>
+        {/if}
       {/each}
     </Tabs.List>
 
     {#each items as item, index (index)}
       <Tabs.Content value={index.toString()}>
-        <div class="grid place-content-center gap-1 @md:gap-1.5 @xl:gap-2" {@attach animateObfuscatedText}>
-          <div class="my-4 rounded-xl border bg-background/50 p-4">
-            {#each item.lore as lore, index (index)}
-              {@html renderLore(lore)}
-            {/each}
+        {#if openContainer === index.toString()}
+          <div class="grid place-content-center gap-1 @md:gap-1.5 @xl:gap-2" {@attach animateObfuscatedText}>
+            <div class="my-4 rounded-xl border bg-background/50 p-4">
+              {#each item.lore as lore, index (index)}
+                {@html renderLore(lore)}
+              {/each}
+            </div>
           </div>
-        </div>
-        <div class="mx-auto grid max-w-191.5 gap-1 @md:gap-1.5 @xl:gap-2">
-          <Separator class="my-4" />
-          {#if item.containsItems?.length}
-            <InventoryGrid
-              inventoryId={currentInventory.name ?? ""}
-              gap={54}
-              {itemSnippet}
-              items={item.containsItems} />
-          {/if}
-        </div>
+          <div class="mx-auto grid max-w-191.5 gap-1 @md:gap-1.5 @xl:gap-2">
+            <Separator class="my-4" />
+            {#if item.containsItems?.length}
+              <InventoryGrid
+                inventoryId={currentInventory.name ?? ""}
+                gap={54}
+                {itemSnippet}
+                items={item.containsItems} />
+            {/if}
+          </div>
+        {/if}
       </Tabs.Content>
     {/each}
   </Tabs.Root>

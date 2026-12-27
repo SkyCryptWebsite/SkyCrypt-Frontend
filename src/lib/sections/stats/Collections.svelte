@@ -2,10 +2,10 @@
   import { getCombinedContext } from "$ctx";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import LibraryBigIcon from "@lucide/svelte/icons/library-big";
-  import { format } from "numerable";
   import { Chip, SearchTabs, Username } from "#lib/components/misc";
   import { Section } from "#lib/components/sections";
   import { AdditionStat } from "#lib/components/stats";
+  import { format } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
   const collections = $derived(getCombinedContext().current?.collections);

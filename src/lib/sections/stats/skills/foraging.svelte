@@ -1,10 +1,10 @@
 <script lang="ts">
   import { getCombinedContext } from "$ctx";
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
-  import { format } from "numerable";
   import { Chip } from "#lib/components/misc";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, SkillGear } from "#lib/components/stats";
+  import { format } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
   import SkillTree from "./skill-tree.svelte";
 

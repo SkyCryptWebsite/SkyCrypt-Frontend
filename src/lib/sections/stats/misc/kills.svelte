@@ -1,11 +1,11 @@
 <script lang="ts">
   import { Separator } from "$ui/separator";
-  import { format } from "numerable";
   import VirtualList from "svelte-tiny-virtual-list";
   import ScrollAreaItems from "#lib/components/ScrollAreaItems.svelte";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat } from "#lib/components/stats";
   import type { MiscKill, MiscOutput } from "#lib/shared/api/orval-generated";
+  import { format } from "#lib/shared/helper";
 
   let { misc }: { misc: MiscOutput } = $props();
 </script>

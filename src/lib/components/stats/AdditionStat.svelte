@@ -29,8 +29,7 @@
     onclick={() => (internalState.content = children)}
     tether={genericTooltipTether}
     payload={{
-      class:
-        "z-50 space-y-2 rounded-xl border glass bg-transparent p-4 text-sm glass-bg-popover performance:bg-popover",
+      class: "z-50 space-y-2 rounded-xl border glass p-4 text-sm glass-bg-popover",
       sideOffset: 8,
       side: "top",
       align: "center",

@@ -2,12 +2,11 @@
   import { getCombinedContext } from "$ctx";
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
-  import { formatNumber } from "$src/lib/shared/helper";
+  import { format, formatNumber } from "$src/lib/shared/helper";
   import * as Avatar from "$ui/avatar";
   import { Progress } from "$ui/progress";
   import Image from "@lucide/svelte/icons/image";
   import SkullIcon from "@lucide/svelte/icons/skull";
-  import { format } from "numerable";
   import { Section } from "#lib/components/sections";
   import { AdditionStat, Bonus } from "#lib/components/stats";
 
@@ -30,7 +29,7 @@
           {#each Object.entries(slayer.data) as [key, value], index (index)}
             {const isMaxed = $derived(value.level?.maxed ?? false)}
             {let isHovered = $state(false)}
-            {const show = (n = 0) => (isHovered ? format(n, "0,0") : formatNumber(n))}
+            {const show = (n = 0) => (isHovered ? format(n, 0) : formatNumber(n))}
             {#if value.level && value.level.xp != null && value.level.xp > 0}
               <div
                 class="relative flex min-w-xs flex-col items-center gap-1 space-y-5 overflow-hidden rounded-xl border bg-background/50"

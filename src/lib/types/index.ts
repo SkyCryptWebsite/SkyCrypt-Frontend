@@ -13,5 +13,9 @@ export enum APIEndpointName {
   LEADERBOARDS = "Leaderboards"
 }
 
-export * from "./types.d";
+export type ItemStats = Record<string, number>;
+
+// Typed from one icon: importing the "@lucide/svelte" root adds ~4,700 files to every type-aware lint and type check.
+export type LucideIcon = typeof import("@lucide/svelte/icons/link").default;
+
 export * from "./newsroom";

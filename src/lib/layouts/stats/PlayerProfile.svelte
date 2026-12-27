@@ -8,6 +8,7 @@
   import * as Item from "$ui/item";
   import * as Popover from "$ui/popover";
   import { Spinner } from "$ui/spinner";
+  import { reportBoundaryError } from "$utils";
   import Ban from "@lucide/svelte/icons/ban";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ExternalLink from "@lucide/svelte/icons/external-link";
@@ -18,7 +19,6 @@
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
   import { toast } from "svelte-sonner";
   import { Username } from "#lib/components/misc";
-  import FestiveHat from "#lib/components/misc/FestiveHat.svelte";
   import PlayerHead from "#lib/components/misc/PlayerHead.svelte";
   import { APINotice } from "#lib/components/notices";
   import { GAME_MODE_EMOJI } from "#lib/shared/constants/game-modes";
@@ -64,7 +64,7 @@
 </script>
 
 <div
-  class="flex flex-wrap items-center gap-x-2 gap-y-3 text-4xl *:motion-preset-focus *:motion-preset-slide-right *:motion-delay-[calc(sibling-index()*0.1s)]">
+  class="flex flex-wrap items-center gap-x-2 gap-y-3 text-4xl *:animate-appear *:animation-delay-[calc(sibling-index()*0.1s)] *:slide-in-from-left-1/4">
   <span>Stats for</span>
   <Popover.Root bind:open={ignOpen}>
     <Popover.Trigger
@@ -72,7 +72,11 @@
       class="relative inline-flex items-center rounded-full bg-foreground/10 py-2 pr-4 pl-2 align-middle text-xl font-semibold whitespace-nowrap transition-[scale,background-color] duration-300 ease-out data-[state=open]:scale-95 data-[state=open]:bg-foreground/20 sm:text-3xl not-disabled:interact:scale-95 not-disabled:interact:bg-foreground/20"
       bind:ref={ignRef}>
       {#if showHat}
-        <FestiveHat class="absolute top-[-0.5em] left-[-0.8em] w-[1.4em] -rotate-35" />
+        <svelte:boundary onerror={reportBoundaryError}>
+          {#snippet pending()}{/snippet}
+          {const { default: FestiveHat } = $derived(await import("#lib/components/misc/FestiveHat.svelte"))}
+          <FestiveHat class="absolute top-[-0.5em] left-[-0.8em] w-[1.4em] -rotate-35" />
+        </svelte:boundary>
       {/if}
       {#if profile.rank?.rankColor}
         <div
@@ -106,7 +110,7 @@
     </Popover.Trigger>
 
     <Popover.Content
-      class="w-full min-w-64 overflow-hidden glass p-2 ring-0 glass-bg-popover standard:bg-inherit"
+      class="w-full min-w-64 overflow-hidden glass p-2 ring-0 glass-bg-popover"
       sideOffset={8}
       align="start"
       collisionPadding={6}
@@ -162,7 +166,7 @@
       </Popover.Trigger>
 
       <Popover.Content
-        class="w-full min-w-64 overflow-hidden glass font-semibold ring-0 glass-bg-popover standard:bg-inherit"
+        class="w-full min-w-64 overflow-hidden glass font-semibold ring-0 glass-bg-popover"
         sideOffset={8}
         align="start"
         collisionPadding={6}
@@ -202,12 +206,16 @@
 
     {#if apiSettings.length}
       <Popover.Root bind:open={noticeOpen}>
-        <Popover.Trigger class="rounded-full bg-accent-4/20 px-4 py-2" onpointerenter={() => (noticeOpen = true)}>
-          <TriangleAlert class="size-6 motion-preset-pulse text-accent-4 motion-duration-1000" />
+        <Popover.Trigger
+          openOnHover
+          openDelay={100}
+          class="rounded-full bg-accent-4/20 px-4 py-2"
+          aria-label="Some API settings are off">
+          <TriangleAlert class="size-6 text-accent-4 motion-safe:animate-pulse" />
         </Popover.Trigger>
 
         <Popover.Content
-          class="w-full max-w-sm overflow-hidden glass p-0 ring-0 glass-bg-popover standard:bg-inherit"
+          class="w-full max-w-sm overflow-hidden glass p-0 ring-0 glass-bg-popover"
           sideOffset={8}
           align="start"
           customAnchor={noticeRef}
@@ -220,7 +228,7 @@
   </div>
 </div>
 <div
-  class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 *:motion-preset-focus *:motion-preset-slide-right *:motion-delay-[calc(sibling-index()*0.1s)]">
+  class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 *:animate-appear *:animation-delay-[calc(sibling-index()*0.1s)] *:slide-in-from-left-1/4">
   <Button
     class="text-base font-semibold"
     aria-label="Favorite {profile.username}"
@@ -264,7 +272,7 @@
   </Button>
 
   <Button
-    class="motion-preset-focus motion-preset-slide-right transition-opacity duration-150 ease-out motion-delay-[0.4s]"
+    class="animate-appear animation-delay-[0.4s] slide-in-from-left-1/4"
     aria-label="More player links"
     aria-expanded={showMore}
     onclick={() => (showMore = !showMore)}>

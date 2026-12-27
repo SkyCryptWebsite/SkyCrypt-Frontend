@@ -1,10 +1,10 @@
 <script lang="ts">
   import { getMobileContext } from "$ctx";
-  import { format } from "numerable";
   import { Chip } from "#lib/components/misc";
   import ScrollAreaItems from "#lib/components/ScrollAreaItems.svelte";
   import { SectionSubtitle } from "#lib/components/sections";
   import type { Consumable, MiscOutput } from "#lib/shared/api/orval-generated";
+  import { format } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
   let { misc }: { misc: MiscOutput } = $props();
