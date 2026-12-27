@@ -13,6 +13,7 @@ on:
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "vite.config.ts"
+      - "evlog.config.ts"
       - ".github/workflows/deploy.yml"
   # Only the analyze job runs for PRs: code scanning compares a PR with prod by workflow and job.
   pull_request:
