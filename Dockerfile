@@ -48,4 +48,8 @@ EXPOSE 3000
 
 USER node
 
+# A deploy keeps the old container until this passes, so visitors never reach one that is still migrating.
+HEALTHCHECK --start-period=5m --start-interval=1s --interval=30s --timeout=10s --retries=5 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/_app/version.json || exit 1
+
 CMD ["node", "./build"]

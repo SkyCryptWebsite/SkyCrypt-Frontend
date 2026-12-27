@@ -85,7 +85,7 @@ export const GetProfileEmbedParams = zod.object({
  * @summary Get garden stats
  */
 export const GetGardenStatsParams = zod.object({
-  uuid: zod.string().describe("Minecraft UUID of the profile member"),
+  uuid: zod.string().describe("Minecraft UUID or username"),
   profileId: zod.string().describe("Hypixel SkyBlock profile UUID or cute name")
 });
 
@@ -97,7 +97,7 @@ export const GetGardenStatsParams = zod.object({
  * @summary Search cached profile inventory
  */
 export const SearchProfileInventoryParams = zod.object({
-  uuid: zod.string().describe("Minecraft UUID of the profile member"),
+  uuid: zod.string().describe("Minecraft UUID or username"),
   profileId: zod.string().describe("Hypixel SkyBlock profile UUID or cute name"),
   searchParam: zod.string().describe("Search text matched against item display names and lore, ignoring case")
 });
@@ -110,7 +110,7 @@ export const SearchProfileInventoryParams = zod.object({
  * @summary Get profile inventory
  */
 export const GetProfileInventoryParams = zod.object({
-  uuid: zod.string().describe("Minecraft UUID of the profile member"),
+  uuid: zod.string().describe("Minecraft UUID or username"),
   profileId: zod.string().describe("Hypixel SkyBlock profile UUID or cute name")
 });
 
