@@ -27,6 +27,8 @@ import {
   getStatsConstants as getStatsConstantsRequest,
   type APIError,
   type CombinedOutput,
+  type getProfileStatsResponse,
+  type getSelectedProfileStatsResponse,
   type SourceInfo
 } from "#lib/shared/api/orval-generated";
 import {
@@ -85,14 +87,23 @@ async function fetchSection<TResponse extends { data: unknown; status: number }>
   }
 }
 
+/** The backend sends its saved copy when it can't get new data from Hypixel. `staleSince` is when that was saved. */
+function fetchCurrentStats(request: () => Promise<getProfileStatsResponse | getSelectedProfileStatsResponse>) {
+  return fetchSection(APIEndpointName.PROFILE, async () => {
+    const response = await request();
+    if (response.status !== 200) return response;
+    return { ...response, data: { ...response.data, staleSince: response.headers.get("X-SkyCrypt-Stale") } };
+  });
+}
+
 /** Fetch player stats for a specific profile */
 export const getProfileStats = query(GetProfileStatsParams, async ({ uuid, profileId }) => {
-  return fetchSection(APIEndpointName.PROFILE, () => getProfileStatsRequest(uuid, profileId));
+  return fetchCurrentStats(() => getProfileStatsRequest(uuid, profileId));
 });
 
 /** Fetch player stats for the selected profile */
 export const getSelectedProfileStats = query(GetSelectedProfileStatsParams, async ({ uuid }) => {
-  return fetchSection(APIEndpointName.PROFILE, () => getSelectedProfileStatsRequest(uuid));
+  return fetchCurrentStats(() => getSelectedProfileStatsRequest(uuid));
 });
 
 /** May return old stats, so the page's HTML doesn't wait for Hypixel */
