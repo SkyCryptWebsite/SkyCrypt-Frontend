@@ -50,6 +50,13 @@
       "when": 1798375623043,
       "tag": "0006_unused_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798395442330,
+      "tag": "0007_drop_unused_columns",
+      "breakpoints": true
     }
   ]
 }
