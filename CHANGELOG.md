@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.11.0-beta.6
+
+### Minor Changes
+
+- Theme links from before the current theme editor no longer work, and packs you turned off long ago are back on until you turn them off again _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`3c7f504`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3c7f50446889b933f82f8781080560661eb78d05) [@DarthGigi](https://github.com/DarthGigi)_
+
+### Patch Changes
+
+- Profiles say so when Hypixel's API is down and you're looking at cached stats _[`#425`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/425) [`f56fb3d`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/f56fb3dde45bc2a63d894acbd451f4ae732cd411) [@DarthGigi](https://github.com/DarthGigi)_
+- Profiles show % on percentage stats and the real bonus of each stat, the API warning stays open when you tap it, and medals, shards, golds and corpses get the right order and color _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Creating a theme no longer overwrites the custom theme you use, links to unsaved themes work, and the preview and color pickers stay right after you save or switch modes _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Settings, the theme editor, the newsroom and tooltips lost text and options that said or did nothing, error messages are readable again, and custom themes can no longer change the glint _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`5c6cbb8`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/5c6cbb88a061e18d17cd9cf84a6766088421a6fc) [@DarthGigi](https://github.com/DarthGigi)_
+- More of SkyCrypt works with a keyboard, screen reader or touch screen, Performance Mode stops more animations, and pages download less _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Pictures and videos in newsroom posts keep the size, side and caption the author chose, embedded videos can go fullscreen, and links to SkyCrypt show an image on X _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Pages download less code, Retry works after a section failed to download, and a failed inventory or networth says what went wrong _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`3fd5436`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3fd5436f365084862a66af2096abef68e62e9cb9) [@DarthGigi](https://github.com/DarthGigi)_
+- Comments can no longer contain links, and names in the co-op and profile menus are readable in light mode _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`4cafbc9`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/4cafbc9a81bfa91df832d4a8e74d5366b0b9aa8c) [@DarthGigi](https://github.com/DarthGigi)_
+- Shared theme and card links are checked more strictly before they are used _[`#423`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/423) [`3c7f504`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3c7f50446889b933f82f8781080560661eb78d05) [@DarthGigi](https://github.com/DarthGigi)_
+- Search accepts UUIDs and "name/profile", and a failed sign-in, leaderboard or section says so without breaking the rest of the page _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`533fa84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/533fa84f523c28e71db0841f75cc1fdfa2fbf197) [@DarthGigi](https://github.com/DarthGigi)_
+- Swiping away the newsroom notification dismisses it for good, like the Close button does _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`3fb54a9`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/3fb54a9c7d62e62d7345d0e72f297ead538a176c) [@DarthGigi](https://github.com/DarthGigi)_
+- Notifications no longer cover ads, and the newsroom notification is much smaller _[`#424`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/424) [`88df394`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/88df39424413373f7bf0bb376a9557dad0699ec0) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.0-beta.5
 
 ### Minor Changes
