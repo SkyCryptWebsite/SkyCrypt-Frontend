@@ -21,8 +21,8 @@
   const loading = $derived($effect.pending() > 0);
   type Reply = (typeof data.comments)[number]["replies"][number];
 
-  function announce(status: string) {
-    if (status === "approved") toast.success("Comment posted.");
+  function announce(status: string, published = "Comment posted.") {
+    if (status === "approved") toast.success(published);
     else toast("Your comment is waiting for review.", { description: "Only you can see it until then." });
   }
 
@@ -35,8 +35,10 @@
     }).updates(list);
     announce(status);
     closeForm?.();
-    if (place) await thread.showComment(id, place);
+    if (place) await thread.showComment(id, place, parentId);
   }
+
+  const onSaved = (status: string) => announce(status, "Comment saved.");
 
   /** Leaves out what is below a comment whose replies the reader hid. */
   function visible(replies: Reply[]) {
@@ -66,7 +68,7 @@
       Comments
     {/if}
   </h2>
-  {#if data.comments.length > 1}
+  {#if data.total > 1}
     <div class="flex items-center gap-2 text-sm">
       <span class="text-foreground/80" aria-hidden="true">Sort by</span>
       <Select.Root type="single" bind:value={thread.sort}>
@@ -114,7 +116,7 @@
           line={comment.replies.length ? "solid" : undefined}
           {thread}
           signedIn={data.signedIn}
-          onSaved={announce}
+          {onSaved}
           onReply={post} />
         {#if comment.replies.length && !thread.hidden.has(comment.id)}
           <ol aria-label="Replies">
@@ -134,7 +136,7 @@
                   linked={replies[index - 1]?.id === reply.parentId}
                   {thread}
                   signedIn={data.signedIn}
-                  onSaved={announce}
+                  {onSaved}
                   onReply={post} />
               </li>
             {/each}
