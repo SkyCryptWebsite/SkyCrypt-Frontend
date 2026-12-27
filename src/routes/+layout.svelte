@@ -31,7 +31,6 @@
   import Footer from "#lib/components/footer/Footer.svelte";
   import Header from "#lib/components/header/Header.svelte";
   import { PerformanceMode } from "#lib/components/misc";
-  import FestiveLights from "#lib/components/misc/FestiveLights.svelte";
   import NewPostsNotifier from "#lib/components/newsroom/NewPostsNotifier.svelte";
   import SiteBanners from "#lib/components/newsroom/SiteBanners.svelte";
   import { IsHover } from "#lib/hooks/is-hover.svelte.js";
@@ -76,7 +75,6 @@
   // NitroPay asks SPAs to tear down and recreate placements on every navigation. Params, not the pathname, so shallow URL rewrites don't count.
   const adPageKey = $derived(`${page.route.id}${JSON.stringify(page.params)}`);
   const showAds = $derived(!/^\/((admin-)?dashboard|login)(\/|$)/.test(page.url.pathname));
-  const noEmbedUrls = ["/stats/", "/newsroom", "/login", "/dashboard"];
   // On the server, prerendered queries fetch this site's own public URL.
   const resourcePacks = browser ? listResourcePacks(__PRERENDER_VERSION__) : null;
   const packs = new Source(() => resourcePacks?.current ?? []);
@@ -168,10 +166,9 @@
       toast.promise(
         import("#lib/shared/themes/sharing")
           .then(({ decodeTheme }) => decodeTheme(themeParam))
-          .then((decoded) => {
+          .then(async (decoded) => {
             if (!decoded) throw new Error("Unreadable theme link");
-            themeContext.saveTheme(decoded);
-            internalState.themeEditorId = decoded.metadata.id;
+            internalState.themeEditorId = await themeContext.importTheme(decoded);
             internalState.themeEditorOpen = true;
           })
           .catch((err) => {
@@ -215,7 +212,8 @@
   onwheel={markInput} />
 
 <svelte:head>
-  {#if !noEmbedUrls.some((url) => page.url.pathname.startsWith(url))}
+  <!-- The profile's SEO tags bring an icon of their own. -->
+  {#if !isStatsPage}
     <link rel="icon" href="/favicon.png?v=20261028" sizes="32x32" type="image/png" />
   {/if}
 </svelte:head>
@@ -229,7 +227,7 @@
   class="sm:mr-8"
   pauseWhenPageIsHidden={true}
   toastOptions={{
-    class: "standard:glass! performance:bg-popover! gap-2! rounded-xl! border! text-foreground!",
+    class: "glass glass-bg-popover gap-2! rounded-xl! border! text-foreground!",
 
     classes: {
       closeButton: "bg-secondary!",
@@ -251,9 +249,9 @@
   <PerformanceMode />
 {/if}
 
-<div
-  class="group pointer-events-none fixed inset-0 isolate z-[-1] h-dvh"
-  data-isStatsPage={page.url.pathname.startsWith("/stats") && !page.error}>
+<!-- Only the stats page's own data has statsLoaded, so its error page doesn't count. page.error also holds errors that a
+     boundary caught. -->
+<div class="group pointer-events-none fixed inset-0 isolate z-[-1] h-dvh" data-isStatsPage={"statsLoaded" in page.data}>
   <div
     class="relative z-10 size-full bg-background [background-image:var(--bg-url)] bg-cover bg-center bg-no-repeat max-[1210px]:group-data-[isStatsPage=true]:blur-lg"></div>
 
@@ -279,7 +277,11 @@
 
 <Header />
 {#if browser && isHolidaySeason() && preferences.festive}
-  <FestiveLights />
+  <svelte:boundary onerror={reportBoundaryError}>
+    {#snippet pending()}{/snippet}
+    {const { default: FestiveLights } = $derived(await import("#lib/components/misc/FestiveLights.svelte"))}
+    <FestiveLights />
+  </svelte:boundary>
 {/if}
 <!-- The admin dashboard's fixed sidebar would sit on top of them; staff manage banners there instead. -->
 {#if !isAdminDashboard}
@@ -325,7 +327,8 @@
   <Sheet.Root bind:open={internalState.themeEditorOpen}>
     <Sheet.Content
       side="left"
-      class="top-12! h-[calc(100%-3rem)]! w-[30%]! max-w-none! overflow-y-auto glass p-4 glass-bg-popover *:data-dialog-close:border *:data-dialog-close:border-border *:data-dialog-close:bg-transparent standard:bg-transparent!"
+      aria-label="Theme Editor"
+      class="top-12! h-[calc(100%-3rem)]! w-[30%]! max-w-none! overflow-y-auto glass p-4 glass-bg-popover *:data-dialog-close:border *:data-dialog-close:border-border *:data-dialog-close:bg-transparent"
       showOverlay={false}
       escapeKeydownBehavior="ignore"
       interactOutsideBehavior="ignore"
@@ -341,8 +344,7 @@
 
 {#if isMobile.current}
   <Drawer.Root bind:open={internalState.themeEditorOpen}>
-    <Drawer.Content
-      class="before:glass before:glass-bg-popover standard:dark:before:bg-transparent [&>div:first-child]:my-4">
+    <Drawer.Content aria-label="Theme Editor" class="before:glass before:glass-bg-popover [&>div:first-child]:my-4">
       <div class="overflow-auto p-4">
         <svelte:boundary onerror={reportBoundaryError}>
           {#snippet pending()}{/snippet}
@@ -361,7 +363,7 @@
     onOpenChange={(open) => {
       if (!open) internalState.content = undefined;
     }}>
-    <Drawer.Content class="before:glass before:bg-transparent before:glass-bg-popover">
+    <Drawer.Content class="before:glass before:glass-bg-popover">
       <div class="mx-auto w-full overflow-auto p-6">
         {@render internalState.content?.()}
       </div>

@@ -33,7 +33,7 @@
   tether={genericTooltipTether}
   payload={{
     class:
-      "z-50 max-w-md space-y-2 rounded-xl border glass bg-transparent p-4 text-sm break-normal wrap-break-word whitespace-normal! glass-bg-popover performance:bg-popover",
+      "z-50 max-w-md space-y-2 rounded-xl border glass p-4 text-sm break-normal wrap-break-word whitespace-normal! glass-bg-popover",
     sideOffset: 6,
     side: "top",
     align: "center",
