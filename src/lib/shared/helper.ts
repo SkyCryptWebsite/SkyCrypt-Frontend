@@ -9,15 +9,25 @@ export function isMaxEnchantment(enchantment: string): boolean {
   return getEnchantmentsContext().current.includes(enchantment);
 }
 
+// By number of decimals, because building a formatter costs far more than using one.
+const compactFormats: Intl.NumberFormat[] = [];
+const decimalFormats: Intl.NumberFormat[] = [];
+
 /** Compact notation (1.2K, 3.4M), without decimals that are all zero. */
 export function formatNumber(n: number, digits = 2) {
-  return Intl.NumberFormat("en-US", {
+  compactFormats[digits] ??= new Intl.NumberFormat("en-US", {
     notation: "compact",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits
-  })
-    .format(n)
-    .replace(/\.0+([A-Za-z])?$/, "$1");
+  });
+  return compactFormats[digits].format(n).replace(/\.0+([A-Za-z])?$/, "$1");
+}
+
+/** Full notation (1,234.5), rounded to at most `digits` decimals. A missing number is an empty string. */
+export function format(n: number | null | undefined, digits = 10) {
+  if (n == null || Number.isNaN(n)) return "";
+  decimalFormats[digits] ??= new Intl.NumberFormat("en-US", { maximumFractionDigits: digits, signDisplay: "negative" });
+  return decimalFormats[digits].format(n);
 }
 
 // Intl.DurationFormat is Baseline 2025; the padded fallback covers older browsers.
@@ -86,8 +96,8 @@ export function getRarityClass(rarity: string, type: "bg" | "text", important?: 
 export function renderLore(text: string, index?: number): string {
   return (
     mcTextToHTML({ mcString: text, index })
-      // Keep numeric ranges like `7-16` on the same line in tooltips.
-      .replaceAll(/(\d)-(\d)/g, "$1&#8209;$2")
+      // Keeps ranges like `7-16` on one line. The Minecraft font has no non-breaking hyphen.
+      .replaceAll(/\d+-\d+/g, '<span class="whitespace-nowrap">$&</span>')
       .replaceAll(/{TIMESTAMP:(\d+)}/g, (_, timestamp) => loreDateFormat.format(Number(timestamp)))
   );
 }
@@ -102,13 +112,6 @@ export function uniqBy<T>(arr: T[], key: string): T[] {
     const k = (item as Record<string, unknown>)[key];
     return seen.has(k) ? false : seen.add(k);
   });
-}
-
-const PROFILE_PATH = /^(?:[\da-f]{8}(?:-?[\da-f]{4}){3}-?[\da-f]{12}|[\w ]{1,16})(?:\/(?:[a-z][^/]*|[\da-f]{32}))?$/i;
-
-/** Whether a search is a username or UUID, optionally followed by `/` and a profile name or ID. */
-export function validateURL(url: string): boolean {
-  return PROFILE_PATH.test(url.trim());
 }
 
 export function calculatePercentage(value: number, total: number): string {
