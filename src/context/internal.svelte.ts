@@ -18,6 +18,7 @@ export class InternalStateContext {
   settingsTab = $state<SettingsTab>(SettingsTab.Packs);
   navbarPinned = $state(false);
   skinResizing = $state(false);
+  toastsOnTop = $state(false);
   #openCommand = $state(false);
   #commandOpened = $state(false);
 

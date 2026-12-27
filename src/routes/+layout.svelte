@@ -68,7 +68,7 @@
     besideVideo.current ? "var(--anchor-height, 0px)" : "max(var(--anchor-height, 0px), var(--video-height, 0px))"
   );
   const toasterPosition = $derived<ToasterProps["position"]>(
-    isNarrow.current || (hasRail.current && !isStatsPage) ? "bottom-center" : "bottom-right"
+    `${internalState.toastsOnTop ? "top" : "bottom"}-${isNarrow.current || (hasRail.current && !isStatsPage) ? "center" : "right"}`
   );
   // The dashboards' fixed sidebars span the full viewport height and would cover the footer.
   const showFooter = $derived(!/^\/(admin-)?dashboard(\/|$)/.test(page.url.pathname));
@@ -222,12 +222,13 @@
   theme="dark"
   closeButton={isHover.current}
   position={toasterPosition}
-  offset={{ bottom: `calc(24px + ${toasterAdLift})` }}
-  mobileOffset={{ bottom: `calc(16px + ${toasterAdLift})` }}
+  offset={{ top: "calc(3rem + 8px)", bottom: `calc(24px + ${toasterAdLift})` }}
+  mobileOffset={{ top: "calc(3rem + 8px)", bottom: `calc(16px + ${toasterAdLift})` }}
   class="sm:mr-8"
   pauseWhenPageIsHidden={true}
   toastOptions={{
-    class: "glass glass-bg-popover gap-2! rounded-xl! border! text-foreground!",
+    // Fades in where it stays: the default slides up through the ads at the bottom.
+    class: "glass glass-bg-popover gap-2! rounded-xl! border! text-foreground! data-[mounted=false]:[--y:none]!",
 
     classes: {
       closeButton: "bg-secondary!",
