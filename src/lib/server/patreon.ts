@@ -46,9 +46,7 @@ export async function getStoredPatreonMembership(userId: string) {
     .select({
       entitlementLevel: patreonMembership.entitlementLevel,
       lifetimeSupportCents: patreonMembership.lifetimeSupportCents,
-      currentlyEntitledAmountCents: patreonMembership.currentlyEntitledAmountCents,
-      patronStatus: patreonMembership.patronStatus,
-      verifiedAt: patreonMembership.verifiedAt
+      patronStatus: patreonMembership.patronStatus
     })
     .from(patreonMembership)
     .where(eq(patreonMembership.userId, userId))
@@ -102,8 +100,7 @@ async function refreshCreatorAccessToken(campaignId: string, staleAccessToken: s
     .set({
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token,
-      expiresAt,
-      updatedAt: new Date()
+      expiresAt
     })
     .where(eq(patreonCreatorToken.campaignId, campaignId));
 
@@ -146,10 +143,7 @@ async function fetchCampaignMembership(campaignId: string, patreonUserId: string
   do {
     const url = new URL(`${PATREON_API_URL}/campaigns/${campaignId}/members`);
     url.searchParams.set("include", "user");
-    url.searchParams.set(
-      "fields[member]",
-      "campaign_lifetime_support_cents,currently_entitled_amount_cents,patron_status"
-    );
+    url.searchParams.set("fields[member]", "campaign_lifetime_support_cents,patron_status");
     url.searchParams.set("page[count]", "1000");
     if (cursor) url.searchParams.set("page[cursor]", cursor);
 
@@ -184,21 +178,14 @@ async function fetchCampaignMembership(campaignId: string, patreonUserId: string
   return undefined;
 }
 
-async function storePatreonMembership(
-  userId: string,
-  patreonUserId: string,
-  campaignId: string,
-  membership: PatreonCampaignMember
-) {
+async function storePatreonMembership(userId: string, patreonUserId: string, membership: PatreonCampaignMember) {
   const lifetimeSupportCents = membership.attributes?.campaign_lifetime_support_cents ?? 0;
-  const currentlyEntitledAmountCents = membership.attributes?.currently_entitled_amount_cents ?? 0;
   const patronStatus = membership.attributes?.patron_status ?? null;
   const entitlementLevel = getPatreonEntitlement(
     lifetimeSupportCents,
     PUBLIC_PATREON_COLORED_HEART_CENTS,
     PUBLIC_PATREON_ANY_EMOJI_CENTS
   );
-  const verifiedAt = new Date();
 
   await db
     .insert(patreonMembership)
@@ -207,25 +194,18 @@ async function storePatreonMembership(
       userId,
       patreonUserId,
       memberId: membership.id,
-      campaignId,
       lifetimeSupportCents,
-      currentlyEntitledAmountCents,
       patronStatus,
-      entitlementLevel,
-      verifiedAt
+      entitlementLevel
     })
     .onConflictDoUpdate({
       target: patreonMembership.userId,
       set: {
         patreonUserId,
         memberId: membership.id,
-        campaignId,
         lifetimeSupportCents,
-        currentlyEntitledAmountCents,
         patronStatus,
-        entitlementLevel: sql`greatest(${patreonMembership.entitlementLevel}, ${entitlementLevel})`,
-        verifiedAt,
-        updatedAt: verifiedAt
+        entitlementLevel: sql`greatest(${patreonMembership.entitlementLevel}, ${entitlementLevel})`
       }
     });
 }
@@ -259,7 +239,7 @@ export async function verifyPatreonMembership(userId: string) {
   }
 
   try {
-    await storePatreonMembership(userId, linkedAccount.patreonUserId, campaignId, membership);
+    await storePatreonMembership(userId, linkedAccount.patreonUserId, membership);
   } catch (error) {
     const cause = error instanceof DrizzleQueryError ? error.cause : null;
     if (cause && "constraint_name" in cause && cause.constraint_name === "patreon_membership_memberId_uidx") {

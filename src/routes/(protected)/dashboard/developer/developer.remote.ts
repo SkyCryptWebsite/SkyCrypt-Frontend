@@ -84,7 +84,7 @@ async function createKey(
     body: {
       userId,
       name: previous?.name || name,
-      metadata: { ...previous?.metadata, requestId },
+      metadata: previous?.metadata,
       // The plugin-wide rate limit is off (see auth.ts), which would otherwise be the default for new keys.
       rateLimitEnabled: true,
       ...(permissions && { permissions }),

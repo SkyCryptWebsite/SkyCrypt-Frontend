@@ -10,7 +10,6 @@ export type PatreonCampaignMember = {
   id: string;
   attributes?: {
     campaign_lifetime_support_cents?: number;
-    currently_entitled_amount_cents?: number;
     patron_status?: string | null;
   };
   relationships?: {

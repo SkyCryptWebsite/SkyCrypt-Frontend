@@ -30,7 +30,6 @@ export const post = pgTable(
     publishedAt: timestamp("published_at"),
     draft: jsonb("draft").$type<PostData>(),
     authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
       .$onUpdate(() => new Date())

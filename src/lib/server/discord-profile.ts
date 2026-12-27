@@ -40,11 +40,10 @@ export function parseDiscordProfile(profile: unknown) {
 export type DiscordProfileAssets = NonNullable<ReturnType<typeof parseDiscordProfile>>;
 
 export async function syncDiscordProfile(userId: string, assets: DiscordProfileAssets) {
-  const values = { ...assets, syncedAt: new Date() };
   await db
     .insert(discordProfile)
-    .values({ userId, ...values })
-    .onConflictDoUpdate({ target: discordProfile.userId, set: values });
+    .values({ userId, ...assets })
+    .onConflictDoUpdate({ target: discordProfile.userId, set: assets });
 }
 
 export async function getDiscordProfile(userId: string) {

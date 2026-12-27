@@ -33,11 +33,7 @@ export const apiKeyRequest = pgTable(
     // Staff-set scopes, kept here to outlive the key. `null` means the defaults.
     scopes: text("scopes").array().$type<ApiKeyScope[]>(),
     termsAcceptedAt: timestamp("terms_accepted_at").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .$onUpdate(() => new Date())
-      .notNull()
+    createdAt: timestamp("created_at").defaultNow().notNull()
   },
   (table) => [
     // One open (pending or approved) request per user, enforced even under concurrent submissions.
@@ -67,11 +63,7 @@ export const rateLimitRequest = pgTable(
     reviewNote: text("review_note"),
     reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
     reviewedAt: timestamp("reviewed_at"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .$onUpdate(() => new Date())
-      .notNull()
+    createdAt: timestamp("created_at").defaultNow().notNull()
   },
   (table) => [
     uniqueIndex("rate_limit_request_pending_uidx")

@@ -44,8 +44,7 @@ export async function saveProfileEmoji(userId: string, uuid: string, emoji: stri
         target: profileEmoji.uuid,
         set: {
           emoji,
-          entitlementLevel: sql`greatest(${profileEmoji.entitlementLevel}, ${level})`,
-          updatedAt: new Date()
+          entitlementLevel: sql`greatest(${profileEmoji.entitlementLevel}, ${level})`
         }
       });
   });
