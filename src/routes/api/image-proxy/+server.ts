@@ -5,10 +5,7 @@ export const GET: RequestHandler = async ({ locals, request }) => {
   const url = new URL(request.url);
   const imageUrl = url.searchParams.get("url");
 
-  const origin = url.origin;
-  const referer = request.headers.get("referer");
-
-  if (!referer || !referer.startsWith(origin)) {
+  if (URL.parse(request.headers.get("referer") ?? "")?.origin !== url.origin) {
     return new Response("Forbidden: Access allowed only from safe origin", { status: 403 });
   }
 
