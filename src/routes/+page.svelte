@@ -22,18 +22,17 @@
   import { ContributorCard, ContributorCardSkeleton, CtaCard, JsonLd, PageSeo } from "#lib/components/misc";
   import PostCard from "#lib/components/newsroom/PostCard.svelte";
   import { Notice } from "#lib/components/notices";
-  import { resolveUuidByUsername } from "#lib/shared/api/skycrypt-api.remote";
   import { listPosts } from "#lib/shared/newsroom.remote";
+  import { findPlayer, parsePlayerSearch } from "#lib/shared/player-search";
   import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL, WEBSITE_JSON_LD } from "#lib/shared/seo";
   import { Role } from "./enums";
-  import { schema } from "./schema";
 
   const favorites = getFavorites();
   const recentSearches = getRecentSearches();
 
   let searchQuery = $state<string>(null!);
-  const searchQueryValidated = $derived(schema.safeParse({ query: searchQuery }));
-  const searchQueryInvalid = $derived(!searchQueryValidated.success && searchQuery != null && searchQuery.length > 0);
+  const search = $derived(parsePlayerSearch(searchQuery ?? ""));
+  const searchQueryInvalid = $derived(!!searchQuery && !search);
 
   let submittedSearchLoading = $state(false);
   let submittedSearchError = $state<string>();
@@ -68,19 +67,17 @@
   let selectedCta = $state<(typeof ctas)[number]>();
 
   async function submitSearch() {
-    if (submittedSearchLoading || !searchQueryValidated.success) return;
+    if (submittedSearchLoading || !search) return;
 
-    const username = searchQuery.trim();
-    if (!username) return;
-
+    const { profile } = search;
     submittedSearchLoading = true;
     submittedSearchError = undefined;
 
     try {
-      const { username: ign = username, uuid } = await resolveUuidByUsername({ username });
-      recentSearches.add({ ign, uuid });
-      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign }), {
-        replaceState: page.url.searchParams.has("search")
+      const { ign, uuid } = await findPlayer(search.ign);
+      if (uuid) recentSearches.add({ ign, uuid });
+      await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign, profile }), {
+        replace: page.url.searchParams.has("search")
       });
     } catch (err) {
       submittedSearchError = isHttpError(err) ? err.body.message : "Something went wrong";
@@ -93,9 +90,9 @@
     selectedCta = ctas[Math.floor(Math.random() * ctas.length)];
 
     // Enter pressed before hydration submits the form natively, which lands here as /?search=<name>.
-    const search = page.url.searchParams.get("search");
-    if (search) {
-      searchQuery = search;
+    const submitted = page.url.searchParams.get("search");
+    if (submitted) {
+      searchQuery = submitted;
       void submitSearch();
     }
   });
@@ -151,13 +148,13 @@
         </form>
       </search>
 
-      {#if searchQueryInvalid && !searchQueryValidated.success}
+      {#if searchQueryInvalid}
         <div id="search-error" class="text-center text-sm font-semibold text-destructive">
-          {searchQueryValidated.error.issues[0].message}
+          Please enter a valid Minecraft username or UUID
         </div>
       {/if}
       {#if submittedSearchError}
-        <div class="text-center text-sm font-semibold text-destructive">{submittedSearchError}</div>
+        <div role="alert" class="text-center text-sm font-semibold text-destructive">{submittedSearchError}</div>
       {/if}
     </div>
 

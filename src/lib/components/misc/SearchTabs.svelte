@@ -106,12 +106,14 @@
 
       {#each filteredTabs as tab (tab.value)}
         <Tabs.Content value={tab.value} class={isVertical ? "min-w-0 flex-1" : "pt-4"}>
-          {@render tabHeader?.(tab.value)}
-          <ScrollAreaItems class="relative w-full" viewportClasses="max-h-160 pr-2" orientation="vertical">
-            {#each tab.items as entry, index (itemKey(entry, index))}
-              {@render item(entry)}
-            {/each}
-          </ScrollAreaItems>
+          {#if currentValue === tab.value}
+            {@render tabHeader?.(tab.value)}
+            <ScrollAreaItems class="relative w-full" viewportClasses="max-h-160 pr-2" orientation="vertical">
+              {#each tab.items as entry, index (itemKey(entry, index))}
+                {@render item(entry)}
+              {/each}
+            </ScrollAreaItems>
+          {/if}
         </Tabs.Content>
       {/each}
     </Tabs.Root>

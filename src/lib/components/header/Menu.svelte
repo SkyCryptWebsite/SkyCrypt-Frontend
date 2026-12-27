@@ -11,14 +11,13 @@
   import InfoIcon from "@lucide/svelte/icons/info";
   import SearchIcon from "@lucide/svelte/icons/search";
   import TrophyIcon from "@lucide/svelte/icons/trophy";
-  import { SvglDiscordLogo, SvglPatreonLogo, type SvglLogo } from "@selemondev/svgl-svelte";
 
   type ListItemProps = {
     title: string;
     href: string;
     content: string;
     class?: string;
-    icon: LucideIcon | typeof SvglLogo;
+    icon: LucideIcon | string;
   };
 
   const preferences = getPreferences();
@@ -28,18 +27,21 @@
   let popoverOpen = $state(false);
 </script>
 
-{#snippet ListItem({ title, content, href, class: className, icon: IconComponent }: ListItemProps)}
-  <!-- The Patreon logo ignores its class prop, so the link sizes it. -->
+{#snippet ListItem({ title, content, href, class: className, icon: Icon }: ListItemProps)}
   <a
     {href}
     class={cn(
-      "flex items-center gap-1.5 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50 [&_svg:not([class*='size-'])]:size-4",
+      "flex items-center gap-1.5 rounded-3xl p-3 text-sm transition-all interact:scale-95 interact:bg-background/50",
       className
     )}
     onclick={() => (popoverOpen = false)}>
     <div class="flex flex-col gap-1">
       <div class="flex items-center-safe gap-1">
-        <IconComponent class="size-5" />
+        {#if typeof Icon === "string"}
+          <img src={Icon} alt="" class="size-5 light:invert" />
+        {:else}
+          <Icon class="size-5" />
+        {/if}
         <div class="text-left text-sm leading-none font-medium">{title}</div>
       </div>
       <p class="line-clamp-2 text-sm leading-snug text-muted-foreground">
@@ -60,7 +62,7 @@
       <ChevronDownIcon class="size-3 transition-all duration-300 group-data-[state=open]:rotate-180" />
     </Popover.Trigger>
     <Popover.Content
-      class="grid gap-1 glass sm:min-w-lg! sm:grid-cols-[16rem_auto] standard:bg-transparent!"
+      class="grid gap-1 glass glass-bg-popover sm:min-w-lg! sm:grid-cols-[16rem_auto]"
       align="center"
       side="bottom"
       sideOffset={12}
@@ -90,14 +92,14 @@
         href: PUBLIC_DISCORD_INVITE,
         title: "Discord",
         content: "Announcements, Community, Bug Reports, Feature Requests, Support",
-        icon: SvglDiscordLogo
+        icon: "/img/icons/discord.svg"
       })}
 
       {@render ListItem({
         href: PUBLIC_PATREON,
         title: "Patreon",
         content: "Support SkyCrypt by donating",
-        icon: SvglPatreonLogo
+        icon: "/img/icons/patreon.svg"
       })}
 
       {@render ListItem({

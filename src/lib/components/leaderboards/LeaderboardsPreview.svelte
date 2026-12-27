@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import { getPreferences } from "$ctx";
   import { Button } from "$ui/button";
   import * as Item from "$ui/item";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
@@ -26,18 +27,22 @@
   ];
   const PER_PAGE = 3;
 
+  const preferences = getPreferences();
+
   // Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page.
-  const boards = $derived(
+  const loaded = $derived(
     await Promise.all(
-      BOARDS.map((leaderboard) => getLeaderboard({ leaderboard, mode: "all", page: 1, limit: 5 }))
-    ).catch(() => [])
+      BOARDS.map((leaderboard) => getLeaderboard({ leaderboard, mode: "all", page: 1, limit: 5 }).catch(() => null))
+    )
   );
+  const boards = $derived(loaded.filter((board) => board !== null));
   const pageCount = $derived(Math.ceil(boards.length / PER_PAGE));
 
   let current = $state(0);
   let paused = $state(false);
   let interacting = $state(false);
-  const rotating = $derived(!paused && !interacting && !prefersReducedMotion.current);
+  const still = $derived(prefersReducedMotion.current || preferences.performanceMode);
+  const rotating = $derived(!paused && !interacting && !still);
 </script>
 
 {#if boards.length > 0}
@@ -67,7 +72,7 @@
       {#key current}
         <div
           class="col-start-1 row-start-1 grid scroll-fade-x snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto @xl:grid-flow-row @xl:grid-cols-2 @xl:overflow-visible @4xl:grid-cols-3"
-          transition:fade={{ duration: prefersReducedMotion.current ? 0 : 300 }}>
+          transition:fade={{ duration: still ? 0 : 300 }}>
           {#each boards.slice(current * PER_PAGE, (current + 1) * PER_PAGE) as board (board.leaderboard?.id)}
             {const info = $derived(board.leaderboard ?? {})}
             <div class="snap-start rounded-xl border p-2">
@@ -122,8 +127,8 @@
                 {#if index === current}
                   <span
                     class={[
-                      "absolute inset-y-0 left-0 rounded-full bg-foreground",
-                      prefersReducedMotion.current ? "w-full" : "animate-progress",
+                      "absolute inset-0 origin-left rounded-full bg-foreground",
+                      !still && "animate-progress",
                       !rotating && "paused"
                     ]}
                     onanimationend={() => (current = (current + 1) % pageCount)}></span>
