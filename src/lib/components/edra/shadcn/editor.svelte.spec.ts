@@ -106,6 +106,29 @@ describe("post editor", () => {
     expect(parseFloat(editor.getJSON().content?.[1].attrs?.width)).toBeCloseTo(50, -1);
   });
 
+  it("never runs a script from an embed", async () => {
+    const script = "javascript:void(parent.document.title='ran')";
+    const editor = await open([paragraph("first"), { type: "iframe", attrs: { src: script } }]);
+    const embed = document.querySelector(".tiptap iframe")!;
+    expect(embed.getAttribute("src")).toBeNull();
+    expect(embed.getAttribute("sandbox")).not.toBeNull();
+
+    const paste = (type: string, src: string) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData(type, `<iframe src="${src}"></iframe>`);
+      editor.view.dom.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+    };
+    editor.commands.setContent([paragraph("first")]);
+    for (const type of ["text/plain", "text/html"]) {
+      paste(type, script);
+      expect(nodeTypes(editor), type).not.toContain("iframe");
+    }
+    paste("text/plain", "https://player.invalid/video");
+    await expect
+      .poll(() => document.querySelector(".tiptap iframe")?.getAttribute("src"))
+      .toBe("https://player.invalid/video");
+  });
+
   it("turns typed image Markdown into an image", async () => {
     const editor = await open([paragraph("")]);
     await page.getByLabelText("Post content").click();

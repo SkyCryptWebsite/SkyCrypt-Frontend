@@ -10,6 +10,12 @@ declare module "@tiptap/core" {
   }
 }
 
+/** What embeds may do, in the editor and in published posts. */
+export const EMBED_SANDBOX = "allow-scripts allow-same-origin allow-popups allow-presentation";
+
+/** A `javascript:` address would run with the session of whoever edits the post. */
+export const isHttps = (src: unknown): src is string => typeof src === "string" && /^https:\/\//i.test(src);
+
 /** Base iframe node; the editor adds its Svelte node view in `shadcn/editor.ts`. */
 export const IFrameExtended = Node.create({
   name: "iframe",
@@ -21,7 +27,7 @@ export const IFrameExtended = Node.create({
   addAttributes: () => mediaAttributes,
 
   parseHTML() {
-    return [{ tag: "iframe" }];
+    return [{ tag: "iframe", getAttrs: (element) => isHttps(element.getAttribute("src")) && null }];
   },
 
   renderHTML({ HTMLAttributes }) {
@@ -56,7 +62,7 @@ export const IFrameExtended = Node.create({
 
             const iframe = new DOMParser().parseFromString(text, "text/html").querySelector("iframe");
             const src = iframe?.getAttribute("src");
-            if (!iframe || !src) return false;
+            if (!iframe || !isHttps(src)) return false;
 
             const { tr, selection } = view.state;
             const node = this.type.create({

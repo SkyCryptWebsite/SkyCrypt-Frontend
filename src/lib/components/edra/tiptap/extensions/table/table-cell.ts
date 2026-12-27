@@ -4,10 +4,6 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { cellsAt, isRowSelected, selectRow } from "./utils";
 
 export const TableCell = TiptapTableCell.extend({
-  addAttributes() {
-    return { ...this.parent?.(), style: { default: null } };
-  },
-
   addProseMirrorPlugins() {
     return [
       new Plugin({

@@ -31,6 +31,13 @@ describe("renderContent", () => {
     expect(renderContent(doc({ type: "image", attrs: { src: "javascript:alert(1)" } }))).not.toContain("img");
   });
 
+  it("leaves out the styling of pasted table cells", () => {
+    const cell = (type: string) => ({ type, attrs: { style: "position:fixed" }, content: [{ type: "paragraph" }] });
+    const table = { type: "table", content: [{ type: "tableRow", content: [cell("tableHeader"), cell("tableCell")] }] };
+    expect(() => assertValidContent(doc(table))).not.toThrow();
+    expect(renderContent(doc(table))).not.toContain("position");
+  });
+
   it("escapes text", () => {
     expect(renderContent(doc({ type: "paragraph", content: [text("<script>")] }))).toContain("&lt;script&gt;");
   });
@@ -56,7 +63,9 @@ describe("assertValidContent", () => {
   });
 
   it("allows site paths and anchors but not protocol-relative links", () => {
-    expect(isSafeHref("//evil.example")).toBe(false);
+    expect(isSafeHref("/newsroom")).toBe(true);
+    for (const href of ["//evil.example", "/\\evil.example", "/\t/evil.example"])
+      expect(isSafeHref(href), href).toBe(false);
     expect(isSafeHref("#section")).toBe(true);
     expect(isSafeHref("mailto:team@example.com")).toBe(true);
   });

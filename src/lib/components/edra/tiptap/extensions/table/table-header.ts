@@ -18,10 +18,6 @@ function markColumn(_view: EditorView, event: Event) {
 }
 
 export const TableHeader = TiptapTableHeader.extend({
-  addAttributes() {
-    return { ...this.parent?.(), style: { default: null } };
-  },
-
   addProseMirrorPlugins() {
     return [
       new Plugin({

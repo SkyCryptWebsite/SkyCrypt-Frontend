@@ -4,6 +4,7 @@ import { Node } from "@tiptap/pm/model";
 import { renderToHTMLString, serializeChildrenToHTMLString as join } from "@tiptap/static-renderer/pm/html-string";
 import { log } from "evlog";
 import { getContentExtensions } from "#lib/components/edra/extensions";
+import { EMBED_SANDBOX } from "#lib/components/edra/tiptap/extensions/iframe";
 
 const extensions = getContentExtensions();
 const schema = getSchema(extensions);
@@ -23,11 +24,12 @@ const BANNER_NODES = new Set(["doc", "paragraph", "text", "hardBreak"]);
 const BANNER_MARKS = new Set(["bold", "italic", "underline", "strike", "code", "link"]);
 
 /** Site-relative paths, anchors, and http(s) or mailto links. */
-export const isSafeHref = (href: unknown) =>
-  typeof href === "string" &&
-  (/^\/(?!\/)/.test(href) ||
-    href.startsWith("#") ||
-    ["http:", "https:", "mailto:"].includes(URL.parse(href)?.protocol ?? ""));
+export function isSafeHref(href: unknown) {
+  if (typeof href !== "string") return false;
+  // Not a pattern, because browsers also read `/\host` as another site.
+  if (href.startsWith("/")) return URL.parse(href, "https://site.invalid")?.host === "site.invalid";
+  return href.startsWith("#") || ["http:", "https:", "mailto:"].includes(URL.parse(href)?.protocol ?? "");
+}
 
 const isSafeSrc = (type: string, src: unknown) => {
   const url = typeof src === "string" ? URL.parse(src) : null;
@@ -103,7 +105,7 @@ export function renderContent(doc: JSONContent) {
           audio: ({ node }) =>
             `<audio src="${escape(node.attrs.src)}" controls preload="metadata" loading="lazy"></audio>`,
           iframe: ({ node }) =>
-            `<div class="embed"><iframe src="${escape(node.attrs.src)}" title="${escape(node.attrs.title || "Embedded content")}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"></iframe></div>`,
+            `<div class="embed"><iframe src="${escape(node.attrs.src)}" title="${escape(node.attrs.title || "Embedded content")}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="${EMBED_SANDBOX}"></iframe></div>`,
           callout: ({ node, children }) =>
             `<aside class="callout"><span class="callout-emoji" aria-hidden="true">${escape(node.attrs.emoji)}</span><div>${join(children)}</div></aside>`
         },
