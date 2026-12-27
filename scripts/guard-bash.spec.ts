@@ -12,6 +12,17 @@ describe("guard-bash hook", () => {
     "cd src && git stash -u",
     "git reset --hard HEAD",
     "git checkout .",
+    "git checkout HEAD -- .",
+    "git checkout -f",
+    "git restore --source=HEAD .",
+    "git restore --staged --worktree .",
+    "git reset -q --hard",
+    "git clean -d -f",
+    "git clean --force -d",
+    "git --no-pager stash",
+    "sudo pkill vite",
+    "timeout 5 pkill vite",
+    "fuser -k 5173/tcp",
     "pnpm dev & sleep 10; curl localhost"
   ])("blocks %s", (command) => {
     expect(blockReason(command)).toBeTruthy();
@@ -25,6 +36,11 @@ describe("guard-bash hook", () => {
     "git stash list",
     "git checkout -- src/lib/shared/holiday.ts",
     "git restore --staged src/env.ts",
+    "git restore --staged .",
+    "git checkout -b fix/reset--hard",
+    "git clean -n -d",
+    "git --no-pager log -1",
+    "timeout 5 pkill -P $server",
     "until curl -sf localhost; do sleep 5; done",
     'git commit -m "docs: stop using pkill -f"',
     "cat > notes.md <<'E'\nNever run git stash\nE"

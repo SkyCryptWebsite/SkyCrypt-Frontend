@@ -8,9 +8,9 @@
 - Every button is a `Button` from `$ui/button`, also a small text one (`variant="link"`), never a bare `<button>`. Style it through `variant` and `size`. `class={buttonVariants(...)}` on a `Button` keeps the default variant's text color, which made the header search unreadable in light mode.
 - Use Tailwind utilities, `cn()`, existing theme tokens and the primitives in `src/lib/components/ui/`.
 - Charts use LayerChart through `$ui/chart`. Bars inside a tooltip use `BreakdownChart` (`src/lib/components/stats/`), which is plain HTML so that hovering doesn't download a chart library.
-- Floating surfaces, chart tooltips included, use `rounded-xl border glass bg-transparent glass-bg-popover performance:bg-popover`, never an opaque `bg-background` box.
+- Floating surfaces, chart tooltips included, use `rounded-xl border glass glass-bg-popover`, never an opaque `bg-background` box.
 - Explanations behind an icon or value use `$ui/popover` with `openOnHover` on the trigger. Tooltips never open on touch screens.
-- Encode static and animated images as AVIF, not WebP or GIF.
+- Encode static and animated images as AVIF, not WebP or GIF, except images in `og:image` and `twitter:image` tags: X doesn't support AVIF there, so those are PNG or JPG, and `static/img/bg.webp`, because the profile card's renderer can't read AVIF.
 
 ## Ads
 
