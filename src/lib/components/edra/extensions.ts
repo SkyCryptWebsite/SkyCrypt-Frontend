@@ -9,11 +9,9 @@ import TextAlign from "@tiptap/extension-text-align";
 import { Color, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import Typography from "@tiptap/extension-typography";
 import { Placeholder } from "@tiptap/extensions";
-import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { Audio } from "./tiptap/extensions/audio";
 import { Callout } from "./tiptap/extensions/Callout";
-import ColorHighlighter from "./tiptap/extensions/ColorHighlighter";
 import { DragAcrossMedia } from "./tiptap/extensions/DragAcrossMedia";
 import { IFrameExtended } from "./tiptap/extensions/iframe";
 import { ImageExtended } from "./tiptap/extensions/image/ImageExtended";
@@ -85,8 +83,6 @@ export function getDefaultExtensions(): Extensions {
       }
     }),
     Typography,
-    ColorHighlighter,
-    Markdown,
     DragAcrossMedia
   ];
 }

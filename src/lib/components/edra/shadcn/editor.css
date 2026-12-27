@@ -273,24 +273,6 @@
   transform: scale(1);
 }
 
-/* Color Swatches */
-.color {
-  white-space: nowrap;
-}
-
-.color::before {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.1rem;
-  margin-bottom: 0.15rem;
-  vertical-align: middle;
-  content: " ";
-  background-color: var(--color);
-  border: 1px solid var(--color-border);
-  border-radius: 0.25rem;
-}
-
 /* Table Styling */
 .tiptap .tableWrapper {
   padding: 1.25rem 1rem;

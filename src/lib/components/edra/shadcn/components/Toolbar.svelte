@@ -5,7 +5,6 @@
   import { getEditor, useEditorTransaction } from "../../tiptap";
   import { toolbarFocus } from "./toolbar-focus";
   import Colors from "./tools/Colors.svelte";
-  import Export from "./tools/Export.svelte";
   import Tooltip from "./Tooltip.svelte";
   interface Props {
     class?: string;
@@ -55,5 +54,4 @@
     {/each}
   {/each}
   <Colors />
-  <Export />
 </div>

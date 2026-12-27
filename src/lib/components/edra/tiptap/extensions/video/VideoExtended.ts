@@ -27,14 +27,6 @@ export const VideoExtended = Node.create({
     return ["video", mergeAttributes({ controls: "true", preload: "none", playsinline: "true" }, HTMLAttributes)];
   },
 
-  renderMarkdown: (node) => {
-    const src = node.attrs?.src ?? "";
-    const alt = node.attrs?.alt ?? "";
-    const title = node.attrs?.title ?? "";
-
-    return title ? `![${alt}](${src} "${title}")` : `![${alt}](${src})`;
-  },
-
   addCommands() {
     return {
       setVideo:

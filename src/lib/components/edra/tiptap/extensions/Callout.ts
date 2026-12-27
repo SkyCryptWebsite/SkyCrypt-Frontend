@@ -1,4 +1,4 @@
-import { mergeAttributes, Node, wrappingInputRule, type JSONContent, type MarkdownRendererHelpers } from "@tiptap/core";
+import { mergeAttributes, Node, wrappingInputRule } from "@tiptap/core";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -22,12 +22,6 @@ export const Callout = Node.create({
         default: "💡"
       }
     };
-  },
-
-  renderMarkdown: (node: JSONContent, helpers: MarkdownRendererHelpers) => {
-    const content = helpers.renderChildren(node);
-    const emoji = node.attrs?.emoji || "💡";
-    return `$callout${emoji}\n${content}\n$\n\n`;
   },
 
   addOptions() {
