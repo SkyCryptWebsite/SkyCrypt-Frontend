@@ -4,6 +4,8 @@ import postgres from "postgres";
 import { closeNewsroomToast } from "./newsroom-toast";
 import { addSessionCookie, BETTER_AUTH_SECRET, DATABASE_URL, local } from "./session";
 
+const RULE_BREAKER = "Selling 1b coins for 20 dollars on PayPal, message me";
+
 test.describe("comments and reactions", () => {
   test.skip(!local || !BETTER_AUTH_SECRET, "Needs a local DATABASE_URL and BETTER_AUTH_SECRET.");
 
@@ -188,20 +190,24 @@ test.describe("comments and reactions", () => {
     await expect(page.getByText("Answer 11.")).toHaveCount(0);
 
     await page.locator(`#comment-${busy}`).getByRole("button", { name: "Reply" }).click();
-    await page.getByLabel(/^Reply to/).fill("Newest, see example.com");
+    await page.getByLabel(/^Reply to/).fill("Newest of all");
     await page.getByRole("button", { name: "Post reply" }).click();
-    const added = page.locator("article[id^=comment-]", { hasText: "Newest, see example.com" });
+    const added = page.locator("article[id^=comment-]", { hasText: "Newest of all" });
     await expect(added).toBeFocused();
     await expect(added).toBeInViewport();
     await expect(page.getByText("Answer 11.")).toBeVisible();
   });
 
-  // The link holds the comment whether or not the server has the keys for the AI check.
+  // This text breaks the rules, so it's held whether or not the server has the keys for the AI check.
   test("a held comment stays with its author until staff approve it", async ({ page, context, browser, baseURL }) => {
     const [post, author, moderator] = await Promise.all([addPost(), addUser(), addUser("moderator")]);
     await signIn(context, baseURL!, author);
     await page.goto(`/newsroom/${post}`);
-    await page.getByLabel("Add a comment").fill("My setup: https://example.com/setup");
+    await page.getByLabel("Add a comment").fill("My setup: example.com/setup");
+    await page.getByRole("button", { name: "Post comment" }).click();
+    await expect(page.getByText("Links and email addresses aren’t allowed.")).toBeVisible();
+    expect(await sql`select id from comment where user_id = ${author}`).toHaveLength(0);
+    await page.getByLabel("Add a comment").fill(RULE_BREAKER);
     await page.getByRole("button", { name: "Post comment" }).click();
     await expect(page.getByText("Waiting for review. Only you can see this")).toBeVisible();
     await expect(page.getByLabel("Add a comment")).toHaveValue("");
@@ -210,25 +216,31 @@ test.describe("comments and reactions", () => {
     await expect(staff.getByText("No comments yet.")).toBeVisible();
     const [{ id }] = await sql`select id from comment where user_id = ${author}`;
     await staff.goto(`/admin-dashboard/comments?request=${id}`);
-    await expect(staff.getByRole("dialog").getByText("My setup")).toBeVisible();
+    await expect(staff.getByRole("dialog").getByText(RULE_BREAKER)).toBeVisible();
     await staff.getByRole("button", { name: "Approve", exact: true }).click();
     await expect.poll(async () => (await sql`select status from comment where id = ${id}`)[0].status).toBe("approved");
     await staff.goto(`/newsroom/${post}`);
-    await expect(staff.getByText("My setup")).toBeVisible();
+    await expect(staff.getByText(RULE_BREAKER)).toBeVisible();
     await staff.context().close();
   });
 
   test("an edit is checked again", async ({ page, context, browser, baseURL }) => {
     const [post, author, reader] = await Promise.all([addPost(), addUser(), addUser()]);
     const id = await addComment(post, author, "Harmless");
+    await sql`insert into moderation_check (content_type, content_id, user_id, model, scores)
+      values ('comment', ${id}, ${author}, 'before the edit', '{"spam": 0}')`;
     await signIn(context, baseURL!, author);
     await page.goto(`/newsroom/${post}`);
     const comment = page.locator(`#comment-${id}`);
     await comment.getByRole("button", { name: "Options for your comment" }).click();
     await page.getByRole("menuitem", { name: "Edit" }).click();
-    await page.getByLabel("Edit your comment").fill("Go to example.com");
+    await page.getByLabel("Edit your comment").fill(RULE_BREAKER);
     await page.getByRole("button", { name: "Save" }).click();
     await expect(comment.getByText("Waiting for review.")).toBeVisible();
+    // Staff must not see the old result when the new check fails.
+    expect(
+      await sql`select 1 from moderation_check where content_id = ${id} and model = 'before the edit'`
+    ).toHaveLength(0);
 
     const other = await openAs(browser, baseURL!, reader, `/newsroom/${post}`);
     await expect(other.getByText("No comments yet.")).toBeVisible();
@@ -324,9 +336,9 @@ test.describe("comments and reactions", () => {
     await signIn(context, baseURL!, reader);
     await page.goto(`/newsroom/${post}`);
     await page.locator(`#comment-${parent}`).getByRole("button", { name: "Reply" }).click();
-    await page.getByLabel(/^Reply to/).fill("Deepest, see example.com");
+    await page.getByLabel(/^Reply to/).fill("Deepest");
     await page.getByRole("button", { name: "Post reply" }).click();
-    await expect(page.locator("article[id^=comment-]").last()).toContainText("Deepest, see example.com");
+    await expect(page.locator("article[id^=comment-]").last()).toContainText("Deepest");
     const [row] = await sql`select parent_id from comment where user_id = ${reader}`;
     expect(row.parent_id).toBe(parent);
     await expect(page.locator("article[id^=comment-]")).toHaveCount(8);

@@ -62,7 +62,16 @@ export const commentText = z
       .replace(/\n{3,}/g, "\n\n")
       .trim()
   )
-  .pipe(z.string().min(1, "Write a comment first.").max(MAX_COMMENT_LENGTH, "Keep it under 1,000 characters."));
+  .pipe(
+    z
+      .string()
+      .min(1, "Write a comment first.")
+      // Stops here, because looking for links in a very long text blocks the server.
+      .max(MAX_COMMENT_LENGTH, { error: "Keep it under 1,000 characters.", abort: true })
+      .refine((text) => !hasLink(text), {
+        error: "Links and email addresses aren’t allowed. If yours isn’t one, add a space after the dot."
+      })
+  );
 
 const SITE_ENDINGS =
   "app|cc|co|com|de|dev|fr|fun|gay|gg|info|io|link|live|lol|ly|me|moe|net|nl|online|org|pro|ru|shop|site|space|store|to|top|tv|uk|us|vip|wtf|xyz";

@@ -11,6 +11,15 @@ describe("commentText", () => {
     expect(commentText.safeParse("a".repeat(MAX_COMMENT_LENGTH)).success).toBe(true);
     expect(commentText.safeParse("a".repeat(MAX_COMMENT_LENGTH + 1)).success).toBe(false);
   });
+
+  it("refuses links, also ones hidden with invisible characters", () => {
+    expect(commentText.safeParse("See https://example.com").success).toBe(false);
+    expect(commentText.safeParse("join discord\u200B.gg/abc").success).toBe(false);
+  });
+
+  it("doesn’t look for links in text that is too long, which would block the server", () => {
+    expect(commentText.safeParse("-".repeat(400_000)).error?.issues).toHaveLength(1);
+  });
 });
 
 describe("hasLink", () => {
