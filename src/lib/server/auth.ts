@@ -73,6 +73,8 @@ export const auth = betterAuth({
   secret: getBetterAuthSecret(),
   database: drizzleAdapter(db, { provider: "pg" }),
   emailAndPassword: { enabled: false },
+  // Its spans only repeat what the request and database spans already say.
+  experimental: { instrumentation: { enabled: false } },
   user: {
     additionalFields: {
       developerMode: { type: "boolean", defaultValue: false, required: false }
