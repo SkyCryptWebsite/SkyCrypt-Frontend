@@ -16,6 +16,9 @@ const localFormat = new Intl.DateTimeFormat("en-GB", {
 export const formatLocalDateTime = (value: Date) => localFormat.format(value);
 export const formatNumber = (value: number) => value.toLocaleString("en-US");
 
+const minutesFormat = new Intl.NumberFormat("en-US", { style: "unit", unit: "minute", unitDisplay: "long" });
+export const formatMinutes = (ms: number) => minutesFormat.format(ms / 60_000);
+
 const relativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const shortRelativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "narrow" });
 const UNITS = [

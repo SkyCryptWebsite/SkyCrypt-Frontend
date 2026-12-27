@@ -19,7 +19,7 @@
   import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
   import Fact from "#lib/components/dashboard/Fact.svelte";
   import { focusInvalid } from "#lib/components/dashboard/focus";
-  import { formatDate, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
+  import { formatDate, formatDateTime, formatMinutes, formatNumber } from "#lib/components/dashboard/format";
   import Panel from "#lib/components/dashboard/Panel.svelte";
   import { API_KEY_SCOPES, API_USE_CASES, type ApiKeyScope } from "#lib/shared/constants/developer";
   import { errorMessage } from "#lib/shared/error-message";
@@ -104,7 +104,6 @@
   {/snippet}
 </PageHeader>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts, or the owner's external link. -->
 <div class="grid items-start gap-4 lg:grid-cols-2">
   <div class="flex min-w-0 flex-col gap-4">
     <Panel title="Usage and limits">
@@ -118,7 +117,7 @@
         </Fact>
         <Fact label="Rate limit" class="tabular-nums">
           {key.rateLimitEnabled && key.rateLimitMax
-            ? `${formatNumber(key.rateLimitMax)} per ${(key.rateLimitTimeWindow ?? 300_000) / 60_000} minutes`
+            ? `${formatNumber(key.rateLimitMax)} per ${formatMinutes(key.rateLimitTimeWindow ?? 300_000)}`
             : "None"}
         </Fact>
         <Fact label="Requests" class="tabular-nums">{formatNumber(key.requestCount)}</Fact>
@@ -174,7 +173,6 @@
     </Panel>
   {/if}
 </div>
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 <Dialog.Root bind:open={editOpen}>
   <Dialog.Content class="max-h-[calc(100svh-2rem)] overflow-y-auto">

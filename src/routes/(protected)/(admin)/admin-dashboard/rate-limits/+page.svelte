@@ -3,7 +3,7 @@
   import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
   import { createColumnHelper, renderComponent, renderSnippet } from "@tanstack/svelte-table";
   import Fact from "#lib/components/dashboard/Fact.svelte";
-  import { formatNumber } from "#lib/components/dashboard/format";
+  import { formatMinutes, formatNumber } from "#lib/components/dashboard/format";
   import DataTable from "#lib/components/data-table/DataTable.svelte";
   import DataTableSearch from "#lib/components/data-table/DataTableSearch.svelte";
   import type { DataTableFeatures } from "#lib/components/data-table/features";
@@ -115,9 +115,7 @@
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     onRowClick={(row) => select(row.id)}
     empty={
-      args.status === "pending" && !args.q
-        ? "All caught up. No requests are waiting for review."
-        : "No requests match these filters."
+      args.status === "pending" && !args.q ? "No requests are waiting for review." : "No requests match these filters."
     }
     onClearFilters={args.q || args.status !== "pending" ? () => params.set({ q: "", status: "pending" }) : undefined} />
 </div>
@@ -161,7 +159,6 @@
           ? () => checkRequest({ type: "rate_limit_request", id: openId }).then(refresh)
           : undefined
       } />
-    <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Requested by">
         <a class="underline underline-offset-4" href={userHref(selected.user.id)}>{selected.user.name}</a>
@@ -177,10 +174,9 @@
         </Fact>
         <Fact label="Requests made" class="tabular-nums">{formatNumber(selected.requestCount ?? 0)}</Fact>
         {#if selected.timeWindow}
-          <Fact label="Limit applies per">{selected.timeWindow / 60_000} minutes</Fact>
+          <Fact label="Limit applies per">{formatMinutes(selected.timeWindow)}</Fact>
         {/if}
       {/if}
     </dl>
-    <!-- eslint-enable svelte/no-navigation-without-resolve -->
   {/if}
 </ReviewSheet>

@@ -7,7 +7,7 @@
   import { Textarea } from "$ui/textarea";
   import { toast } from "svelte-sonner";
   import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
-  import { formatDate, formatDateTime, formatNumber } from "#lib/components/dashboard/format";
+  import { formatDate, formatDateTime, formatMinutes, formatNumber } from "#lib/components/dashboard/format";
   import { rateLimitRequestSchema } from "#lib/shared/api-key-request";
   import { MAX_REQUESTED_RATE_LIMIT } from "#lib/shared/constants/developer";
   import { errorMessage } from "#lib/shared/error-message";
@@ -18,7 +18,7 @@
   const { fields } = submitRateLimitRequest;
   const latest = $derived(access.rateLimitRequest);
   const current = $derived(access.key?.rateLimitMax ?? 0);
-  const minutes = $derived((access.key?.rateLimitTimeWindow ?? 0) / 60_000);
+  const timeWindow = $derived(formatMinutes(access.key?.rateLimitTimeWindow ?? 0));
   const reapplyAt = $derived(access.rateLimitReapplyAt && new Date(access.rateLimitReapplyAt));
   const canRequest = $derived(latest?.status !== "pending" && (!reapplyAt || reapplyAt <= new Date()));
   const submitting = $derived(!!submitRateLimitRequest.pending);
@@ -28,15 +28,14 @@
 <section class="flex flex-col gap-3 border-t pt-4" aria-labelledby="rate-limit-heading">
   <h3 id="rate-limit-heading" class="font-medium">Rate limit</h3>
   <p class="text-sm text-muted-foreground tabular-nums">
-    Your key allows {formatNumber(current)} requests per {minutes} minutes.
+    Your key allows {formatNumber(current)} requests per {timeWindow}.
   </p>
 
   {#if latest?.status === "pending"}
     <Alert.Root role="note" class="bg-transparent">
       <Alert.Title>We’re reviewing your request for a higher limit</Alert.Title>
       <Alert.Description class="tabular-nums">
-        You asked for {formatNumber(latest.requestedMax)} requests per {minutes} minutes on
-        {formatDate(latest.createdAt)}.
+        You asked for {formatNumber(latest.requestedMax)} requests per {timeWindow} on {formatDate(latest.createdAt)}.
       </Alert.Description>
     </Alert.Root>
   {:else if latest?.status === "denied"}
@@ -75,7 +74,7 @@
           })}>
           <Field.FieldGroup>
             <Field.Field data-invalid={!!fields.requestedMax.issues()} data-disabled={submitting}>
-              <Field.FieldLabel for="rate-limit-max">Requests per {minutes} minutes</Field.FieldLabel>
+              <Field.FieldLabel for="rate-limit-max">Requests per {timeWindow}</Field.FieldLabel>
               <Input
                 id="rate-limit-max"
                 aria-describedby="rate-limit-max-error"
