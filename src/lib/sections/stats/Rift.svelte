@@ -7,14 +7,13 @@
   import ShieldIcon from "@lucide/svelte/icons/shield";
   import ShirtIcon from "@lucide/svelte/icons/shirt";
   import SparklesIcon from "@lucide/svelte/icons/sparkles";
-  import { format } from "numerable";
   import EmptyStat from "#lib/components/EmptyStat.svelte";
   import { Item } from "#lib/components/item";
   import { Chip } from "#lib/components/misc";
   import { Section, SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, Bonus } from "#lib/components/stats";
   import type { ArmorResult } from "#lib/shared/api/orval-generated";
-  import { dateTime, timeAgo } from "#lib/shared/helper";
+  import { dateTime, format, timeAgo } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
   const rift = $derived(getCombinedContext().current?.rift);

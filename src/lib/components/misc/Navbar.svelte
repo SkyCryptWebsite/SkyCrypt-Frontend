@@ -107,9 +107,10 @@
         {const isActive = $derived(internalState.tabValue === section.name)}
 
         <Button
-          class="relative isolate motion-preset-focus motion-preset-slide-right rounded-full bg-transparent px-2 py-3 text-base font-semibold text-inherit motion-delay-[calc(sibling-index()*0.05s)] hover:bg-foreground/20 data-[active=true]:bg-foreground/20 data-[active=true]:text-foreground"
+          class="relative isolate animate-appear rounded-full bg-transparent px-2 py-3 text-base font-semibold text-inherit animation-delay-[calc(sibling-index()*0.05s)] slide-in-from-left-1/4 hover:bg-foreground/20 data-[active=true]:bg-foreground/20 data-[active=true]:text-foreground"
           data-id={section.name}
           data-active={isActive}
+          aria-current={isActive ? "true" : undefined}
           onclick={() => handleSectionClick(section.name)}>
           {#if isActive}
             <div

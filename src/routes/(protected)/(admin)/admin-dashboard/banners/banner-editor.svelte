@@ -8,7 +8,7 @@
   import StarterKit from "@tiptap/starter-kit";
   import { keepBoldShortcut } from "#lib/components/edra/keep-bold-shortcut";
   import LinkTool from "#lib/components/edra/shadcn/components/tools/Link.svelte";
-  import { Tiptap, useEditor, useEditorTransaction } from "#lib/components/edra/tiptap";
+  import { Tiptap, TiptapContent, useEditor, useEditorTransaction } from "#lib/components/edra/tiptap";
 
   type Props = { content: JSONContent; onchange: (content: JSONContent) => void; id: string };
   let { content, onchange, id }: Props = $props();
@@ -70,7 +70,7 @@
         {/each}
         <LinkTool />
       </div>
-      <Tiptap.Content class="" />
+      <TiptapContent class="" />
     </Tiptap>
   </div>
 {/if}

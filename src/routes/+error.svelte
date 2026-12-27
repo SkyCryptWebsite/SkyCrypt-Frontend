@@ -5,10 +5,12 @@
   import { Button } from "$ui/button";
   import * as Empty from "$ui/empty";
   import CircleXIcon from "@lucide/svelte/icons/circle-x";
+
+  const notFound = $derived(page.status === 404);
 </script>
 
 <svelte:head>
-  <title>{page.status === 404 ? "Page not found" : "Something went wrong"} | SkyCrypt</title>
+  <title>{notFound ? "Page not found" : "Something went wrong"} | SkyCrypt</title>
 </svelte:head>
 
 <main class="flex h-[calc(100dvh-3rem)] w-full flex-col items-center justify-center">
@@ -17,8 +19,10 @@
       <Empty.Media variant="icon" class="border bg-inherit">
         <CircleXIcon />
       </Empty.Media>
-      <Empty.Title>Oops! Something went wrong</Empty.Title>
-      <Empty.Description>Try again or contact us if the problem persists.</Empty.Description>
+      <Empty.Title>{notFound ? "Page not found" : "Oops! Something went wrong"}</Empty.Title>
+      {#if !notFound}
+        <Empty.Description>Try again or contact us if the problem persists.</Empty.Description>
+      {/if}
       <Empty.Description>{page.status}: {page.error?.message}</Empty.Description>
     </Empty.Header>
     <Empty.Content class="flex-row items-center-safe justify-center-safe gap-4">

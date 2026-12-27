@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { format } from "numerable";
   import type { LeaderboardCategory, LeaderboardRank, StatsOutput } from "#lib/shared/api/orval-generated";
+  import { format } from "#lib/shared/helper";
   import { formatLeaderboardValue } from "#lib/shared/leaderboards";
   import Frame from "../components/Frame.svelte";
   import type { LeaderboardsCardSettings } from "./schema";

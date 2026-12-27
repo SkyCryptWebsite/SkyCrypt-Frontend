@@ -14,7 +14,7 @@
   import { JsonLd, PageSeo } from "#lib/components/misc";
   import UserChip from "#lib/components/misc/UserChip.svelte";
   import { formatPostDate } from "#lib/components/newsroom/post-date";
-  import { breadcrumbs, SITE_URL } from "#lib/shared/seo";
+  import { breadcrumbs, NEWSROOM_IMAGE, SITE_URL } from "#lib/shared/seo";
   import { cn } from "#lib/shared/utils";
   import type { PageData } from "./$types";
 
@@ -83,7 +83,7 @@
   {description}
   {url}
   type="article"
-  image={{ ...hero, alt: heroAlt }}
+  image={hero?.url.endsWith(".avif") ? NEWSROOM_IMAGE : { ...hero, alt: heroAlt }}
   card="summary_large_image"
   article={{ published_time: post.publishedAt ?? undefined, author: [displayName] }}
   noindex={data.preview}
@@ -92,8 +92,12 @@
 <JsonLd data={articleJsonLd} />
 <JsonLd data={breadcrumbJsonLd} />
 
-<article class="mx-auto flex max-w-3xl flex-col gap-4 px-[max(1.25rem,env(safe-area-inset-right))] py-8">
-  <Button href={resolve("newsroom")} variant="outline" class="w-fit glass performance:bg-muted!">
+<article
+  class="mx-auto flex max-w-3xl flex-col gap-4 py-8 pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))]">
+  <Button
+    href={resolve("newsroom")}
+    variant="outline"
+    class="w-fit glass transition-[scale] duration-150 ease-out interact:scale-95">
     <ArrowLeft class="size-4" />Newsroom
   </Button>
 

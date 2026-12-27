@@ -1,15 +1,8 @@
-import type { Content, EditorOptions } from "@tiptap/core";
+import type { Content, EditorEvents, EditorOptions } from "@tiptap/core";
 import { getDefaultExtensions } from "../extensions";
 import { keepBoldShortcut } from "../keep-bold-shortcut";
-import {
-  Callout,
-  IFrameExtended,
-  ImageExtended,
-  SlashCommand,
-  SvelteNodeViewRenderer,
-  useEditor,
-  VideoExtended
-} from "../tiptap";
+import { SvelteNodeViewRenderer, useEditor } from "../tiptap";
+import { Callout, IFrameExtended, ImageExtended, SlashCommand, VideoExtended } from "../tiptap/extensions";
 import { MediaPlaceholder } from "../tiptap/extensions/MediaPlaceHolder";
 import CalloutComp from "./components/Callout.svelte";
 import IFrameComp from "./components/IFrame.svelte";
@@ -24,16 +17,47 @@ export interface EdraEditorProps {
   /** Receives `{ editor, transaction }`; read the document with `editor.getJSON()`. */
   onUpdate: EditorOptions["onUpdate"];
   label: string;
-  /** Uploads a file picked for a media placeholder and resolves to its public URL. */
+  /** Uploads a picked, pasted or dropped file and resolves to its public URL. Shows its own errors. */
   onFileUpload: (file: File) => Promise<string>;
 }
 
-export const createEditor = ({ content, onUpdate, label, onFileUpload }: EdraEditorProps) =>
-  useEditor({
+export const createEditor = ({ content, onUpdate, label, onFileUpload }: EdraEditorProps) => {
+  async function insertFiles(files: File[], position: number) {
+    // The text can change during the upload.
+    const follow = ({ transaction }: EditorEvents["transaction"]) => {
+      position = transaction.mapping.map(position);
+    };
+    editor?.on("transaction", follow);
+    for (const file of files) {
+      try {
+        const src = await onFileUpload(file);
+        // Uploads are images, videos or audio, and so are the names of these nodes.
+        const type = file.type.split("/")[0];
+        editor?.commands.insertContentAt(position, { type, attrs: { src } }, { updateSelection: false });
+      } catch {
+        // onFileUpload already shows the error.
+      }
+    }
+    editor?.off("transaction", follow);
+  }
+
+  const editor = useEditor({
     content,
     editorProps: {
       handleDOMEvents: keepBoldShortcut,
-      attributes: { "aria-label": label }
+      attributes: { "aria-label": label },
+      handlePaste: (view, { clipboardData }) => {
+        // Office apps add a picture of the text they copy, next to its HTML.
+        if (!clipboardData?.files.length || clipboardData.getData("text/html")) return false;
+        void insertFiles([...clipboardData.files], view.state.selection.to);
+        return true;
+      },
+      handleDrop: (view, { dataTransfer, clientX, clientY }, _slice, moved) => {
+        if (moved || !dataTransfer?.files.length) return false;
+        const position = view.posAtCoords({ left: clientX, top: clientY })?.pos ?? view.state.selection.to;
+        void insertFiles([...dataTransfer.files], position);
+        return true;
+      }
     },
     extensions: [
       ...getDefaultExtensions(),
@@ -48,3 +72,5 @@ export const createEditor = ({ content, onUpdate, label, onFileUpload }: EdraEdi
     ],
     onUpdate
   });
+  return editor;
+};

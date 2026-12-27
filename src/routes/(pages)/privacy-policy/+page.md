@@ -1,4 +1,5 @@
 <script>
+  import { PUBLIC_DISCORD_INVITE } from "$app/env/public";
   import { PageSeo } from "#lib/components/misc";
   import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
@@ -20,7 +21,7 @@ This policy explains what data SkyCrypt collects when you use [sky.shiiyu.moe](h
 
 SkyCrypt is run by SkyCrypt LLC, a limited liability company registered in Maryland, United States (Department ID W27651397). Its principal office is at 306 W Redwood St, Ste 200, Baltimore, MD 21201, United States. The people who build and run SkyCrypt are based in the European Union, and our servers are in the EU. SkyCrypt LLC is the controller of the personal data described here.
 
-To ask a question about your data or to use any of the rights below, email [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe). You can also reach the team on our [Discord server](https://discord.gg/cNgADv2kEQ), but you never need a Discord account to contact us about privacy.
+To ask a question about your data or to use any of the rights below, email [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe). You can also reach the team on our <a href={PUBLIC_DISCORD_INVITE}>Discord server</a>, but you never need a Discord account to contact us about privacy.
 
 ## Looking up players
 

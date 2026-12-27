@@ -1,7 +1,7 @@
 import { TableCell as TiptapTableCell } from "@tiptap/extension-table";
 import { Plugin } from "@tiptap/pm/state";
-import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { cellsAt, isRowSelected, selectRow } from "./utils";
+import { type Decoration, DecorationSet } from "@tiptap/pm/view";
+import { cellsAt, isRowSelected, selectRow, tableButton } from "./utils";
 
 export const TableCell = TiptapTableCell.extend({
   addProseMirrorPlugins() {
@@ -14,45 +14,32 @@ export const TableCell = TiptapTableCell.extend({
             const cells = cellsAt("column", 0, selection);
 
             if (cells) {
-              // Row grips (left edge) — appear for first column cells
-              cells.forEach((pos, index) => {
+              cells.forEach((position, index) => {
+                const selected = isRowSelected(index)(selection);
                 decorations.push(
-                  Decoration.widget(pos + 1, () => {
-                    const grip = document.createElement("a");
-
-                    grip.className = isRowSelected(index)(selection) ? "grip-row selected" : "grip-row";
-                    grip.setAttribute("role", "button");
-                    grip.setAttribute("aria-label", "Select Row");
-                    grip.setAttribute("tabindex", "0");
-                    grip.addEventListener("mousedown", (event) => {
-                      event.preventDefault();
-                      event.stopImmediatePropagation();
-
+                  tableButton(position, {
+                    key: `row-${index}-${selected}`,
+                    class: selected ? "grip-row selected" : "grip-row",
+                    label: "Select Row",
+                    onclick: () => {
                       this.editor.view.dispatch(selectRow(index)(this.editor.state.tr));
-                    });
-
-                    return grip;
+                      this.editor.view.focus();
+                    }
                   })
                 );
               });
 
-              // Add-row "+" button — anchored to the last row (first column)
               decorations.push(
-                Decoration.widget(cells[cells.length - 1] + 1, () => {
-                  const btn = document.createElement("button");
-                  btn.className = "add-row-btn";
-                  btn.type = "button";
-                  btn.setAttribute("aria-label", "Add Row");
-                  btn.setAttribute("title", "Add Row After");
-                  btn.textContent = "+";
-                  btn.addEventListener("mousedown", (event) => {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                    // Select last row, then add after
+                tableButton(cells[cells.length - 1], {
+                  key: `add-row-${cells.length}`,
+                  class: "add-row-btn",
+                  label: "Add Row",
+                  title: "Add Row After",
+                  text: "+",
+                  onclick: () => {
                     this.editor.view.dispatch(selectRow(cells.length - 1)(this.editor.state.tr));
                     this.editor.chain().focus().addRowAfter().run();
-                  });
-                  return btn;
+                  }
                 })
               );
             }

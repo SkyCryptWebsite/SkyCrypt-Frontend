@@ -7,11 +7,10 @@
   import { Separator } from "$ui/separator";
   import Image from "@lucide/svelte/icons/image";
   import { Avatar } from "bits-ui";
-  import { format } from "numerable";
   import { Chip } from "#lib/components/misc";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, SkillGear } from "#lib/components/stats";
-  import { renderLore, titleCase } from "#lib/shared/helper";
+  import { format, renderLore, titleCase } from "#lib/shared/helper";
   import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
 
   const tiers = ["diamond", "gold", "silver", "bronze"] as const;

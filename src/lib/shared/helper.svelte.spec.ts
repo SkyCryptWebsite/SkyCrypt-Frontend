@@ -18,11 +18,8 @@ describe.concurrent("renderLore Tests", () => {
     expect(result).not.toContain("\u00A0");
   });
 
-  it("keeps numeric ranges on one line with non-breaking hyphen", ({ expect }) => {
-    const result = renderLore("Caught within 7-16 minutes");
-
-    expect(result).toMatch(/7(?:&#8209;|\u2011)16/);
-    expect(result).not.toMatch(/7-16/);
+  it("keeps numeric ranges on one line with the font's own hyphen", ({ expect }) => {
+    expect(renderLore("Caught within 7-16 minutes")).toContain('<span class="whitespace-nowrap">7-16</span> minutes');
   });
 
   it("formats timestamps", ({ expect }) => {

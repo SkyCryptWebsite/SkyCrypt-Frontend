@@ -41,7 +41,9 @@
     deletePost,
     discardChanges,
     getPost,
+    getRevision,
     keepDraft,
+    listPosts,
     listRevisions,
     publishPost,
     savePost,
@@ -208,7 +210,7 @@
     saving = true;
     try {
       const next: PostData = JSON.parse(json);
-      version = await send({ data: next }, () => savePost({ id, version, data: next }));
+      version = await send({ data: next }, () => savePost({ id, version, data: next }).updates(listPosts));
       savedJson = json;
       saveError = failedJson = null;
     } catch (error) {
@@ -269,7 +271,9 @@
         return;
       }
       await queued(async () => {
-        version = await send({ data: JSON.parse(savedJson), status: "draft" }, () => unpublishPost({ id, version }));
+        version = await send({ data: JSON.parse(savedJson), status: "draft" }, () =>
+          unpublishPost({ id, version }).updates(listPosts)
+        );
         syncStatus();
       });
       toast.success(success);
@@ -301,7 +305,7 @@
         const json = currentJson;
         const next: PostData = JSON.parse(json);
         const live = await send({ data: next, status: "published" }, () =>
-          publishPost({ id, version, data: next, publishedAt: date })
+          publishPost({ id, version, data: next, publishedAt: date }).updates(listPosts)
         );
         version = live.updatedAt;
         savedJson = json;
@@ -337,7 +341,7 @@
   async function remove() {
     busy = true;
     try {
-      await queued(() => send(null, () => deletePost({ id, version })));
+      await queued(() => send(null, () => deletePost({ id, version }).updates(listPosts)));
       savedJson = currentJson;
       toast.success("Post deleted.");
       await goto(listHref);
@@ -367,10 +371,17 @@
     content = nextContent;
   }
 
-  async function restore(revision: PostData) {
+  function openHistory() {
+    historyOpen = true;
+    // The list can still be there from before the last publish.
+    void listRevisions(id).refresh();
+  }
+
+  async function restore(revisionId: string) {
     const unpublished = dirty || post.hasChanges || !isPublished;
     busy = true;
     try {
+      const revision = await getRevision(revisionId);
       if (unpublished) await keepDraft({ id, data: data() });
       load(revision);
       historyOpen = false;
@@ -388,7 +399,8 @@
 
   async function preview() {
     await save();
-    window.open(`/newsroom/${fields.slug}?preview=1`, "_blank", "noopener");
+    // Not the typed slug: when that was refused, it belongs to another post.
+    window.open(`/newsroom/${post.data.slug}?preview=1`, "_blank", "noopener");
   }
 
   const confirmations = $derived({
@@ -502,9 +514,7 @@
     {/if}
   {/snippet}
   {#snippet actions()}
-    <Button variant="outline" onclick={() => (historyOpen = true)}>
-      <HistoryIcon data-icon="inline-start" />History
-    </Button>
+    <Button variant="outline" onclick={openHistory}><HistoryIcon data-icon="inline-start" />History</Button>
     <Button variant="outline" onclick={preview}><ExternalLinkIcon data-icon="inline-start" />Preview</Button>
   {/snippet}
 </PageHeader>
@@ -531,7 +541,7 @@
     </Field.Field>
     <div class="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-background/50">
       {#if editor}
-        <Edra {editor}>
+        <Edra.Root {editor}>
           <div class="flex items-start border-b p-1">
             <Edra.Toolbar
               class="h-auto min-w-0 flex-1 flex-wrap gap-1 {allTools ? '' : 'max-md:h-9 max-md:overflow-hidden'}" />
@@ -548,7 +558,7 @@
           <Edra.BubbleMenu />
           <Edra.DragHandle />
           <Edra.Content class="min-h-[45svh] px-4 py-6 sm:px-12 lg:min-h-[calc(100svh-19rem)]" />
-        </Edra>
+        </Edra.Root>
       {/if}
     </div>
   </div>
@@ -718,7 +728,7 @@
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-          aria-label="Upload hero image"
+          aria-label="{fields.heroImage ? 'Replace' : 'Upload'} hero image"
           class="absolute inset-0 cursor-pointer opacity-0"
           disabled={heroUploading}
           onchange={onHeroFile} />
@@ -775,13 +785,27 @@
       {#snippet pending()}
         <div class="flex justify-center p-6"><Spinner /></div>
       {/snippet}
+      {#snippet failed(_, reset)}
+        <div class="flex flex-col items-start gap-2 p-4 text-sm text-muted-foreground sm:px-6" role="alert">
+          The history couldn’t be loaded.
+          <Button
+            variant="outline"
+            size="sm"
+            onclick={() => {
+              void listRevisions(id).refresh();
+              reset();
+            }}>
+            Try again
+          </Button>
+        </div>
+      {/snippet}
       {const revisions = $derived(await listRevisions(id))}
       <ol class="flex flex-col divide-y sm:px-2">
         {#each revisions as revision (revision.id)}
           <li class="flex items-center justify-between gap-3 p-4">
             <div class="flex min-w-0 flex-col gap-1 text-sm">
               <span class="flex min-w-0 items-center gap-2">
-                <span class="truncate font-medium">{revision.data.title || "Untitled post"}</span>
+                <span class="truncate font-medium">{revision.title || "Untitled post"}</span>
                 <StatusBadge status={revision.kind} />
               </span>
               <span class="text-muted-foreground">{formatLocalDateTime(revision.createdAt)}</span>
@@ -790,9 +814,9 @@
             <ActionButton
               variant="outline"
               size="sm"
-              aria-label="Restore {revision.kind === 'draft' ? 'draft of ' : ''}{revision.data.title ||
+              aria-label="Restore {revision.kind === 'draft' ? 'draft of ' : ''}{revision.title ||
               'Untitled post'} from {formatLocalDateTime(revision.createdAt)}"
-              onclick={() => restore(revision.data)}
+              onclick={() => restore(revision.id)}
               blocked={busy || conflict}>
               Restore
             </ActionButton>

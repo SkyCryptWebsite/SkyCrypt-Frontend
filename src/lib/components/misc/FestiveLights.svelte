@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { innerWidth } from "svelte/reactivity/window";
+
   const COLORS = ["#ff3b3b", "#ffc93b", "#3bdc6a", "#3b9dff", "#ff5fd2"];
   // One strand segment on a 24×11 pixel grid; each grid pixel renders 2×2 CSS px.
   const W = 24;
@@ -40,12 +42,14 @@
     [11, 5],
     [13, 5]
   ]);
-  // 80 segments × 48px covers a 4K-wide viewport; the strip clips the rest.
-  const bulbs = Array.from({ length: 80 }, (_, i) => ({
-    color: COLORS[i % COLORS.length],
-    delay: `${((i * 0.73) % 3).toFixed(2)}s`,
-    duration: `${2.2 + (i % 4) * 0.55}s`
-  }));
+  const bulbs = $derived(
+    // Each segment is 48px wide.
+    Array.from({ length: Math.ceil((innerWidth.current ?? 0) / 48) }, (_, i) => ({
+      color: COLORS[i % COLORS.length],
+      delay: `${((i * 0.73) % 3).toFixed(2)}s`,
+      duration: `${2.2 + (i % 4) * 0.55}s`
+    }))
+  );
 
   let strip = $state<HTMLDivElement>();
   let mask = $state("");
@@ -166,6 +170,10 @@
     60% {
       opacity: 0.45;
     }
+  }
+
+  :global([data-performance="true"]) :is(.halo, .dim) {
+    animation: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -11,8 +11,6 @@
 @custom-variant standard (&:where([data-performance="false"], [data-performance="false"] *));
 @custom-variant interact (&:is(:hover, :focus-visible));
 
-@plugin "tailwindcss-motion";
-
 .typeset-article {
   --typeset-leading: 1.6;
 }
@@ -34,11 +32,7 @@
 
   @keyframes progress {
     from {
-      width: 0;
-    }
-
-    to {
-      width: 100%;
+      scale: 0 1;
     }
   }
 
@@ -413,14 +407,10 @@
   --glass-mode-bg: transparent;
   --glass-mode-backdrop-filter: blur(var(--blur-lg)) brightness(var(--glass-brightness));
 
-  background-color: var(--glass-mode-bg);
+  /* Beats the background of the component it is put on. */
+  background-color: var(--glass-mode-bg) !important;
   -webkit-backdrop-filter: var(--glass-mode-backdrop-filter);
   backdrop-filter: var(--glass-mode-backdrop-filter);
-
-  &:is(.light *) {
-    background-color: var(--glass-performance-bg) !important;
-    --glass-mode-backdrop-filter: none;
-  }
 }
 
 @utility glass-bg-* {
@@ -434,11 +424,20 @@
   --glass-brightness: --value([percentage]);
 }
 
-:root[data-performance="true"] *,
-:root[data-performance="true"] *::before,
-:root[data-performance="true"] *::after {
-  --glass-mode-bg: var(--glass-performance-bg);
-  --glass-mode-backdrop-filter: none;
+/* Light mode and Performance Mode have no see-through surfaces. */
+:is(.light, [data-performance="true"]) [class*="glass"] {
+  &,
+  &::before,
+  &::after {
+    --glass-mode-bg: var(--glass-performance-bg);
+    --glass-mode-backdrop-filter: none;
+  }
+}
+
+/* The stats page's parts coming in. Takes a slide-in-from-* and a delay. */
+@utility animate-appear {
+  --tw-ease: cubic-bezier(0.165, 0.84, 0.44, 1);
+  @apply animate-in animation-duration-700 fill-mode-backwards blur-in-[5px] fade-in motion-reduce:animate-none;
 }
 
 @utility enchanted {

@@ -99,8 +99,10 @@
     )?.id ?? ""
   );
   const advance = $derived.by(() => {
+    const from = id;
     const target = next;
-    return () => step(target);
+    // The panel can be closed or show another request by the time the decision is saved.
+    return () => (id === from ? step(target) : undefined);
   });
 </script>
 

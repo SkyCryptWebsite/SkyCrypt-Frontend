@@ -50,6 +50,7 @@ export default defineConfig(
       shadcn
     },
     rules: {
+      "svelte/comment-directive": ["error", { reportUnusedDisableDirectives: true }],
       "shadcn/no-raw-colors": "error",
       "shadcn/no-unknown-classes": "warn"
     }

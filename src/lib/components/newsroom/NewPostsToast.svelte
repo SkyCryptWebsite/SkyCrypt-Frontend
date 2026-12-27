@@ -6,7 +6,6 @@
   import ImageIcon from "@lucide/svelte/icons/image";
   import Newspaper from "@lucide/svelte/icons/newspaper";
   import { Avatar } from "bits-ui";
-  import { formatPostDate } from "./post-date";
 
   interface Props {
     posts: Post[];
@@ -18,7 +17,6 @@
   const notifications = getNewsroomNotifications();
 
   const thumb = $derived(newestUnseen.heroImage);
-  const publishedDate = $derived(formatPostDate(newestUnseen.publishedAt));
 
   function dismiss() {
     notifications.markAllSeen(posts);
@@ -26,10 +24,10 @@
   }
 </script>
 
-<section class="flex w-full max-w-sm flex-col gap-3 px-4 py-3 text-foreground shadow-lg shadow-black/10">
-  <div class="flex min-w-0 flex-col items-start gap-3">
+<section class="flex w-full max-w-sm flex-col gap-2 px-4 py-3 text-foreground shadow-lg shadow-black/10">
+  <div class="flex items-center gap-3">
     {#if thumb}
-      <Avatar.Root class="relative mx-auto aspect-video w-full max-w-sm shrink-0 overflow-hidden rounded-xl border">
+      <Avatar.Root class="aspect-video h-12 shrink-0 overflow-hidden rounded-lg border">
         <Avatar.Image
           src={thumb.url}
           alt={thumb.alt}
@@ -40,35 +38,18 @@
         <Avatar.Fallback class="flex size-full items-center justify-center bg-foreground/10">
           <ImageIcon class="size-5" aria-label="Image failed to load" />
         </Avatar.Fallback>
-        <div
-          class="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-background/10 to-transparent"></div>
       </Avatar.Root>
     {:else}
       <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
         <Newspaper class="size-5" />
       </div>
     {/if}
-    <div class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-      <TypeBadge type={newestUnseen.type} />
-    </div>
-
-    <div class="min-w-0 flex-1 space-y-1">
-      <p class="text-lg leading-tight font-bold text-foreground lg:text-xl">{newestUnseen.title}</p>
-      {#if newestUnseen.excerpt}
-        <p class="line-clamp-3 text-sm leading-relaxed text-foreground/80">{newestUnseen.excerpt}</p>
-      {/if}
-      {#if publishedDate}
-        <time
-          datetime={newestUnseen.publishedAt ?? undefined}
-          class="shrink-0 text-xs font-medium text-muted-foreground">
-          {publishedDate}
-        </time>
-      {/if}
-    </div>
+    <p class="line-clamp-2 min-w-0 flex-1 text-base leading-tight font-bold">{newestUnseen.title}</p>
   </div>
 
   <div class="flex items-center justify-end gap-2">
-    <Button aria-label="Close newsroom notifications" onclick={dismiss} variant="outline">Close</Button>
+    <TypeBadge type={newestUnseen.type} />
+    <Button aria-label="Close newsroom notifications" class="ms-auto" onclick={dismiss} variant="outline">Close</Button>
     <Button href="/newsroom/{newestUnseen.slug}" onclick={dismiss}>Read</Button>
   </div>
 </section>

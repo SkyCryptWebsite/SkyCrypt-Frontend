@@ -17,10 +17,10 @@
 </script>
 
 {#if editor}
-  <Edra {editor}>
+  <Edra.Root {editor}>
     <Edra.Toolbar class="h-auto flex-wrap" />
     <Edra.BubbleMenu />
     <Edra.DragHandle />
     <Edra.Content class="min-h-[45svh] px-12 py-6" />
-  </Edra>
+  </Edra.Root>
 {/if}

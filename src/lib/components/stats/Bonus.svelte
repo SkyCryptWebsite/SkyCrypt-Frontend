@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getAllStatsContext } from "$ctx";
   import type { ItemStats } from "$types";
-  import { format } from "numerable";
+  import { format } from "#lib/shared/helper";
 
   let { stats }: { stats: ItemStats } = $props();
 

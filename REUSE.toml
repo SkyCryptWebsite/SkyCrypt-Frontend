@@ -17,7 +17,8 @@ path = [
   "static/img/skycrypt-logo.png",
   "static/img/logo.avif",
   "static/img/logo_black.avif",
-  "static/img/newsroom.avif"
+  "static/img/newsroom.avif",
+  "static/img/newsroom.jpg"
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026-present SkyCrypt LLC"

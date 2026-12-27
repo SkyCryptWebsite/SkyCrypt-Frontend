@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { format } from "numerable";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat } from "#lib/components/stats";
   import type { MiscOutput } from "#lib/shared/api/orval-generated";
+  import { format } from "#lib/shared/helper";
   import Breakdown from "./breakdown.svelte";
 
   let { misc }: { misc: MiscOutput } = $props();

@@ -2,6 +2,7 @@
   import { PUBLIC_PATREON_ANY_EMOJI_CENTS, PUBLIC_PATREON_COLORED_HEART_CENTS, PUBLIC_PATREON } from "$app/env/public";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
+  import { getPreferences } from "$ctx";
   import { coloredHearts } from "$src/lib/shared/profile-emoji";
   import { Button } from "$ui/button";
   import * as Empty from "$ui/empty";
@@ -9,7 +10,6 @@
   import * as Item from "$ui/item";
   import { Progress } from "$ui/progress";
   import { Spinner } from "$ui/spinner";
-  import emojiData, { type EmojiMartData } from "@emoji-mart/data";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
   import { onMount, tick } from "svelte";
@@ -26,7 +26,7 @@
   import TitleCard from "../title-card.svelte";
   import { getPerks } from "./perks.remote";
 
-  const emojis = emojiData as EmojiMartData;
+  const preferences = getPreferences();
 
   const dashboard = $derived(await getDashboard());
   const membership = $derived(dashboard.membership);
@@ -37,9 +37,8 @@
   let now = $state(Date.now());
   const cooldownSeconds = $derived(Math.max(0, Math.ceil((retryAt - now) / 1000)));
 
-  const randomEmojis = Object.values(emojis.emojis)
-    .filter((emoji) => emoji.skins[0].native.length === 2)
-    .map((emoji) => emoji.skins[0].native);
+  // A few examples, because the full list is over 400 KB.
+  const someEmojis = [..."😀😂🥳😎🤠👻🤖🎃🐶🦊🐸🦄🐝🌵🍀🍉🍕🍩🎮🎸🚀🌈🔥💎"];
 
   let checkAfterLink = $derived(
     linked && page.url.searchParams.get("linked") === "patreon" && !page.url.searchParams.has("error")
@@ -54,7 +53,7 @@
   }
 
   let randomHeartEmoji = $state(pick(coloredHearts));
-  let randomEmoji = $state(pick(randomEmojis));
+  let randomEmoji = $state(pick(someEmojis));
 
   const money = (cents: number) =>
     new Intl.NumberFormat(navigator.language || "en-US", { style: "currency", currency: "USD" }).format(cents / 100);
@@ -72,10 +71,10 @@
   }
 
   $effect(() => {
-    if (prefersReducedMotion.current) return;
+    if (prefersReducedMotion.current || preferences.performanceMode) return;
     const timer = setInterval(() => {
       randomHeartEmoji = pick(coloredHearts, randomHeartEmoji);
-      randomEmoji = pick(randomEmojis, randomEmoji);
+      randomEmoji = pick(someEmojis, randomEmoji);
     }, 1000);
     return () => clearInterval(timer);
   });
@@ -111,7 +110,7 @@
           data-state={currentState}
           transition:fade={{ duration: 700, easing: quartOut }}
           onoutrostart={() => (currentState = "closed")}
-          class="col-start-1 row-start-1 motion-scale-in-80 motion-blur-in-xs data-[state=closed]:motion-scale-out-80 data-[state=closed]:motion-blur-out-xs">
+          class="col-start-1 row-start-1 animate-in animation-duration-700 fill-mode-forwards zoom-in-80 blur-in-xs data-[state=closed]:animate-out data-[state=closed]:zoom-out-80 data-[state=closed]:blur-out-xs motion-reduce:animate-none">
           {emoji}
         </span>
       {/key}
@@ -138,16 +137,19 @@
     {:else}
       <Empty.Root class="border">
         <Empty.Header>
-          <Empty.Title>Connect your Minecraft account</Empty.Title>
-          <Empty.Description>You need one to choose a profile emoji.</Empty.Description>
+          {#if minecraftLinked}
+            <Empty.Title>No accounts found on MC-ID</Empty.Title>
+            <Empty.Description>Add your Minecraft account on MC-ID, then sync.</Empty.Description>
+          {:else}
+            <Empty.Title>Connect your Minecraft account</Empty.Title>
+            <Empty.Description>You need one to choose a profile emoji.</Empty.Description>
+          {/if}
         </Empty.Header>
         <Empty.Content>
-          <LinkAccount
-            provider="mc-id"
-            reconnect={minecraftLinked}
-            callbackURL="/(protected)/dashboard/donator-perks" />
           {#if minecraftLinked}
-            <Button variant="outline" href="/dashboard">Sync Minecraft accounts</Button>
+            <Button variant="outline" href="/dashboard">Go to your Minecraft accounts</Button>
+          {:else}
+            <LinkAccount provider="mc-id" callbackURL="/(protected)/dashboard/donator-perks" />
           {/if}
         </Empty.Content>
       </Empty.Root>

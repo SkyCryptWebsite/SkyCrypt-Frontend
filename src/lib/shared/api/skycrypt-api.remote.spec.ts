@@ -1,14 +1,18 @@
 import { createRequestLogger, log } from "evlog";
-import { beforeEach, expect, it, vi } from "vitest";
-import { getSelectedProfileEmbed, getSelectedProfileStats } from "./skycrypt-api.remote";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getLeaderboard, getSelectedProfileEmbed, getSelectedProfileStats } from "./skycrypt-api.remote";
 
 const event = vi.hoisted(() => ({ isDataRequest: false, locals: {} as App.Locals }));
-const api = vi.hoisted(() => ({ getSelectedProfileEmbed: vi.fn(), getSelectedProfileStats: vi.fn() }));
+const api = vi.hoisted(() => ({
+  getLeaderboard: vi.fn(),
+  getSelectedProfileEmbed: vi.fn(),
+  getSelectedProfileStats: vi.fn()
+}));
 
 vi.mock("$app/server", () => {
   const remote = (...args: unknown[]) =>
     Object.assign(args.find((arg) => typeof arg === "function") as object, { __: { type: "query" } });
-  return { query: remote, prerender: remote, getRequestEvent: () => event };
+  return { query: Object.assign(remote, { batch: remote }), prerender: remote, getRequestEvent: () => event };
 });
 vi.mock("#lib/shared/api/orval-generated", () => api);
 
@@ -23,7 +27,7 @@ it("logs every failed backend call on the request's own event, at the level of t
   api.getSelectedProfileStats.mockRejectedValue(new Error("connection refused"));
   api.getSelectedProfileEmbed.mockResolvedValue({ status: 404, data: { code: "PLAYER_NOT_FOUND", detail: "gone" } });
 
-  await expect(getSelectedProfileStats({ uuid })).rejects.toMatchObject({ status: 500 });
+  await expect(getSelectedProfileStats({ uuid })).rejects.toMatchObject({ status: 503 });
   await expect(getSelectedProfileEmbed({ uuid })).rejects.toMatchObject({ status: 404 });
 
   expect(event.locals.log.emit()).toMatchObject({
@@ -53,4 +57,27 @@ it("logs a failure on its own when the page streams it after the request's event
       backend: { "Embed Data": { status: 404, code: "PLAYER_NOT_FOUND", detail: "gone" } }
     })
   );
+});
+
+describe("getLeaderboard", () => {
+  // The mock returns the function itself, which SvelteKit calls with every board asked for at the same time.
+  const batch = getLeaderboard as unknown as (
+    boards: { leaderboard: string }[]
+  ) => Promise<(_: unknown, i: number) => unknown>;
+
+  it("lets one board fail without the others", async () => {
+    api.getLeaderboard.mockImplementation(async (id: string) =>
+      id === "gone" ? { status: 404, data: { code: "UNKNOWN_LEADERBOARD" } } : { status: 200, data: { id } }
+    );
+    const result = await batch([{ leaderboard: "gone" }, { leaderboard: "networth" }]);
+    expect(() => result(null, 0)).toThrow(expect.objectContaining({ status: 404 }));
+    expect(result(null, 1)).toEqual({ id: "networth" });
+  });
+
+  it("refuses a large batch, as every board is a backend call", async () => {
+    api.getLeaderboard.mockClear();
+    const boards = Array.from({ length: 50 }, () => ({ leaderboard: "networth" }));
+    await expect(batch(boards)).rejects.toMatchObject({ status: 400 });
+    expect(api.getLeaderboard).not.toHaveBeenCalled();
+  });
 });

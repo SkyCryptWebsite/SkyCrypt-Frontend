@@ -1,5 +1,5 @@
 import type { PublicProfile } from "$types";
-import { and, count, eq, inArray, isNotNull, ne, notInArray, sql, type SQL } from "drizzle-orm";
+import { and, count, eq, getTableColumns, inArray, isNotNull, ne, notInArray, sql, type SQL } from "drizzle-orm";
 import { arrangeComments, findComment, type VotedComment } from "#lib/server/comment-order";
 import { db } from "#lib/server/db";
 import { comment, moderationCheck, post, reaction, user } from "#lib/server/db/schema";
@@ -114,19 +114,24 @@ export async function listComments(postId: string, view: CommentsView, viewer: V
   const { page, pages, threads } = arrangeComments(votes, view);
 
   const ids = threads.flatMap(({ id, replies }) => [id, ...replies.map((row) => row.id)]);
-  const rows = ids.length ? await db.select().from(comment).where(inArray(comment.id, ids)) : [];
+  const rows = ids.length
+    ? await db
+        .select({ ...getTableColumns(comment), authorRole: user.role })
+        .from(comment)
+        .leftJoin(user, eq(user.id, comment.userId))
+        .where(inArray(comment.id, ids))
+    : [];
   const reactions = await loadReactions(
     reaction.commentId,
     rows.filter((row) => row.status === "approved").map(({ id }) => id),
     viewer
   );
-  const authorIds = [...new Set(rows.map((row) => row.userId).filter((id) => id !== null))];
-  const [profiles, authors] = await Promise.all([
-    getPublicProfiles([...authorIds, ...reactions.flatMap((row) => row.userIds)]),
-    authorIds.length ? db.select({ id: user.id, role: user.role }).from(user).where(inArray(user.id, authorIds)) : []
+  const profiles = await getPublicProfiles([
+    ...rows.map((row) => row.userId),
+    ...reactions.flatMap((row) => row.userIds)
   ]);
 
-  const toView = (row: typeof comment.$inferSelect): CommentView => {
+  const toView = (row: (typeof rows)[number]): CommentView => {
     const mine = !!viewer && row.userId === viewer.id;
     if (row.status !== "approved" && (!mine || row.status === "deleted")) {
       return {
@@ -143,7 +148,7 @@ export async function listComments(postId: string, view: CommentsView, viewer: V
         reactions: []
       };
     }
-    const author = authors.find(({ id }) => id === row.userId);
+    const author = row.userId ? { id: row.userId, role: row.authorRole } : null;
     return {
       id: row.id,
       status: row.status,

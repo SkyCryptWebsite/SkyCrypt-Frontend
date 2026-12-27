@@ -27,11 +27,15 @@
   } satisfies Record<SectionName, () => Promise<{ default: unknown }>>;
   // The template only imports it once the data has arrived.
   $effect.pre(() => void COMPONENTS[internalState.tabValue]().catch(() => {}));
+
+  /** Chrome before 155 answers a failed import from its cache until the page reloads. */
+  const retry = (sectionName: SectionName, reset: () => void) =>
+    COMPONENTS[sectionName]().then(reset, () => (navigator.onLine ? location.reload() : reset()));
 </script>
 
 {#key internalState.tabValue}
   {const sectionName = internalState.tabValue}
-  <div class="mt-4" data-section={sectionName} role="tabpanel">
+  <div class="mt-4" data-section={sectionName}>
     {#if isDataSection(sectionName) && !combinedCtx.current && combinedCtx.error}
       {@render sectionError(sectionName, combinedCtx.error, () => combinedCtx.retry())}
     {:else if isDataSection(sectionName) && !combinedCtx.current}
@@ -46,7 +50,7 @@
         {/snippet}
 
         {#snippet failed(err, reset)}
-          {@render sectionError(sectionName, err, reset)}
+          {@render sectionError(sectionName, err, () => retry(sectionName, reset))}
         {/snippet}
       </svelte:boundary>
     {/if}

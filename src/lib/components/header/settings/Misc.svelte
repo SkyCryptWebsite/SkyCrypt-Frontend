@@ -2,9 +2,9 @@
   import { getPreferences } from "$ctx";
   import { Button } from "$ui/button";
   import * as Kbd from "$ui/kbd";
+  import * as Popover from "$ui/popover";
   import { ScrollArea } from "$ui/scroll-area";
   import * as Tabs from "$ui/tabs";
-  import * as Tooltip from "$ui/tooltip";
   import CircleQuestionMark from "@lucide/svelte/icons/circle-question-mark";
   import Fan from "@lucide/svelte/icons/fan";
   import FlaskConical from "@lucide/svelte/icons/flask-conical";
@@ -70,35 +70,35 @@
             class="size-5 shrink-0 data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
             data-performance={preferences.performanceMode} />
         {/snippet}
-        <Tooltip.Provider delayDuration={0}>
-          <Tooltip.Root>
-            <Tooltip.Trigger class="flex items-center gap-1" aria-label="About Performance Mode">
-              <CircleQuestionMark class="size-4 h-lh text-muted-foreground" />
-            </Tooltip.Trigger>
+        <Popover.Root>
+          <Popover.Trigger
+            openOnHover
+            openDelay={100}
+            class="flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="About Performance Mode">
+            <CircleQuestionMark class="size-4 h-lh text-muted-foreground" />
+          </Popover.Trigger>
 
-            <Tooltip.Content
-              class="rounded-xl border glass bg-transparent p-4 text-sm text-foreground glass-bg-popover performance:bg-popover [&>div:last-child]:hidden">
-              <div class="space-y-2">
-                {#if preferences.performanceModeForced}
-                  <p>Enable {@render graphicsAcceleration()} in your browser settings and reload.</p>
-                {:else}
-                  <p>
-                    You might not need this! We've noticed that often the reason for low performance is due to Graphics
-                    Acceleration being disabled in the browser settings.
-                  </p>
-                  <p>
-                    Graphics Acceleration gives the browsers access to your GPU for rendering, which can significantly
-                    improve performance; especially with opacity and blur effects.
-                  </p>
-                  <p>
-                    Enable {@render graphicsAcceleration()} in your browser settings first, and if you still experience
-                    performance issues, then consider enabling Performance Mode.
-                  </p>
-                {/if}
-              </div>
-            </Tooltip.Content>
-          </Tooltip.Root>
-        </Tooltip.Provider>
+          <Popover.Content
+            class="w-fit max-w-xs gap-2 rounded-xl border glass text-foreground shadow-none ring-0 glass-bg-popover">
+            {#if preferences.performanceModeForced}
+              <p>Enable {@render graphicsAcceleration()} in your browser settings and reload.</p>
+            {:else}
+              <p>
+                You might not need this! We've noticed that often the reason for low performance is due to Graphics
+                Acceleration being disabled in the browser settings.
+              </p>
+              <p>
+                Graphics Acceleration gives the browsers access to your GPU for rendering, which can significantly
+                improve performance; especially with opacity and blur effects.
+              </p>
+              <p>
+                Enable {@render graphicsAcceleration()} in your browser settings first, and if you still experience
+                performance issues, then consider enabling Performance Mode.
+              </p>
+            {/if}
+          </Popover.Content>
+        </Popover.Root>
       </SettingToggleRow>
 
       <SettingToggleRow

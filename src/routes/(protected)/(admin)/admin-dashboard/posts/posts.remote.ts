@@ -22,6 +22,9 @@ import {
 
 const requireEditor = () => requireStaff({ content: ["manage"] });
 
+/** Browsers keep the lists someone looked at for a while; entries over this limit show an error instead. */
+const MAX_LISTS = 20;
+
 const workingTitle = sql<string>`coalesce(${post.draft}->>'title', ${post.title})`;
 
 export const listPosts = query(
@@ -148,8 +151,8 @@ export const savePost = command(
         .set({ updatedAt, ...(row.status === "published" ? { draft: data } : { ...data, draft: null }) })
         .where(eq(post.id, id));
     });
-    // The editor reads `hasChanges` from it.
-    await getPost(id).refresh();
+    // The editor reads `hasChanges` from getPost.
+    await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
     return updatedAt;
   }
 );
@@ -185,7 +188,7 @@ export const publishPost = command(
       return date;
     });
     publish("posts");
-    await Promise.all([requested(listPosts, 1).refreshAll(), getPost(id).refresh()]);
+    await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
     return { publishedAt: date, updatedAt };
   }
 );
@@ -219,7 +222,7 @@ export const unpublishPost = command(postVersion, async ({ id, version }) => {
     await audit(tx, { actorId: staff.id, action: "post.unpublish", targetId: id, details: { title: row.title } });
   });
   publish("posts");
-  await Promise.all([requested(listPosts, 1).refreshAll(), getPost(id).refresh()]);
+  await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
   return updatedAt;
 });
 
@@ -241,7 +244,6 @@ export const keepDraft = command(z.object({ id: z.string(), data: postData }), a
   await db
     .insert(postRevision)
     .values({ id: crypto.randomUUID(), postId: id, data, kind: "draft", publishedBy: staff.id });
-  await listRevisions(id).refresh();
 });
 
 export const deletePost = command(postVersion, async ({ id, version }) => {
@@ -266,25 +268,32 @@ export const deletePost = command(postVersion, async ({ id, version }) => {
     await audit(tx, { actorId: staff.id, action: "post.delete", targetId: id, details: { title: row.title } });
   });
   publish("posts");
-  await requested(listPosts, 1).refreshAll();
+  await requested(listPosts, MAX_LISTS).refreshAll();
 });
 
 export const listRevisions = query(z.string(), async (postId) => {
   await requireEditor();
   const rows = await db
-    .select()
+    .select({
+      id: postRevision.id,
+      title: sql<string>`${postRevision.data}->>'title'`,
+      kind: postRevision.kind,
+      createdAt: postRevision.createdAt,
+      publishedBy: postRevision.publishedBy
+    })
     .from(postRevision)
     .where(eq(postRevision.postId, postId))
     .orderBy(desc(postRevision.createdAt))
     .limit(50);
   const profiles = await getPublicProfiles(rows.map((row) => row.publishedBy));
-  return rows.map((row) => ({
-    id: row.id,
-    data: row.data,
-    kind: row.kind,
-    createdAt: row.createdAt,
-    publishedBy: (row.publishedBy && profiles.get(row.publishedBy)) || null
-  }));
+  return rows.map((row) => ({ ...row, publishedBy: (row.publishedBy && profiles.get(row.publishedBy)) || null }));
+});
+
+export const getRevision = query(z.string(), async (id) => {
+  await requireEditor();
+  const [row] = await db.select({ data: postRevision.data }).from(postRevision).where(eq(postRevision.id, id));
+  if (!row) error(404, "This version no longer exists.");
+  return row.data;
 });
 
 /** A signed URL to upload a file straight to R2; returns where it will be served from. */

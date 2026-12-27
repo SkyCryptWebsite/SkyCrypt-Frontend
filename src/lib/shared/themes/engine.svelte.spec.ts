@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it } from "vitest";
 import { DEFAULT_THEME } from "./defaults";
-import { mergeThemeWithDefaults, PREVIEW_THEME_ID, RUNTIME_THEMES_STYLE_ID, ThemeEngine } from "./engine";
+import { mergeThemeWithDefaults, RUNTIME_THEMES_STYLE_ID, ThemeEngine } from "./engine";
 import type { PartialThemeV5, ThemeV5 } from "./schema";
 
 function customTheme(id = "custom-theme"): ThemeV5 {
@@ -238,23 +238,26 @@ describe("Theme Engine", () => {
   });
 
   describe("preview", () => {
-    it("writes dark and light preview rules without activating the preview theme id", ({ expect }) => {
-      ThemeEngine.previewTheme(customTheme("editable-theme"));
+    const radius = () => getComputedStyle(document.documentElement).getPropertyValue("--radius");
+    const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent-3");
 
-      const text = runtimeStyle()?.textContent ?? "";
-      expect(text).toContain(`data-theme="${PREVIEW_THEME_ID}"].dark`);
-      expect(text).toContain(`data-theme="${PREVIEW_THEME_ID}"].light`);
-      expect(document.documentElement.getAttribute("data-theme")).toBeNull();
-    });
+    afterEach(() => document.documentElement.classList.remove("dark"));
 
-    it("clears only the preview rule", ({ expect }) => {
+    it.for(["default", "saved-theme"])("replaces the colors of the active theme: %s", (active, { expect }) => {
+      document.documentElement.dataset.theme = active;
+      document.documentElement.classList.add("dark");
       ThemeEngine.syncRuntimeThemes([customTheme("saved-theme")]);
-      ThemeEngine.previewTheme(customTheme("editable-theme"));
-      ThemeEngine.clearPreview();
+      const [savedRadius, savedAccent] = [radius(), accent()];
 
-      const text = runtimeStyle()?.textContent ?? "";
-      expect(text).toContain("saved-theme");
-      expect(text).not.toContain(PREVIEW_THEME_ID);
+      const draft = customTheme("draft");
+      draft.modes.dark.cssVars = { radius: "3rem" };
+      ThemeEngine.previewTheme(draft);
+      expect(radius()).toBe("3rem");
+      expect(accent()).toBe("");
+      expect(document.documentElement.dataset.theme).toBe(active);
+
+      ThemeEngine.clearPreview();
+      expect([radius(), accent()]).toEqual([savedRadius, savedAccent]);
     });
   });
 });

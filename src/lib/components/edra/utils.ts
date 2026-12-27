@@ -1,21 +1,4 @@
-import type { Editor } from "@tiptap/core";
-import type { Node } from "@tiptap/pm/model";
-
 export const ISMAC = typeof navigator !== "undefined" && navigator.userAgent.includes("Mac OS X");
-
-export const duplicateContent = (editor: Editor, node: Node) => {
-  const { view } = editor;
-  const { state } = view;
-  const { selection } = state;
-
-  editor
-    .chain()
-    .insertContentAt(selection.to, node.toJSON(), {
-      updateSelection: true
-    })
-    .focus(selection.to)
-    .run();
-};
 
 export const quickcolors = [
   { label: "Default", value: "" },

@@ -70,7 +70,8 @@
               size="xs"
               class="h-auto shrink cursor-pointer rounded-xl px-3 py-1.5 text-start font-normal whitespace-normal"
               onclick={() => {
-                note = reason;
+                if (busy || note.includes(reason)) return;
+                note = note.trim() ? `${note.trim()}\n${reason}` : reason;
                 issue = "";
               }}>
               {reason}

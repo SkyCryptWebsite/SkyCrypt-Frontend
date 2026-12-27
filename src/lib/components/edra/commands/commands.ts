@@ -108,7 +108,7 @@ export const commands: Record<string, EdraCommand[]> = {
       icon: Pilcrow,
       name: "paragraph",
       tooltip: "Paragraph",
-      shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}0`,
+      shortCut: `${ISMAC ? "⌘⌥" : "Ctrl+Alt+"}0`,
       onClick: (editor) => {
         editor.chain().focus().setParagraph().run();
       },
@@ -323,11 +323,8 @@ export const commands: Record<string, EdraCommand[]> = {
       tooltip: "Table",
       onClick: (editor) => {
         if (editor.isActive("table")) {
-          const del = confirm("Do you really want to delete this table??");
-          if (del) {
-            editor.chain().focus().deleteTable().run();
-            return;
-          }
+          if (confirm("Do you really want to delete this table?")) editor.chain().focus().deleteTable().run();
+          return;
         }
         editor.chain().focus().insertTable({ cols: 3, rows: 3, withHeaderRow: false }).run();
       },

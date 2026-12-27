@@ -4,12 +4,20 @@ import { log } from "evlog/client";
 import { setTheme, theme as activeModeWatcherTheme, themeStorageKey } from "mode-watcher";
 import { PersistedState } from "runed";
 import { createContext, untrack } from "svelte";
-import { FIRST_PARTY_THEMES } from "#lib/shared/themes/defaults";
-import { ThemeEngine } from "#lib/shared/themes/engine";
-import { themeV5Schema, type ThemeV5 } from "#lib/shared/themes/schema";
+import { FIRST_PARTY_THEMES, newThemeId } from "#lib/shared/themes/defaults";
+import type { ThemeV5 } from "#lib/shared/themes/schema";
 
 const ACTIVE_THEME_STORAGE_KEY = "skycryptActiveTheme";
 themeStorageKey.current = ACTIVE_THEME_STORAGE_KEY;
+
+// Brings Zod along, so it only loads for visitors who have or make a custom theme.
+const importRuntime = async () => {
+  const [{ ThemeEngine }, { themeV5Schema }] = await Promise.all([
+    import("#lib/shared/themes/engine"),
+    import("#lib/shared/themes/schema")
+  ]);
+  return { ThemeEngine, themeV5Schema };
+};
 
 function ignoreSkippedViewTransition(error: unknown): void {
   if (error instanceof DOMException && error.name === "AbortError") return;
@@ -32,15 +40,41 @@ export class ThemeContext {
     serializer: { serialize: devalue.stringify, deserialize: devalue.parse }
   });
 
+  #runtime = $state.raw<Awaited<ReturnType<typeof importRuntime>>>();
+
   constructor() {
     $effect.pre(() => {
       untrack(() => {
         this.#migrateOldTheme();
-        this.#normalizePersistedThemes();
-        this.#normalizeActiveThemeStorage();
-        ThemeEngine.syncRuntimeThemes(this.userThemes);
+        void this.#restore();
       });
     });
+    // Themes can also come from another tab.
+    $effect(() => {
+      if (this.#hasStoredThemes) this.#load().catch(() => {});
+      this.#runtime?.ThemeEngine.syncRuntimeThemes(this.userThemes);
+    });
+  }
+
+  get #hasStoredThemes(): boolean {
+    return !Array.isArray(this.#themes.current) || this.#themes.current.length > 0;
+  }
+
+  async #load() {
+    return (this.#runtime ??= await importRuntime());
+  }
+
+  async #restore(): Promise<void> {
+    if (this.#hasStoredThemes) {
+      try {
+        await this.#load();
+      } catch (error) {
+        log.warn({ action: "theme.load_failed", error });
+        return;
+      }
+      this.#normalizePersistedThemes();
+    }
+    this.#normalizeActiveThemeStorage();
   }
 
   get activeThemeId(): string {
@@ -62,27 +96,32 @@ export class ThemeContext {
   }
 
   get userThemes(): ThemeV5[] {
-    if (!Array.isArray(this.#themes.current)) return [];
-    return this.#themes.current.filter((theme): theme is ThemeV5 => themeV5Schema.safeParse(theme).success);
+    const schema = this.#runtime?.themeV5Schema;
+    if (!schema || !Array.isArray(this.#themes.current)) return [];
+    return this.#themes.current.filter((theme): theme is ThemeV5 => schema.safeParse(theme).success);
   }
 
-  saveTheme(theme: ThemeV5): void {
-    const result = themeV5Schema.safeParse(theme);
-    if (!result.success) {
-      log.warn({ action: "theme.save_invalid", error: result.error });
-      return;
-    }
-
-    if (this.isFirstParty(theme.metadata.id)) {
-      log.warn({ action: "theme.save_first_party", themeId: theme.metadata.id });
-      return;
-    }
+  /** Throws for an invalid theme and for the id of a built-in one. */
+  async saveTheme(theme: ThemeV5): Promise<void> {
+    const { themeV5Schema } = await this.#load();
+    const data = themeV5Schema.parse(theme);
+    if (this.isFirstParty(data.metadata.id)) throw new Error("Built-in themes can't be replaced");
 
     const existingIndex = this.userThemes.findIndex((t) => t.metadata.id === theme.metadata.id);
-    this.#themes.current =
-      existingIndex >= 0 ? this.userThemes.with(existingIndex, result.data) : [...this.userThemes, result.data];
+    this.#themes.current = existingIndex >= 0 ? this.userThemes.with(existingIndex, data) : [...this.userThemes, data];
+  }
 
-    ThemeEngine.syncRuntimeThemes(this.userThemes);
+  /** Saves a shared theme and returns its id, which is a new one when another theme here already uses it. */
+  async importTheme(shared: ThemeV5): Promise<string> {
+    await this.#load();
+    const content = ({ modes, metadata }: ThemeV5) => JSON.stringify([modes, metadata.name, metadata.author]);
+    const same = this.userThemes.find((theme) => content(theme) === content(shared));
+    if (same) return same.metadata.id;
+
+    const taken = this.#resolveTheme(shared.metadata.id);
+    const theme = taken ? { ...shared, metadata: { ...shared.metadata, id: newThemeId() } } : shared;
+    await this.saveTheme(theme);
+    return theme.metadata.id;
   }
 
   deleteTheme(id: string): void {
@@ -92,7 +131,6 @@ export class ThemeContext {
     }
 
     this.#themes.current = this.userThemes.filter((t) => t.metadata.id !== id);
-    ThemeEngine.syncRuntimeThemes(this.userThemes);
 
     if (this.activeThemeId === id) {
       setTheme("default");
@@ -113,7 +151,7 @@ export class ThemeContext {
       return;
     }
 
-    const validThemes = this.#themes.current.flatMap((theme) => themeV5Schema.safeParse(theme).data ?? []);
+    const validThemes = this.userThemes;
     if (devalue.stringify(validThemes) !== devalue.stringify(this.#themes.current)) {
       this.#themes.current = validThemes;
     }

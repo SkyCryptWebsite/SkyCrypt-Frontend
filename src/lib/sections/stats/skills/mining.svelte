@@ -6,11 +6,10 @@
   import AnvilIcon from "@lucide/svelte/icons/anvil";
   import CheckIcon from "@lucide/svelte/icons/check";
   import XIcon from "@lucide/svelte/icons/x";
-  import { format } from "numerable";
   import { Chip, ScrollItems } from "#lib/components/misc";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, SkillGear } from "#lib/components/stats";
-  import { dateTime, timeAgo } from "#lib/shared/helper";
+  import { dateTime, format, timeAgo } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
   import SkillTree from "./skill-tree.svelte";
 
@@ -202,7 +201,10 @@
                 <AdditionStat
                   text="Corpses Found"
                   data={mining.glaciteTunnels.corpses.found ?? ""}
-                  maxed={mining.glaciteTunnels.corpses.found === mining.glaciteTunnels.corpses.max} />
+                  maxed={
+                    mining.glaciteTunnels.corpses.corpses?.filter((corpse) => corpse.amount).length ===
+                    mining.glaciteTunnels.corpses.max
+                  } />
 
                 <ScrollItems>
                   {#each mining.glaciteTunnels.corpses.corpses as corpse, index (index)}

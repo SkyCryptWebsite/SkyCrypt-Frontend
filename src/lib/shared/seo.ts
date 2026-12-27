@@ -4,6 +4,14 @@ export const SITE_TITLE = "SkyCrypt | Hypixel SkyBlock Profile Viewer";
 export const SITE_DESCRIPTION =
   "Check any Hypixel SkyBlock player's networth, skills, dungeons and more by their Minecraft username. A beautiful site for sharing your SkyBlock profile 🍣";
 
+// X doesn't show AVIF images in link previews.
+export const NEWSROOM_IMAGE = {
+  url: `${SITE_URL}/img/newsroom.jpg`,
+  width: 1200,
+  height: 630,
+  alt: "SkyCrypt Newsroom"
+};
+
 export const WEBSITE_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",

@@ -26,18 +26,19 @@ SkyCrypt-Frontend, as the name suggests, is the frontend of SkyCrypt. The backen
 
 2. Run `pnpm i` in the project directory to install the necessary dependencies.
 3. Duplicate the `.env.example` file and rename it to `.env`. This file contains environment variables that are used by the application.
-4. Start the server:
+4. Start the PostgreSQL database with `pnpm db:start` (needs Docker) and leave it running. The server applies the database migrations when it starts, so it doesn't start without one.
+5. Start the server:
 
 - For development, run `pnpm dev` in the project directory
 - For production, run the following commands in order:
   1. `pnpm build` to build the project.
-  2. `node build` to start the production server, or `pnpm preview` to use Vite's preview server (not recommended for production deployment).
+  2. `node --env-file=.env build` to start the production server, or `pnpm preview` to use Vite's preview server (not recommended for production deployment).
 
-5. You can now open your browser and go to the address listen in the terminal
+6. You can now open your browser and go to the address listed in the terminal
 
 - For development (`pnpm dev`), by default, the address is `http://localhost:5173`.
 - For preview (`pnpm preview`), by default, the address is `http://localhost:4173`
-- For production (`node build`), by default, the address is `http://localhost:3000`.
+- For production (`node --env-file=.env build`), by default, the address is `http://localhost:3000`.
 
 ### VS Code
 

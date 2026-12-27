@@ -7,7 +7,6 @@
   import * as Table from "$ui/table";
   import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import TrophyIcon from "@lucide/svelte/icons/trophy";
-  import { format } from "numerable";
   import { FindPlayer, OutdatedMark } from "#lib/components/leaderboards";
   import { JsonLd, PageSeo } from "#lib/components/misc";
   import PlayerHead from "#lib/components/misc/PlayerHead.svelte";
@@ -17,7 +16,7 @@
   import type { LeaderboardEntry } from "#lib/shared/api/orval-generated";
   import { getLeaderboard, listLeaderboards } from "#lib/shared/api/skycrypt-api.remote";
   import { GAME_MODE_EMOJI } from "#lib/shared/constants/game-modes";
-  import { timeAgo } from "#lib/shared/helper";
+  import { format, timeAgo } from "#lib/shared/helper";
   import {
     entryAnchor,
     formatLeaderboardValue,

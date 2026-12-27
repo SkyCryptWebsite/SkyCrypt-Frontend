@@ -36,9 +36,10 @@
     internalState.settingsOpen = false;
   }
 
+  const modeName = $derived<ThemeModeName>(mode.current === "light" ? "light" : "dark");
+  const defaultCssVars = $derived(readDefaultThemeCssVars(modeName));
+
   function getThemeSwatchColors(theme: ThemeV5): string[] {
-    const defaultCssVars = readDefaultThemeCssVars();
-    const modeName: ThemeModeName = mode.current === "light" ? "light" : "dark";
     const vars = theme.modes[modeName].cssVars;
     return (["primary", "accent2", "background"] as const).map(
       (key) =>
@@ -145,7 +146,7 @@
       if (!open) themeToDelete = null;
     }
   }>
-  <AlertDialog.Content class="glass glass-bg-popover standard:glass">
+  <AlertDialog.Content class="glass glass-bg-popover">
     <AlertDialog.Header>
       <AlertDialog.Title>Delete Theme?</AlertDialog.Title>
       <AlertDialog.Description>This can’t be undone.</AlertDialog.Description>

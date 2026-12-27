@@ -45,10 +45,24 @@ export class CommentThread {
     if (added) document.getElementById(`comment-${added.id}`)?.focus({ preventScroll: true });
   }
 
-  async showComment(id: string, place: CommentsView) {
-    const kept = place.page === this.#view.page ? this.#view.moreReplies : {};
-    this.#view = { ...place, moreReplies: { ...kept, ...place.moreReplies } };
-    this.hidden.clear();
+  async showComment(id: string, place: CommentsView, parentId?: string) {
+    const { page, moreReplies, expanded } = this.#view;
+    const thread = this.list.current?.comments.find(({ id, replies }) =>
+      [id, ...replies.map((reply) => reply.id)].includes(parentId ?? "")
+    );
+    const replies = thread?.replies ?? [];
+    for (let above = parentId; above; above = replies.find((reply) => reply.id === above)?.parentId) {
+      this.hidden.delete(above);
+    }
+    this.#view = {
+      ...place,
+      moreReplies: { ...(place.page === page && moreReplies), ...place.moreReplies },
+      // `place` counts replies as if the rest of this thread is folded, so only other threads stay open.
+      expanded: [
+        ...expanded.filter((open) => open !== thread?.id && !replies.some(({ id }) => id === open)),
+        ...place.expanded
+      ]
+    };
     await settled();
     const comment = document.getElementById(`comment-${id}`);
     comment?.focus({ preventScroll: true });

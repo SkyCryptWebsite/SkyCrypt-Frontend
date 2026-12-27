@@ -17,9 +17,9 @@
 <Collapsible.Trigger class={cn("group hit-area-2 flex h-full w-full items-center py-4", classList)}>
   <div class="grid size-5 place-items-center">
     <ChevronsUpDown
-      class="absolute size-5 motion-scale-in-80 motion-blur-in-xs motion-opacity-in group-data-[state=open]:motion-scale-out-80 group-data-[state=open]:motion-blur-out-xs group-data-[state=open]:motion-opacity-out" />
+      class="absolute size-5 transition-[opacity,scale,filter] duration-700 ease-out group-data-[state=open]:scale-80 group-data-[state=open]:opacity-0 group-data-[state=open]:blur-xs motion-reduce:transition-none" />
     <ChevronsDownUp
-      class="absolute size-5 motion-scale-in-80 motion-blur-in-xs motion-opacity-in group-data-[state=closed]:motion-scale-out-80 group-data-[state=closed]:motion-blur-out-xs group-data-[state=closed]:motion-opacity-out" />
+      class="absolute size-5 transition-[opacity,scale,filter] duration-700 ease-out group-data-[state=closed]:scale-80 group-data-[state=closed]:opacity-0 group-data-[state=closed]:blur-xs motion-reduce:transition-none" />
   </div>
 
   <SectionSubtitle>{@render children?.()}</SectionSubtitle>

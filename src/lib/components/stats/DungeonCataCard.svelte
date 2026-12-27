@@ -71,7 +71,10 @@
                 </Collapsible.Content>
               </Collapsible.Root>
             {:else}
-              <EmptyStat title="No Best Run" description="This player has not completed this floor" icon={TrophyIcon} />
+              <EmptyStat
+                title="No Best Run"
+                description="This player has no best run recorded on this floor"
+                icon={TrophyIcon} />
             {/if}
           </div>
         </div>

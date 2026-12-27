@@ -3,9 +3,8 @@
   import { Progress } from "$ui/progress";
   import { cn } from "$utils";
   import BarChartHorizontal from "@lucide/svelte/icons/bar-chart-horizontal";
-  import { format } from "numerable";
   import type { Skill } from "#lib/shared/api/orval-generated";
-  import { formatNumber } from "#lib/shared/helper";
+  import { format, formatNumber } from "#lib/shared/helper";
 
   type Props = {
     skill: string;
@@ -18,7 +17,7 @@
 
   const isMaxed = $derived(skillData.maxed);
   let isHovered = $state(false);
-  const show = (n = 0) => (isHovered ? format(n, "0,0") : formatNumber(n));
+  const show = (n = 0) => (isHovered ? format(n, 0) : formatNumber(n));
 </script>
 
 <div

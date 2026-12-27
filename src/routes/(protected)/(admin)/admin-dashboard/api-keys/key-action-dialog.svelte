@@ -33,8 +33,8 @@
   const limits = $state<Record<string, number>>({});
   const noteKey = $derived(action ? `${action.kind}:${action.key.id}` : "");
   const note = $derived(notes[noteKey] ?? "");
-  // Writable, so each newly opened action starts without the last error.
   const limit = $derived(limits[noteKey] ?? action?.key.rateLimitMax ?? 300);
+  // Writable, so each newly opened action starts without the last error.
   let problem = $derived<string | null>((void action, null));
   let busy = $state(false);
 

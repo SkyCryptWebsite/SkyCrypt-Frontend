@@ -9,7 +9,7 @@
   import Pagination from "#lib/components/newsroom/Pagination.svelte";
   import PostCard from "#lib/components/newsroom/PostCard.svelte";
   import { POST_TYPE_LABELS } from "#lib/components/newsroom/TypeBadge.svelte";
-  import { breadcrumbs, SITE_URL } from "#lib/shared/seo";
+  import { breadcrumbs, NEWSROOM_IMAGE, SITE_URL } from "#lib/shared/seo";
   import type { PageData } from "./$types";
 
   const { data }: { data: PageData } = $props();
@@ -28,17 +28,18 @@
 
   afterNavigate(markVisiblePostsSeen);
 
-  const url = `${SITE_URL}/newsroom`;
+  const url = $derived(`${SITE_URL}${baseHref}${data.page > 1 ? `${data.type ? "&" : "?"}page=${data.page}` : ""}`);
 </script>
 
 <PageSeo
   title="Newsroom | SkyCrypt"
   description="Latest announcements and updates from the SkyCrypt team"
   {url}
-  image={{ url: `${SITE_URL}/img/newsroom.avif?v=20261028`, width: 1200, height: 630, alt: "SkyCrypt Newsroom" }}
+  image={NEWSROOM_IMAGE}
   card="summary_large_image" />
 
-<JsonLd data={{ "@context": "https://schema.org", ...breadcrumbs([{ name: "Newsroom", item: url }]) }} />
+<JsonLd
+  data={{ "@context": "https://schema.org", ...breadcrumbs([{ name: "Newsroom", item: `${SITE_URL}/newsroom` }]) }} />
 
 <main
   class="@container mx-auto flex max-w-272 flex-col gap-6 pt-5 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))]">

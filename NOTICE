@@ -29,6 +29,7 @@ reserved by SkyCrypt LLC except as granted in that license:
 - static/img/logo.avif
 - static/img/logo_black.avif
 - static/img/newsroom.avif
+- static/img/newsroom.jpg
 
 That license only allows use of these assets to refer or link to SkyCrypt.
 Public deployments of SkyCrypt, modified or not, must replace them with their

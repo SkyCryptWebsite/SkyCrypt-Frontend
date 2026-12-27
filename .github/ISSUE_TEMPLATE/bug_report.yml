@@ -1,7 +1,7 @@
 name: 🐞 Bug
 description: File a bug/issue
 title: "[BUG] <title>"
-labels: ["bug", "triage"]
+labels: ["bug"]
 
 body:
   - type: markdown
@@ -47,7 +47,6 @@ body:
       description: If applicable, add screenshots to help explain your problem.
       placeholder: |
         ![Screenshot](https://example.com/screenshot.png)
-      render: markdown
     validations:
       required: false
 
@@ -97,7 +96,6 @@ body:
       description: Add any other context about the problem here.
       value: |
         Link: [e.g. https://sky.shiiyu.moe/stats/DeathStreeks/Blueberry]
-      render: markdown
     validations:
       required: false
 

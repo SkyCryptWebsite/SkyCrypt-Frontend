@@ -45,7 +45,7 @@
   const useCaseLabel = (value: string) => API_USE_CASES.find((useCase) => useCase.value === value)?.label ?? value;
   const select = (request: string, options?: { replace: boolean }) => params.set({ request }, options);
   const refresh = () =>
-    Promise.all([listApiRequests(args).refresh(), getApiRequest(openId).refresh(), getOverview().refresh()]);
+    Promise.all([listApiRequests(args).refresh(), openId && getApiRequest(openId).refresh(), getOverview().refresh()]);
 
   const column = createColumnHelper<DataTableFeatures, Row>();
   const allColumns = column.columns([

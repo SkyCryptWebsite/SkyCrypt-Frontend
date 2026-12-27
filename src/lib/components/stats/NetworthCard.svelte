@@ -1,10 +1,9 @@
 <script lang="ts">
   import { Label } from "$ui/label";
   import { Separator } from "$ui/separator";
-  import { format as numberFormat } from "numerable";
   import { AdditionStat, BreakdownChart } from "#lib/components/stats";
   import { type NetworthResult } from "#lib/shared/api/orval-generated";
-  import { formatNumber, titleCase } from "#lib/shared/helper";
+  import { format, formatNumber, titleCase } from "#lib/shared/helper";
 
   type Props = {
     networth: NetworthResult;
@@ -38,7 +37,7 @@
     </p>
     <p>
       Total {title}:
-      <span class="font-bold">{numberFormat(networth.networth, "0,0")} ({formatNumber(networth.networth ?? 0)})</span>
+      <span class="font-bold">{format(networth.networth, 0)} ({formatNumber(networth.networth ?? 0)})</span>
     </p>
   </div>
 </AdditionStat>

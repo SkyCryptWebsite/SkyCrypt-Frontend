@@ -53,6 +53,7 @@
   <Dialog.Root>
     <Dialog.Trigger class="text-primary underline">See here</Dialog.Trigger>
     <Dialog.Content class="w-full overflow-clip p-0 sm:max-w-5xl">
+      <Dialog.Title class="sr-only">How to enable full API access</Dialog.Title>
       {@render video()}
     </Dialog.Content>
   </Dialog.Root>
@@ -62,8 +63,8 @@
   <Drawer.Root setBackgroundColorOnScale={false}>
     <Drawer.Trigger class="text-primary underline">See here</Drawer.Trigger>
 
-    <Drawer.Content
-      class="before:glass before:glass-bg-popover standard:dark:before:bg-transparent [&>div:first-child]:mb-4">
+    <Drawer.Content class="before:glass before:glass-bg-popover [&>div:first-child]:mb-4">
+      <Drawer.Title class="sr-only">How to enable full API access</Drawer.Title>
       {@render video()}
     </Drawer.Content>
   </Drawer.Root>

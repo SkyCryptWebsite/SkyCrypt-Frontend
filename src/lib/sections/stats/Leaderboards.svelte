@@ -4,11 +4,11 @@
   import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import { Button } from "$ui/button";
   import TrophyIcon from "@lucide/svelte/icons/trophy";
-  import { format } from "numerable";
   import { SvelteSet } from "svelte/reactivity";
   import { RankCard } from "#lib/components/leaderboards";
   import { Section, SectionBoundary, SectionSubtitle } from "#lib/components/sections";
   import { getPlayerLeaderboardRanks, listLeaderboards } from "#lib/shared/api/skycrypt-api.remote";
+  import { format } from "#lib/shared/helper";
 
   const PREVIEW_COUNT = 16;
 

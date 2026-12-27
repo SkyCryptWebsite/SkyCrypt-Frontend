@@ -3,7 +3,7 @@
   import * as Command from "$ui/command";
   import { Avatar } from "bits-ui";
 
-  const { ign = "" }: { ign?: string } = $props();
+  const { ign = "", closeCommand }: { ign?: string; closeCommand: () => void } = $props();
   const favorites = getFavorites();
   const recentSearches = getRecentSearches();
 
@@ -11,12 +11,13 @@
   const otherRecentSearches = $derived(recentSearches.current.filter((search) => search.ign !== ign).slice(0, 5));
 </script>
 
-{#snippet playerItem(item: { ign: string; uuid?: string })}
+{#snippet playerItem(item: { ign: string; uuid?: string }, group: "recent" | "favorite")}
   <Command.LinkItem
-    value={item.ign}
+    value="{item.ign} {group}"
     href="/stats/{item.ign}"
     class="data-selected:bg-accent"
-    keywords={[item.ign, item.uuid, "profile", "player", "favorite", "favorites"].filter(Boolean) as string[]}>
+    keywords={[item.uuid, "profile", "player", `${group}s`].filter(Boolean) as string[]}
+    onSelect={closeCommand}>
     <Avatar.Root class="size-4 shrink-0 bg-foreground/10">
       <Avatar.Image
         loading="lazy"
@@ -39,7 +40,7 @@
 {#if otherRecentSearches.length > 0}
   <Command.Group heading="Recent Searches">
     {#each otherRecentSearches as recentSearch, index (index)}
-      {@render playerItem(recentSearch)}
+      {@render playerItem(recentSearch, "recent")}
     {/each}
   </Command.Group>
 {/if}
@@ -47,7 +48,7 @@
 {#if otherFavorites.length > 0}
   <Command.Group heading="Favorites">
     {#each otherFavorites as favorite, index (index)}
-      {@render playerItem(favorite)}
+      {@render playerItem(favorite, "favorite")}
     {/each}
   </Command.Group>
 {/if}

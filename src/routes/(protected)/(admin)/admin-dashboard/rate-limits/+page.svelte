@@ -44,7 +44,7 @@
   const refresh = () =>
     Promise.all([
       listRateLimitRequests(args).refresh(),
-      getRateLimitRequest(openId).refresh(),
+      openId && getRateLimitRequest(openId).refresh(),
       getOverview().refresh()
     ]);
 

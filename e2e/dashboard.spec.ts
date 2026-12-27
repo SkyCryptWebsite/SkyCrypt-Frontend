@@ -18,6 +18,8 @@ test.describe("user dashboard", () => {
   test.afterAll(async () => {
     if (created.length) {
       await sql`delete from apikey where reference_id in ${sql(created)}`;
+      await sql`delete from profile_emoji where uuid in (
+        select uuid from minecraft_account where account_id in (select id from account where user_id in ${sql(created)}))`;
       // Sessions, requests and linked accounts are deleted along with their user.
       await sql`delete from "user" where id in ${sql(created)}`;
     }
@@ -179,7 +181,6 @@ test.describe("user dashboard", () => {
     await expect(page.getByText("Emoji saved for E2ePlayer.")).toBeVisible();
     await expect(trigger).toBeFocused();
     expect(await sql`select emoji from profile_emoji where uuid = ${uuid}`).toEqual([{ emoji: "🧡" }]);
-    await sql`delete from profile_emoji where uuid = ${uuid}`;
   });
 
   test("explains why an account couldn’t be linked", async ({ page, context, baseURL }) => {

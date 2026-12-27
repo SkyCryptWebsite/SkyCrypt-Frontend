@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Label } from "$ui/label";
-  import { format } from "numerable";
   import { AdditionStat } from "#lib/components/stats";
   import { RARITY_COLORS } from "#lib/shared/constants/rarities";
+  import { format } from "#lib/shared/helper";
 
   type Props = {
     text: string;

@@ -86,7 +86,7 @@ async function fetchSection<TResponse extends { data: unknown; status: number }>
   } catch (err) {
     if (isHttpError(err)) throw err;
     logFailure(sectionName, "error", { error: err });
-    error(500, `Failed to fetch ${sectionName} section data`);
+    error(503, apiErrorMessage(undefined));
   }
 }
 
@@ -201,12 +201,26 @@ export const listLeaderboards = query(async () =>
   fetchSection(APIEndpointName.LEADERBOARDS, () => listLeaderboardsRequest({ signal: leaderboardTimeout() }))
 );
 
-export const getLeaderboard = query(
+// Every board is a backend call, and anyone can send a batch. The homepage asks for nine.
+const MAX_LEADERBOARDS = 10;
+
+export const getLeaderboard = query.batch(
   GetLeaderboardParams.extend(GetLeaderboardQueryParams.shape),
-  async ({ leaderboard, ...params }) =>
-    fetchSection(APIEndpointName.LEADERBOARDS, () =>
-      getLeaderboardRequest(leaderboard, undefined, { query: params, signal: leaderboardTimeout() })
-    )
+  async (boards) => {
+    if (boards.length > MAX_LEADERBOARDS) error(400, "Too many leaderboards");
+    const results = await Promise.allSettled(
+      boards.map(({ leaderboard, ...params }) =>
+        fetchSection(APIEndpointName.LEADERBOARDS, () =>
+          getLeaderboardRequest(leaderboard, undefined, { query: params, signal: leaderboardTimeout() })
+        )
+      )
+    );
+    return (_, index) => {
+      const result = results[index];
+      if (result.status === "rejected") throw result.reason;
+      return result.value;
+    };
+  }
 );
 
 export const getPlayerLeaderboardRanks = query(GetPlayerLeaderboardRanksParams, async ({ player }) =>

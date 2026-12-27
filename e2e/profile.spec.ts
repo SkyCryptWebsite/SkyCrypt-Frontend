@@ -62,7 +62,10 @@ test.describe("Profile Page", { tag: "@live" }, () => {
       if (name) requests.push(name);
     });
     await page.goto("/stats/tiltedhoney");
-    await expect(page.locator('[data-section="Gear"]')).toBeVisible({ timeout: 30000 });
+    // The section is already in the HTML, so its being visible doesn't mean the page has asked for anything yet.
+    await expect
+      .poll(() => requests, { timeout: 30000 })
+      .toEqual(expect.arrayContaining(["getSelectedProfileStats", "getProfileNetworth", "getProfileEmoji"]));
 
     expect(requests).not.toContain("getSavedProfileStats");
     expect(requests.filter((name) => name === "getSelectedProfileStats")).toHaveLength(1);

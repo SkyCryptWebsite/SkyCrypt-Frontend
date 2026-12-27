@@ -14,6 +14,8 @@
   const TOAST_ID = "newsroom-new-posts";
   const notifications = getNewsroomNotifications();
   const newestUnseen = $derived(notifications.getUnseenPosts(posts)[0]);
+  // svelte-sonner also calls onDismiss for the toast.dismiss() below, when the visitor only left the page.
+  let leaving = false;
 
   $effect(() => {
     if (!newestUnseen) {
@@ -23,9 +25,15 @@
     toast.custom(NewPostsToast, {
       id: TOAST_ID,
       duration: Number.POSITIVE_INFINITY,
-      componentProps: { posts, newestUnseen }
+      componentProps: { posts, newestUnseen },
+      onDismiss: () => {
+        if (!leaving) notifications.markAllSeen(posts);
+      }
     });
   });
 
-  onMount(() => () => toast.dismiss(TOAST_ID));
+  onMount(() => () => {
+    leaving = true;
+    toast.dismiss(TOAST_ID);
+  });
 </script>

@@ -9,9 +9,8 @@
   const sidebar = Sidebar.useSidebar();
   // The sidebar stays mounted and keeps the overview cached, so counts and activity would go stale while browsing.
   afterNavigate(({ from, to }) => {
-    if (!from || from.url.pathname === to?.url.pathname) return;
     sidebar.setOpenMobile(false);
-    void getOverview().refresh();
+    if (from && from.url.pathname !== to?.url.pathname) void getOverview().refresh();
   });
 
   /** Keeps the last value, so a failed refresh doesn't take the menu away. */

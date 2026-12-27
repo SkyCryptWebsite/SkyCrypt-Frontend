@@ -25,7 +25,8 @@
   import Skills from "#lib/layouts/stats/Skills.svelte";
   import Stats from "#lib/layouts/stats/Stats.svelte";
   import Sections from "#lib/sections/Sections.svelte";
-  import type { StatData, StatsOutput } from "#lib/shared/api/orval-generated";
+  import type { StatData, StatsOutput, StrippedItem } from "#lib/shared/api/orval-generated";
+  import { removeFormatting } from "#lib/shared/helper";
 
   const {
     data: ctx,
@@ -59,6 +60,8 @@
     });
   });
 
+  const itemName = (item: StrippedItem | undefined) => removeFormatting(item?.display_name ?? "");
+
   function setContainedItemsOpen(open: boolean) {
     if (!open) internalState.itemContentSpecial = undefined;
   }
@@ -83,14 +86,16 @@
 {#if isHover.current}
   <Dialog.Root bind:open={internalState.showItem}>
     <Dialog.Content
-      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col gap-0 overflow-hidden glass p-0 font-skyblock-icons select-text glass-bg-popover data-[mctooltip=true]:rounded-sm data-[mctooltip=true]:ring-0 *:data-[slot='dialog-close']:hidden standard:bg-transparent"
+      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col gap-0 overflow-hidden glass p-0 font-skyblock-icons select-text glass-bg-popover data-[mctooltip=true]:rounded-sm data-[mctooltip=true]:ring-0 *:data-[slot='dialog-close']:hidden"
       data-mctooltip={preferences.mctooltip}>
+      <Dialog.Title class="sr-only">{itemName(internalState.itemContent)}</Dialog.Title>
       <ItemContent piece={internalState.itemContent!} />
     </Dialog.Content>
   </Dialog.Root>
   <Dialog.Root bind:open={() => internalState.itemContentSpecial !== undefined, setContainedItemsOpen}>
     <Dialog.Content
-      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col overflow-hidden glass p-0 font-skyblock-icons select-text glass-bg-popover *:data-[slot='dialog-close']:hidden standard:bg-transparent">
+      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col overflow-hidden glass p-0 font-skyblock-icons select-text glass-bg-popover *:data-[slot='dialog-close']:hidden">
+      <Dialog.Title class="sr-only">{itemName(internalState.itemContentSpecial)}</Dialog.Title>
       {#if internalState.itemContentSpecial?.containsItems}
         <ContainedItemsGrid
           items={internalState.itemContentSpecial.containsItems}
@@ -100,15 +105,16 @@
   </Dialog.Root>
 {:else}
   <Drawer.Root bind:open={internalState.showItem} setBackgroundColorOnScale={false}>
-    <Drawer.Content
-      class="p-2 before:glass before:p-0 before:glass-bg-popover standard:dark:before:bg-transparent [&>div:first-child]:hidden!">
+    <Drawer.Content class="p-2 before:glass before:p-0 before:glass-bg-popover [&>div:first-child]:hidden!">
+      <Drawer.Title class="sr-only">{itemName(internalState.itemContent)}</Drawer.Title>
       <ItemContent piece={internalState.itemContent!} isDrawer={true} />
     </Drawer.Content>
   </Drawer.Root>
   <Drawer.Root
     bind:open={() => internalState.itemContentSpecial !== undefined, setContainedItemsOpen}
     shouldScaleBackground={false}>
-    <Drawer.Content class="before:glass before:bg-transparent before:glass-bg-popover [&>div:first-child]:my-4">
+    <Drawer.Content class="before:glass before:glass-bg-popover [&>div:first-child]:my-4">
+      <Drawer.Title class="sr-only">{itemName(internalState.itemContentSpecial)}</Drawer.Title>
       {#if internalState.itemContentSpecial?.containsItems}
         <ContainedItemsGrid
           items={internalState.itemContentSpecial.containsItems}

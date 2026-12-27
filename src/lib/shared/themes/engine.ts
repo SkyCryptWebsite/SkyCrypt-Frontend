@@ -5,7 +5,6 @@ import { themeV5Schema } from "./schema";
 import type { PartialThemeV5, ShadcnThemeVarKey, ThemeModeDefinition, ThemeModeName, ThemeV5 } from "./schema";
 
 export const RUNTIME_THEMES_STYLE_ID = "skycrypt-runtime-themes";
-export const PREVIEW_THEME_ID = "__skycrypt-preview";
 
 const FIRST_PARTY_IMAGE_HOSTS = new Set(["sky.shiiyu.moe", "cupcake.shiiyu.moe"]);
 let runtimeRules: string[] = [];
@@ -60,10 +59,11 @@ function getRuntimeStyleElement(): HTMLStyleElement {
 }
 
 function updateRuntimeStyleElement(): void {
-  getRuntimeStyleElement().textContent = [...runtimeRules, previewRule].join("\n\n");
+  // Colors the preview leaves unset show the default theme, so the active theme's rule has to go meanwhile.
+  getRuntimeStyleElement().textContent = previewRule || runtimeRules.join("\n\n");
 }
 
-function modeToCssRule(themeId: string, modeName: ThemeModeName, modeDefinition: ThemeModeDefinition): string {
+function modeToCssRule(attribute: string, modeName: ThemeModeName, modeDefinition: ThemeModeDefinition): string {
   const declarations: string[] = [];
 
   for (const [key, cssVar] of Object.entries(SHADCN_CSS_VAR_MAP)) {
@@ -83,7 +83,7 @@ function modeToCssRule(themeId: string, modeName: ThemeModeName, modeDefinition:
     declarations.push(`  --bg-url: ${themeImageUrl(modeDefinition.extras.pageBackground.url)};`);
   }
 
-  return [`:root[data-theme="${themeId}"].${modeName} {`, ...declarations, "}"].join("\n");
+  return [`:root[${attribute}].${modeName} {`, ...declarations, "}"].join("\n");
 }
 
 export class ThemeEngine {
@@ -95,7 +95,7 @@ export class ThemeEngine {
   }
 
   static previewTheme(theme: ThemeV5): void {
-    previewRule = ThemeEngine.themeToCssRule(theme, PREVIEW_THEME_ID);
+    previewRule = ThemeEngine.themeToCssRule(theme, "data-theme");
     updateRuntimeStyleElement();
   }
 
@@ -104,15 +104,13 @@ export class ThemeEngine {
     updateRuntimeStyleElement();
   }
 
-  static themeToCssRule(theme: ThemeV5, idOverride?: string): string {
+  static themeToCssRule(theme: ThemeV5, attribute = `data-theme="${theme.metadata.id}"`): string {
     const result = themeV5Schema.safeParse(theme);
     if (!result.success) {
       throw new Error(`Cannot generate CSS for invalid theme: ${result.error.issues[0]?.message ?? "invalid theme"}`);
     }
 
-    const { modes, metadata } = result.data;
-    const id = idOverride ?? metadata.id;
-
-    return [modeToCssRule(id, "dark", modes.dark), modeToCssRule(id, "light", modes.light)].join("\n\n");
+    const { modes } = result.data;
+    return [modeToCssRule(attribute, "dark", modes.dark), modeToCssRule(attribute, "light", modes.light)].join("\n\n");
   }
 }

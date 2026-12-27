@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { afterNavigate } from "$app/navigation";
   import { getPreferences } from "$ctx";
   import { onAnimationFrame } from "svelte";
   import { toast } from "svelte-sonner";
@@ -8,7 +9,9 @@
   let frames = 0;
   let lastTime = performance.now();
   let lowSeconds = 0;
-  let shownToast = $state(false);
+  let measuredSeconds = 0;
+  let suggested = false;
+  let measuring = $state(true);
 
   // Browsers slow or stop frames in a hidden tab.
   function reset() {
@@ -26,7 +29,10 @@
     lowSeconds = Math.round((frames * 1000) / delta) < 24 ? lowSeconds + 1 : 0;
     frames = 0;
     lastTime = now;
+    measuredSeconds++;
     if (lowSeconds >= 15) suggestPerformanceMode();
+    // Asking for every frame keeps an idle page from going to sleep.
+    else if (measuredSeconds >= 30 && !lowSeconds) measuring = false;
   }
 
   function suggestPerformanceMode() {
@@ -47,11 +53,20 @@
       },
       duration: Number.POSITIVE_INFINITY
     });
-    shownToast = true;
+    suggested = true;
+    measuring = false;
   }
 
   $effect(() => {
-    if (!shownToast) onAnimationFrame(measure);
+    if (measuring) onAnimationFrame(measure);
+  });
+
+  // The next page can be heavier.
+  afterNavigate(() => {
+    if (suggested) return;
+    reset();
+    measuredSeconds = 0;
+    measuring = true;
   });
 </script>
 

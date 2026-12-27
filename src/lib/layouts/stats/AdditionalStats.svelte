@@ -6,21 +6,17 @@
   import { Separator } from "$ui/separator";
   import { Spinner } from "$ui/spinner";
   import CircleX from "@lucide/svelte/icons/circle-x";
-  import { format as numberFormat } from "numerable";
   import { AdditionStat, NetworthCard } from "#lib/components/stats";
   import { getProfileNetworth } from "#lib/shared/api/skycrypt-api.remote";
-  import { calculatePercentage, dateTime, formatNumber, timeAgo } from "#lib/shared/helper";
+  import { calculatePercentage, dateTime, format, formatNumber, timeAgo } from "#lib/shared/helper";
 
   const profile = $derived(getProfileContext().current);
   const profileUUID = $derived(profile.uuid);
   const profileId = $derived(profile.profile_id);
-
-  const defaultPatternDecimal: string = "0,0.##";
-  const defaultPattern: string = "0,0";
 </script>
 
 <div
-  class="flex flex-col gap-2 *:motion-preset-focus *:motion-preset-slide-right *:motion-delay-[calc(sibling-index()*0.1s)] @md:flex-row @md:flex-wrap">
+  class="flex flex-col gap-2 *:animate-appear *:animation-delay-[calc(sibling-index()*0.1s)] *:slide-in-from-left-1/4 @md:flex-row @md:flex-wrap">
   {#if profile.joined != null}
     <AdditionStat text="Joined" data={timeAgo(profile.joined)}>
       Joined on
@@ -59,7 +55,7 @@
         <Label class="gap-1">
           Total Skill XP:
           <span class="font-bold">
-            {numberFormat(profile.skills.totalSkillXp, defaultPattern)}
+            {format(profile.skills.totalSkillXp, 0)}
           </span>
         </Label>
         <p class="max-w-xs font-medium text-muted-foreground">
@@ -84,7 +80,7 @@
       <Label class="gap-1">
         Average Level without progress:
         <span class="font-bold">
-          {numberFormat(profile.skills.averageSkillLevel, defaultPatternDecimal)}
+          {format(profile.skills.averageSkillLevel, 2)}
         </span>
       </Label>
       <p class="max-w-xs font-medium text-muted-foreground">
@@ -117,7 +113,7 @@
           <Popover.Root>
             <Popover.Trigger openOnHover openDelay={0}>Networth:</Popover.Trigger>
             <Popover.Content
-              class="glass bg-transparent glass-bg-popover"
+              class="glass glass-bg-popover"
               sideOffset={8}
               align="start"
               collisionPadding={6}

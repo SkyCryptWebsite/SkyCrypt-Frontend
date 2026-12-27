@@ -245,7 +245,7 @@ async function loadImages(): Promise<ImageSource[]> {
     readFile("static/fonts/montserrat/montserrat-normal.woff2"),
     readFile("static/fonts/minecraft/MinecraftSevenv2-Regular.woff2"),
     readFile("static/favicon.png"),
-    readFile("static/img/bg.png")
+    readFile("static/img/bg.webp")
   ]);
 
   await renderer.registerFont({ name: "Montserrat", data: montserrat });

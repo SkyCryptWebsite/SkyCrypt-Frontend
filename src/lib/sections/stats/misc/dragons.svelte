@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { format } from "numerable";
   import { SectionSubtitle } from "#lib/components/sections";
   import type { MiscOutput } from "#lib/shared/api/orval-generated";
-  import { formatTime } from "#lib/shared/helper";
+  import { format, formatTime } from "#lib/shared/helper";
   import Breakdown from "./breakdown.svelte";
 
   let { misc }: { misc: MiscOutput } = $props();
@@ -18,7 +17,7 @@
           text="Most Damage"
           values={dragons.most_damage}
           summary="best"
-          formatValue={(damage) => format(damage.toFixed(0))} />
+          formatValue={(damage) => format(damage, 0)} />
       {/if}
       {#if dragons.fastest_kill?.best}
         <Breakdown text="Fastest Kill" values={dragons.fastest_kill} summary="best" formatValue={formatTime} />
