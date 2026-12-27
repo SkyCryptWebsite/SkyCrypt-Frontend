@@ -23,6 +23,13 @@ describe("discordEmbed", () => {
     expect(JSON.parse(json)).toEqual(embed);
   });
 
+  it("shows underscores in a username instead of formatting it", () => {
+    const json = JSON.stringify(createDiscordEmbed({ username: "__Foo_Bar__", profile_cute_name: "Kiwi" }));
+    expect(json).toContain(
+      JSON.stringify("[\\_\\_Foo\\_Bar\\_\\_ (Kiwi)](https://sky.shiiyu.moe/stats/__Foo_Bar__/Kiwi)").slice(1, -1)
+    );
+  });
+
   it("uses the profile data and puts a separator directly above valid link buttons", () => {
     const embed = createDiscordEmbed({
       username: "tiltedhoney",

@@ -37,6 +37,8 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
   if (entry) {
     locals.log.set({ source: "client", client: entry.client });
     locals.log.setLevel(entry.level);
+  } else {
+    locals.log.discard();
   }
   return new Response(null, { status: 204 });
 };

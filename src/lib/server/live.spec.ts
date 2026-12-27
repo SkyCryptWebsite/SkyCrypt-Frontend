@@ -42,6 +42,18 @@ describe("watch", () => {
     await expect(waiting).resolves.toEqual({ done: true, value: undefined });
   });
 
+  // Regression: a publish during the first load was lost, so the visitor kept the old value until the next one.
+  it("sends a change published before the client asks for the next value", async () => {
+    let value = "old";
+    const generator = watch("banners", async () => value, "early");
+    const loading = generator.next();
+    value = "new";
+    publish("banners");
+    await loading;
+    await expect(generator.next()).resolves.toEqual({ done: false, value: "new" });
+    await generator.return(undefined);
+  });
+
   it("does not cache a failed load", async () => {
     const load = vi.fn().mockRejectedValueOnce(new Error("db down")).mockResolvedValue("ok");
     await expect(first(watch("banners", load))).rejects.toThrow("db down");
