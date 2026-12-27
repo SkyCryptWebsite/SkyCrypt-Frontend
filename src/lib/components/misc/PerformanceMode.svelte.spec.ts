@@ -1,4 +1,4 @@
-import { tick } from "svelte";
+import { flushSync, tick } from "svelte";
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
 import PerformanceMode from "./PerformanceMode.svelte";
@@ -10,6 +10,8 @@ vi.mock("$ctx", () => ({ getPreferences: () => ({ performanceMode: false }) }));
 let now = 0;
 let id = 0;
 const frames = new Map<number, FrameRequestCallback>();
+const { navigated } = vi.hoisted(() => ({ navigated: vi.fn<(callback: () => void) => void>() }));
+vi.mock("$app/navigation", () => ({ afterNavigate: navigated }));
 
 function play(seconds: number, fps: number) {
   for (let frame = 0; frame < seconds * fps; frame++) {
@@ -55,6 +57,19 @@ describe("PerformanceMode", () => {
 
     play(60, 23.976);
     expect(warning).not.toHaveBeenCalled();
+  });
+
+  it("stops measuring a fast page, until the next page opens", async ({ expect }) => {
+    await render(PerformanceMode);
+
+    play(31, 60);
+    flushSync();
+    expect(frames.size).toBe(0);
+
+    navigated.mock.lastCall![0]();
+    flushSync();
+    play(15, 10);
+    expect(warning).toHaveBeenCalledOnce();
   });
 
   it("starts counting again after a tab switch", async ({ expect }) => {
