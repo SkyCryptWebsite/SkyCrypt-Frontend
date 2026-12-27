@@ -39,7 +39,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 
 - Stop only processes you started, by the PID or task you recorded. A hook blocks `pkill`, `killall`, killing whatever holds a port, `git stash` and `git reset --hard`: they have hit the user's server and other agents' work.
 - Before using a server that is already on port 5173, check that it runs from your checkout (`lsof -a -p <pid> -d cwd`). Playwright reuses any server there and `check:pages` defaults to it, so both can pass against another checkout's code. If it isn't yours, start `pnpm dev --port <free port> --strictPort` and pass that URL to `check:pages`. For e2e, stop your own dev server first (Vite allows one per checkout) and run `E2E_PORT=<free port> pnpm test:e2e`, which starts its own server and fails if the port is taken.
-- The local database is shared between checkouts and holds the user's data. Don't reset it, delete its volume or run `pnpm db:push` without asking.
+- The local database is shared between checkouts and holds the user's data. Running migrations and adding test rows is fine. Don't reset it, delete its volume or run `pnpm db:push` without asking.
 - Put a limit on scripts that loop over builds, pages or players: a fixed item count and a timeout. Player lookups also spend Hypixel and Mojang rate limits.
 - Before `pnpm build` or the e2e tests, look for another run with `pgrep -fl 'playwright.*test|vite.* build'`. If there is one, do other work or wait for it, with a timeout; if it is still running then, say so in your report instead of starting a second. Parallel runs slow each other several times over and cause false test timeouts.
 - Wait for a server or job by polling for it with a limit (`timeout 60 sh -c 'until curl -sf -o /dev/null <url>; do sleep 0.5; done'`), never with a fixed `sleep`. A hook blocks those too.
@@ -53,8 +53,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 ## Code conventions
 
 - Load and mutate data with remote functions in `*.remote.ts`, not new `+page.server.ts` files. Validate inputs and check authentication and authorization inside every protected function, even when the route or UI already hides it.
-- Svelte 5 runes and snippets only: no `export let`, `$:` or slots in new code.
-- Components compose into `src/lib/layouts/`, layouts into `src/lib/sections/`.
+- Components build the sections in `src/lib/sections/`, and `src/lib/layouts/stats/Main.svelte` renders those sections.
 - Imports use the aliases in `vite.config.ts` (`#lib`, `$ctx`, `$types`, `$ui`, `$utils`). Leave shadcn files in `src/lib/components/ui/` in their generated style.
 - Minimum browsers: Chrome 111, Safari 16.4 (macOS and iOS) and Firefox 128. The build lowers syntax only, so check newer CSS features and web APIs against these versions on MDN. Use a newer one only with feature detection or as an enhancement whose absence breaks nothing.
 - A value that moves to an env variable leaves the code completely: no default or fallback, also not in `src/env.ts`, and no copy in tests. Declare it in `src/env.ts` as required, put the value in `.env.example`, and tell the user to set it before deploying.
@@ -91,7 +90,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 
 ## Commits and releases
 
-Conventional Commits (commitlint enforces them). Open a PR only when asked. Write titles in plain language about the effect (`fix(leaderboards): keep player names readable on phones`), and start the description with the problem, then the fix, then how you proved it. UI changes need before and after screenshots, attached to the PR and never committed. When handling review comments, check each finding against the code, fix the real ones and give a reason for dismissing the rest. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE`, `REUSE.toml` and the README.
+Conventional Commits (commitlint enforces them). Open a PR only when asked. Write titles in plain language about the effect (`fix(leaderboards): keep player names readable on phones`), and start the description with the problem, then the fix, then how you proved it. UI changes need before and after screenshots, attached to the PR and never committed. When handling review comments, check each finding against the code, fix the real ones and give a reason for dismissing the rest. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE` and `REUSE.toml`.
 
 ## Maintaining these files
 

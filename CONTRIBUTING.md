@@ -54,31 +54,11 @@ Agent instructions are in `AGENTS.md`, and project skills in `.agents/skills` (`
 
 When you are ready to submit your changes, please create a pull request (PR) on GitHub. Make sure to check the following:
 
-- **Use Conventional Commits**: Follow the [Conventional Commits](https://www.conventionalcommits.org/) specification for your commit messages.
+- **Use Conventional Commits**: Follow the [Conventional Commits](https://www.conventionalcommits.org/) specification for your commit messages, for example `feat(stats): add dungeon statistics display`.
 - Your code is well formatted and follows the project's coding style. Run `pnpm lint` to check for linting errors. If there are any `oxfmt` errors, run `pnpm format` to fix them automatically. If there are any `eslint` or `svelte-check` errors, fix them manually.
 - Your code builds successfully. Run `pnpm build` to check.
 - Your PR has a clear title and description explaining the changes you made.
 - Your PR includes changesets if necessary. If your PR includes changes that should be reflected in the changelog, please include a changeset. You can do this by running `pnpm changeset` and following the prompts.
-
-### Commit Message Format
-
-Your commit messages should follow this format:
-
-```
-<type>[optional scope]: <subject>
-```
-
-The scope is optional but recommended for better categorization.
-
-**Examples**:
-
-- `feat(stats): add dungeon statistics display`
-- `feat: add new feature`
-- `fix(ui): correct navbar alignment on mobile`
-- `fix: resolve rendering issue`
-- `docs: update contributing guidelines`
-
-**Commit Type Reference**: See [conventionalcommits.org](https://www.conventionalcommits.org/en/v1.0.0/#summary) for a quick reference guide.
 
 ### Automated Releases
 
@@ -95,12 +75,6 @@ Release behavior details:
 - The release workflow merges `prod` back into `dev` after each push to `prod`. Merge by hand only when that job fails on a conflict.
 - All release automation uses the built-in `GITHUB_TOKEN`; the stable workflow explicitly dispatches the production deployment after merging the version PR.
 - GitHub release descriptions use the matching `CHANGELOG.md` section plus a Full Changelog comparison link.
-
-The version bump is determined automatically by changesets:
-
-- `patch` patch version (0.0.1 → 0.0.2)
-- `minor` minor version (0.0.1 → 0.1.0)
-- `major` major version (0.0.1 → 1.0.0)
 
 ## Issues
 
