@@ -1,7 +1,6 @@
 allowBuilds:
   "@tailwindcss/oxide": true
   esbuild: true
-  protobufjs: false
   simple-git-hooks: true
 
 engineStrict: true
