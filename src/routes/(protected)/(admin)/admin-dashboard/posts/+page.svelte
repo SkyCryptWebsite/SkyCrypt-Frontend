@@ -64,7 +64,6 @@
 {#snippet titleCell(row: Row)}
   <div class="flex max-w-xs min-w-0 flex-col whitespace-normal xl:max-w-lg">
     <span class="flex min-w-0 items-center gap-1.5">
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
       <a class="line-clamp-2 font-medium wrap-anywhere underline-offset-4 hover:underline" href={postHref(row.id)}>
         {row.title || "Untitled post"}
       </a>

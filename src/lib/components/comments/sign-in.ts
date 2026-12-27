@@ -7,7 +7,6 @@ export const signInHref = () => `${resolve("/login")}?redirectTo=${encodeURIComp
 
 export function askToSignIn() {
   toast("Sign in to react.", {
-    // eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved above.
     action: { label: "Sign in", onClick: () => void goto(signInHref()) }
   });
 }

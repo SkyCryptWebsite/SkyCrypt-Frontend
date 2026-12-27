@@ -14,7 +14,6 @@
   const link = "rounded-sm underline-offset-4 hover:underline";
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Links come resolved from links.ts. -->
 {#if entries.length}
   <ul class="flex flex-col divide-y">
     {#each entries as entry (entry.id)}

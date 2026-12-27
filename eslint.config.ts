@@ -60,6 +60,8 @@ export default defineConfig(
     rules: {
       "svelte/no-at-html-tags": "off",
       "svelte/no-useless-mustaches": "off",
+      // Only matters when the app runs under a sub-path, which SkyCrypt doesn't.
+      "svelte/no-navigation-without-resolve": "off",
       "no-nested-ternary": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -99,7 +101,7 @@ export default defineConfig(
             importPathPattern,
             {
               regex: "^(#lib|\\$src/lib)/sections/.*\\.svelte$",
-              message: "Components can't import sections: sections are built from layouts and components."
+              message: "Components can't import sections: sections are built from components."
             }
           ]
         }

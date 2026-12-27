@@ -48,7 +48,6 @@
         <Breadcrumb.Root class="min-w-0">
           <Breadcrumb.List class="flex-nowrap">
             <Breadcrumb.Item class="shrink-0">
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
               <Breadcrumb.Link href={section}>{sectionTitle}</Breadcrumb.Link>
             </Breadcrumb.Item>
             {#if breadcrumb.title}
@@ -78,7 +77,6 @@
           {#snippet failed(error, reset)}
             <PageError {error} {reset} contentId="admin-content">
               {#if nested && sectionTitle}
-                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
                 <Button variant="outline" href={section}>Back to {sectionTitle}</Button>
               {/if}
               <Button variant="outline" href={resolve("admin-dashboard")}>Go to overview</Button>

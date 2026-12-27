@@ -45,7 +45,6 @@
   </span>
 {/snippet}
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
 {#snippet actionCell(row: Row)}
   {const detail = $derived(auditDetail(row.action, row.details, row.createdAt))}
   {const href = $derived(auditSubjectHref(row))}
@@ -75,7 +74,6 @@
     </span>
   {/if}
 {/snippet}
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 {#snippet noteCell(row: Row)}
   <p

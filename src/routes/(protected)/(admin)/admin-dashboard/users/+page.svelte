@@ -65,7 +65,6 @@
       <Avatar.Fallback class="text-xs">{row.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
     </Avatar.Root>
     <div class="flex min-w-0 flex-col">
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
       <a class="truncate font-medium underline-offset-4 hover:underline" href={userHref(row.id)}>{row.name}</a>
       <span class="truncate font-mono text-xs text-muted-foreground">{row.discordId}</span>
     </div>

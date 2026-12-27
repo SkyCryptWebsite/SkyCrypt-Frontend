@@ -160,7 +160,6 @@
   </Alert.Root>
 {/if}
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
 <div class="grid items-start gap-4 lg:grid-cols-2">
   <div class="flex min-w-0 flex-col gap-4">
     <Panel title="API access">
@@ -276,7 +275,6 @@
     </Panel>
   {/if}
 </div>
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 <Dialog.Root bind:open={unbanOpen}>
   <Dialog.Content class="max-h-[calc(100svh-2rem)] overflow-y-auto" onCloseAutoFocus={restoreFocus}>

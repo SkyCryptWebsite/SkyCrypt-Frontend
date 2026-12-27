@@ -74,7 +74,6 @@
             <ul class="mt-4 space-y-2 text-sm text-muted-foreground">
               {#each section.links as link (link.title)}
                 <li>
-                  <!-- eslint-disable svelte/no-navigation-without-resolve -- internal links are resolved above -->
                   <a
                     class="rounded-sm transition-colors hover:text-foreground focus-visible:text-foreground"
                     href={link.href}
@@ -82,7 +81,6 @@
                     target={link.external ? "_blank" : undefined}>
                     {link.title}
                   </a>
-                  <!-- eslint-enable svelte/no-navigation-without-resolve -->
                 </li>
               {/each}
               {#if section.label === "Privacy"}

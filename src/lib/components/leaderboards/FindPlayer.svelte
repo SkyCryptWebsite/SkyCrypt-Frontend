@@ -24,7 +24,6 @@
     message = undefined;
     try {
       const href = bestRankHref(await getPlayerLeaderboardRanks({ player: name }), leaderboard);
-      // eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved in leaderboards.ts.
       if (href) await goto(href);
       else message = `${name} isn't on this leaderboard.`;
     } catch (err) {

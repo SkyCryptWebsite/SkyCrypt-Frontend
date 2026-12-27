@@ -59,7 +59,6 @@
           cn("relative z-10 inline-flex min-w-0 items-center gap-2 rounded-sm hover:underline", className)
         )}
         {#if stats}
-          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved above. -->
           <a {...props} role={undefined} href={stats} class={look}>{@render triggerContent()}</a>
         {:else}
           <button type="button" {...props} class={look}>{@render triggerContent()}</button>
@@ -78,7 +77,6 @@
     <Popover.Content collisionPadding={8} class="w-auto max-w-80">
       {@render card()}
       {#if stats}
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved above. -->
         <Button href={stats} variant="outline" class="h-11">View stats</Button>
       {/if}
     </Popover.Content>

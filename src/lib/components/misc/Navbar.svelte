@@ -33,7 +33,6 @@
   function handleSectionClick(sectionName: SectionName) {
     internalState.tabValue = sectionName;
     scrollToTab(sectionName);
-    // eslint-disable-next-line svelte/no-navigation-without-resolve
     goto(`#${sectionName}`, { shallow: true, state: page.state });
   }
 
@@ -88,7 +87,6 @@
     void tick().then(() => {
       if (cancelled) return;
       scrollToTab(sectionName);
-      // eslint-disable-next-line svelte/no-navigation-without-resolve
       goto(`#${sectionName}`, { shallow: true, replace: true, state: page.state });
     });
 

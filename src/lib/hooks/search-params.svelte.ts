@@ -31,7 +31,6 @@ export function useSearchParams<T extends Params>(defaults: T, allowed: { [K in 
         else url.searchParams.set(key, String(value));
       }
       if (!("page" in updates) && !("request" in updates)) url.searchParams.delete("page");
-      // eslint-disable-next-line svelte/no-navigation-without-resolve -- Derived from the current URL, which includes the base path.
       return goto(url, { replace, reset: false });
     }
   };

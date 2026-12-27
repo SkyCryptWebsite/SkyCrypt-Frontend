@@ -30,7 +30,6 @@
 
 {#snippet ListItem({ title, content, href, class: className, icon: IconComponent }: ListItemProps)}
   <!-- The Patreon logo ignores its class prop, so the link sizes it. -->
-  <!-- eslint-disable svelte/no-navigation-without-resolve -->
   <a
     {href}
     class={cn(

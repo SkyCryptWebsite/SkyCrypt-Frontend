@@ -33,12 +33,10 @@
       tooltipContent={item.title}
       class="transition-[width,height,padding,scale] max-md:h-11 data-active:bg-foreground/10 data-active:hover:bg-foreground/10 interact:scale-95">
       {#snippet child({ props })}
-        <!-- eslint-disable svelte/no-navigation-without-resolve -->
         <a href={item.url} aria-current={active ? "page" : undefined} {...props}>
           <item.icon />
           <span>{item.title}</span>
         </a>
-        <!-- eslint-enable svelte/no-navigation-without-resolve -->
       {/snippet}
     </Sidebar.MenuButton>
   </Sidebar.MenuItem>
@@ -77,7 +75,6 @@
                   tooltipContent="API docs"
                   class="transition-[width,height,padding,scale] max-md:h-11 interact:scale-95">
                   {#snippet child({ props })}
-                    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
                     <a href={API_DOCS_URL} target="_blank" rel="noopener" {...props}>
                       <ExternalLinkIcon />
                       <span>API docs<span class="sr-only">{" "}(opens in a new tab)</span></span>
