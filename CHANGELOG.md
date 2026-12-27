@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.1-beta.0
+
+### Patch Changes
+
+- Chore: update dependencies, including Montserrat 6 and fixes in the database driver _[`06fc45a`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/06fc45a5317525a0dd5a6829962f1f4a3e20125a) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.0
 
 ### Minor Changes
