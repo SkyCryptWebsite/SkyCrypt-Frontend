@@ -101,8 +101,7 @@ describe("Theme Sharing", () => {
           cssVars: { primary: "oklch(0.628 0.2577 29.23)", accent2: "#4a90d9", radius: "1rem" },
           extras: {
             minecraft: { palette: "true-colors", overrides: { a: "oklch(0.5 0.1 100)" } },
-            pageBackground: { url: "https://example.com/bg.png?a=1&b=2" },
-            enchantedGlint: "https://example.com/glint.png"
+            pageBackground: { url: "https://example.com/bg.png?a=1&b=2" }
           }
         },
         light: {
@@ -161,8 +160,7 @@ describe("Theme Sharing", () => {
             },
             pageBackground: {
               url: "https://example.com/bg.png"
-            },
-            enchantedGlint: "https://example.com/glint.png"
+            }
           }
         },
         light: {

@@ -39,20 +39,11 @@
     },
     {
       name: "Charts",
-      keys: ["chart1", "chart2", "chart3", "chart4", "chart5"]
+      keys: ["chart2", "chart3", "chart4"]
     },
     {
       name: "Sidebar",
-      keys: [
-        "sidebar",
-        "sidebarForeground",
-        "sidebarPrimary",
-        "sidebarPrimaryForeground",
-        "sidebarAccent",
-        "sidebarAccentForeground",
-        "sidebarBorder",
-        "sidebarRing"
-      ]
+      keys: ["sidebar", "sidebarForeground", "sidebarAccent", "sidebarAccentForeground", "sidebarBorder", "sidebarRing"]
     }
   ];
 

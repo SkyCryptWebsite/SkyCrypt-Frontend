@@ -1,7 +1,6 @@
 <script lang="ts">
   import { getInternalState, getThemeContext } from "$ctx";
   import { Button } from "$ui/button";
-  import * as Item from "$ui/item";
   import { Label } from "$ui/label";
   import * as Select from "$ui/select";
   import { Separator } from "$ui/separator";
@@ -191,39 +190,26 @@
       </Tabs.List>
 
       <Tabs.Content value="visual" class="flex flex-col gap-4">
-        <Item.Root variant="outline">
-          <Item.Media variant="icon">
-            {#if editingMode === "light"}
-              <Sun />
-            {:else}
-              <Moon />
-            {/if}
-          </Item.Media>
-          <Item.Content>
-            <Item.Title>{editingMode === "light" ? "Editing Light Mode" : "Editing Dark Mode"}</Item.Title>
-            <Item.Description>Switch branches without changing the selected theme</Item.Description>
-          </Item.Content>
-          <Item.Actions>
-            <div class="flex items-center gap-1">
-              <Button
-                type="button"
-                size="sm"
-                variant={editingMode === "dark" ? "default" : "outline"}
-                onclick={() => setEditingMode("dark")}>
-                <Moon class="size-4" />
-                Dark
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={editingMode === "light" ? "default" : "outline"}
-                onclick={() => setEditingMode("light")}>
-                <Sun class="size-4" />
-                Light
-              </Button>
-            </div>
-          </Item.Actions>
-        </Item.Root>
+        <div class="flex items-center gap-1" role="group" aria-label="Mode to edit">
+          <Button
+            type="button"
+            size="sm"
+            variant={editingMode === "dark" ? "default" : "outline"}
+            aria-pressed={editingMode === "dark"}
+            onclick={() => setEditingMode("dark")}>
+            <Moon class="size-4" />
+            Dark
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={editingMode === "light" ? "default" : "outline"}
+            aria-pressed={editingMode === "light"}
+            onclick={() => setEditingMode("light")}>
+            <Sun class="size-4" />
+            Light
+          </Button>
+        </div>
 
         <div class="flex flex-wrap gap-2">
           <Button

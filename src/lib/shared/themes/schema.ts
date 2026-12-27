@@ -82,8 +82,7 @@ const skyCryptThemeExtrasSchema = z.object({
       overrides: z.optional(minecraftOverridesSchema)
     })
   ),
-  pageBackground: z.optional(z.object({ url: httpsUrlSchema })),
-  enchantedGlint: z.optional(httpsUrlSchema)
+  pageBackground: z.optional(z.object({ url: httpsUrlSchema }))
 });
 
 const metadataSchema = z.object({

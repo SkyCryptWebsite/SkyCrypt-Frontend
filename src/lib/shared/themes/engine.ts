@@ -83,10 +83,6 @@ function modeToCssRule(themeId: string, modeName: ThemeModeName, modeDefinition:
     declarations.push(`  --bg-url: ${themeImageUrl(modeDefinition.extras.pageBackground.url)};`);
   }
 
-  if (modeDefinition.extras?.enchantedGlint) {
-    declarations.push(`  --enchanted-glint: ${themeImageUrl(modeDefinition.extras.enchantedGlint)};`);
-  }
-
   return [`:root[data-theme="${themeId}"].${modeName} {`, ...declarations, "}"].join("\n");
 }
 

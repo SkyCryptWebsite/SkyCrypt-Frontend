@@ -28,8 +28,7 @@ function customTheme(id = "custom-theme"): ThemeV5 {
           },
           pageBackground: {
             url: "https://example.com/bg.png"
-          },
-          enchantedGlint: "https://example.com/glint.png"
+          }
         }
       },
       light: {
@@ -121,7 +120,7 @@ describe("Theme Engine", () => {
   });
 
   describe("themeToCssRule", () => {
-    it("serializes mode-scoped shadcn vars, Minecraft colors, background, and glint", ({ expect }) => {
+    it("serializes mode-scoped shadcn vars, Minecraft colors and background", ({ expect }) => {
       const rule = ThemeEngine.themeToCssRule(customTheme("test-theme"));
 
       expect(rule).toContain(':root[data-theme="test-theme"].dark');
@@ -136,7 +135,6 @@ describe("Theme Engine", () => {
       expect(rule).toContain("  --§0: oklch(0 0 0);");
       expect(rule).toContain("  --§a: oklch(0.9 0.1 100);");
       expect(rule).toContain('  --bg-url: url("/api/image-proxy?url=https%3A%2F%2Fexample.com%2Fbg.png");');
-      expect(rule).toContain('  --enchanted-glint: url("/api/image-proxy?url=https%3A%2F%2Fexample.com%2Fglint.png");');
     });
 
     it("uses direct URLs for first-party images", ({ expect }) => {
@@ -195,9 +193,7 @@ describe("Theme Engine", () => {
     it.for(["https://sky.shiiyu.moe/x?a);}body{display:none}", "https://example.com/x?a);}body{display:none}"])(
       "keeps a shared theme from adding CSS rules through an image URL: %s",
       (url, { expect }) => {
-        ThemeEngine.syncRuntimeThemes([
-          withDarkExtras(customTheme("custom-a"), { pageBackground: { url }, enchantedGlint: url })
-        ]);
+        ThemeEngine.syncRuntimeThemes([withDarkExtras(customTheme("custom-a"), { pageBackground: { url } })]);
 
         const rules = [...(runtimeStyle()?.sheet?.cssRules ?? [])] as CSSStyleRule[];
         expect(rules.map((rule) => rule.selectorText)).toEqual([
