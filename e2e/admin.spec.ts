@@ -178,6 +178,40 @@ test.describe("admin dashboard", () => {
     expect(state).toEqual({ banned: true, ban_reason: "Automated test", temporary: true, enabled: false, sessions: 0 });
   });
 
+  test("other actions on a user change the account and leave an audit entry", async ({ page, context, baseURL }) => {
+    const [admin, target] = await Promise.all([addUser("admin"), addUser("user")]);
+    await sql`update "user" set banned = true, ban_reason = 'Automated test' where id = ${target}`;
+    await sql`insert into session (id, token, user_id, expires_at, updated_at)
+      values (${randomUUID()}, ${randomUUID()}, ${target}, now() + interval '1 hour', now())`;
+    await signIn(context, baseURL!, admin);
+    await page.goto(`/admin-dashboard/users/${target}`);
+
+    await page.getByRole("button", { name: "Unban", exact: true }).click();
+    await page.getByRole("button", { name: "Unban user" }).click();
+    await expect(page.getByText(`${target} was unbanned.`)).toBeVisible();
+    await page.getByRole("button", { name: "Sign out everywhere" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Sign out everywhere" }).click();
+    await expect(page.getByText("Signed out of all sessions.")).toBeVisible();
+    await page.getByRole("switch", { name: "Developer mode" }).click();
+    await expect(page.getByText("Developer mode turned on.")).toBeVisible();
+    await page.getByRole("button", { name: "Change role" }).click();
+    await page.getByRole("dialog").getByLabel("Role").click();
+    await page.getByRole("option", { name: "Moderator", exact: true }).click();
+    await page.getByRole("button", { name: "Save role" }).click();
+    await expect(page.getByText("Role updated.")).toBeVisible();
+
+    const [state] = await sql`select banned, ban_reason, role, developer_mode,
+      (select count(*)::int from session where user_id = u.id) as sessions from "user" u where id = ${target}`;
+    expect(state).toEqual({ banned: false, ban_reason: null, role: "moderator", developer_mode: true, sessions: 0 });
+    const log = await sql`select action from admin_audit_log where actor_id = ${admin} order by created_at`;
+    expect(log.map(({ action }) => action)).toEqual([
+      "user.unban",
+      "user.revoke_sessions",
+      "user.update",
+      "user.set_role"
+    ]);
+  });
+
   test("refuses actions on a user who no longer ranks below the staff member", async ({ page, context, baseURL }) => {
     const [head, target] = await Promise.all([addUser("head-moderator"), addUser("moderator")]);
     const key = await addKey(target);

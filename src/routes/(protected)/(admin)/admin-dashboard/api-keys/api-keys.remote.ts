@@ -222,6 +222,7 @@ export const getApiKeyDetail = query(z.string().min(1), async (id) => {
     .where(eq(apikey.id, id));
   if (!row) error(404, "API key not found.");
   const { key, owner, request } = row;
+  // Older keys still hold an unused request ID; saving the key removes it.
   const { requestId: _, ...metadata } = parseObject(key.metadata);
   const scopes = parseObject(key.permissions).api;
   const history = can(staff.role, { auditLog: ["list"] })
@@ -276,8 +277,6 @@ export const updateApiKey = form(
       }
       if (!extra || typeof extra !== "object" || Array.isArray(extra)) invalid(issue.metadata("Enter a JSON object."));
     }
-    // The request link is how regenerated keys keep their settings, so staff can't edit or remove it.
-    const { requestId } = parseObject(key.metadata);
     if (key.requestId) {
       // Before the key itself: regenerating checks these scopes again when it swaps the key.
       const [current] = await db
@@ -287,22 +286,25 @@ export const updateApiKey = form(
         .returning({ id: apiKeyRequest.id });
       if (!current) invalid("The owner just replaced this key. Go back to the list to find the new one.");
     }
-    await auth.api.updateApiKey({
-      body: {
-        keyId: id,
-        userId: key.ownerId,
-        name,
-        permissions: { api: scopes },
-        metadata: { ...extra, ...(requestId ? { requestId } : {}) }
-      }
-    });
-    await audit(db, {
-      actorId: staff.id,
-      action: "api_key.update",
-      targetUserId: key.ownerId,
-      targetId: id,
-      note,
-      details: { name, scopes }
+    await db.transaction(async (tx) => {
+      // Before the key, because Better Auth commits it by itself.
+      await audit(tx, {
+        actorId: staff.id,
+        action: "api_key.update",
+        targetUserId: key.ownerId,
+        targetId: id,
+        note,
+        details: { name, scopes }
+      });
+      await auth.api.updateApiKey({
+        body: {
+          keyId: id,
+          userId: key.ownerId,
+          name,
+          permissions: { api: scopes },
+          metadata: extra
+        }
+      });
     });
     await getApiKeyDetail(id).refresh();
   }

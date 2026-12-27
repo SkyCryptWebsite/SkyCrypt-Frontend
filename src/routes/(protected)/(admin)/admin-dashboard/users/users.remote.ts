@@ -138,6 +138,7 @@ export const getUserDetail = query(z.string().min(1), async (id) => {
   };
 });
 
+// Not through Better Auth's admin API, which commits by itself: no change may go through without its audit entry.
 export const banUser = form(
   z.object({
     userId: z.string().min(1),
@@ -148,7 +149,6 @@ export const banUser = form(
     const { staff } = await requireStaff({ user: ["ban"] });
     await requireOutranks(staff, userId);
     const { seconds } = BAN_DURATIONS[duration];
-    // Not through Better Auth's `banUser`, which commits by itself: a failure after it would leave the keys working.
     await db.transaction(async (tx) => {
       const [target] = await tx.select().from(userTable).where(eq(userTable.id, userId)).for("no key update");
       if (target && isBanned(target)) invalid("Someone already banned this user. Reload the page to see why.");
@@ -174,19 +174,26 @@ export const banUser = form(
 export const unbanUser = command(
   z.object({ userId: z.string().min(1), note: reviewNote }),
   async ({ userId, note }) => {
-    const { staff, headers } = await requireStaff({ user: ["ban"] });
+    const { staff } = await requireStaff({ user: ["ban"] });
     await requireOutranks(staff, userId);
-    await auth.api.unbanUser({ headers, body: { userId } });
-    await audit(db, { actorId: staff.id, action: "user.unban", targetUserId: userId, note });
+    await db.transaction(async (tx) => {
+      await tx
+        .update(userTable)
+        .set({ banned: false, banReason: null, banExpires: null })
+        .where(eq(userTable.id, userId));
+      await audit(tx, { actorId: staff.id, action: "user.unban", targetUserId: userId, note });
+    });
     await getUserDetail(userId).refresh();
   }
 );
 
 export const revokeUserSessions = command(z.string().min(1), async (userId) => {
-  const { staff, headers } = await requireStaff({ session: ["revoke"] });
+  const { staff } = await requireStaff({ session: ["revoke"] });
   await requireOutranks(staff, userId);
-  await auth.api.revokeUserSessions({ headers, body: { userId } });
-  await audit(db, { actorId: staff.id, action: "user.revoke_sessions", targetUserId: userId });
+  await db.transaction(async (tx) => {
+    await tx.delete(session).where(eq(session.userId, userId));
+    await audit(tx, { actorId: staff.id, action: "user.revoke_sessions", targetUserId: userId });
+  });
   await getUserDetail(userId).refresh();
 });
 
@@ -196,16 +203,18 @@ export const setUserRole = form(
     role: z.enum(Object.values(UserRole), "Choose a role.")
   }),
   async ({ userId, role }, issue) => {
-    const { staff, headers } = await requireStaff({ user: ["set-role"] });
+    const { staff } = await requireStaff({ user: ["set-role"] });
     const target = await requireOutranks(staff, userId);
     // Nobody can hand out a rank equal to their own, so new admins are added directly in the database.
     if (roleRank(role) >= roleRank(staff.role)) invalid(issue.role("You can only assign roles below your own."));
-    await auth.api.setRole({ headers, body: { userId, role } });
-    await audit(db, {
-      actorId: staff.id,
-      action: "user.set_role",
-      targetUserId: userId,
-      details: { from: primaryRole(target.role), to: role }
+    await db.transaction(async (tx) => {
+      await tx.update(userTable).set({ role }).where(eq(userTable.id, userId));
+      await audit(tx, {
+        actorId: staff.id,
+        action: "user.set_role",
+        targetUserId: userId,
+        details: { from: primaryRole(target.role), to: role }
+      });
     });
     await getUserDetail(userId).refresh();
   }
@@ -214,14 +223,16 @@ export const setUserRole = form(
 export const setDeveloperMode = command(
   z.object({ userId: z.string().min(1), enabled: z.boolean() }),
   async ({ userId, enabled }) => {
-    const { staff, headers } = await requireStaff({ user: ["update"] });
+    const { staff } = await requireStaff({ user: ["update"] });
     await requireOutranks(staff, userId);
-    await auth.api.adminUpdateUser({ headers, body: { userId, data: { developerMode: enabled } } });
-    await audit(db, {
-      actorId: staff.id,
-      action: "user.update",
-      targetUserId: userId,
-      details: { developerMode: enabled }
+    await db.transaction(async (tx) => {
+      await tx.update(userTable).set({ developerMode: enabled }).where(eq(userTable.id, userId));
+      await audit(tx, {
+        actorId: staff.id,
+        action: "user.update",
+        targetUserId: userId,
+        details: { developerMode: enabled }
+      });
     });
     await getUserDetail(userId).refresh();
   }
