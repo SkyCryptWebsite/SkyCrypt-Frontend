@@ -354,7 +354,8 @@
     }
   }
 
-  [data-slot="dialog-overlay"] {
+  [data-slot="dialog-overlay"],
+  [data-slot="alert-dialog-overlay"] {
     @apply bg-black/50! supports-backdrop-filter:backdrop-blur-none!;
   }
 }

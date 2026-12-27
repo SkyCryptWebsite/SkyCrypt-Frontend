@@ -247,7 +247,7 @@
 
 {#if comment.mine}
   <AlertDialog.Root bind:open={deleting}>
-    <AlertDialog.Content>
+    <AlertDialog.Content class="glass glass-bg-popover">
       <AlertDialog.Header>
         <AlertDialog.Title>Delete your comment?</AlertDialog.Title>
         <AlertDialog.Description>This can’t be undone. Replies from other people stay.</AlertDialog.Description>

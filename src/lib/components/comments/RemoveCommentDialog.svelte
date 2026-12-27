@@ -43,7 +43,7 @@
 </script>
 
 <AlertDialog.Root bind:open>
-  <AlertDialog.Content>
+  <AlertDialog.Content class="glass glass-bg-popover">
     <form class="contents" onsubmit={remove}>
       <AlertDialog.Header>
         <AlertDialog.Title>Remove this comment?</AlertDialog.Title>
