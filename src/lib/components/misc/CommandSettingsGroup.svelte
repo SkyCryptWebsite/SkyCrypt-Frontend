@@ -94,15 +94,13 @@
           closeCommand();
         }
       }}>
-      <div class="rounded-xl bg-primary/80 p-1">
-        {#if item.value === "performance-mode"}
-          <Fan
-            class="size-4 data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
-            data-performance={preferences.performanceMode} />
-        {:else}
-          <item.icon class="size-4" />
-        {/if}
-      </div>
+      {#if item.value === "performance-mode"}
+        <Fan
+          class="size-4 text-foreground data-[performance=false]:animate-spin-slow data-[performance=true]:animate-spin"
+          data-performance={preferences.performanceMode} />
+      {:else}
+        <item.icon class="size-4 text-foreground" />
+      {/if}
       {item.value === "performance-mode" && preferences.performanceModeForced ? "Performance Mode Locked" : item.label}
     </Command.Item>
   {/each}

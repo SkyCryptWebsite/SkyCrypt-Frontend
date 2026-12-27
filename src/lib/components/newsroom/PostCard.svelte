@@ -1,7 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { Post } from "$types";
-  import { Badge } from "$ui/badge";
   import ImageIcon from "@lucide/svelte/icons/image";
   import Star from "@lucide/svelte/icons/star";
   import { Avatar } from "bits-ui";
@@ -14,8 +13,6 @@
   const { post, as = "h3", glass = false }: { post: Post; as?: "h2" | "h3"; glass?: boolean } = $props();
 
   const thumb = $derived(post.heroImage);
-  const visibleTags = $derived(post.tags.slice(0, 3));
-  const overflowTags = $derived(post.tags.length - visibleTags.length);
 </script>
 
 <!-- The title link stretches over the card, so the author chip can stay interactive without nesting links. -->
@@ -70,12 +67,6 @@
 
     <div class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
       <TypeBadge type={post.type} />
-      {#each visibleTags as tag (tag)}
-        <Badge variant="outline">#{tag}</Badge>
-      {/each}
-      {#if overflowTags > 0}
-        <Badge variant="outline">+{overflowTags}</Badge>
-      {/if}
     </div>
   </div>
 </article>

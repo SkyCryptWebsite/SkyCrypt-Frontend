@@ -96,6 +96,7 @@
     </Dialog.Trigger>
 
     <Dialog.Content class="glass glass-bg-popover *:data-[slot='dialog-close']:hidden standard:glass">
+      <Dialog.Title class="sr-only">Settings</Dialog.Title>
       {@render settings()}
     </Dialog.Content>
   </Dialog.Root>
@@ -109,6 +110,7 @@
 
     <Drawer.Content
       class="before:glass before:glass-bg-popover standard:dark:before:bg-transparent [&>div:first-child]:mb-4">
+      <Drawer.Title class="sr-only">Settings</Drawer.Title>
       {@render settings()}
     </Drawer.Content>
   </Drawer.Root>

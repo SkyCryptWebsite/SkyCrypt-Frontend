@@ -8,7 +8,6 @@
   import Check from "@lucide/svelte/icons/check";
   import Edit from "@lucide/svelte/icons/edit-2";
   import Link2 from "@lucide/svelte/icons/link-2";
-  import PaintBucket from "@lucide/svelte/icons/paint-bucket";
   import Plus from "@lucide/svelte/icons/plus";
   import Trash2 from "@lucide/svelte/icons/trash-2";
   import { RadioGroup } from "bits-ui";
@@ -41,7 +40,7 @@
     const defaultCssVars = readDefaultThemeCssVars();
     const modeName: ThemeModeName = mode.current === "light" ? "light" : "dark";
     const vars = theme.modes[modeName].cssVars;
-    return (["chart1", "chart3", "chart5"] as const).map(
+    return (["primary", "accent2", "background"] as const).map(
       (key) =>
         vars[key] ?? vars.primary ?? defaultCssVars[key] ?? defaultCssVars.primary ?? "oklch(0.627 0.194 149.214)"
     );
@@ -114,23 +113,15 @@
 {/snippet}
 
 <Tabs.Content value={SettingsTab.Themes} class="space-y-4">
-  <div class="flex flex-col items-start">
-    <div class="flex items-center-safe gap-1">
-      <PaintBucket class="size-6 h-lh shrink-0" />
-      <h4 class="text-lg font-semibold">Themes</h4>
-    </div>
-    <p class="text-muted-foreground">Themes change the colors of SkyCrypt.</p>
-  </div>
-
-  <ScrollArea class="mt-4 h-fit" type="always" viewportClasses="max-h-96" scrollbarYClasses="py-2">
+  <ScrollArea class="h-fit" type="always" viewportClasses="max-h-96" scrollbarYClasses="py-2">
     <RadioGroup.Root class="flex flex-col gap-4 pr-3" bind:value={themeContext.activeThemeId}>
-      <h5 class="text-sm font-semibold">Official Themes</h5>
+      <h3 class="text-sm font-semibold">Official Themes</h3>
       {#each FIRST_PARTY_THEMES as theme (theme.metadata.id)}
         {@render themeRow(theme, false)}
       {/each}
 
       <div class="space-y-2">
-        <h5 class="text-sm font-semibold">Custom Themes</h5>
+        <h3 class="text-sm font-semibold">Custom Themes</h3>
 
         <Button variant="secondary" class="w-full" onclick={() => openThemeEditor()}>
           <Plus class="size-5" />
@@ -141,9 +132,7 @@
       {#each themeContext.userThemes as theme (theme.metadata.id)}
         {@render themeRow(theme, true)}
       {:else}
-        <p class="text-muted-foreground italic">
-          No custom themes yet. Create your own theme or import one from the community!
-        </p>
+        <p class="text-muted-foreground italic">No custom themes yet.</p>
       {/each}
     </RadioGroup.Root>
   </ScrollArea>
@@ -159,9 +148,7 @@
   <AlertDialog.Content class="glass glass-bg-popover standard:glass">
     <AlertDialog.Header>
       <AlertDialog.Title>Delete Theme?</AlertDialog.Title>
-      <AlertDialog.Description>
-        This action cannot be undone. The theme will be permanently removed from your library.
-      </AlertDialog.Description>
+      <AlertDialog.Description>This can’t be undone.</AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Action variant="destructive" onclick={handleDelete}>Delete</AlertDialog.Action>

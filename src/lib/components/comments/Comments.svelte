@@ -96,7 +96,6 @@
   </CommentForm>
 {:else}
   <div class="flex flex-wrap items-center gap-3">
-    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved in sign-in.ts. -->
     <Button href={signInHref()} variant="outline">Sign in to comment</Button>
   </div>
 {/if}
@@ -154,7 +153,7 @@
     {/each}
   </ol>
 {:else}
-  <p class="text-sm text-foreground/80">No comments yet. Be the first to write one.</p>
+  <p class="text-sm text-foreground/80">No comments yet.</p>
 {/if}
 
 <Pagination

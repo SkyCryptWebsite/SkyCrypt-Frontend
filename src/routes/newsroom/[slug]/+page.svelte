@@ -7,7 +7,6 @@
   import { Button } from "$ui/button";
   import { Skeleton } from "$ui/skeleton";
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
-  import Star from "@lucide/svelte/icons/star";
   import Comments from "#lib/components/comments/Comments.svelte";
   import CommentsLink from "#lib/components/comments/CommentsLink.svelte";
   import PostReactions from "#lib/components/comments/PostReactions.svelte";
@@ -119,16 +118,8 @@
   {/if}
 
   <header class={cn("flex flex-col gap-4 p-4 md:p-8", containerClass)}>
-    <div class="flex items-center gap-2">
+    <div class="flex">
       <TypeBadge type={post.type} />
-      {#if post.featured}
-        <Badge
-          variant="default"
-          class="border border-accent-2/15 bg-accent-2/15 font-semibold tracking-wide text-accent-2 uppercase">
-          <Star class="size-3 fill-accent-2" />
-          Featured
-        </Badge>
-      {/if}
     </div>
     <h1 class="text-4xl leading-tight font-bold wrap-break-word text-foreground max-[22rem]:text-3xl md:text-5xl">
       {post.title}

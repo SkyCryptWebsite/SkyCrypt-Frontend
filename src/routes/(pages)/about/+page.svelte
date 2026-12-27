@@ -26,7 +26,6 @@
 
 <h2>Get involved</h2>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- external links -->
 <ul>
   <li>
     Join our community, report bugs and suggest features on
@@ -37,7 +36,6 @@
   </li>
   <li>Support SkyCrypt by donating on <a href={PUBLIC_PATREON} target="_blank" rel="noreferrer">Patreon</a>.</li>
 </ul>
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 <h2>Open source</h2>
 
@@ -87,15 +85,12 @@
   {#if backend?.commit}
     <p>
       Backend version
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
       <a href="{backend.repository}/commit/{backend.commit}" target="_blank" rel="noreferrer">
         {backend.commit.slice(0, 7)}
       </a>
     </p>
   {/if}
 </svelte:boundary>
-
-<p>Prerender version <code class="break-all select-text">{__PRERENDER_VERSION__}</code></p>
 
 <h2>Legal</h2>
 

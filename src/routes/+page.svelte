@@ -13,7 +13,6 @@
   import { Skeleton } from "$ui/skeleton";
   import { Spinner } from "$ui/spinner";
   import * as Tooltip from "$ui/tooltip";
-  import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import NewspaperIcon from "@lucide/svelte/icons/newspaper";
   import SearchIcon from "@lucide/svelte/icons/search";
@@ -185,10 +184,7 @@
             <Item.Description>Latest announcements and updates</Item.Description>
           </Item.Content>
           <Item.Actions>
-            <Button href="/newsroom" variant="outline">
-              View all
-              <ArrowRight class="size-4" />
-            </Button>
+            <Button href="/newsroom" variant="outline">View all</Button>
             <Button
               variant="outline"
               size="icon"

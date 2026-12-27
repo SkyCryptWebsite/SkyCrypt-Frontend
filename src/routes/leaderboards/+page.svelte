@@ -152,7 +152,7 @@
       <EmptyStat
         icon={SearchXIcon}
         title="No leaderboards yet"
-        description="SkyCrypt builds the leaderboards from the profiles people look up. Check back soon." />
+        description="SkyCrypt builds the leaderboards from the profiles people look up." />
     {:else if selected}
       <div class="grid grid-cols-1 gap-4 @4xl:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Leaderboard categories" class="rounded-xl border p-2 @4xl:sticky @4xl:top-28 @4xl:self-start">

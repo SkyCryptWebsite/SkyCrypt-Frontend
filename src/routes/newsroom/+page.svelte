@@ -19,7 +19,6 @@
   const baseHref = $derived(filterHref(data.type));
 
   function onFilterChange(value: string) {
-    // eslint-disable-next-line svelte/no-navigation-without-resolve
     void goto(filterHref(value === "" ? undefined : (value as PostType)));
   }
   let selectValue = $derived<string>(data.type ?? "");
@@ -65,15 +64,7 @@
   </div>
 
   {#if data.docs.length === 0}
-    <EmptyStat
-      class="glass"
-      icon={SearchXIcon}
-      title="No posts found"
-      description={
-        data.type
-          ? `No ${POST_TYPE_LABELS[data.type].toLowerCase()} posts in this category.`
-          : "Check back soon for announcements and updates."
-      } />
+    <EmptyStat class="glass" icon={SearchXIcon} title="No posts found" />
   {:else}
     <div class="grid grid-cols-1 gap-4 @md:grid-cols-2 @4xl:grid-cols-3">
       {#each data.docs as post (post.id)}

@@ -47,7 +47,6 @@
   const loadThemeEditor = () => import("#lib/components/theme-editor/ThemeEditor.svelte");
   let isMobile = $state(new IsMobile());
   let isHover = $state(new IsHover());
-  let toastId: string | number = $state(0);
 
   const { ign } = $derived(page.params);
   const isAdminDashboard = $derived(page.url.pathname.startsWith("/admin-dashboard"));
@@ -83,28 +82,17 @@
   const packs = new Source(() => resourcePacks?.current ?? []);
 
   function updateOnlineStatus() {
-    toast.dismiss(toastId);
-    toastId = toast.loading("Checking connection status...");
-
-    setTimeout(() => {
-      if (navigator.onLine) {
-        toast.dismiss(toastId);
-
-        toastId = toast.success("You are now online!", {
-          icon: Wifi,
-          description: "Connection has been restored!",
-          duration: 5000
-        });
-      } else {
-        toast.dismiss(toastId);
-
-        toastId = toast.error("You are now offline!", {
-          icon: WifiOff,
-          description: "Please check your connection and try again.",
-          duration: 5000
-        });
-      }
-    }, 1000);
+    // A toast with the same id keeps the old description unless it is set.
+    if (navigator.onLine) {
+      toast.success("You are now online!", { id: "connection", icon: Wifi, description: undefined, duration: 5000 });
+    } else {
+      toast.error("You are now offline!", {
+        id: "connection",
+        icon: WifiOff,
+        description: "Please check your connection and try again.",
+        duration: 5000
+      });
+    }
   }
 
   function handleKeydown(e: KeyboardEvent) {
@@ -194,7 +182,6 @@
             // Clean up URL to prevent re-parsing on reload
             urlParams.delete("theme");
             const newUrl = `${page.url.pathname}${urlParams.toString() ? "?" + urlParams.toString() : ""}${page.url.hash}`;
-            // eslint-disable-next-line svelte/no-navigation-without-resolve
             goto(newUrl, { shallow: true, replace: true, state: page.state });
           }),
         {

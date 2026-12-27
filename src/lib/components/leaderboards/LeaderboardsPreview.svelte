@@ -51,10 +51,7 @@
         <Item.Description>The top players SkyCrypt has seen</Item.Description>
       </Item.Content>
       <Item.Actions>
-        <Button href={resolve("/leaderboards")} variant="outline">
-          View all
-          <ArrowRight class="size-4" />
-        </Button>
+        <Button href={resolve("/leaderboards")} variant="outline">View all</Button>
       </Item.Actions>
     </Item.Root>
 

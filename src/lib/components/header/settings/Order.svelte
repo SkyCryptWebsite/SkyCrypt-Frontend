@@ -9,7 +9,6 @@
   import { DragDropProvider, type DragDropEventHandlers } from "@dnd-kit/svelte";
   import { createSortable } from "@dnd-kit/svelte/sortable";
   import GripVertical from "@lucide/svelte/icons/grip-vertical";
-  import ListOrdered from "@lucide/svelte/icons/list-ordered";
   import { SettingsTab } from "#lib/components/header/types";
   import { sections } from "#lib/sections/constants";
 
@@ -28,13 +27,7 @@
 </script>
 
 <Tabs.Content value={SettingsTab.Order} class="space-y-4">
-  <div class="flex flex-col items-start">
-    <div class="flex items-center-safe gap-1">
-      <ListOrdered class="size-6 h-lh shrink-0" />
-      <h4 class="text-lg font-semibold">Order</h4>
-    </div>
-    <p class="text-muted-foreground">Drag and drop the sections to reorder them as you like.</p>
-  </div>
+  <p class="text-muted-foreground">Drag and drop the sections to reorder them as you like.</p>
   <ScrollArea class="h-fit" type="always" viewportClasses="max-h-96" scrollbarYClasses="py-2">
     <div class="flex flex-col gap-4 pr-3">
       {#key providerKey}

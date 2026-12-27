@@ -2,7 +2,6 @@
   import { getNewsroomNotifications } from "$ctx";
   import TypeBadge from "$src/lib/components/newsroom/TypeBadge.svelte";
   import type { Post } from "$types";
-  import { Badge } from "$ui/badge";
   import { Button } from "$ui/button";
   import ImageIcon from "@lucide/svelte/icons/image";
   import Newspaper from "@lucide/svelte/icons/newspaper";
@@ -20,8 +19,6 @@
 
   const thumb = $derived(newestUnseen.heroImage);
   const publishedDate = $derived(formatPostDate(newestUnseen.publishedAt));
-  const visibleTags = $derived(newestUnseen.tags.slice(0, 3));
-  const overflowTags = $derived(newestUnseen.tags.length - visibleTags.length);
 
   function dismiss() {
     notifications.markAllSeen(posts);
@@ -53,12 +50,6 @@
     {/if}
     <div class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
       <TypeBadge type={newestUnseen.type} />
-      {#each visibleTags as tag (tag)}
-        <Badge variant="outline">#{tag}</Badge>
-      {/each}
-      {#if overflowTags > 0}
-        <Badge variant="outline">+{overflowTags}</Badge>
-      {/if}
     </div>
 
     <div class="min-w-0 flex-1 space-y-1">

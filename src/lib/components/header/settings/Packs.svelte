@@ -10,7 +10,6 @@
   import { DragDropProvider, type DragDropEventHandlers } from "@dnd-kit/svelte";
   import { createSortable } from "@dnd-kit/svelte/sortable";
   import GripVertical from "@lucide/svelte/icons/grip-vertical";
-  import PackageOpen from "@lucide/svelte/icons/package-open";
   import { Avatar } from "bits-ui";
   import { SettingsTab } from "#lib/components/header/types";
   import type { ResourcePackConfig } from "#lib/shared/api/orval-generated";
@@ -64,22 +63,16 @@
 </script>
 
 <Tabs.Content value={SettingsTab.Packs} class="space-y-4">
-  <div class="flex flex-col items-start">
-    <div class="flex items-center-safe gap-1">
-      <PackageOpen class="size-6 h-lh shrink-0" />
-      <h4 class="text-lg font-semibold text-balance">Packs</h4>
-    </div>
-    <div class="space-y-2 text-pretty text-muted-foreground">
-      <p>Resource packs change the textures of items, mobs and other elements in SkyCrypt.</p>
-      <p>Enable the packs you want, then drag enabled packs to set their priority.</p>
-    </div>
+  <div class="space-y-2 text-pretty text-muted-foreground">
+    <p>Resource packs change the textures of items, mobs and other elements in SkyCrypt.</p>
+    <p>Enable the packs you want, then drag enabled packs to set their priority.</p>
   </div>
 
   {#if packs.length > 0 && enabledPacks.initialized}
     <ScrollArea class="h-fit" type="always" viewportClasses="max-h-96" scrollbarYClasses="py-2">
       <div class="flex flex-col gap-4 pr-3">
         <section data-slot="enabled-packs" class="space-y-2" aria-labelledby="enabled-packs-heading">
-          <h5 id="enabled-packs-heading" class="text-sm font-semibold">Enabled</h5>
+          <h3 id="enabled-packs-heading" class="text-sm font-semibold">Enabled</h3>
 
           {#if enabledPackConfigs.length > 0}
             <div class="flex flex-col gap-2">
@@ -109,7 +102,7 @@
 
         {#if disabledPackConfigs.length > 0}
           <section data-slot="disabled-packs" class="space-y-2" aria-labelledby="disabled-packs-heading">
-            <h5 id="disabled-packs-heading" class="text-sm font-semibold text-muted-foreground">Disabled</h5>
+            <h3 id="disabled-packs-heading" class="text-sm font-semibold text-muted-foreground">Disabled</h3>
             <div class="flex flex-col gap-2">
               {#each disabledPackConfigs as pack (pack.id)}
                 {@render packRow(pack, false)}
