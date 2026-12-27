@@ -83,11 +83,7 @@
 
 <PageHeader
   title="Access requests"
-  description={
-    staff.permissions.reviewRequests
-      ? "Decide who gets an API key. The longest waiting request comes first."
-      : "Who asked for an API key. Moderators and higher review them."
-  } />
+  description={staff.permissions.reviewRequests ? undefined : "Moderators and higher review these."} />
 
 <div class="flex flex-col gap-4">
   <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
@@ -110,9 +106,7 @@
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     onRowClick={(row) => select(row.id)}
     empty={
-      args.status === "pending" && !args.q
-        ? "All caught up. No requests are waiting for review."
-        : "No requests match these filters."
+      args.status === "pending" && !args.q ? "No requests are waiting for review." : "No requests match these filters."
     }
     onClearFilters={args.q || args.status !== "pending" ? () => params.set({ q: "", status: "pending" }) : undefined} />
 </div>
@@ -154,7 +148,6 @@
           ? () => checkRequest({ type: "api_key_request", id: openId }).then(refresh)
           : undefined
       } />
-    <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts, or a user's external link. -->
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Link">
         <!-- User-submitted URL: shown in full and opened without referrer or opener. -->
@@ -183,6 +176,5 @@
         </Fact>
       {/if}
     </dl>
-    <!-- eslint-enable svelte/no-navigation-without-resolve -->
   {/if}
 </ReviewSheet>

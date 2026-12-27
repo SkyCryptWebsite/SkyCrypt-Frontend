@@ -100,9 +100,7 @@
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     onRowClick={(row) => select(row.id)}
     empty={
-      args.status === "pending" && !args.q
-        ? "All caught up. No comments are waiting for review."
-        : "No comments match these filters."
+      args.status === "pending" && !args.q ? "No comments are waiting for review." : "No comments match these filters."
     }
     onClearFilters={args.q || args.status !== "pending" ? () => params.set({ q: "", status: "pending" }) : undefined} />
 </div>
@@ -130,7 +128,6 @@
           ? () => checkRequest({ type: "comment", id: openId }).then(refresh)
           : undefined
       } />
-    <!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts and here. -->
     <dl class="flex flex-col gap-2 text-sm">
       <Fact label="Written by">
         <a class="underline underline-offset-4" href={userHref(selected.user.id)}>{selected.user.name}</a>
@@ -144,7 +141,6 @@
       </Fact>
       {#if selected.editedAt}<Fact label="Edited">{formatDateTime(selected.editedAt)}</Fact>{/if}
     </dl>
-    <!-- eslint-enable svelte/no-navigation-without-resolve -->
     {#if selected.status === "approved" && !selected.reviewBlock}
       <Button variant="destructive" class="w-fit cursor-pointer" onclick={() => (removing = true)}>
         Remove comment

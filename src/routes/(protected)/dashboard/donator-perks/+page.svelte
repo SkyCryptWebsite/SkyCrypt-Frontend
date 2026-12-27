@@ -84,7 +84,6 @@
     if (page.url.searchParams.has("linked")) {
       const url = new URL(page.url.href);
       url.searchParams.delete("linked");
-      // eslint-disable-next-line svelte/no-navigation-without-resolve -- The current URL already includes the base path.
       goto(url, { shallow: true, replace: true, state: page.state });
     }
     function checkWhenReady() {
@@ -129,7 +128,7 @@
   {@render perk("Any Emoji", PUBLIC_PATREON_ANY_EMOJI_CENTS, randomEmoji)}
 </TitleCard>
 
-<GlassCard title="Profile Emojis" description="Manage your profile emojis">
+<GlassCard title="Profile Emojis">
   <svelte:boundary>
     {#snippet pending()}
       <Spinner />
@@ -140,10 +139,7 @@
       <Empty.Root class="border">
         <Empty.Header>
           <Empty.Title>Connect your Minecraft account</Empty.Title>
-          <Empty.Description>
-            You need to connect your Minecraft account to choose your profile emoji. You can connect your account
-            through the button below.
-          </Empty.Description>
+          <Empty.Description>You need one to choose a profile emoji.</Empty.Description>
         </Empty.Header>
         <Empty.Content>
           <LinkAccount
@@ -195,7 +191,7 @@
   {:else}
     <p class="text-sm text-muted-foreground">
       {#if linked}
-        Your Patreon account is connected. Your lifetime support determines your emoji perks
+        Your Patreon account is connected.
       {:else}
         Already a patron? Link your account to check your support automatically
       {/if}

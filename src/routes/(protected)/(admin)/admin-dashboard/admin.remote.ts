@@ -10,7 +10,7 @@ export const getStaffContext = query(async () => {
   const { staff } = await requireStaff();
   const { role } = staff;
   return {
-    user: { id: staff.id, name: staff.name, image: staff.image, role: primaryRole(role) },
+    user: { id: staff.id, role: primaryRole(role) },
     permissions: {
       reviewRequests: can(role, { apiAccess: ["review"] }),
       moderateComments: can(role, { comments: ["moderate"] }),

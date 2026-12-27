@@ -239,7 +239,6 @@
     leave = () => {
       leaving = true;
       if (navigation.type === "popstate") history.go(navigation.delta);
-      // eslint-disable-next-line svelte/no-navigation-without-resolve -- The navigation this one stands in for.
       else void goto(to.url);
     };
     await save();
@@ -558,15 +557,7 @@
     class="flex flex-col gap-4 lg:sticky lg:top-16 lg:-m-1 lg:max-h-[calc(100svh-5rem)] lg:overflow-y-auto lg:mask-b-from-95% lg:p-1 lg:pb-8"
     aria-label="Post settings">
     <Panel title="Publishing">
-      <p class="-mt-3 text-sm text-muted-foreground">
-        {#if isScheduled && post.publishedAt}
-          Goes live {formatLocalDateTime(post.publishedAt)}.
-        {:else if isPublished && post.publishedAt}
-          Live since {formatLocalDateTime(post.publishedAt)}.
-        {:else}
-          Only staff can see drafts.
-        {/if}
-      </p>
+      {#if !isPublished}<p class="-mt-3 text-sm text-muted-foreground">Only staff can see drafts.</p>{/if}
       <Field.Field>
         <Field.FieldLabel for="post-publish-at">Publish date</Field.FieldLabel>
         <DateTimePicker id="post-publish-at" bind:value={publishAt} placeholder="When you publish" />

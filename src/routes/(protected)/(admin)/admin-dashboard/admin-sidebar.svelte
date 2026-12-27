@@ -1,14 +1,8 @@
 <script lang="ts">
   import { afterNavigate, refreshAll } from "$app/navigation";
-  import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { Button } from "$ui/button";
-  import * as DropdownMenu from "$ui/dropdown-menu";
   import * as Sidebar from "$ui/sidebar";
-  import { Skeleton } from "$ui/skeleton";
-  import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
-  import { roleLabels } from "#lib/shared/roles";
-  import AccountMenu from "../../account-menu.svelte";
   import { getOverview, getStaffContext } from "./admin.remote";
   import { ADMIN_BASE, navGroups } from "./nav";
 
@@ -57,12 +51,10 @@
                       tooltipContent={item.title}
                       class="transition-[width,height,padding,scale] data-active:bg-foreground/10 data-active:hover:bg-foreground/10 interact:scale-95">
                       {#snippet child({ props })}
-                        <!-- eslint-disable svelte/no-navigation-without-resolve -->
                         <a href={item.url} aria-current={isActive(item.url) ? "page" : undefined} {...props}>
                           <item.icon />
                           <span>{item.title}</span>
                         </a>
-                        <!-- eslint-enable svelte/no-navigation-without-resolve -->
                       {/snippet}
                     </Sidebar.MenuButton>
                     {#if count}
@@ -102,21 +94,5 @@
     </svelte:boundary>
   </Sidebar.Content>
 
-  <Sidebar.Footer>
-    <svelte:boundary>
-      {const { user } = $derived(await staffContext())}
-      <AccountMenu {user} detail={roleLabels[user.role]}>
-        <DropdownMenu.Item>
-          {#snippet child({ props })}
-            <a {...props} href={resolve("dashboard")}><ArrowLeftIcon />Back to your dashboard</a>
-          {/snippet}
-        </DropdownMenu.Item>
-      </AccountMenu>
-      {#snippet pending()}
-        <Skeleton class="h-14 w-full" role="status" aria-label="Loading account" />
-      {/snippet}
-      {#snippet failed()}{/snippet}
-    </svelte:boundary>
-  </Sidebar.Footer>
   <Sidebar.Rail />
 </Sidebar.Root>

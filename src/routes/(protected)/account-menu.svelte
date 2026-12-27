@@ -7,15 +7,13 @@
 
   type Props = {
     user: { name: string; image?: string | null };
-    /** Shown under the name. */
-    detail?: string;
     /** Locks the menu while signing out. */
     busy?: boolean;
     /** The menu items. */
     children: Snippet;
   };
 
-  let { user, detail, busy, children }: Props = $props();
+  let { user, busy, children }: Props = $props();
 
   const sidebar = Sidebar.useSidebar();
 </script>
@@ -30,15 +28,15 @@
             size="lg"
             aria-busy={busy}
             class="transition-[width,height,padding,scale] interact:scale-95"
-            aria-label="Account menu for {user.name}{detail ? `, ${detail}` : ''}">
+            aria-label="Account menu for {user.name}">
             <Avatar.Root class="size-8">
               {#if user.image}<Avatar.Image src={user.image} alt="" />{/if}
               <Avatar.Fallback>{user.name.trim().slice(0, 2).toUpperCase() || "SC"}</Avatar.Fallback>
             </Avatar.Root>
-            <div class="grid min-w-0 flex-1 text-start leading-tight group-data-[collapsible=icon]:hidden">
-              <span class="truncate font-medium">{user.name}</span>
-              {#if detail}<span class="truncate text-xs text-muted-foreground">{detail}</span>{/if}
-            </div>
+            <span
+              class="min-w-0 flex-1 truncate text-start leading-tight font-medium group-data-[collapsible=icon]:hidden">
+              {user.name}
+            </span>
             <ChevronsUpDownIcon class="ms-auto group-data-[collapsible=icon]:hidden" />
           </Sidebar.MenuButton>
         {/snippet}

@@ -154,9 +154,7 @@
     {/each}
   </ul>
 {:else}
-  <p class="rounded-xl border bg-background/50 p-10 text-center text-sm text-muted-foreground">
-    No banners yet. Create one to tell visitors about an outage or a release.
-  </p>
+  <p class="rounded-xl border bg-background/50 p-10 text-center text-sm text-muted-foreground">No banners yet.</p>
 {/if}
 
 <Sheet.Root

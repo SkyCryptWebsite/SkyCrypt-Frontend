@@ -59,7 +59,6 @@
   ]);
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
 {#snippet keyCell(row: Row)}
   <div class="flex flex-col">
     <a class="font-medium underline-offset-4 hover:underline" href={keyHref(row.id)}>
@@ -111,11 +110,8 @@
     </div>
   {/if}
 {/snippet}
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
-<PageHeader
-  title="API keys"
-  description="Disabling a key revokes the owner’s access until a new request is approved." />
+<PageHeader title="API keys" />
 
 <div class="flex flex-col gap-4">
   <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
