@@ -22,6 +22,7 @@
   import ContentAd from "#lib/components/ads/ContentAd.svelte";
   import { ContainedItemsGrid, ItemContent } from "#lib/components/item";
   import { Navbar } from "#lib/components/misc";
+  import { CachedNotice } from "#lib/components/notices";
   import TooltipSetup from "#lib/components/tooltip/TooltipSetup.svelte";
   import AdditionalStats from "#lib/layouts/stats/AdditionalStats.svelte";
   import PlayerProfile from "#lib/layouts/stats/PlayerProfile.svelte";
@@ -36,7 +37,7 @@
     combined,
     enchantments
   }: {
-    data: StatsOutput;
+    data: StatsOutput & { staleSince?: string | null };
     allStats: StatData[];
     combined: CombinedQuery | null;
     enchantments: Enchantments;
@@ -81,6 +82,9 @@
   {#if getProfileContext().current}
     <div class="space-y-5 p-4 @[75rem]/parent:p-8">
       <PlayerProfile />
+      {#if ctx.staleSince}
+        <CachedNotice since={ctx.staleSince} />
+      {/if}
       <Skills />
       <Stats />
       <AdditionalStats />
