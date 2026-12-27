@@ -158,24 +158,24 @@
     </Sheet.Header>
     {#if request}
       <div class="flex flex-col gap-6 p-4 sm:p-6">
-        {@render children()}
-        {#if request.reviewedAt}
-          <section class="flex flex-col gap-2 rounded-xl border p-4 text-sm">
-            <h3 class="font-medium">
-              Reviewed by {request.reviewerName ?? "a deleted user"}
-              <span class="font-normal text-muted-foreground">· {formatDateTime(request.reviewedAt)}</span>
-            </h3>
-            <p class="wrap-anywhere whitespace-pre-line text-muted-foreground">
-              {request.reviewNote ?? "No note to the user."}
-            </p>
-          </section>
-        {/if}
-        {#if request.status === "pending"}
-          <section class="flex flex-col gap-3 border-t pt-6" aria-label="Review">
-            {#if request.reviewBlock}
-              <Alert.Root role="note"><Alert.Description>{request.reviewBlock}</Alert.Description></Alert.Root>
-            {:else}
-              {#key request.id}
+        {#key request.id}
+          {@render children()}
+          {#if request.reviewedAt}
+            <section class="flex flex-col gap-2 rounded-xl border p-4 text-sm">
+              <h3 class="font-medium">
+                Reviewed by {request.reviewerName ?? "a deleted user"}
+                <span class="font-normal text-muted-foreground">· {formatDateTime(request.reviewedAt)}</span>
+              </h3>
+              <p class="wrap-anywhere whitespace-pre-line text-muted-foreground">
+                {request.reviewNote ?? "No note to the user."}
+              </p>
+            </section>
+          {/if}
+          {#if request.status === "pending"}
+            <section class="flex flex-col gap-3 border-t pt-6" aria-label="Review">
+              {#if request.reviewBlock}
+                <Alert.Root role="note"><Alert.Description>{request.reviewBlock}</Alert.Description></Alert.Root>
+              {:else}
                 <ReviewForm
                   form={form(request.id)}
                   id={request.id}
@@ -186,10 +186,10 @@
                   {noteHelp}
                   onReviewed={advance}
                   onRefused={refresh} />
-              {/key}
-            {/if}
-          </section>
-        {/if}
+              {/if}
+            </section>
+          {/if}
+        {/key}
       </div>
     {/if}
   </Sheet.Content>

@@ -1,9 +1,8 @@
 <script lang="ts">
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
   import * as Tabs from "$ui/tabs";
-  import { cubicOut } from "svelte/easing";
-  import { crossfade } from "svelte/transition";
   import type { ResolvedLoadout } from "#lib/shared/api/orval-generated";
+  import { tabCrossfade } from "#lib/shared/tab-crossfade";
   import LoadoutCard from "./LoadoutCard.svelte";
 
   type Props = {
@@ -11,26 +10,21 @@
   };
 
   let { loadouts }: Props = $props();
-  let tabValue = $derived(loadouts[0]?.id?.toString() ?? `loadout-0`);
 
-  const [send, receive] = crossfade({
-    duration: 300,
-    easing: cubicOut
-  });
+  const tabId = (loadout: ResolvedLoadout, index: number) => String(loadout.id ?? `loadout-${index}`);
+  let tabValue = $derived(tabId(loadouts[0], 0));
 
-  function loadoutKey(loadout: ResolvedLoadout | undefined, index: number): string {
-    return `${loadout?.id ?? "loadout"}-${index}`;
-  }
+  const [send, receive] = tabCrossfade();
 </script>
 
 <Tabs.Root bind:value={tabValue} class="w-full">
-  <ScrollAreaItems orientation="horizontal" viewportClasses="scroll-fade-x [&>div>div]:pt-0 [&>div>div]:pb-4">
+  <ScrollAreaItems orientation="horizontal" viewportClasses="[&>div>div]:pt-0 [&>div>div]:pb-4">
     <Tabs.List class="gap-2 bg-inherit">
-      {#each loadouts as loadout, index (loadoutKey(loadout, index))}
-        {const isActive = $derived(tabValue === (loadout.id?.toString() ?? `loadout-${index}`))}
+      {#each loadouts as loadout, index (index)}
+        {const isActive = $derived(tabValue === tabId(loadout, index))}
 
         <Tabs.Trigger
-          value={loadout.id?.toString() ?? `loadout-${index}`}
+          value={tabId(loadout, index)}
           class="h-9 border border-border! data-active:bg-inherit dark:data-active:bg-inherit">
           <div class="relative z-10">
             {loadout.name}
@@ -45,8 +39,8 @@
       {/each}
     </Tabs.List>
   </ScrollAreaItems>
-  {#each loadouts as loadout, index (loadoutKey(loadout, index))}
-    <Tabs.Content value={loadout.id?.toString() ?? `loadout-${index}`}>
+  {#each loadouts as loadout, index (index)}
+    <Tabs.Content value={tabId(loadout, index)}>
       <LoadoutCard {loadout} />
     </Tabs.Content>
   {/each}

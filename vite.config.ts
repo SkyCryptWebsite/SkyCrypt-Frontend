@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
-import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
 import evlog from "evlog/vite";
@@ -29,9 +28,6 @@ export default defineConfig(({ command, mode }) => {
       evlog({ strip: ["debug"], sourceLocation: "dev" }),
       mdsvex({ extensions: [".svx", ".md"], smart_punctuation: true }),
       sveltekit({
-        // Consult https://svelte.dev/docs/kit/integrations
-        // for more information about preprocessors
-        preprocess: [vitePreprocess()],
         compilerOptions: { experimental: { async: true }, runes: true },
         experimental: {
           remoteFunctions: true,
@@ -41,19 +37,9 @@ export default defineConfig(({ command, mode }) => {
         output: { linkHeaderPreload: true },
         adapter: adapter(),
         paths: {
-          // Root-relative build paths. With relative paths the service worker registered as `../service-worker.js` from
-          // the URL at window load, which the stats page may already have rewritten (it then resolved under /stats/).
+          // Relative build paths resolve against the current URL, which the stats page rewrites after it loads.
           relative: false,
-          origin: env.PUBLIC_ORIGIN || env.ORIGIN || process.env.PUBLIC_ORIGIN || process.env.ORIGIN
-        },
-        csrf: {
-          trustedOrigins: [
-            "https://sky.shiiyu.moe",
-            "http://localhost:5173",
-            "http://localhost:4173",
-            "http://localhost:3000",
-            "http://localhost:8080"
-          ]
+          origin: env.ORIGIN
         },
         csp: {
           mode: "auto",
@@ -115,14 +101,11 @@ export default defineConfig(({ command, mode }) => {
       expect: { requireAssertions: true },
       // Measured with `vitest doctor`: more workers queue on the single Vite server. Rerun it if the suite grows a lot.
       maxWorkers: 3,
-      coverage: {
-        provider: "v8",
-        reporter: ["text", "html"],
-        reportsDirectory: "./coverage"
-      },
       projects: [
         {
           extends: "./vite.config.ts",
+          // A dependency that Vite only finds during the run reloads the page and fails the test.
+          optimizeDeps: { entries: ["src/**/*.svelte"] },
           test: {
             name: "client",
             browser: {

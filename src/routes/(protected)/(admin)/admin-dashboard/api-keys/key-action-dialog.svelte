@@ -15,6 +15,7 @@
   import { toast } from "svelte-sonner";
   import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
   import { restoreFocus } from "#lib/components/dashboard/focus";
+  import { formatMinutes } from "#lib/components/dashboard/format";
   import { errorMessage } from "#lib/shared/error-message";
   import { deleteApiKey, setApiKeyEnabled, setApiKeyRateLimit } from "./api-keys.remote";
 
@@ -106,7 +107,7 @@
           {#if action.kind === "limit"}
             <Field.Field>
               <Field.FieldLabel for="key-limit">
-                Requests per {(action.key.rateLimitTimeWindow ?? 300_000) / 60_000} minutes
+                Requests per {formatMinutes(action.key.rateLimitTimeWindow ?? 300_000)}
               </Field.FieldLabel>
               <Input
                 id="key-limit"

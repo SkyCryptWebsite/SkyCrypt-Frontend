@@ -1,11 +1,5 @@
-import ky, { HTTPError } from "ky";
-
 interface ProfileResponse {
   properties: { name: string; value: string; signature?: string }[];
-}
-
-function sanitizeUrl(url?: string): string | undefined {
-  return url ? url.replace(/^http:/, "https:") : undefined;
 }
 
 const RATE_LIMIT_COOLDOWN_MS = 60_000;
@@ -13,34 +7,33 @@ let rateLimitedUntil = 0;
 
 class MojangRateLimitError extends Error {}
 
-export const isMojangRateLimit = (error: unknown) =>
-  error instanceof MojangRateLimitError || (error instanceof HTTPError && error.response.status === 429);
+export const isMojangRateLimit = (error: unknown) => error instanceof MojangRateLimitError;
 
 /** Looks up a player's skin and cape texture URLs through the Mojang session server. */
 export async function fetchSkinTextures(uuid: string, now: () => number = Date.now) {
   if (now() < rateLimitedUntil) throw new MojangRateLimitError("Mojang session server is rate limiting us");
 
-  let profile: ProfileResponse;
-  try {
-    // ky retries a 429 twice after Retry-After by default, tripling requests and stalling the page.
-    profile = await ky(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
-      retry: 0,
-      timeout: 5000
-    }).json<ProfileResponse>();
-  } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 429) rateLimitedUntil = now() + RATE_LIMIT_COOLDOWN_MS;
-    throw error;
+  const response = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, {
+    signal: AbortSignal.timeout(5000)
+  });
+  if (response.status === 429) {
+    rateLimitedUntil = now() + RATE_LIMIT_COOLDOWN_MS;
+    throw new MojangRateLimitError("Mojang session server returned 429");
   }
+  if (!response.ok) throw new Error(`Mojang session server returned ${response.status}`);
 
+  const profile = (await response.json()) as ProfileResponse;
   const texturesProperty = profile.properties.find((prop) => prop.name === "textures");
 
   if (!texturesProperty?.value) {
     throw new Error("No texture properties found");
   }
 
-  const texturesJson = JSON.parse(atob(texturesProperty.value));
-  const skinUrl = sanitizeUrl(texturesJson.textures?.SKIN?.url);
-  const capeUrl = sanitizeUrl(texturesJson.textures?.CAPE?.url);
+  const texturesJson: { textures?: Partial<Record<"SKIN" | "CAPE", { url?: string }>> } = JSON.parse(
+    atob(texturesProperty.value)
+  );
+  const skinUrl = texturesJson.textures?.SKIN?.url?.replace(/^http:/, "https:");
+  const capeUrl = texturesJson.textures?.CAPE?.url?.replace(/^http:/, "https:");
 
   if (!skinUrl) {
     throw new Error("No skin URL present in texture payload");

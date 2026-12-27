@@ -8,7 +8,7 @@ import {
 } from "./api-key-requests";
 
 const now = new Date("2026-10-19T12:00:00Z");
-const denied = (reviewedAt: Date) => ({ status: "denied" as const, reviewedAt, updatedAt: reviewedAt });
+const denied = (reviewedAt: Date) => ({ status: "denied" as const, reviewedAt });
 
 describe("getRequestBlockReason", () => {
   it("allows a first request once Minecraft is linked", () => {
@@ -17,12 +17,8 @@ describe("getRequestBlockReason", () => {
   });
 
   it("blocks while a request is open", () => {
-    expect(getRequestBlockReason({ status: "pending", reviewedAt: null, updatedAt: now }, true, now)).toMatch(
-      /reviewed/
-    );
-    expect(getRequestBlockReason({ status: "approved", reviewedAt: now, updatedAt: now }, true, now)).toMatch(
-      /already/
-    );
+    expect(getRequestBlockReason({ status: "pending", reviewedAt: null }, true, now)).toMatch(/reviewed/);
+    expect(getRequestBlockReason({ status: "approved", reviewedAt: now }, true, now)).toMatch(/already/);
   });
 
   it("enforces the cooldown after a denial", () => {
@@ -37,15 +33,15 @@ describe("getRequestBlockReason", () => {
     expect(getEffectiveStatus("approved", false)).toBe("revoked");
     expect(getEffectiveStatus("approved", true)).toBe("approved");
     expect(getEffectiveStatus("approved", undefined)).toBe("approved");
-    expect(getRequestBlockReason({ status: "revoked", reviewedAt: now, updatedAt: now }, true, now)).toBeNull();
+    expect(getRequestBlockReason({ status: "revoked", reviewedAt: now }, true, now)).toBeNull();
   });
 });
 
 describe("getRateLimitBlockReason", () => {
   it("allows one pending request and applies the denial cooldown", () => {
     expect(getRateLimitBlockReason(undefined, now)).toBeNull();
-    expect(getRateLimitBlockReason({ status: "approved", reviewedAt: now, updatedAt: now }, now)).toBeNull();
-    expect(getRateLimitBlockReason({ status: "pending", reviewedAt: null, updatedAt: now }, now)).toMatch(/reviewed/);
+    expect(getRateLimitBlockReason({ status: "approved", reviewedAt: now }, now)).toBeNull();
+    expect(getRateLimitBlockReason({ status: "pending", reviewedAt: null }, now)).toMatch(/reviewed/);
     expect(getRateLimitBlockReason(denied(now), now)).toMatch(/cooldown/);
   });
 });

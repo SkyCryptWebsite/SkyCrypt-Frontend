@@ -1,12 +1,14 @@
 <script>
-  import SvelteSeo from "svelte-seo";
+  import { PageSeo } from "#lib/components/misc";
+  import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "#lib/shared/seo";
 </script>
 
-<SvelteSeo
+<PageSeo
   title="API Policy | SkyCrypt"
   description="The rules for building on the SkyCrypt API."
-  canonical="https://sky.shiiyu.moe/api-policy"
-/>
+  url="{SITE_URL}/api-policy"
+  ogTitle={SITE_TITLE}
+  ogDescription={SITE_DESCRIPTION} />
 
 # API Policy
 
@@ -69,11 +71,9 @@ If your key leaks, delete it in your dashboard and request a new one.
 
 The API only returns data SkyCrypt already has, from players someone recently looked up on SkyCrypt. It never asks Hypixel for new data on your behalf. If we don't have a player, you get no data for them, and the data you do get can be older than what the website shows.
 
-Cache our responses and reuse them, instead of asking for the same player again and again.
-
 ## Caching practices & data retention
 
-We highly advise each player response for at least 5 minutes and reuse it, instead of asking for the same player again and again. Stats on SkyCrypt only change every few minutes, so requesting the same player more often than that doesn't get you newer data. If our response has a `Cache-Control` header, follow it.
+We highly advise caching each player response for at least 5 minutes and reusing it, instead of asking for the same player again and again. Stats on SkyCrypt only change every few minutes, so requesting the same player more often than that doesn't get you newer data. If our response has a `Cache-Control` header, follow it.
 
 Don't keep our data for more than 30 days. If a player asks you to delete their data, delete it.
 

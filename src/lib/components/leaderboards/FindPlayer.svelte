@@ -24,7 +24,6 @@
     message = undefined;
     try {
       const href = bestRankHref(await getPlayerLeaderboardRanks({ player: name }), leaderboard);
-      // eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved in leaderboards.ts.
       if (href) await goto(href);
       else message = `${name} isn't on this leaderboard.`;
     } catch (err) {
@@ -39,7 +38,7 @@
   <form onsubmit={find}>
     <InputGroup.Root class="h-11">
       <InputGroup.Addon>
-        {#if loading}<Spinner />{:else}<SearchIcon aria-hidden="true" />{/if}
+        {#if loading}<Spinner />{:else}<SearchIcon />{/if}
       </InputGroup.Addon>
       <InputGroup.Input
         type="search"

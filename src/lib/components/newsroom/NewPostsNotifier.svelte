@@ -11,43 +11,21 @@
 
   const { posts }: Props = $props();
 
+  const TOAST_ID = "newsroom-new-posts";
   const notifications = getNewsroomNotifications();
-  const unseenPosts = $derived(notifications.getUnseenPosts(posts));
-  const unreadCount = $derived(unseenPosts.length);
-  const newestUnseen = $derived(unseenPosts[0] ?? null);
-  const unreadSignature = $derived(unseenPosts.map((post) => post.id).join("|"));
-
-  let toastId: string | number | undefined;
-  let shownSignature = "";
+  const newestUnseen = $derived(notifications.getUnseenPosts(posts)[0]);
 
   $effect(() => {
-    if (!newestUnseen || unreadCount === 0) {
-      if (toastId !== undefined) {
-        toast.dismiss(toastId);
-        toastId = undefined;
-      }
-      shownSignature = "";
+    if (!newestUnseen) {
+      toast.dismiss(TOAST_ID);
       return;
     }
-
-    if (unreadSignature === shownSignature) return;
-
-    shownSignature = unreadSignature;
-    toastId = toast.custom(NewPostsToast, {
-      id: "newsroom-new-posts",
+    toast.custom(NewPostsToast, {
+      id: TOAST_ID,
       duration: Number.POSITIVE_INFINITY,
-      dismissible: true,
-      componentProps: {
-        posts,
-        newestUnseen,
-        closeToast: () => toast.dismiss("newsroom-new-posts")
-      },
-      onDismiss: () => {
-        toastId = undefined;
-        shownSignature = "";
-      }
+      componentProps: { posts, newestUnseen }
     });
   });
 
-  onMount(() => () => toast.dismiss("newsroom-new-posts"));
+  onMount(() => () => toast.dismiss(TOAST_ID));
 </script>

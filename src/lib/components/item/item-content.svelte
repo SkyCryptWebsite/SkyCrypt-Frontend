@@ -17,22 +17,18 @@
   };
 
   let { piece, isDrawer }: Props = $props();
-  let resolvedTexturePack = $state<string>();
+  // Set once the texture resolves. A new piece resets it, so the shared tooltip never credits the last item's pack.
+  let texturePack = $derived(piece.texture_pack);
   const preferences = getPreferences();
 
-  const skyblockItem = $derived({ ...piece, texture_pack: resolvedTexturePack ?? piece.texture_pack });
-  const itemName = $derived(piece?.display_name);
-  const itemNameHtml = $derived(itemName ? renderLore(itemName) : "");
-  const isMulticolor = $derived((itemNameHtml?.match(/<\/span>/g) || [])?.length > 1);
-  const bgColor = $derived(getRarityClass(piece?.rarity ?? ("common".toLowerCase() as string), "bg"));
-  const textColor = $derived(getRarityClass(piece?.rarity ?? ("common".toLowerCase() as string), "text"));
-  const enchanted = $derived.by(() => {
-    if (skyblockItem?.texture_path?.includes("/api/leather/")) return false;
-    return skyblockItem && "shiny" in skyblockItem ? skyblockItem.shiny : false;
-  });
-  const hasColor = $derived(skyblockItem?.lore?.some((lore) => lore.includes("Color:")) ?? false);
-  const packs = $derived(getPacksContext().packs);
-  const packData = $derived(packs?.find((pack) => pack.id === skyblockItem?.texture_pack));
+  const itemNameHtml = $derived(piece.display_name ? renderLore(piece.display_name) : "");
+  const isMulticolor = $derived((itemNameHtml.match(/<\/span>/g)?.length ?? 0) > 1);
+  const bgColor = $derived(getRarityClass(piece.rarity ?? "common", "bg"));
+  const textColor = $derived(getRarityClass(piece.rarity ?? "common", "text"));
+  const enchanted = $derived(piece.texture_path?.includes("/api/leather/") ? false : piece.shiny);
+  const hasColor = $derived(piece.lore?.some((lore) => lore.includes("Color:")));
+  const packs = $derived(getPacksContext().current);
+  const packData = $derived(packs.find((pack) => pack.id === texturePack));
 </script>
 
 <div
@@ -49,13 +45,12 @@
       )}>
       <Avatar.Root class="shrink-0 px-2 group-data-[mctooltip=true]/itemtooltip:hidden">
         <ResolvedItemImage
-          loading="lazy"
-          src={piece?.texture_path}
-          alt={piece?.display_name}
-          class="h-auto w-8 flex-none shrink-0 overflow-hidden [image-rendering:pixelated] data-[enchanted=true]:enchanted"
+          src={piece.texture_path}
+          alt={piece.display_name}
+          class="h-auto w-8 flex-none overflow-hidden [image-rendering:pixelated] data-[enchanted=true]:enchanted"
           {enchanted}
-          texturePack={piece?.texture_pack}
-          onresolved={(resolution) => (resolvedTexturePack = resolution.texture_pack)} />
+          texturePack={piece.texture_pack}
+          onresolved={(pack) => (texturePack = pack)} />
         <Avatar.Fallback>
           <Image class="size-8" />
         </Avatar.Fallback>
@@ -77,29 +72,17 @@
 
     <div class="w-full overflow-auto">
       <div class="w-full leading-snug font-semibold group-data-[mctooltip=false]/itemtooltip:p-6">
-        {#if skyblockItem?.lore}
-          {#each skyblockItem?.lore as lore, index (index)}
-            {@html renderLore(lore, true, index)}
-          {/each}
-        {/if}
+        {#each piece.lore as lore, index (index)}
+          {@html renderLore(lore, index)}
+        {/each}
 
-        {#if
-          skyblockItem &&
-          "containsItems" in skyblockItem &&
-          Array.isArray(skyblockItem?.containsItems) &&
-          !skyblockItem?.containsItems.every((item) => Object.keys(item).length === 0)
-        }
+        {#if piece.containsItems?.some((item) => Object.keys(item).length > 0)}
           <div class="mt-4 border-t border-foreground/10 pt-4">
             <div class="grid grid-cols-9 gap-1">
-              {#each
-                skyblockItem?.containsItems.slice(
-                  0,
-                  Math.min(skyblockItem?.containsItems.length, 54)
-                ) as containedItem, index (index)
-              }
+              {#each piece.containsItems.slice(0, 54) as containedItem, index (index)}
                 {#if containedItem.texture_path}
                   <div class="flex aspect-square items-center justify-center rounded-xl bg-foreground/5">
-                    <ContainedItem piece={containedItem} isInventory={true} />
+                    <ContainedItem piece={containedItem} />
                   </div>
                 {:else}
                   <div class="aspect-square rounded-xl bg-foreground/5"></div>
@@ -109,66 +92,57 @@
           </div>
         {/if}
 
-        {#if piece && piece.sourceTab}
-          <div class="mt-4">
-            <div
-              class="flex items-center justify-between gap-4 rounded-[0.625rem] bg-foreground/5 p-2 transition-colors ease-out hover:bg-foreground/8">
-              <div class="flex items-center gap-2">
-                <Avatar.Root class="shrink-0 select-none">
-                  <Avatar.Image
-                    loading="lazy"
-                    src={piece.sourceTab.icon}
-                    alt={piece.sourceTab.name}
-                    class="pointer-events-none aspect-square size-10 h-full rounded-xl select-none [image-rendering:pixelated]" />
-                  <Avatar.Fallback
-                    class="flex size-10 items-center justify-center rounded-xl bg-primary/90 text-center font-semibold uppercase">
-                    {piece.sourceTab.name?.slice(0, 2)}
-                  </Avatar.Fallback>
-                </Avatar.Root>
-                <div class="font-semibold text-primary">
-                  You can find this item in the <span class="capitalize">{piece.sourceTab.name}</span> tab
-                </div>
-              </div>
+        {#if piece.sourceTab}
+          <div class="mt-4 flex items-center gap-2 rounded-[0.625rem] bg-foreground/5 p-2">
+            <Avatar.Root class="shrink-0 select-none">
+              <Avatar.Image
+                loading="lazy"
+                src={piece.sourceTab.icon}
+                alt={piece.sourceTab.name}
+                class="pointer-events-none size-10 rounded-xl select-none [image-rendering:pixelated]" />
+              <Avatar.Fallback
+                class="flex size-10 items-center justify-center rounded-xl bg-primary/90 text-center font-semibold uppercase">
+                {piece.sourceTab.name?.slice(0, 2)}
+              </Avatar.Fallback>
+            </Avatar.Root>
+            <div class="font-semibold text-primary">
+              You can find this item in the <span class="capitalize">{piece.sourceTab.name}</span> tab
             </div>
           </div>
         {/if}
         {#if hasColor}
           <div
-            class="mt-4 flex max-w-72 items-center justify-start gap-4 rounded-[0.625rem] bg-foreground/5 p-2 transition-colors ease-out">
-            <div class="flex items-center gap-2 text-muted-foreground">
-              <TriangleAlert class="size-10" />
-              <div class="text-sm font-semibold">Due to abuse, all leather armor uses default color values</div>
-            </div>
+            class="mt-4 flex max-w-72 items-center gap-2 rounded-[0.625rem] bg-foreground/5 p-2 text-muted-foreground">
+            <TriangleAlert class="size-10" />
+            <div class="text-sm font-semibold">Due to abuse, all leather armor uses default color values</div>
           </div>
         {/if}
         <div class="mt-4 flex w-full flex-nowrap gap-4">
           {#if packData}
-            <Button.Root href={packData.url} target="_blank">
-              <div
-                class="flex items-center justify-between gap-4 rounded-[0.625rem] bg-foreground/5 p-2 transition-colors ease-out hover:bg-foreground/8">
-                <div class="flex items-center gap-2">
-                  <Avatar.Root class="shrink-0 select-none">
-                    <Avatar.Image
-                      loading="lazy"
-                      src={packData.icon}
-                      alt={packData.name}
-                      class="pointer-events-none aspect-square size-10 h-full rounded-xl select-none [image-rendering:pixelated]" />
-                    <Avatar.Fallback
-                      class="flex size-10 items-center justify-center rounded-xl bg-primary/90 text-center font-semibold uppercase">
-                      {packData.name?.slice(0, 2)}
-                    </Avatar.Fallback>
-                  </Avatar.Root>
-                  <div class="flex flex-col">
-                    <div class="font-semibold text-primary">
-                      <span class="underline">
-                        {packData.name}
-                      </span>
-                      <span class="text-sm text-muted-foreground">{packData.version}</span>
-                    </div>
-                    <div class="text-sm text-muted-foreground">
-                      by <span class="text-foreground/80">{packData.author}</span>
-                    </div>
-                  </div>
+            <Button.Root
+              href={packData.url}
+              target="_blank"
+              class="flex items-center gap-2 rounded-[0.625rem] bg-foreground/5 p-2 transition-colors ease-out hover:bg-foreground/8">
+              <Avatar.Root class="shrink-0 select-none">
+                <Avatar.Image
+                  loading="lazy"
+                  src={packData.icon}
+                  alt={packData.name}
+                  class="pointer-events-none size-10 rounded-xl select-none [image-rendering:pixelated]" />
+                <Avatar.Fallback
+                  class="flex size-10 items-center justify-center rounded-xl bg-primary/90 text-center font-semibold uppercase">
+                  {packData.name?.slice(0, 2)}
+                </Avatar.Fallback>
+              </Avatar.Root>
+              <div class="flex flex-col">
+                <div class="font-semibold text-primary">
+                  <span class="underline">
+                    {packData.name}
+                  </span>
+                  <span class="text-sm text-muted-foreground">{packData.version}</span>
+                </div>
+                <div class="text-sm text-muted-foreground">
+                  by <span class="text-foreground/80">{packData.author}</span>
                 </div>
               </div>
             </Button.Root>
@@ -182,7 +156,7 @@
               {#if preferences.mctooltip}
                 <span class="mt-0.5 ml-0.5 block px-2 font-skyblock-icons text-2xl light:invert">ⓘ</span>
               {:else}
-                <Info class="mr-2 ml-2 size-6 p-0" />
+                <Info class="mx-2 size-6" />
               {/if}
             </Button.Root>
           {/if}

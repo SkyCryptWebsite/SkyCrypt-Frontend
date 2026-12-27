@@ -10,10 +10,7 @@ import UsersIcon from "@lucide/svelte/icons/users";
 
 export const ADMIN_BASE = "/admin-dashboard";
 
-/**
- * Sidebar groups; `pending` names the overview count shown as a badge, `requires` hides the item without the
- * permission.
- */
+/** `pending` names the overview count shown as a badge; `requires` hides the item without that permission. */
 export const navGroups = [
   { label: null, items: [{ title: "Overview", url: ADMIN_BASE, icon: LayoutDashboardIcon }] },
   {

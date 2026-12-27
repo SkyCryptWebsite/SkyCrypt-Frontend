@@ -18,7 +18,6 @@
   );
   const args = $derived(params.current);
   const data = $derived(await listAuditLog(args));
-  const loading = $derived($effect.pending() > 0);
 
   type Row = (typeof data.rows)[number];
 
@@ -46,7 +45,6 @@
   </span>
 {/snippet}
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved in links.ts. -->
 {#snippet actionCell(row: Row)}
   {const detail = $derived(auditDetail(row.action, row.details, row.createdAt))}
   {const href = $derived(auditSubjectHref(row))}
@@ -76,7 +74,6 @@
     </span>
   {/if}
 {/snippet}
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 {#snippet noteCell(row: Row)}
   <p
@@ -99,10 +96,10 @@
         {args.action === "all" ? "All actions" : AUDIT_ACTIONS[args.action]}
       </Select.Trigger>
       <Select.Content>
-        <Select.Item value="all" label="All actions">All actions</Select.Item>
+        <Select.Item value="all" label="All actions" />
         <Select.Separator />
         {#each Object.entries(AUDIT_ACTIONS) as [value, label] (value)}
-          <Select.Item {value} {label}>{label}</Select.Item>
+          <Select.Item {value} {label} />
         {/each}
       </Select.Content>
     </Select.Root>
@@ -120,8 +117,6 @@
     rowCount={data.total}
     page={args.page}
     size={args.size}
-    {loading}
-    getRowId={(row) => row.id}
     corner="createdAt"
     onPageChange={(page, size, options) => params.set({ page, size }, options)}
     empty={args.q || args.action !== "all" ? "No staff actions match these filters." : "No staff actions yet."}

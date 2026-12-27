@@ -2,7 +2,6 @@
   import { buttonVariants } from "$ui/button/button.svelte";
   import { Input } from "$ui/input";
   import * as Popover from "$ui/popover";
-  import { cn } from "$utils";
   import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "../../tiptap";
 
   const { node, updateAttributes }: NodeViewProps = $props();
@@ -18,7 +17,7 @@
   }
 </script>
 
-<NodeViewWrapper class={cn("my-4 flex gap-3 rounded-lg border bg-muted p-4 transition-colors dark:bg-muted/50")}>
+<NodeViewWrapper class="my-4 flex gap-3 rounded-lg border bg-muted p-4 transition-colors dark:bg-muted/50">
   <div contenteditable="false" class="mt-0.5 flex items-start select-none">
     <Popover.Root>
       <Popover.Trigger class={buttonVariants({ variant: "ghost", size: "icon", class: "p-0! text-lg" })}>

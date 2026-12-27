@@ -8,23 +8,18 @@
   import { AdditionStat } from "#lib/components/stats";
   import { cn } from "#lib/shared/utils";
 
-  let { order }: { order: number } = $props();
-
   const bestiary = $derived(getCombinedContext().current?.bestiary);
 
-  const categoryTabs = $derived.by(() => {
-    if (!bestiary?.categories) return [];
-
-    return Object.entries(bestiary.categories).map(([key, data]) => ({
-      value: key,
-      label: data.name ?? key,
-      items: data.mobs ?? [],
-      triggerClass: "text-foreground"
-    }));
-  });
+  const categoryTabs = $derived(
+    Object.entries(bestiary?.categories ?? {}).map(([value, data]) => ({
+      value,
+      label: data.name ?? value,
+      items: data.mobs ?? []
+    }))
+  );
 </script>
 
-<Section id="Bestiary" {order}>
+<Section id="Bestiary">
   {#if bestiary}
     <div class="contents space-y-4">
       <div class="rounded-xl border p-4">
@@ -53,8 +48,7 @@
         orientation="vertical"
         placeholder="Search mobs"
         searchKeys={(mob) => [mob.name]}
-        itemKey={(mob, index) => mob.name ?? index}
-        noResultsLabel="No mobs match your search.">
+        itemKey={(mob, index) => mob.name ?? index}>
         {#snippet tabHeader(value)}
           {const data = $derived(bestiary.categories?.[value])}
           {#if data}
@@ -68,17 +62,14 @@
           {/if}
         {/snippet}
         {#snippet item(mob)}
-          {const hasKilled = $derived(mob.kills)}
           {const hasMaxed = $derived(mob.tier === mob.maxTier)}
-          <Chip image={{ src: mob.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasKilled })}>
-            <div class="flex flex-col">
-              <div class="font-bold whitespace-nowrap">
-                <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{mob.name}</span>
-                <span class={cn({ "text-accent-4": hasMaxed })}>{mob.tier}</span>
-                <div class="text-sm">
-                  <span class="opacity-60">Kills:</span>
-                  <span class="text-foreground">{format(mob.kills)}</span>
-                </div>
+          <Chip image={{ src: mob.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !mob.kills })}>
+            <div class="font-bold whitespace-nowrap">
+              <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{mob.name}</span>
+              <span class={cn({ "text-accent-4": hasMaxed })}>{mob.tier}</span>
+              <div class="text-sm">
+                <span class="opacity-60">Kills:</span>
+                <span class="text-foreground">{format(mob.kills)}</span>
               </div>
             </div>
             {#snippet tooltip()}
@@ -94,7 +85,7 @@
                     </div>
                     <div>
                       <span class="opacity-85">Overall progress:</span>
-                      <span class="text-foreground opacity-100">{format(mob.kills)} / {format(mob.maxKills)}</span>
+                      <span class="text-foreground">{format(mob.kills)} / {format(mob.maxKills)}</span>
                     </div>
                   </div>
                 {/if}

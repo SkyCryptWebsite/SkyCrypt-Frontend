@@ -39,39 +39,14 @@ export type EmojiPickerRootPropsWithoutHTML = WithChildren<{
    * ```
    */
   skin?: EmojiPickerSkin;
-  onSelect?: (emoji: SelectedEmoji) => void;
-  onSkinChange?: (skin: EmojiPickerSkin) => void;
-}> &
-  (
-    | {
-        /** Show recently used emojis */
-        showRecents?: true;
-        /** The key to use to store the recently used emojis */
-        recentsKey: string;
-        maxRecents?: number;
-      }
-    | {
-        /** Show recently used emojis */
-        showRecents?: false | never;
-        /** The key to use to store the recently used emojis */
-        recentsKey?: never;
-        maxRecents?: never;
-      }
-  );
+}>;
 
 export type EmojiPickerRootProps = WithoutChild<
   Omit<CommandPrimitive.RootProps, "filter" | "shouldFilter" | "columns" | "onValueChange">
 > &
   EmojiPickerRootPropsWithoutHTML;
 
-export type EmojiPickerListPropsWithoutHTML = {
-  /** Restrict the list to these base emoji. */
-  allowedEmojis?: string[];
-  emptyMessage?: string;
-};
-
-export type EmojiPickerListProps = WithoutChildren<WithoutChild<CommandPrimitive.ListProps>> &
-  EmojiPickerListPropsWithoutHTML;
+export type EmojiPickerListProps = WithoutChildren<WithoutChild<CommandPrimitive.ListProps>>;
 
 export type EmojiPickerSearchProps = CommandPrimitive.InputProps;
 

@@ -18,27 +18,12 @@ describe("pendingChangesets", () => {
   it("ignores README and non-markdown files", () => {
     expect(pendingChangesets(dir)).toEqual([]);
   });
-
-  it("skips changesets already consumed by the beta pre release", () => {
-    fs.writeFileSync(path.join(dir, "old-fix.md"), "");
-    fs.writeFileSync(path.join(dir, "new-feat.md"), "");
-    const preState = { mode: "pre", tag: "beta", changesets: ["old-fix"] };
-
-    expect(pendingChangesets(dir, preState)).toEqual(["new-feat"]);
-  });
-
-  it("counts every changeset once pre mode has exited", () => {
-    fs.writeFileSync(path.join(dir, "old-fix.md"), "");
-
-    expect(pendingChangesets(dir, { mode: "exit", changesets: ["old-fix"] })).toEqual(["old-fix"]);
-  });
 });
 
 describe("releasableChangesets", () => {
   it("counts changesets the beta line already versioned into pre/", () => {
     fs.mkdirSync(path.join(dir, "pre"));
     fs.writeFileSync(path.join(dir, "pre", "skin-viewer.md"), "");
-    fs.writeFileSync(path.join(dir, "pre.json"), JSON.stringify({ mode: "pre", tag: "beta" }));
 
     expect(releasableChangesets(dir)).toEqual(["skin-viewer"]);
   });

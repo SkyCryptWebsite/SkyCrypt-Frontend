@@ -19,17 +19,15 @@
 
   let { piece, isInventory, showCount, showRecombobulated = true }: Props = $props();
   let hasBeenInViewport = $state(false);
-  let loadingStatus = $state<AvatarImageLoadingStatus>(null!);
-  let resolvedTexturePack = $state<string>();
+  let loadingStatus = $state<AvatarImageLoadingStatus>("loading");
 
   const internalState = getInternalState();
 
-  const skyblockItem = $derived({ ...piece, texture_pack: resolvedTexturePack ?? piece.texture_pack });
-  const bgColor = $derived(getRarityClass(piece.rarity ?? ("common".toLowerCase() as string), "bg"));
-  const recombobulated = $derived(showRecombobulated && (skyblockItem.recombobulated ?? false));
-  const enchanted = $derived(skyblockItem?.texture_path?.includes("/api/leather/") ? false : skyblockItem.shiny);
-  const showNumbers = $derived(showCount && (skyblockItem.Count ?? 0) > 1);
-  const tooltipPayload = $derived({ skyblockItem, inViewport: hasBeenInViewport });
+  const bgColor = $derived(getRarityClass(piece.rarity ?? "common", "bg"));
+  const recombobulated = $derived(showRecombobulated && piece.recombobulated);
+  const enchanted = $derived(piece.texture_path?.includes("/api/leather/") ? false : piece.shiny);
+  const showNumbers = $derived(showCount && (piece.Count ?? 0) > 1);
+  const tooltipPayload = $derived({ skyblockItem: piece, inViewport: hasBeenInViewport });
 </script>
 
 <Tooltip.Trigger
@@ -40,12 +38,12 @@
     "standard:transition-all standard:duration-150 standard:ease-out standard:active:scale-95 standard:interact:scale-95"
   )}
   onclick={() => {
-    if (skyblockItem.containsItems && !skyblockItem.displayInline) {
-      internalState.itemContentSpecial = skyblockItem;
+    if (piece.containsItems && !piece.displayInline) {
+      internalState.itemContentSpecial = piece;
       return;
     }
-    internalState.itemContent = skyblockItem;
-    internalState.showItem = !skyblockItem.displayInline;
+    internalState.itemContent = piece;
+    internalState.showItem = !piece.displayInline;
   }}
   tether={itemTooltipTether}
   payload={tooltipPayload}>
@@ -54,16 +52,13 @@
       {#if hasBeenInViewport}
         <Avatar.Root bind:loadingStatus class={cn("after:border-none", isInventory ? "size-6 sm:size-14" : "size-14")}>
           <ResolvedItemImage
-            loading="lazy"
             src={piece.texture_path}
             alt={piece.display_name}
             class={cn(
               "pointer-events-none aspect-square select-none [image-rendering:pixelated] data-[enchanted=true]:enchanted",
               isInventory ? "size-6 sm:size-14" : "size-14"
             )}
-            {enchanted}
-            texturePack={piece.texture_pack}
-            onresolved={(resolution) => (resolvedTexturePack = resolution.texture_pack)} />
+            {enchanted} />
           {#if loadingStatus === "loading"}
             {@render loadingState()}
           {:else}
@@ -88,7 +83,7 @@
 {#if showNumbers}
   <div
     class="absolute right-0.5 bottom-0.5 text-xs font-semibold text-foreground text-shadow-[.1em_.1em_.1em_#000] sm:text-base">
-    {formatNumber(skyblockItem.Count ?? 0)}
+    {formatNumber(piece.Count ?? 0)}
   </div>
 {/if}
 

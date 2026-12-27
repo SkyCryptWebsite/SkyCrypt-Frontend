@@ -29,7 +29,7 @@
 
   const access = $derived(await getApiAccess());
   const request = $derived(access.request);
-  const mcIdLinked = $derived((await getDashboard()).accounts.some((account) => account.providerId === "mc-id"));
+  const mcIdLinked = $derived((await getDashboard()).providers.includes("mc-id"));
   const canReapply = $derived(!access.reapplyAt || new Date(access.reapplyAt) <= new Date());
   let revealedKey = $state<string | null>(null);
   let copied = $state(false);

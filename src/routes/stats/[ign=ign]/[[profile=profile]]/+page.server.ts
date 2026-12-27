@@ -20,6 +20,8 @@ export const load = (async ({ params, isDataRequest }) => {
       () => true,
       () => false
     );
+    // Once a failed page is sent, its log takes no more fields, so a second error would be lost.
+    await Promise.allSettled([embed, statsLoaded]);
     return { embed: await embed, statsLoaded: await statsLoaded };
   }
   // A streamed rejection reaches the browser as an unhandled rejection when nothing awaits it (a hover preload) or an

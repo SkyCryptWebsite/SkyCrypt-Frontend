@@ -26,10 +26,7 @@ interface PlacedReply {
   folded: boolean;
 }
 
-/**
- * Reddit's "best" order: the lowest share of votes in favor that is 80% certain, so 40 of 45 beats 1 of 1. Everyone
- * starts with one vote in favor, which puts new comments above disliked ones.
- */
+/** Reddit's "best" order (80% Wilson lower bound); one free vote puts new comments above disliked ones. */
 export function score({ ups, downs }: Pick<VotedComment, "ups" | "downs">) {
   const z = 1.281551565545;
   const votes = ups + downs + 1;
@@ -63,18 +60,8 @@ function sortThreads(comments: VotedComment[], sort: CommentSort) {
         open.push({ ...row, depth: depth + 1, path: replyPath, replyCount: 0 });
       }
     }
-    const parents: number[] = [];
-    const close = (end: number, depth: number) => {
-      while (parents.length && items[parents.at(-1)!].depth >= depth) {
-        const index = parents.pop()!;
-        items[index].replyCount = end - index - 1;
-      }
-    };
-    items.forEach(({ depth }, index) => {
-      close(index, depth);
-      parents.push(index);
-    });
-    close(items.length, 0);
+    const byId = new Map(items.map((item) => [item.id, item]));
+    for (const { parentId, replyCount } of items.slice(1).reverse()) byId.get(parentId!)!.replyCount += replyCount + 1;
     return items;
   }
 

@@ -7,14 +7,14 @@
   import SwordIcon from "@lucide/svelte/icons/sword";
   import EmptyStat from "#lib/components/EmptyStat.svelte";
   import { EmptyItemSlot, Item } from "#lib/components/item";
+  import { armorSlots } from "#lib/components/item/EmptyItemSlot.svelte";
   import { Wardrobe } from "#lib/components/misc";
   import { Section } from "#lib/components/sections";
   import { Bonus, Loadouts } from "#lib/components/stats";
+  import type { Gear } from "#lib/shared/api/orval-generated";
   import { getRarityClass, renderLore } from "#lib/shared/helper";
   import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
   import { cn } from "#lib/shared/utils";
-
-  let { order }: { order: number } = $props();
 
   const gear = $derived(getCombinedContext().current?.gear);
   const armor = $derived(gear?.armor);
@@ -23,32 +23,27 @@
   const equipmentWardrobe = $derived(gear?.equipmentWardrobe);
   const weapons = $derived(gear?.weapons);
   const loadouts = $derived(getCombinedContext().current?.loadouts ?? []);
-  const armorSlots = ["helmet", "chestplate", "leggings", "boots"] as const;
 </script>
 
-<Section id="Gear" {order} class="contents space-y-4">
-  {#if armor && armor.armor}
+<Section id="Gear" class="contents space-y-4">
+  {#if armor?.armor}
     <div class="rounded-xl border p-4">
       <SectionSubtitle>Armor</SectionSubtitle>
-      {#if armor && armor.armor}
-        {#if armor.armor.length > 0 && !armor.armor.every((piece) => !piece.display_name)}
-          {#if armor.set_name}
-            <p class="space-x-0.5 leading-6 font-bold text-muted-foreground capitalize">
-              <span>Set:</span>
-              <span class={cn(getRarityClass(armor.set_rarity ?? "", "text"))}>{armor.set_name}</span>
-            </p>
-          {/if}
-        {/if}
+      {#if armor.set_name && armor.armor.some((piece) => piece.display_name)}
+        <p class="space-x-0.5 leading-6 font-bold text-muted-foreground capitalize">
+          <span>Set:</span>
+          <span class={cn(getRarityClass(armor.set_rarity ?? "", "text"))}>{armor.set_name}</span>
+        </p>
       {/if}
 
       {#if armor.stats}
         <Bonus stats={armor.stats} />
       {/if}
 
-      {#if armor.armor.length > 0 && !armor.armor.every((piece) => !piece.display_name)}
+      {#if armor.armor.some((piece) => piece.display_name)}
         <ScrollAreaItems>
           {#each armor.armor as piece, index (index)}
-            {#if piece && piece.display_name}
+            {#if piece.display_name}
               <Item {piece} />
             {:else}
               <EmptyItemSlot slot={armorSlots[index] ?? "helmet"} />
@@ -90,45 +85,14 @@
     </div>
   {/if}
 
-  {#if wardrobe && wardrobe.length > 0}
-    <div class="rounded-xl border p-4">
-      <SectionSubtitle>Wardrobe</SectionSubtitle>
-      <div class="max-w-full">
-        <ScrollAreaItems class="relative w-full" viewportClasses="min-h-86 scroll-fade-x" orientation="horizontal">
-          <div class="relative flex flex-row gap-6 md:gap-3">
-            {#each wardrobe as wardrobeItems, i (i)}
-              <div class="min-h-18 min-w-18">
-                <Wardrobe wardrobeItems={wardrobeItems ?? []} />
-              </div>
-            {/each}
-          </div>
-        </ScrollAreaItems>
-      </div>
-    </div>
-  {/if}
-
-  {#if equipmentWardrobe && equipmentWardrobe.length > 0}
-    <div class="rounded-xl border p-4">
-      <SectionSubtitle>Equipment Wardrobe</SectionSubtitle>
-      <div class="max-w-full">
-        <ScrollAreaItems class="relative w-full" viewportClasses="min-h-86 scroll-fade-x" orientation="horizontal">
-          <div class="relative flex flex-row gap-6 md:gap-3">
-            {#each equipmentWardrobe as wardrobeItems, i (i)}
-              <div class="min-h-18 min-w-18">
-                <Wardrobe wardrobeItems={wardrobeItems ?? []} kind="equipment" />
-              </div>
-            {/each}
-          </div>
-        </ScrollAreaItems>
-      </div>
-    </div>
-  {/if}
+  {@render wardrobeCard("Wardrobe", wardrobe, "armor")}
+  {@render wardrobeCard("Equipment Wardrobe", equipmentWardrobe, "equipment")}
 
   {#if weapons}
     <div class="rounded-xl border p-4">
       <SectionSubtitle>Weapons</SectionSubtitle>
 
-      {#if weapons.weapons && weapons.weapons.length}
+      {#if weapons.weapons?.length}
         <div>
           {#if weapons.highest_priority_weapon?.display_name}
             <p class="font-bold" {@attach animateObfuscatedText}>
@@ -137,17 +101,31 @@
             </p>
           {/if}
         </div>
-      {:else}
-        <EmptyStat title="No Weapons" description="This player has no weapons" icon={SwordIcon} class="mt-2" />
-      {/if}
-
-      {#if weapons.weapons && weapons.weapons.length}
         <ScrollAreaItems>
           {#each weapons.weapons as weapon, index (index)}
             <Item piece={weapon} />
           {/each}
         </ScrollAreaItems>
+      {:else}
+        <EmptyStat title="No Weapons" description="This player has no weapons" icon={SwordIcon} class="mt-2" />
       {/if}
     </div>
   {/if}
 </Section>
+
+{#snippet wardrobeCard(title: string, sets: Gear["wardrobe"], kind: "armor" | "equipment")}
+  {#if sets?.length}
+    <div class="rounded-xl border p-4">
+      <SectionSubtitle>{title}</SectionSubtitle>
+      <ScrollAreaItems class="relative w-full" viewportClasses="min-h-86" orientation="horizontal">
+        <div class="relative flex flex-row gap-6 md:gap-3">
+          {#each sets as wardrobeItems, i (i)}
+            <div class="min-h-18 min-w-18">
+              <Wardrobe wardrobeItems={wardrobeItems ?? []} {kind} />
+            </div>
+          {/each}
+        </div>
+      </ScrollAreaItems>
+    </div>
+  {/if}
+{/snippet}

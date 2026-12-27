@@ -13,7 +13,8 @@ import {
   publishIfClean
 } from "#lib/server/comments";
 import { db } from "#lib/server/db";
-import { comment, reaction, user } from "#lib/server/db/schema";
+import { comment, moderationCheck, reaction, user } from "#lib/server/db/schema";
+import { checkOf } from "#lib/server/moderation";
 import { allowAction } from "#lib/server/rate-limit";
 import { reviewNote } from "#lib/shared/admin";
 import { commentSort, commentsView, commentText, OPPOSITES, REACTION_NAMES } from "#lib/shared/comments";
@@ -127,11 +128,16 @@ export const editComment = command(z.object({ id: z.string().min(1), text: comme
     error(429, "You’re editing too fast. Try again in a few minutes.");
   }
   // Only published comments: staff must never approve a text that changed while they read it.
-  const [edited] = await db
-    .update(comment)
-    .set({ text, status: "pending", editedAt: new Date(), reviewedBy: null, reviewedAt: null, reviewNote: null })
-    .where(and(eq(comment.id, id), eq(comment.userId, userId), eq(comment.status, "approved")))
-    .returning();
+  const edited = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(comment)
+      .set({ text, status: "pending", editedAt: new Date(), reviewedBy: null, reviewedAt: null, reviewNote: null })
+      .where(and(eq(comment.id, id), eq(comment.userId, userId), eq(comment.status, "approved")))
+      .returning();
+    // If the new check fails, staff would see the result of the old text.
+    if (row) await tx.delete(moderationCheck).where(checkOf("comment", id));
+    return row;
+  });
   if (!edited) error(409, "This comment can’t be edited right now.");
   const status = await publishIfClean(edited);
   getRequestEvent().locals.log.set({ comment: { action: "edited", id, status } });

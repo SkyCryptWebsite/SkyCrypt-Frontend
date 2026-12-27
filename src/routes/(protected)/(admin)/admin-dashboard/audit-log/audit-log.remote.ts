@@ -1,5 +1,5 @@
 import { query } from "$app/server";
-import { and, count, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, eq, ilike, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { auditEntries, contains, requireStaff } from "#lib/server/admin";
@@ -16,13 +16,12 @@ export const listAuditLog = query(
   }),
   async ({ page, size, q, action }) => {
     await requireStaff({ auditLog: ["list"] });
-    const filters: (SQL | undefined)[] = [
+    const where = and(
       action === "all" ? undefined : eq(adminAuditLog.action, action),
       q
         ? or(ilike(actor.name, contains(q)), ilike(target.name, contains(q)), ilike(adminAuditLog.note, contains(q)))
         : undefined
-    ];
-    const where = and(...filters);
+    );
     const [rows, [{ total }]] = await Promise.all([
       auditEntries(where, size, (page - 1) * size),
       db

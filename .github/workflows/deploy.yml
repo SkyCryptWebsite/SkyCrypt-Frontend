@@ -9,12 +9,10 @@ on:
       - "Dockerfile"
       - ".dockerignore"
       - ".env.example"
-      - ".npmrc"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "vite.config.ts"
-      - ".changeset/**"
       - ".github/workflows/deploy.yml"
   # Only the analyze job runs for PRs: code scanning compares a PR with prod by workflow and job.
   pull_request:
@@ -24,7 +22,6 @@ on:
 env:
   CONTAINER_REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
-  SHORT_SHA: 0000000
 
 jobs:
   prepare:

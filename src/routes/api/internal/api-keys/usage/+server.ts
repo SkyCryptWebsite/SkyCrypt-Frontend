@@ -18,10 +18,7 @@ const bodySchema = z.object({
     .max(500)
 });
 
-/**
- * The Go backend enforces API key rate limits in Redis and reports each key's count for its current window here, so
- * `requestCount` and `lastRequest` show real usage for moderation. Values are absolute, so a retried sync is harmless.
- */
+/** The backend sends absolute counts for the current window, so a retried sync is harmless. */
 export const POST: RequestHandler = async ({ request, locals }) => {
   requireBackendToken(request);
   const body = bodySchema.safeParse(await request.json().catch(() => null));

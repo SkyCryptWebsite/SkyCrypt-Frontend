@@ -9,11 +9,6 @@
   let {
     value = $bindable(""),
     skin = $bindable(0),
-    onSelect = () => {},
-    showRecents = false,
-    recentsKey = "",
-    maxRecents = 12,
-    onSkinChange = () => {},
     class: className,
     children,
     ...rest
@@ -29,12 +24,7 @@
     skin: box.with(
       () => skin,
       (v) => (skin = v)
-    ),
-    showRecents: box.with(() => showRecents),
-    recentsKey: box.with(() => recentsKey),
-    maxRecents: box.with(() => maxRecents),
-    onSelect: box.with(() => onSelect),
-    onSkinChange: box.with(() => onSkinChange)
+    )
   });
 </script>
 

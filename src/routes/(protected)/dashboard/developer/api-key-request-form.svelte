@@ -20,7 +20,7 @@
   let captchaKey = $state(0);
 
   const submitting = $derived(!!submitApiKeyRequest.pending);
-  const formIssues = $derived(fields.allIssues()?.filter(({ path }) => path.length === 0));
+  const formIssues = $derived(fields.issues());
   const useCase = $derived(fields.useCase.value());
 
   // Not derived from the value: while typing, every repository link starts as a profile link.
@@ -77,7 +77,7 @@
         </Select.Trigger>
         <Select.Content>
           {#each API_USE_CASES as option (option.value)}
-            <Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+            <Select.Item value={option.value} label={option.label} />
           {/each}
         </Select.Content>
       </Select.Root>

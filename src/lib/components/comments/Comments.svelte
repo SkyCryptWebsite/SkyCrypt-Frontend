@@ -96,7 +96,6 @@
   </CommentForm>
 {:else}
   <div class="flex flex-wrap items-center gap-3">
-    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Resolved in sign-in.ts. -->
     <Button href={signInHref()} variant="outline">Sign in to comment</Button>
   </div>
 {/if}
@@ -113,7 +112,6 @@
         <Comment
           {comment}
           line={comment.replies.length ? "solid" : undefined}
-          {list}
           {thread}
           signedIn={data.signedIn}
           onSaved={announce}
@@ -134,7 +132,6 @@
                   replyTo={reply.replyTo}
                   quote={reply.depth > MAX_INDENT ? replies.find(({ id }) => id === reply.parentId) : undefined}
                   linked={replies[index - 1]?.id === reply.parentId}
-                  {list}
                   {thread}
                   signedIn={data.signedIn}
                   onSaved={announce}
@@ -156,7 +153,7 @@
     {/each}
   </ol>
 {:else}
-  <p class="text-sm text-foreground/80">No comments yet. Be the first to write one.</p>
+  <p class="text-sm text-foreground/80">No comments yet.</p>
 {/if}
 
 <Pagination

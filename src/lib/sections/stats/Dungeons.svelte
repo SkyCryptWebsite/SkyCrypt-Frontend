@@ -13,8 +13,6 @@
   import { AdditionStat, DungeonCataCard, Skillbar } from "#lib/components/stats";
   import { formatNumber } from "#lib/shared/helper";
 
-  let { order }: { order: number } = $props();
-
   const dungeons = $derived(getCombinedContext().current?.dungeons);
 
   const FLOORS = ["Entrance", "Floor 1", "Floor 2", "Floor 3", "Floor 4", "Floor 5", "Floor 6", "Floor 7"];
@@ -37,12 +35,12 @@
   );
 </script>
 
-<Section id="Dungeons" {order}>
+<Section id="Dungeons">
   {#if dungeons}
     <div class="contents space-y-4">
       {#if dungeons.level && dungeons.level.xp === 0}
         <EmptyStat title="Locked" description="This player hasn't unlocked Dungeons yet" icon={LockIcon} />
-      {:else if dungeons}
+      {:else}
         <div class="flex flex-col flex-wrap justify-start gap-x-4 gap-y-2 rounded-xl border p-4 sm:flex-row">
           {#if dungeons.level}
             <Skillbar skill="Catacombs" skillData={dungeons.level} />
@@ -62,16 +60,10 @@
               <AdditionStat
                 text="Class Average"
                 data={format(dungeons.classes.classAverage)}
-                asterisk={true}
                 maxed={dungeons.classes.classAverage >= 50}>
                 <div class="max-w-xs space-y-2">
                   {#if dungeons.classes.totalClassExp != null}
-                    <div>
-                      <Label class="font-bold">
-                        Total Class XP: {format(dungeons.classes.totalClassExp.toFixed(2))}
-                      </Label>
-                      <p class="text-xs text-foreground/80 italic">Total Class XP gained in Catacombs.</p>
-                    </div>
+                    <Label class="font-bold">Total Class XP: {format(dungeons.classes.totalClassExp.toFixed(2))}</Label>
                   {/if}
 
                   {#if dungeons.classes.totalClassExp != null && dungeons.classes.classAverageWithProgress != null}
@@ -89,14 +81,9 @@
                     </div>
                   {/if}
                   <Separator />
-                  <div>
-                    <Label class="font-bold">
-                      Average Level without progress: {format(dungeons.classes.classAverage.toFixed(2))}
-                    </Label>
-                    <p class="text-xs text-foreground/80 italic">
-                      Average class level without including partial level progress.
-                    </p>
-                  </div>
+                  <Label class="font-bold">
+                    Average Level without progress: {format(dungeons.classes.classAverage.toFixed(2))}
+                  </Label>
                 </div>
               </AdditionStat>
             {/if}
@@ -116,8 +103,8 @@
             {/if}
             <AdditionStat
               text="Secrets Found"
-              data={format(dungeons.stats?.secrets?.found ?? 0)}
-              subData="({format((dungeons.stats?.secrets?.secretsPerRun ?? 0).toFixed(2))} S/R)" />
+              data={format(dungeons.stats.secrets?.found ?? 0)}
+              subData="({format((dungeons.stats.secrets?.secretsPerRun ?? 0).toFixed(2))} S/R)" />
           {/if}
         </div>
         {#if completions.length > 0}
@@ -147,16 +134,12 @@
           </div>
         {/if}
         <Section id="Catacombs" class="rounded-xl border p-4">
-          {#snippet subtitle()}
-            <SectionSubtitle>Catacombs</SectionSubtitle>
-          {/snippet}
+          <SectionSubtitle>Catacombs</SectionSubtitle>
           <DungeonCataCard catacombs={dungeons.catacombs} />
         </Section>
 
         <Section id="Master_Catacombs" class="rounded-xl border p-4">
-          {#snippet subtitle()}
-            <SectionSubtitle>Master Catacombs</SectionSubtitle>
-          {/snippet}
+          <SectionSubtitle>Master Catacombs</SectionSubtitle>
           <DungeonCataCard catacombs={dungeons.master_catacombs} master={true} />
         </Section>
       {/if}

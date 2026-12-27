@@ -23,7 +23,7 @@ export const MODERATION_RULES = {
 export type ModerationRule = keyof typeof MODERATION_RULES;
 export type ModerationScores = Partial<Record<ModerationRule, number>>;
 
-/** Tuned for the model in `moderation.ts`; retest it when that changes. */
+/** Tuned for the model in `server/moderation.ts`; retest it when that changes. */
 const FLAG_THRESHOLD = 0.5;
 // Lower, because OpenAI's classifier scored a goodbye message that Jev missed at only 0.29.
 const SELF_HARM_THRESHOLD = 0.25;
@@ -38,7 +38,7 @@ export const flaggedRules = (scores: ModerationScores) =>
 export const COMMENT_REMOVAL_REASONS = [
   "Please write in English, so everyone can follow along.",
   "Keep it friendly. Insults and threats aren’t allowed.",
-  "Advertising and links to unrelated sites aren’t allowed.",
+  "Advertising and links aren’t allowed.",
   "Trading for real money, scams and cheats aren’t allowed.",
   "Don’t share private information about people."
 ] as const;

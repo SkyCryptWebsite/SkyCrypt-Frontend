@@ -1,8 +1,10 @@
+import { inEffectRoot } from "$src/test-utils/effect-root.svelte";
 import * as devalue from "devalue";
 import { log } from "evlog/client";
 import { flushSync, untrack } from "svelte";
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
-import { DEFAULT_THEME, type ThemeV5 } from "#lib/shared/themes";
+import { DEFAULT_THEME } from "#lib/shared/themes/defaults";
+import type { ThemeV5 } from "#lib/shared/themes/schema";
 import { ThemeContext } from "./themes.svelte";
 
 function customTheme(id = "custom"): ThemeV5 {
@@ -45,7 +47,7 @@ describe("ThemeContext", () => {
     });
   });
 
-  it("filters persisted V3 custom themes and keeps V5 themes", ({ expect }) => {
+  it("drops persisted V3 and V4 custom themes and keeps V5 themes", ({ expect }) => {
     localStorage.setItem(
       "skycryptThemes",
       devalue.stringify([
@@ -55,109 +57,58 @@ describe("ThemeContext", () => {
             icon: "oklch(0.5 0.1 100)"
           }
         },
+        {
+          schema: 4,
+          mode: "dark",
+          cssVars: { primary: "oklch(0.5 0.1 100)" },
+          metadata: { ...DEFAULT_THEME.metadata, id: "legacy-custom" }
+        },
         customTheme()
       ])
     );
 
-    const cleanup = $effect.root(() => {
+    inEffectRoot(() => {
       const themes = new ThemeContext();
       flushSync();
 
-      untrack(() => {
-        expect(themes.userThemes).toHaveLength(1);
-        expect(themes.userThemes[0].metadata.id).toBe("custom");
-      });
+      expect(themes.userThemes).toHaveLength(1);
+      expect(themes.userThemes[0].metadata.id).toBe("custom");
     });
-
-    cleanup();
-  });
-
-  it("migrates persisted V4 custom themes", ({ expect }) => {
-    localStorage.setItem(
-      "skycryptThemes",
-      devalue.stringify([
-        {
-          schema: 4,
-          mode: "dark",
-          cssVars: {
-            primary: "oklch(0.5 0.1 100)"
-          },
-          metadata: {
-            ...DEFAULT_THEME.metadata,
-            id: "legacy-custom",
-            name: "Legacy Custom",
-            author: "Tester"
-          }
-        }
-      ])
-    );
-
-    const cleanup = $effect.root(() => {
-      const themes = new ThemeContext();
-      flushSync();
-
-      untrack(() => {
-        expect(themes.userThemes).toHaveLength(1);
-        expect(themes.userThemes[0].schema).toBe(5);
-        expect(themes.userThemes[0].modes.dark.cssVars.primary).toBe("oklch(0.5 0.1 100)");
-        expect(themes.userThemes[0].modes.light.cssVars).toEqual({});
-      });
-    });
-
-    cleanup();
   });
 
   it("resets malformed persisted custom themes", ({ expect }) => {
     localStorage.setItem("skycryptThemes", JSON.stringify([customTheme()]));
     localStorage.setItem("skycryptActiveTheme", "custom");
 
-    const cleanup = $effect.root(() => {
+    inEffectRoot(() => {
       const themes = new ThemeContext();
       flushSync();
 
-      untrack(() => {
-        expect(themes.userThemes).toHaveLength(0);
-        expect(themes.activeThemeId).toBe("default");
-      });
+      expect(themes.userThemes).toHaveLength(0);
+      expect(themes.activeThemeId).toBe("default");
     });
-
-    cleanup();
   });
 
   it("falls back to default when active custom theme is missing", ({ expect }) => {
     localStorage.setItem("skycryptActiveTheme", devalue.stringify("missing-theme"));
 
-    const cleanup = $effect.root(() => {
+    inEffectRoot(() => {
       const themes = new ThemeContext();
       flushSync();
 
-      untrack(() => {
-        expect(themes.activeThemeId).toBe("default");
-        expect(themes.activeTheme?.metadata.id).toBe("default");
-      });
+      expect(themes.activeThemeId).toBe("default");
+      expect(themes.activeTheme?.metadata.id).toBe("default");
     });
-
-    cleanup();
   });
 
   it("prevents saving over first-party themes", ({ expect }) => {
-    const cleanup = $effect.root(() => {
+    inEffectRoot(() => {
       const themes = new ThemeContext();
 
-      untrack(() => {
-        themes.saveTheme({
-          ...customTheme("default"),
-          metadata: {
-            ...customTheme("default").metadata,
-            id: "default"
-          }
-        });
+      themes.saveTheme(customTheme("default"));
 
-        expect(themes.userThemes).toHaveLength(0);
-      });
+      expect(themes.userThemes).toHaveLength(0);
     });
-
-    cleanup();
   });
 
   it("ignores skipped view transition rejections when selecting a theme", async ({ expect }) => {

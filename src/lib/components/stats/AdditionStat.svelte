@@ -5,7 +5,6 @@
   import { cn } from "$utils";
   import Info from "@lucide/svelte/icons/info";
   import { type Snippet } from "svelte";
-  import { RARITY_COLORS } from "#lib/shared/constants/rarities";
 
   type Props = {
     text: string;
@@ -13,27 +12,11 @@
     subData?: string | undefined;
     asterisk?: boolean;
     maxed?: boolean;
-    dataMaxed?: boolean;
-    textRarityColor?: string | undefined;
-    dataRarityColor?: string | undefined;
-    subDataRarityColor?: string | undefined;
     class?: string | null | undefined;
     children?: Snippet;
   };
 
-  let {
-    text,
-    data,
-    subData = undefined,
-    asterisk = false,
-    maxed = false,
-    dataMaxed = false,
-    textRarityColor = undefined,
-    dataRarityColor = undefined,
-    subDataRarityColor = undefined,
-    class: className = undefined,
-    children
-  }: Props = $props();
+  let { text, data, subData, maxed = false, class: className, children, asterisk = !!children }: Props = $props();
 
   let asteriskRef = $state<HTMLElement | null>(null);
 
@@ -42,8 +25,7 @@
 
 {#if asterisk}
   <Tooltip.Trigger
-    class={cn("w-fit gap-2 p-0 data-[is-tooltip=false]:cursor-default", { "text-accent-2": maxed }, className)}
-    data-is-tooltip={asterisk}
+    class={cn("w-fit gap-2 p-0", className)}
     onclick={() => (internalState.content = children)}
     tether={genericTooltipTether}
     payload={{
@@ -53,7 +35,6 @@
       side: "top",
       align: "center",
       customAnchor: asteriskRef,
-      showTooltip: asterisk,
       children
     }}>
     {#snippet child({ props })}
@@ -63,43 +44,21 @@
     {/snippet}
   </Tooltip.Trigger>
 {:else}
-  <Item.Root
-    class={cn(
-      "w-fit gap-2 p-0 data-[is-tooltip=false]:cursor-default",
-      { "text-accent-2": maxed || dataMaxed },
-      className
-    )}>
+  <Item.Root class={cn("w-fit gap-2 p-0", className)}>
     {@render additionalStatLabel()}
   </Item.Root>
 {/if}
 
 {#snippet additionalStatLabel()}
   <Item.Content class="flex w-fit basis-auto flex-row items-center text-base font-bold text-muted-foreground">
-    <div
-      class={
-        !asterisk
-          ? cn(
-              "my-0 flex items-center gap-1 font-bold text-muted-foreground data-[is-tooltip=false]:cursor-default",
-              { "text-accent-2": maxed || dataMaxed },
-              className
-            )
-          : "contents"
-      }>
-      <div
-        style={textRarityColor ? `color: var(--§${RARITY_COLORS[textRarityColor]})` : ""}
-        class={cn("capitalize", { "text-accent-2": maxed || dataMaxed })}>
-        {text}:
-      </div>
+    <div class={asterisk ? "contents" : "flex items-center gap-1"}>
+      <div class={cn("capitalize", { "text-accent-2": maxed })}>{text}:</div>
 
-      <span class={cn("-mr-0.5", maxed || dataMaxed ? "text-accent-2" : "text-foreground")}>
-        <span style={dataRarityColor ? `color: var(--§${RARITY_COLORS[dataRarityColor]})` : ""}>
-          {data}
-        </span>
+      <span class={cn("-mr-0.5", maxed ? "text-accent-2" : "text-foreground")}>
+        {data}
 
         {#if subData}
-          <span
-            class="text-foreground/80"
-            style={subDataRarityColor ? `color: var(--§${RARITY_COLORS[subDataRarityColor]})` : ""}>
+          <span class="text-foreground/80">
             {subData}
           </span>
         {/if}

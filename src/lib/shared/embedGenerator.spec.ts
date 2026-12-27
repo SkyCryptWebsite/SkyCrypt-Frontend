@@ -4,23 +4,6 @@ import { getGenericDescription, getGenericTitle, getLongDescription } from "#lib
 
 describe.concurrent("embedGenerator", () => {
   describe.concurrent("getLongDescription", () => {
-    it("should return empty string when embedData is null", ({ expect }) => {
-      expect.assertions(1);
-      // @ts-expect-error Testing null case
-      const result = getLongDescription(null);
-      expect(result).toBe("");
-    });
-
-    it("should return empty string when username is missing", ({ expect }) => {
-      expect.assertions(1);
-      const embedData: EmbedData = {
-        skyblock_level: 250.5
-      };
-
-      const result = getLongDescription(embedData);
-      expect(result).toBe("");
-    });
-
     it("lists every total, rounded and with its unit", ({ expect }) => {
       const result = getLongDescription({
         username: "TestPlayer",
@@ -46,7 +29,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should order skills correctly across groups", ({ expect }) => {
-      expect.assertions(2);
       const embedData: EmbedData = {
         username: "TestPlayer",
         skills: {
@@ -69,7 +51,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should not include skills when skills object is empty", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         skills: {
@@ -79,11 +60,10 @@ describe.concurrent("embedGenerator", () => {
       };
 
       const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:skills:1558225234547580948> **Skill Average:");
+      expect(result).not.toContain("Skill Average");
     });
 
     it("should default dungeoneering to 0 when undefined", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         dungeons: {
@@ -96,7 +76,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should not include dungeons when classAverage is undefined", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         dungeons: {
@@ -108,11 +87,10 @@ describe.concurrent("embedGenerator", () => {
       };
 
       const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:dungeons:1558225214444150794>");
+      expect(result).not.toContain("Class Average");
     });
 
     it("should order dungeon classes correctly according to healer, mage, berserk, archer, tank", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         dungeons: {
@@ -135,7 +113,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should order slayers correctly", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         slayers: {
@@ -156,7 +133,6 @@ describe.concurrent("embedGenerator", () => {
     });
 
     it("should not include slayers section when xp is 0", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer",
         slayers: {
@@ -168,24 +144,21 @@ describe.concurrent("embedGenerator", () => {
       };
 
       const result = getLongDescription(embedData);
-      expect(result).not.toContain("<:slayyyter:1558225235713593354> **Slayer XP:");
+      expect(result).not.toContain("Slayer XP");
     });
 
     it("should handle embedData with only username gracefully", ({ expect }) => {
-      expect.assertions(1);
       const embedData: EmbedData = {
         username: "TestPlayer"
       };
 
       const result = getLongDescription(embedData);
-      expect(result).toBe("\n");
+      expect(result).toBe("");
     });
   });
 
   describe("getGenericTitle", () => {
-    it("returns default title when embedData is empty or missing username", ({ expect }) => {
-      // @ts-expect-error null case
-      expect(getGenericTitle(null)).toBe("SkyBlock Stats | SkyCrypt");
+    it("returns default title when the username is missing", ({ expect }) => {
       expect(getGenericTitle({})).toBe("SkyBlock Stats | SkyCrypt");
     });
 
@@ -216,8 +189,6 @@ describe.concurrent("embedGenerator", () => {
 
   describe("getGenericDescription", () => {
     it("returns default description when embedData is empty", ({ expect }) => {
-      // @ts-expect-error null case
-      expect(getGenericDescription(null)).toBe("A beautiful site for sharing your SkyBlock profile 🍣");
       expect(getGenericDescription({})).toBe("A beautiful site for sharing your SkyBlock profile 🍣");
     });
 

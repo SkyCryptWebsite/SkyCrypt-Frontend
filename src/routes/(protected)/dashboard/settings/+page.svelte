@@ -15,8 +15,7 @@
   import ActionButton from "#lib/components/dashboard/ActionButton.svelte";
   import { restoreFocus } from "#lib/components/dashboard/focus";
   import { formatDate } from "#lib/components/dashboard/format";
-  import { authClient } from "#lib/shared/auth-client";
-  import { errorMessage, SESSION_EXPIRED } from "#lib/shared/error-message";
+  import { errorMessage } from "#lib/shared/error-message";
   import { signOut } from "#lib/shared/sign-out";
   import { getDashboard } from "../dashboard.remote";
   import { updateDeveloperMode } from "../developer-mode";
@@ -31,7 +30,7 @@
   const canDelete = $derived(sessions.some((session) => session.current && session.fresh));
   let signingOut = $state(false);
   let revoking = $state<string | null>(null);
-  let exporting = $state(false);
+  const exporting = $derived(!!exportData.pending);
   let deleting = $state(false);
   let deleteOpen = $state(false);
   let confirmation = $state("");
@@ -42,15 +41,7 @@
       current.filter((session) => (id ? session.id !== id : session.current))
     );
     try {
-      if (id) {
-        await revokeSession(id);
-      } else {
-        const result = await authClient.revokeOtherSessions();
-        if (result.error) {
-          toast.error(result.error.status === 401 ? SESSION_EXPIRED : "Unable to sign out. Please try again.");
-          return;
-        }
-      }
+      await revokeSession(id);
       await getSessions().refresh();
       toast.success(id ? "Session signed out." : "Other sessions signed out.");
     } catch (error) {
@@ -63,7 +54,6 @@
   }
 
   async function downloadData() {
-    exporting = true;
     try {
       const data = await exportData();
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
@@ -77,8 +67,6 @@
       toast.success("Your data export is ready.");
     } catch (error) {
       toast.error(errorMessage(error, "Unable to export your data. Please try again."));
-    } finally {
-      exporting = false;
     }
   }
 
@@ -226,7 +214,7 @@
             spellcheck={false}
             aria-invalid={!!deleteError}
             aria-describedby={deleteError ? "delete-error" : undefined} />
-          {#if deleteError}<Field.FieldError id="delete-error" role="alert">{deleteError}</Field.FieldError>{/if}
+          {#if deleteError}<Field.FieldError id="delete-error">{deleteError}</Field.FieldError>{/if}
         </Field.Field>
       </form>
     {/if}

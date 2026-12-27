@@ -13,7 +13,7 @@
   import CommandSearchGroup from "./CommandSearchGroup.svelte";
   import CommandSettingsGroup from "./CommandSettingsGroup.svelte";
 
-  let { ign = "", loading = $bindable(false) } = $props();
+  let { ign = "" }: { ign?: string } = $props();
 
   let commandValue = $state("");
   let searchQuery = $state<string>("");
@@ -24,22 +24,6 @@
   const internalState = getInternalState();
   const recentSearches = getRecentSearches();
 
-  function getErrorMessage(err: unknown) {
-    const httpError = err as { body?: unknown };
-
-    if (
-      isHttpError(err) &&
-      typeof httpError.body === "object" &&
-      httpError.body !== null &&
-      "message" in httpError.body &&
-      typeof httpError.body.message === "string"
-    ) {
-      return httpError.body.message;
-    }
-
-    return "Something went wrong";
-  }
-
   function resetSearchState() {
     commandValue = "";
     searchQuery = "";
@@ -48,11 +32,7 @@
   }
 
   function customFilter(commandValue: string, search: string, commandKeywords?: string[]): number {
-    const score = computeCommandScore(commandValue, search, commandKeywords);
-    if (commandValue === "search" || commandValue === "actions") {
-      return 0.98;
-    }
-    return score;
+    return commandValue === "search" ? 0.98 : computeCommandScore(commandValue, search, commandKeywords);
   }
 
   function setCommandOpen(open: boolean) {
@@ -67,7 +47,7 @@
   }
 
   async function submitSearch() {
-    if (submittedSearchLoading || loading || !searchQueryValidated.success) return;
+    if (submittedSearchLoading || !searchQueryValidated.success) return;
 
     const username = searchQuery.trim();
     if (!username) return;
@@ -80,7 +60,7 @@
       recentSearches.add({ ign, uuid });
       await goto(resolve("/stats/[ign=ign]/[[profile=profile]]", { ign }));
     } catch (err) {
-      submittedSearchError = getErrorMessage(err);
+      submittedSearchError = isHttpError(err) ? err.body.message : "Something went wrong";
     } finally {
       submittedSearchLoading = false;
     }
@@ -110,16 +90,8 @@
 
   <Command.List class="">
     {#if submittedSearchError}
-      <Command.Empty>
+      <Command.Empty forceMount role="alert">
         {submittedSearchError}
-      </Command.Empty>
-    {:else}
-      <Command.Empty>
-        {#if submittedSearchError}
-          {submittedSearchError}
-        {:else}
-          Press Enter to search
-        {/if}
       </Command.Empty>
     {/if}
 
@@ -137,7 +109,7 @@
           onSelect={() => {
             void submitSearch();
           }}>
-          {#if submittedSearchLoading || loading}
+          {#if submittedSearchLoading}
             <Spinner />
           {:else}
             <Search class="size-4 text-foreground" />

@@ -1,7 +1,6 @@
 import { command, query, requested } from "$app/server";
 import { error } from "@sveltejs/kit";
-import type { JSONContent } from "@tiptap/core";
-import { and, count, desc, eq, gt, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gt, ilike, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { audit, contains, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
@@ -30,13 +29,12 @@ export const listPosts = query(
   async ({ page, size, q, status }) => {
     await requireEditor();
     const now = new Date();
-    const filters: (SQL | undefined)[] = [
+    const where = and(
       status === "draft" ? eq(post.status, "draft") : undefined,
       status === "scheduled" ? and(eq(post.status, "published"), gt(post.publishedAt, now)) : undefined,
       status === "published" ? and(eq(post.status, "published"), lte(post.publishedAt, now)) : undefined,
       q ? or(ilike(workingTitle, contains(q)), ilike(post.slug, contains(q))) : undefined
-    ];
-    const where = and(...filters);
+    );
     const [rows, [{ total }]] = await Promise.all([
       db
         .select({
@@ -66,8 +64,6 @@ export const listPosts = query(
   }
 );
 
-const emptyDoc: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
-
 export const createPost = command(async () => {
   const { staff } = await requireEditor();
   const id = crypto.randomUUID();
@@ -77,7 +73,7 @@ export const createPost = command(async () => {
       slug: `untitled-${id.slice(0, 8)}`,
       title: "",
       type: "news",
-      content: emptyDoc,
+      content: { type: "doc", content: [{ type: "paragraph" }] },
       authorId: staff.id
     });
     await audit(tx, { actorId: staff.id, action: "post.create", targetId: id });
@@ -92,7 +88,7 @@ const toData = (row: typeof post.$inferSelect): PostData => ({
   type: row.type,
   tags: row.tags,
   featured: row.featured,
-  heroImage: row.heroImage ?? null,
+  heroImage: row.heroImage,
   content: row.content,
   seoTitle: row.seoTitle,
   seoDescription: row.seoDescription
@@ -127,7 +123,7 @@ async function checkData(id: string, data: PostData) {
   const [taken] = await db
     .select({ id: post.id })
     .from(post)
-    .where(and(eq(post.slug, data.slug), sql`${post.id} <> ${id}`));
+    .where(and(eq(post.slug, data.slug), ne(post.id, id)));
   if (taken) error(409, "Another post already uses this slug.");
 }
 
@@ -206,12 +202,12 @@ export const unpublishPost = command(postVersion, async ({ id, version }) => {
       ? await tx
           .select({ id: post.id })
           .from(post)
-          .where(and(eq(post.slug, row.draft.slug), sql`${post.id} <> ${id}`))
+          .where(and(eq(post.slug, row.draft.slug), ne(post.id, id)))
       : [];
     await tx
       .update(post)
       .set({
-        ...(row.draft ?? {}),
+        ...row.draft,
         // Another post may have taken the draft's slug since; the live one is still this post's own.
         ...(taken && { slug: row.slug }),
         draft: null,

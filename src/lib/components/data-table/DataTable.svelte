@@ -1,4 +1,4 @@
-<script lang="ts" generics="TData extends RowData">
+<script lang="ts" generics="TData extends { id: string }">
   import { Button } from "$ui/button";
   import * as Empty from "$ui/empty";
   import * as Table from "$ui/table";
@@ -6,11 +6,10 @@
   import {
     createTable,
     FlexRender,
+    functionalUpdate,
     type ColumnDef,
     type PaginationState,
-    type RowData,
-    type SortingState,
-    type Updater
+    type SortingState
   } from "@tanstack/svelte-table";
   import DataTablePagination from "./DataTablePagination.svelte";
   import DataTableSortButton from "./DataTableSortButton.svelte";
@@ -27,7 +26,6 @@
     onPageChange: (page: number, size: number, options?: { replace: boolean }) => void;
     sorting?: SortingState;
     onSortingChange?: (sorting: SortingState) => void;
-    getRowId?: (row: TData) => string;
     /** Mouse shortcut only; keep a focusable link or button in the row for keyboard users. */
     onRowClick?: (row: TData) => void;
     empty?: string;
@@ -37,8 +35,6 @@
     numeric?: string[];
     /** Column id shown unlabelled in the top corner of narrow cards, usually the date. */
     corner?: string;
-    /** Dims the rows while the next page loads. */
-    loading?: boolean;
     caption: string;
   };
 
@@ -51,18 +47,15 @@
     onPageChange,
     sorting = [],
     onSortingChange,
-    getRowId,
     onRowClick,
     empty = "No results.",
     onClearFilters,
     numeric = [],
     corner,
-    loading = false,
     caption
   }: Props = $props();
 
-  const resolve = <T>(updater: Updater<T>, current: T) =>
-    typeof updater === "function" ? (updater as (old: T) => T)(current) : updater;
+  const loading = $derived($effect.pending() > 0);
 
   const table = createTable({
     features,
@@ -75,9 +68,7 @@
     get rowCount() {
       return rowCount;
     },
-    get getRowId() {
-      return getRowId && ((row: TData) => getRowId(row));
-    },
+    getRowId: (row: TData) => row.id,
     manualPagination: true,
     manualSorting: true,
     state: {
@@ -89,10 +80,10 @@
       }
     },
     onPaginationChange: (updater) => {
-      const next = resolve(updater, { pageIndex: page - 1, pageSize: size });
+      const next = functionalUpdate(updater, { pageIndex: page - 1, pageSize: size });
       onPageChange(next.pageIndex + 1, next.pageSize);
     },
-    onSortingChange: (updater) => onSortingChange?.(resolve(updater, sorting))
+    onSortingChange: (updater) => onSortingChange?.(functionalUpdate(updater, sorting))
   });
 
   const pageCount = $derived(Math.max(1, Math.ceil(rowCount / size)));

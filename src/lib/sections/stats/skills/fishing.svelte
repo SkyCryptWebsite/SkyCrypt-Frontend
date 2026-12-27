@@ -1,12 +1,10 @@
 <script lang="ts">
-  import { getSkillsContext } from "$ctx";
+  import { getCombinedContext } from "$ctx";
   import CollapsibleCustomTrigger from "$src/lib/components/CollapsibleCustomTrigger.svelte";
-  import EmptyStat from "$src/lib/components/EmptyStat.svelte";
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
   import { type Kill } from "$src/lib/shared/api/orval-generated";
   import * as Collapsible from "$ui/collapsible";
   import { Separator } from "$ui/separator";
-  import FishIcon from "@lucide/svelte/icons/fish";
   import Image from "@lucide/svelte/icons/image";
   import { Avatar } from "bits-ui";
   import { format } from "numerable";
@@ -16,9 +14,6 @@
   import { renderLore, titleCase } from "#lib/shared/helper";
   import { animateObfuscatedText } from "#lib/shared/mc-text/obfuscated.svelte";
 
-  type ColorSchema = Record<(typeof tiers)[number], { bg: string; text: string }>;
-
-  const openSections = true as const;
   const tiers = ["diamond", "gold", "silver", "bronze"] as const;
   const colors = {
     bronze: {
@@ -37,10 +32,9 @@
       bg: "bg-[oklch(87.66%_0.1178_208.16)]",
       text: "text-[oklch(87.66%_0.1178_208.16)]/80"
     }
-  } satisfies ColorSchema;
+  };
 
-  const data = $derived(getSkillsContext().skills);
-  const fishing = $derived(data?.fishing);
+  const fishing = $derived(getCombinedContext().current?.skills?.fishing);
 </script>
 
 {#if fishing}
@@ -62,90 +56,69 @@
       <SkillGear gear={fishing.gear} skill="fishing" />
     </div>
 
-    {#if fishing.waterSeaCreatures}
-      {#if
-        Object.entries(fishing.waterSeaCreatures).find(([_, waterSeaCreature]) => (waterSeaCreature.amount ?? 0) > 0)
-      }
-        {@render creaturesDisplay("Sea Creatures", fishing.waterSeaCreatures)}
-      {/if}
+    {#if fishing.waterSeaCreatures?.some((creature) => creature.amount)}
+      {@render creaturesDisplay("Sea Creatures", fishing.waterSeaCreatures)}
     {/if}
 
-    {#if fishing.lavaSeaCreatures}
-      {#if Object.entries(fishing.lavaSeaCreatures).find(([_, lavaSeaCreature]) => (lavaSeaCreature.amount ?? 0) > 0)}
-        {@render creaturesDisplay("Lava Sea Creatures", fishing.lavaSeaCreatures)}
-      {/if}
+    {#if fishing.lavaSeaCreatures?.some((creature) => creature.amount)}
+      {@render creaturesDisplay("Lava Sea Creatures", fishing.lavaSeaCreatures)}
     {/if}
 
     {#if fishing.trophyFish != null && (fishing.trophyFish.totalCaught ?? 0) > 0}
-      <Collapsible.Root open={openSections} class="rounded-xl border p-2">
+      <Collapsible.Root open={true} class="rounded-xl border p-2">
         <CollapsibleCustomTrigger>Trophy Fish</CollapsibleCustomTrigger>
         <Collapsible.Content>
           <div class="space-y-0.5">
-            {#if fishing.trophyFish}
-              <AdditionStat text="Total Caught" data={format(fishing.trophyFish.totalCaught)} />
-              {#if fishing.trophyFish.stage && fishing.trophyFish.stage.name}
-                <AdditionStat text="Current Stage" data={fishing.trophyFish.stage.name} asterisk={true}>
-                  <ul>
-                    {#each fishing.trophyFish.stage.progress as tier, index (index)}
-                      {#if tier.tier}
-                        <li>
-                          {titleCase(tier.tier)}:
-                          <span class="font-bold">{tier.caught} / {tier.total}</span>
-                        </li>
-                      {/if}
-                    {/each}
-                  </ul>
-                </AdditionStat>
-              {/if}
+            <AdditionStat text="Total Caught" data={format(fishing.trophyFish.totalCaught)} />
+            {#if fishing.trophyFish.stage && fishing.trophyFish.stage.name}
+              <AdditionStat text="Current Stage" data={fishing.trophyFish.stage.name}>
+                <ul>
+                  {#each fishing.trophyFish.stage.progress as tier, index (index)}
+                    {#if tier.tier}
+                      <li>
+                        {titleCase(tier.tier)}:
+                        <span class="font-bold">{tier.caught} / {tier.total}</span>
+                      </li>
+                    {/if}
+                  {/each}
+                </ul>
+              </AdditionStat>
             {/if}
           </div>
 
-          {#if fishing.trophyFish && fishing.trophyFish.trophyFish}
-            {const trophyFishes = $derived(Object.entries(fishing.trophyFish.trophyFish))}
+          {#if fishing.trophyFish.trophyFish}
             <Separator class="mt-2" />
 
             <ScrollAreaItems>
-              {#each trophyFishes as [_, trophyFish], index (index)}
+              {#each fishing.trophyFish.trophyFish as trophyFish, index (index)}
                 {const highestTier = $derived(tiers.find((tier) => (trophyFish[tier] ?? 0) > 0))}
                 {const highestTierColor = $derived(highestTier ? colors[highestTier].text : "text-muted-foreground")}
                 <Chip class="px-4 whitespace-nowrap" image={{ src: trophyFish.texture ?? "" }}>
                   <div class="flex flex-col">
-                    <div class="flex flex-col gap-0.5">
-                      <h4 class="font-bold {highestTierColor}">
-                        {trophyFish.name}
-                        <span class="font-medium text-foreground/70">
-                          x{format(
-                            (trophyFish.bronze ?? 0) +
-                              (trophyFish.silver ?? 0) +
-                              (trophyFish.gold ?? 0) +
-                              (trophyFish.diamond ?? 0)
-                          )}
-                        </span>
-                      </h4>
-                    </div>
+                    <h4 class="font-bold {highestTierColor}">
+                      {trophyFish.name}
+                      <span class="font-medium text-foreground/70">
+                        x{format(
+                          (trophyFish.bronze ?? 0) +
+                            (trophyFish.silver ?? 0) +
+                            (trophyFish.gold ?? 0) +
+                            (trophyFish.diamond ?? 0)
+                        )}
+                      </span>
+                    </h4>
                     <div class="grid grid-cols-2 grid-rows-2">
-                      <div class="flex items-center gap-1">
-                        <div class="size-4 rounded-full {colors.bronze.bg}"></div>
-                        {format(trophyFish.bronze)}
-                      </div>
-                      <div class="flex items-center gap-1">
-                        <div class="size-4 rounded-full {colors.silver.bg}"></div>
-                        {format(trophyFish.silver)}
-                      </div>
-                      <div class="flex items-center gap-1">
-                        <div class="size-4 rounded-full {colors.gold.bg}"></div>
-                        {format(trophyFish.gold)}
-                      </div>
-                      <div class="flex items-center gap-1">
-                        <div class="size-4 rounded-full {colors.diamond.bg}"></div>
-                        {format(trophyFish.diamond)}
-                      </div>
+                      {#each tiers.toReversed() as tier (tier)}
+                        <div class="flex items-center gap-1">
+                          <div class="size-4 rounded-full {colors[tier].bg}"></div>
+                          {format(trophyFish[tier])}
+                        </div>
+                      {/each}
                     </div>
                   </div>
                   {#snippet tooltip()}
                     {#if trophyFish.description}
                       <div class="contents" {@attach animateObfuscatedText}>
-                        {@html renderLore(trophyFish.description, true, undefined, { breakSpaces: true })}
+                        {@html renderLore(trophyFish.description)}
                       </div>
                     {/if}
                   {/snippet}
@@ -157,22 +130,15 @@
       </Collapsible.Root>
     {/if}
   </div>
-{:else}
-  <EmptyStat
-    title="No Data"
-    description="This player doesn't have anything related to fishing"
-    icon={FishIcon}
-    class="mt-2" />
 {/if}
 
 {#snippet creaturesDisplay(title: string, creaturesList: Kill[])}
-  <Collapsible.Root open={openSections} class="rounded-xl border p-2">
+  <Collapsible.Root open={true} class="rounded-xl border p-2">
     <CollapsibleCustomTrigger>{title}</CollapsibleCustomTrigger>
 
     <Collapsible.Content>
-      {const creatures = $derived(Object.entries(creaturesList))}
       <ScrollAreaItems>
-        {#each creatures as [_, creature], index (index)}
+        {#each creaturesList as creature, index (index)}
           <div class="flex h-full max-h-56 flex-col rounded-xl bg-background/30 p-2 whitespace-nowrap">
             <div class="flex h-12 items-center justify-center border-b-2 border-primary pb-2 text-center font-bold">
               {creature.name}

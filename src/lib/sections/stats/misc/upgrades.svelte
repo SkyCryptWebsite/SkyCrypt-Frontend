@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { getMiscContext } from "$ctx";
   import { format } from "numerable";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat } from "#lib/components/stats";
+  import type { MiscOutput } from "#lib/shared/api/orval-generated";
 
-  const misc = $derived(getMiscContext().misc);
+  let { misc }: { misc: MiscOutput } = $props();
 </script>
 
-{#if misc && misc.profile_upgrades != null}
+{#if misc.profile_upgrades != null}
   <div class="space-y-2 rounded-xl border p-4">
     <SectionSubtitle>Upgrades</SectionSubtitle>
     <div class="space-y-0.5">

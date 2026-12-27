@@ -46,10 +46,7 @@ const language: Question = {
   }
 };
 
-/**
- * Based on the API policy and, for comments, the terms of service; `docs/agents/moderation.md` explains how to change
- * these.
- */
+/** From the API policy and the terms of service; `docs/agents/moderation.md` explains how to change these. */
 export const MODERATION_POLICIES = {
   api_key_request: {
     vague: {

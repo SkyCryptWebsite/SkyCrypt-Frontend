@@ -16,18 +16,11 @@
     itemSnippet
   }: { search?: string; uuid: string; profileId: string; itemSnippet: Snippet<[StrippedItem]> } = $props();
 
-  const debouncedSearch = $state(new Debounced(() => search, 300));
+  const debouncedSearch = new Debounced(() => search, 300);
 </script>
 
-<Input
-  type="search"
-  placeholder="Search all inventories"
-  aria-label="Search all inventories"
-  bind:value={search}
-  onkeydown={(e) => {
-    e.stopPropagation();
-  }} />
-{#if debouncedSearch.current === "" || !debouncedSearch.current}
+<Input type="search" placeholder="Search all inventories" aria-label="Search all inventories" bind:value={search} />
+{#if !debouncedSearch.current}
   <EmptyStat
     title="Try searching for something"
     description="Anything your heart desires"
@@ -43,18 +36,14 @@
             description="Hmm... couldn't find anything for your query"
             icon={SearchX}
             class="mt-4" />
-        {:else if debouncedSearch.current !== ""}
+        {:else}
           <div
             class="grid grid-cols-[repeat(9,minmax(1.875rem,4.875rem))] place-content-center gap-1 pt-5 @md:gap-1.5 @xl:gap-2">
             {#each items as item, index (index)}
-              {#if item}
-                <div
-                  class="relative flex aspect-square size-full items-center justify-center overflow-clip rounded-xl border bg-foreground/5">
-                  {@render itemSnippet(item)}
-                </div>
-              {:else}
-                <div class="aspect-square rounded-xl border bg-foreground/5"></div>
-              {/if}
+              <div
+                class="relative flex aspect-square size-full items-center justify-center overflow-clip rounded-xl border bg-foreground/5">
+                {@render itemSnippet(item)}
+              </div>
             {/each}
           </div>
         {/if}

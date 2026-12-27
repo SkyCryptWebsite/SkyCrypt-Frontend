@@ -8,23 +8,18 @@
   import { AdditionStat } from "#lib/components/stats";
   import { cn } from "#lib/shared/utils";
 
-  let { order }: { order: number } = $props();
-
   const collections = $derived(getCombinedContext().current?.collections);
 
-  const categoryTabs = $derived.by(() => {
-    if (!collections?.categories) return [];
-
-    return Object.entries(collections.categories).map(([key, data]) => ({
-      value: key,
-      label: data.name ?? key,
-      items: data.items ?? [],
-      triggerClass: "text-foreground"
-    }));
-  });
+  const categoryTabs = $derived(
+    Object.entries(collections?.categories ?? {}).map(([value, data]) => ({
+      value,
+      label: data.name ?? value,
+      items: data.items ?? []
+    }))
+  );
 </script>
 
-<Section id="Collections" {order}>
+<Section id="Collections">
   {#if collections}
     <div class="contents space-y-4">
       <div class="rounded-xl border p-4">
@@ -40,8 +35,7 @@
         tabs={categoryTabs}
         placeholder="Search collections"
         searchKeys={(item) => [item.name]}
-        itemKey={(item, index) => item.id ?? item.name ?? index}
-        noResultsLabel="No collections match your search.">
+        itemKey={(item, index) => item.id ?? item.name ?? index}>
         {#snippet tabHeader(value)}
           {const data = $derived(collections.categories?.[value])}
           {#if data}
@@ -55,17 +49,14 @@
           {/if}
         {/snippet}
         {#snippet item(item)}
-          {const hasUnlocked = $derived(item.totalAmount)}
           {const hasMaxed = $derived(item.tier === item.maxTier)}
-          <Chip image={{ src: item.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !hasUnlocked })}>
-            <div class="flex flex-col">
-              <div class="font-bold whitespace-nowrap">
-                <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{item.name}</span>
-                <span class={cn({ "text-accent-4": hasMaxed })}>{item.tier}</span>
-                <div class="text-sm">
-                  <span class="opacity-60">Amount:</span>
-                  <span class="text-foreground">{format(item.totalAmount)}</span>
-                </div>
+          <Chip image={{ src: item.texture ?? "" }} class={cn("h-fit w-fit", { "opacity-50": !item.totalAmount })}>
+            <div class="font-bold whitespace-nowrap">
+              <span class={cn(hasMaxed ? "text-accent-2" : "opacity-60")}>{item.name}</span>
+              <span class={cn({ "text-accent-4": hasMaxed })}>{item.tier}</span>
+              <div class="text-sm">
+                <span class="opacity-60">Amount:</span>
+                <span class="text-foreground">{format(item.totalAmount)}</span>
               </div>
             </div>
             {#snippet tooltip()}
@@ -82,7 +73,7 @@
                 {/if}
                 <div>
                   <span class="opacity-85">Total:</span>
-                  <span class="text-foreground opacity-100">{format(item.totalAmount)}</span>
+                  <span class="text-foreground">{format(item.totalAmount)}</span>
                 </div>
               </div>
             {/snippet}

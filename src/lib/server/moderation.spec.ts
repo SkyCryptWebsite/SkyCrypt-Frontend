@@ -129,6 +129,9 @@ it("withoutLinks removes links and email addresses but keeps the rest", () => {
   expect(withoutLinks("See https://github.com/me/bot, www.me.dev or mail me@example.com about v1.2")).toBe(
     "See [link] [link] or mail [link] about v1.2"
   );
+  expect(withoutLinks("It’s at github.com/johndoe/bot, discord.gg/abc123\nand johndoe.dev for v1.2")).toBe(
+    "It’s at [link] [link]\nand [link] for v1.2"
+  );
 });
 
 it("flaggedRules lists likely rules first and leaves out unlikely ones", () => {

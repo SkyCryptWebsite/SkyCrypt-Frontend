@@ -5,19 +5,15 @@
   type Props = { status: "draft" | "published"; publishedAt: Date | null; hasChanges: boolean; showDate?: boolean };
   let { status, publishedAt, hasChanges, showDate = false }: Props = $props();
 
-  const scheduled = $derived(status === "published" && !!publishedAt && publishedAt > new Date());
+  const goesLive = $derived(status === "published" && publishedAt && publishedAt > new Date() ? publishedAt : null);
 </script>
 
 <div class="flex flex-wrap items-center gap-1.5">
-  {#if status === "draft"}
-    <StatusBadge status="draft" />
-  {:else if scheduled && publishedAt}
-    <StatusBadge status="scheduled" title="Goes live {formatLocalDateTime(publishedAt)}" />
+  {#if goesLive}
+    <StatusBadge status="scheduled" />
+    {#if showDate}<span class="basis-full text-xs text-muted-foreground">{formatLocalDateTime(goesLive)}</span>{/if}
   {:else}
-    <StatusBadge status="published" />
-  {/if}
-  {#if showDate && scheduled && publishedAt}
-    <span class="basis-full text-xs text-muted-foreground">{formatLocalDateTime(publishedAt)}</span>
+    <StatusBadge {status} />
   {/if}
   {#if hasChanges}<StatusBadge status="changes" title="Has changes that aren’t published yet" />{/if}
 </div>

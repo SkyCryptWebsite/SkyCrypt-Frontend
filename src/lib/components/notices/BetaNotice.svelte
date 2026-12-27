@@ -37,7 +37,7 @@
 {/snippet}
 
 {#snippet mobileNotice()}
-  <Drawer.Root bind:open={noticeOpen} shouldScaleBackground={false} setBackgroundColorOnScale={false}>
+  <Drawer.Root bind:open={noticeOpen} shouldScaleBackground={false}>
     <Drawer.Content class="gap-4 p-6 before:glass before:glass-bg-popover standard:dark:before:bg-transparent">
       <Drawer.Title>Beta Notice</Drawer.Title>
       {@render notice?.()}
@@ -46,13 +46,7 @@
 {/snippet}
 
 {#snippet notice()}
-  <p>
-    You're using the beta version of SkyCrypt. It has the latest features and updates, but it may also have bugs or
-    unfinished features.
-  </p>
-  <p>
-    Please report any issues you run into. You can go back to the stable version at any time, or later with Beta Version
-    in the settings.
-  </p>
+  <p>The beta has the latest features, but it may also have bugs. Please report any issues.</p>
+  <p>You can also switch later with Beta Version in the settings.</p>
   <Button onclick={switchReleaseChannel}>Switch to stable</Button>
 {/snippet}

@@ -1,15 +1,8 @@
 <script lang="ts">
   import { afterNavigate, refreshAll } from "$app/navigation";
-  import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import * as Avatar from "$ui/avatar";
   import { Button } from "$ui/button";
-  import * as DropdownMenu from "$ui/dropdown-menu";
   import * as Sidebar from "$ui/sidebar";
-  import { Skeleton } from "$ui/skeleton";
-  import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
-  import ChevronsUpDownIcon from "@lucide/svelte/icons/chevrons-up-down";
-  import { roleLabels } from "#lib/shared/roles";
   import { getOverview, getStaffContext } from "./admin.remote";
   import { ADMIN_BASE, navGroups } from "./nav";
 
@@ -58,12 +51,10 @@
                       tooltipContent={item.title}
                       class="transition-[width,height,padding,scale] data-active:bg-foreground/10 data-active:hover:bg-foreground/10 interact:scale-95">
                       {#snippet child({ props })}
-                        <!-- eslint-disable svelte/no-navigation-without-resolve -->
                         <a href={item.url} aria-current={isActive(item.url) ? "page" : undefined} {...props}>
                           <item.icon />
                           <span>{item.title}</span>
                         </a>
-                        <!-- eslint-enable svelte/no-navigation-without-resolve -->
                       {/snippet}
                     </Sidebar.MenuButton>
                     {#if count}
@@ -103,49 +94,5 @@
     </svelte:boundary>
   </Sidebar.Content>
 
-  <Sidebar.Footer>
-    <svelte:boundary>
-      {const { user } = $derived(await staffContext())}
-      <Sidebar.Menu>
-        <Sidebar.MenuItem>
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger>
-              {#snippet child({ props })}
-                <Sidebar.MenuButton
-                  {...props}
-                  size="lg"
-                  class="transition-[width,height,padding,scale] interact:scale-95">
-                  <Avatar.Root class="size-8">
-                    {#if user.image}<Avatar.Image src={user.image} alt="" />{/if}
-                    <Avatar.Fallback>{user.name.slice(0, 2).toUpperCase()}</Avatar.Fallback>
-                  </Avatar.Root>
-                  <div class="grid flex-1 text-start text-sm leading-tight">
-                    <span class="truncate font-medium">{user.name}</span>
-                    <span class="truncate text-xs text-muted-foreground">{roleLabels[user.role]}</span>
-                  </div>
-                  <ChevronsUpDownIcon class="ms-auto size-4" />
-                </Sidebar.MenuButton>
-              {/snippet}
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Content
-              side={sidebar.isMobile ? "bottom" : "right"}
-              align="end"
-              sideOffset={4}
-              class="min-w-56 whitespace-nowrap">
-              <DropdownMenu.Item>
-                {#snippet child({ props })}
-                  <a {...props} href={resolve("dashboard")}><ArrowLeftIcon />Back to your dashboard</a>
-                {/snippet}
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu.Root>
-        </Sidebar.MenuItem>
-      </Sidebar.Menu>
-      {#snippet pending()}
-        <Skeleton class="h-12 w-full" role="status" aria-label="Loading account" />
-      {/snippet}
-      {#snippet failed()}{/snippet}
-    </svelte:boundary>
-  </Sidebar.Footer>
   <Sidebar.Rail />
 </Sidebar.Root>

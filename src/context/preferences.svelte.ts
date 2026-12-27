@@ -19,7 +19,7 @@ interface PreferencesData {
 
 export class PreferencesContext {
   #data = new PersistedState<PreferencesData>("skycryptPreferences", {
-    sectionOrder: sections,
+    sectionOrder: [...sections],
     performanceMode: false,
     keybind: "/",
     showGlint: true,
@@ -27,7 +27,7 @@ export class PreferencesContext {
     mctooltip: false,
     festive: true
   });
-  #graphicsAccelerationAvailable = $state<boolean | null>(browser ? isGraphicsAccelerationAvailable() : null);
+  readonly performanceModeForced = browser && !isGraphicsAccelerationAvailable();
 
   constructor() {
     $effect.pre(() => {
@@ -46,32 +46,9 @@ export class PreferencesContext {
   }
 
   set sectionOrder(value: SectionID[]) {
-    const newOrder = this.reconcileSectionOrder(value);
-    this.#data.current = { ...this.#data.current, sectionOrder: newOrder };
-  }
-
-  reconcileSectionOrder(value: SectionID[]) {
-    const newOrder: SectionID[] = [];
-    const seenSectionIds: Record<number, true> = {};
-
-    // Keep current user ordering for sections that still exist.
-    for (const section of value) {
-      const existing = sections.find((current) => current.id === section.id);
-      if (!existing || seenSectionIds[existing.id]) continue;
-
-      seenSectionIds[existing.id] = true;
-      newOrder.push({ ...existing });
-    }
-
-    // Append newly added sections to avoid requiring localStorage resets.
-    for (const section of sections) {
-      if (seenSectionIds[section.id]) continue;
-
-      seenSectionIds[section.id] = true;
-      newOrder.push({ ...section });
-    }
-
-    return newOrder;
+    const known = value.flatMap((s) => sections.find(({ id }) => id === s.id) ?? []);
+    const sectionOrder = [...known, ...sections].filter((s, i, all) => all.indexOf(s) === i);
+    this.#data.current = { ...this.#data.current, sectionOrder };
   }
 
   get performanceMode() {
@@ -84,23 +61,8 @@ export class PreferencesContext {
     this.applyPerformanceMode();
   }
 
-  get graphicsAccelerationAvailable() {
-    return this.#graphicsAccelerationAvailable;
-  }
-
-  get performanceModeForced() {
-    return this.#graphicsAccelerationAvailable === false;
-  }
-
-  setGraphicsAccelerationAvailable(available: boolean) {
-    this.#graphicsAccelerationAvailable = available;
-    this.applyPerformanceMode();
-  }
-
   applyPerformanceMode() {
-    if (browser) {
-      document.documentElement.dataset.performance = this.performanceMode ? "true" : "false";
-    }
+    document.documentElement.dataset.performance = this.performanceMode ? "true" : "false";
   }
 
   get keybind() {
@@ -125,9 +87,7 @@ export class PreferencesContext {
 
   set rainbowEnchantments(value: boolean) {
     this.#data.current = { ...this.#data.current, rainbowEnchantments: value };
-    if (browser) {
-      document.documentElement.dataset.rainbow = value ? "true" : "false";
-    }
+    document.documentElement.dataset.rainbow = value ? "true" : "false";
   }
 
   get mctooltip() {
@@ -173,10 +133,6 @@ export class PreferencesContext {
 
 const [getPreferences, setPreferences] = createContext<PreferencesContext>();
 
-function initPreferences() {
-  const preferences = new PreferencesContext();
-  setPreferences(preferences);
-  return preferences;
-}
+const initPreferences = () => setPreferences(new PreferencesContext());
 
 export { getPreferences, initPreferences };

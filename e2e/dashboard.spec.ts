@@ -1,16 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, test, type BrowserContext } from "@playwright/test";
 import postgres from "postgres";
 import { STAFF_LIMIT_REASON } from "../src/lib/shared/constants/developer";
 import { closeNewsroomToast } from "./newsroom-toast";
-import { addSessionCookie } from "./session";
-
-// CI sets the secret in the environment, which wins over the file.
-if (existsSync(".env")) process.loadEnvFile(".env");
-const { DATABASE_URL, BETTER_AUTH_SECRET } = process.env;
-// These tests write to the database, so they never run against a remote one.
-const local = !!DATABASE_URL && ["localhost", "127.0.0.1"].includes(new URL(DATABASE_URL).hostname);
+import { addSessionCookie, BETTER_AUTH_SECRET, DATABASE_URL, local } from "./session";
 
 test.describe("user dashboard", () => {
   test.skip(!local || !BETTER_AUTH_SECRET, "Needs a local DATABASE_URL and BETTER_AUTH_SECRET.");

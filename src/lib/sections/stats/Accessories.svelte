@@ -14,181 +14,159 @@
   import * as helper from "#lib/shared/helper";
   import { calculatePercentage } from "#lib/shared/helper";
 
-  let { order }: { order: number } = $props();
-
   const accessories = $derived(getCombinedContext().current?.accessories);
 
   const MP_RARITIES = ["mythic", "legendary", "epic", "rare", "uncommon", "common", "special", "very_special"] as const;
 </script>
 
-<Section id="Accessories" {order}>
-  {#if accessories}
-    {#if accessories.magicalPower?.total}
-      <div class="contents space-y-4">
+<Section id="Accessories">
+  {#if accessories?.magicalPower?.total}
+    <div class="contents space-y-4">
+      <div class="rounded-xl border p-4">
+        {#if accessories.unique != null && accessories.total != null}
+          <AdditionStat
+            text="Unique Accessories"
+            data={`${accessories.unique} / ${accessories.total} (${calculatePercentage(accessories.unique, accessories.total)}%)`}
+            maxed={accessories.unique === accessories.total} />
+        {/if}
+        {#if accessories.recombobulated != null && accessories.totalRecombobulated != null}
+          <AdditionStat
+            text="Recombobulated"
+            data={`${accessories.recombobulated} / ${accessories.totalRecombobulated}`}
+            maxed={accessories.recombobulated === accessories.totalRecombobulated} />
+        {/if}
+        {#if accessories.selectedPower}
+          <AdditionStat text="Selected Power" data={helper.titleCase(accessories.selectedPower)} />
+        {/if}
+        <AdditionStat
+          text="Magical Power"
+          data={accessories.magicalPower.total}
+          maxed={accessories.unique === accessories.total}>
+          <div class="max-w-sm space-y-2 font-bold">
+            <div>
+              <Label class="font-bold">Accessories Breakdown</Label>
+              <p class="text-xs font-medium text-foreground/80 italic">From your accessory bag.</p>
+            </div>
+            {#if accessories.magicalPower.rarities}
+              {const rarities = $derived(accessories.magicalPower.rarities)}
+              <BreakdownChart
+                data={MP_RARITIES.map((rarity) => ({
+                  label: `${rarities[rarity]?.amount ?? 0}× ${helper.titleCase(rarity)}`,
+                  value: rarities[rarity]?.magicalPower ?? 0,
+                  color: `var(--§${RARITY_COLORS[rarity]})`
+                }))}
+                format={(value) => `${value} MP`} />
+            {/if}
+            <div>
+              <ul class="font-bold [&>li]:text-foreground/85">
+                {#if accessories.magicalPower.abiphone != null && accessories.magicalPower.abiphone > 0}
+                  <li>
+                    <span class="text-(--rarityColor)" style="--rarityColor: var(--§{RARITY_COLORS['rare']})">
+                      Abicase:
+                    </span>
+                    =
+                    <span class="text-minecraft-6">+{accessories.magicalPower.abiphone} MP</span>
+                  </li>
+                {/if}
+                {#if
+                  accessories.magicalPower.hegemony?.amount != null &&
+                  accessories.magicalPower.hegemony.amount > 0 &&
+                  accessories.magicalPower.hegemony.rarity
+                }
+                  <li>
+                    <span
+                      class="text-(--rarityColor)"
+                      style="--rarityColor: var(--§{RARITY_COLORS[accessories.magicalPower.hegemony.rarity]}">
+                      Hegemony Artifact:
+                    </span>
+                    =
+                    <span class="text-minecraft-6">+{accessories.magicalPower.hegemony.amount.toString()} MP</span>
+                  </li>
+                {/if}
+              </ul>
+            </div>
+            <p class="text-foreground/85">
+              Total:
+              <span class="text-minecraft-6">{accessories.magicalPower.total} Magical Power</span>
+            </p>
+          </div>
+        </AdditionStat>
+      </div>
+      {#if accessories.accessories && accessories.accessories.length > 0}
         <div class="rounded-xl border p-4">
-          {#if accessories.unique != null && accessories.total != null}
-            <AdditionStat
-              text="Unique Accessories"
-              data={`${accessories.unique} / ${accessories.total} (${calculatePercentage(accessories.unique, accessories.total)}%)`}
-              maxed={accessories.unique === accessories.total} />
+          <SectionSubtitle>Active Accessories</SectionSubtitle>
+          {#if accessories.enrichments && (accessories.enrichments.applied || accessories.enrichments.missing)}
+            <p class="space-x-0.5 leading-6 font-bold text-muted-foreground">
+              <span>Enrichments:</span>
+              <span class="text-foreground">{accessories.enrichments.applied ?? 0}× Applied</span>
+              {#if accessories.enrichments.missing}
+                // <span class="text-foreground">{accessories.enrichments.missing}× Missing Enrichment!</span>
+              {/if}
+            </p>
           {/if}
-          {#if accessories.recombobulated != null && accessories.totalRecombobulated != null}
-            <AdditionStat
-              text="Recombobulated"
-              data={`${accessories.recombobulated} / ${accessories.totalRecombobulated}`}
-              maxed={accessories.recombobulated === accessories.totalRecombobulated} />
+          {#if accessories.stats}
+            <Bonus stats={accessories.stats} />
           {/if}
-          {#if accessories.selectedPower}
-            <AdditionStat text="Selected Power" data={helper.titleCase(accessories.selectedPower)} />
-          {/if}
-          {#if accessories.magicalPower}
-            <AdditionStat
-              text="Magical Power"
-              data={accessories.magicalPower.total ?? 0}
-              asterisk={true}
-              maxed={accessories.unique === accessories.total}>
-              <div class="max-w-sm space-y-2 font-bold">
-                <div>
-                  <Label class="font-bold">Accessories Breakdown</Label>
-                  <p class="text-xs font-medium text-foreground/80 italic">From your accessory bag.</p>
-                </div>
-                {#if accessories.magicalPower.rarities}
-                  {const rarities = $derived(accessories.magicalPower.rarities)}
-                  <BreakdownChart
-                    data={MP_RARITIES.map((rarity) => ({
-                      label: `${rarities[rarity]?.amount ?? 0}× ${helper.titleCase(rarity)}`,
-                      value: rarities[rarity]?.magicalPower ?? 0,
-                      color: `var(--§${RARITY_COLORS[rarity]})`
-                    }))}
-                    format={(value) => `${value} MP`} />
-                {/if}
-
-                <div>
-                  <ul class="font-bold [&>li]:text-foreground/85 [&>li>span]:text-foreground">
-                    {#if accessories.magicalPower.abiphone != null && accessories.magicalPower.abiphone > 0}
-                      <li>
-                        <span class="text-(--rarityColor)!" style="--rarityColor: var(--§{RARITY_COLORS['rare']})">
-                          Abicase:
-                        </span>
-                        =
-                        <span class="text-minecraft-6!">+{accessories.magicalPower.abiphone} MP</span>
-                      </li>
-                    {/if}
-                    {#if accessories.magicalPower.hegemony}
-                      {#if
-                        accessories.magicalPower.hegemony.amount != null &&
-                        accessories.magicalPower.hegemony.amount > 0 &&
-                        accessories.magicalPower.hegemony.rarity
-                      }
-                        <li>
-                          <span
-                            class="text-(--rarityColor)!"
-                            style="--rarityColor: var(--§{RARITY_COLORS[accessories.magicalPower.hegemony.rarity]}">
-                            Hegemony Artifact:
-                          </span>
-                          =
-                          <span class="text-minecraft-6!">
-                            +{accessories.magicalPower.hegemony.amount.toString()} MP
-                          </span>
-                        </li>
-                      {/if}
-                    {/if}
-                  </ul>
-                </div>
-                <p class="text-foreground/85">
-                  Total:
-                  <span class="text-minecraft-6!">{accessories.magicalPower.total} Magical Power</span>
-                </p>
-              </div>
-            </AdditionStat>
-          {/if}
+          <Separator class="my-4" />
+          <ScrollAreaItems>
+            {#each accessories.accessories as accessory, index (index)}
+              {#if accessory.isInactive === false}
+                <Item piece={accessory} />
+              {/if}
+            {/each}
+          </ScrollAreaItems>
         </div>
-
-        {#if accessories.accessories && accessories.accessories.length > 0}
+        {#if accessories.accessories.some((accessory) => accessory.isInactive)}
           <div class="rounded-xl border p-4">
-            <SectionSubtitle>Active Accessories</SectionSubtitle>
-
-            {#if accessories.enrichments && (accessories.enrichments.applied || accessories.enrichments.missing)}
-              <p class="space-x-0.5 leading-6 font-bold text-muted-foreground">
-                <span>Enrichments:</span>
-                <span class="text-foreground">{accessories.enrichments.applied ?? 0}× Applied</span>
-                {#if accessories.enrichments.missing}
-                  // <span class="text-foreground">{accessories.enrichments.missing}× Missing Enrichment!</span>
-                {/if}
-              </p>
-            {/if}
-
-            {#if accessories.stats}
-              <Bonus stats={accessories.stats} />
-            {/if}
-
-            <Separator class="my-4" />
-
+            <SectionSubtitle>Inactive Accessories</SectionSubtitle>
             <ScrollAreaItems>
               {#each accessories.accessories as accessory, index (index)}
-                {#if accessory.isInactive === false}
+                {#if accessory.isInactive === true}
                   <Item piece={accessory} />
                 {/if}
               {/each}
             </ScrollAreaItems>
           </div>
-
-          {#if accessories.accessories.length > 0 && accessories.accessories.find((accessory) => accessory.isInactive)}
-            <div class="rounded-xl border p-4">
-              <SectionSubtitle>Inactive Accessories</SectionSubtitle>
-              <ScrollAreaItems>
-                {#each accessories.accessories as accessory, index (index)}
-                  {#if accessory.isInactive === true}
-                    <Item piece={accessory} />
-                  {/if}
-                {/each}
-              </ScrollAreaItems>
-            </div>
-          {/if}
-        {:else}
-          <EmptyStat title="No Accessories" description="This player doesn't have any accessories" icon={GemIcon} />
         {/if}
-
-        {#if
-          (accessories.missing && accessories.missing.length > 0) ||
-          (accessories.upgrades && accessories.upgrades.length > 0)
-        }
-          <Collapsible.Root class="rounded-xl border p-2">
-            <CollapsibleCustomTrigger>Missing Accessories</CollapsibleCustomTrigger>
-
-            <Collapsible.Content>
-              {#if accessories.missing && accessories.missing.length > 0}
-                <p class="pl-4 text-sm text-muted-foreground">Cheapest magical power first, by coins per MP.</p>
-                <div class="space-y-4 pl-4">
-                  <ScrollAreaItems>
-                    {#each accessories.missing as accessory, index (index)}
-                      <div class="grayscale-80 hover:grayscale-0">
-                        <Item piece={accessory} />
-                      </div>
-                    {/each}
-                  </ScrollAreaItems>
-                </div>
-              {/if}
-              <Separator class="mt-4" />
-              {#if accessories.upgrades && accessories.upgrades.length > 0}
-                <div class="my-4 space-y-4 pl-4">
-                  <SectionSubtitle>Missing Accessory Upgrades</SectionSubtitle>
-                  <ScrollAreaItems>
-                    {#each accessories.upgrades as accessory, index (index)}
-                      <div class="grayscale-80 hover:grayscale-0">
-                        <Item piece={accessory} />
-                      </div>
-                    {/each}
-                  </ScrollAreaItems>
-                </div>
-              {/if}
-            </Collapsible.Content>
-          </Collapsible.Root>
-        {/if}
-      </div>
-    {:else}
-      <EmptyStat title="No Accessories" description="This player doesn't have any accessories" icon={GemIcon} />
-    {/if}
+      {:else}
+        <EmptyStat title="No Accessories" description="This player doesn't have any accessories" icon={GemIcon} />
+      {/if}
+      {#if
+        (accessories.missing && accessories.missing.length > 0) ||
+        (accessories.upgrades && accessories.upgrades.length > 0)
+      }
+        <Collapsible.Root class="rounded-xl border p-2">
+          <CollapsibleCustomTrigger>Missing Accessories</CollapsibleCustomTrigger>
+          <Collapsible.Content>
+            {#if accessories.missing && accessories.missing.length > 0}
+              <p class="pl-4 text-sm text-muted-foreground">Cheapest magical power first, by coins per MP.</p>
+              <div class="space-y-4 pl-4">
+                <ScrollAreaItems>
+                  {#each accessories.missing as accessory, index (index)}
+                    <div class="grayscale-80 hover:grayscale-0">
+                      <Item piece={accessory} />
+                    </div>
+                  {/each}
+                </ScrollAreaItems>
+              </div>
+            {/if}
+            <Separator class="mt-4" />
+            {#if accessories.upgrades && accessories.upgrades.length > 0}
+              <div class="my-4 space-y-4 pl-4">
+                <SectionSubtitle>Missing Accessory Upgrades</SectionSubtitle>
+                <ScrollAreaItems>
+                  {#each accessories.upgrades as accessory, index (index)}
+                    <div class="grayscale-80 hover:grayscale-0">
+                      <Item piece={accessory} />
+                    </div>
+                  {/each}
+                </ScrollAreaItems>
+              </div>
+            {/if}
+          </Collapsible.Content>
+        </Collapsible.Root>
+      {/if}
+    </div>
   {:else}
     <EmptyStat title="No Accessories" description="This player doesn't have any accessories" icon={GemIcon} />
   {/if}

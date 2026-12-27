@@ -7,7 +7,7 @@
   import { Pane, PaneGroup, PaneResizer } from "paneforge";
   import { untrack } from "svelte";
   import { SEO } from "#lib/components/misc";
-  import { isAppError, Notice } from "#lib/components/notices";
+  import { Notice } from "#lib/components/notices";
   import Main from "#lib/layouts/stats/Main.svelte";
   import SkinColumn from "#lib/layouts/stats/SkinColumn.svelte";
   import StatsSkeleton from "#lib/layouts/stats/StatsSkeleton.svelte";
@@ -113,21 +113,8 @@
     }
   });
 
-  afterNavigate(async ({ from, to, willUnload, shallow, type }) => {
+  afterNavigate(async ({ shallow, type }) => {
     if (shallow && type === "goto") return;
-
-    if (from && to) {
-      const { params: fromParams } = from;
-      const { params: toParams } = to;
-      if (
-        fromParams &&
-        toParams &&
-        (fromParams.ign !== toParams.ign || fromParams.profile !== toParams.profile) &&
-        !willUnload
-      ) {
-        internalState.openCommand = false;
-      }
-    }
 
     const navigationKey = routeKey;
     try {
@@ -203,9 +190,7 @@
             <div class="flex h-dvh items-center justify-center">
               <Notice
                 title={
-                  isAppError(err) && err.status === 404
-                    ? "Player or profile not found"
-                    : "An unexpected error has occurred"
+                  (err as App.Error).status === 404 ? "Player or profile not found" : "An unexpected error has occurred"
                 }
                 type="error"
                 error={err}

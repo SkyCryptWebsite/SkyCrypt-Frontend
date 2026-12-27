@@ -1,7 +1,7 @@
-import type { SectionID, SectionName } from "#lib/sections/types";
+import type { SectionName } from "#lib/sections/types";
 import type { CombinedOutput } from "#lib/shared/api/orval-generated";
 
-export const sections: SectionID[] = [
+export const sections = [
   { id: 0, name: "Gear" },
   { id: 1, name: "Accessories" },
   { id: 2, name: "Pets" },
@@ -16,7 +16,7 @@ export const sections: SectionID[] = [
   { id: 11, name: "Rift" },
   { id: 12, name: "Misc" },
   { id: 13, name: "Leaderboards" }
-];
+] as const satisfies readonly { id: number; name: string }[];
 
 /** Inventory and Leaderboards load their own data. */
 export const SECTION_DATA = {

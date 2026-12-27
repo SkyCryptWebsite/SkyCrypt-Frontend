@@ -8,14 +8,8 @@
   import type { PlayerStat } from "#lib/shared/api/orval-generated";
   import { cn } from "#lib/shared/utils";
 
-  type Props = {
-    data: PlayerStat;
-    class?: string | null | undefined;
-  };
+  let { data }: { data: PlayerStat } = $props();
 
-  let { data, class: className = undefined }: Props = $props();
-
-  let open = $state(false);
   let iconRef = $state<HTMLElement | null>(null);
 
   const internalState = getInternalState();
@@ -23,8 +17,7 @@
 </script>
 
 <Tooltip.Trigger
-  class={cn("flex-nowrap gap-2 p-0", `text-minecraft-${data.color}`, className)}
-  onpointerdown={() => (open = !open)}
+  class="flex-nowrap gap-2 p-0 text-minecraft-{data.color}"
   onclick={() => (internalState.content = tooltipContent)}
   tether={genericTooltipTether}
   payload={{

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveItemTexture } from "./resolve-item-texture";
+import { resolveTexturePack } from "./resolve-item-texture";
 
-describe("resolveItemTexture", () => {
+describe("resolveTexturePack", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -15,8 +15,8 @@ describe("resolveItemTexture", () => {
     vi.stubGlobal("fetch", fetch);
 
     const textureUrl = "/api/item/RETRY_TEST_ITEM";
-    expect(await resolveItemTexture(textureUrl)).toEqual({ texture: textureUrl });
-    expect(await resolveItemTexture(textureUrl)).toEqual({ texture: "/resolved.png", texture_pack: "FURFSKY" });
+    expect(await resolveTexturePack(textureUrl)).toBeUndefined();
+    expect(await resolveTexturePack(textureUrl)).toBe("FURFSKY");
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 });

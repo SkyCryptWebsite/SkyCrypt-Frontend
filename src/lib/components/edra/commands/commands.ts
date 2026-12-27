@@ -1,13 +1,12 @@
 import type { LucideIcon } from "$types";
 import AlignCenter from "@lucide/svelte/icons/align-center";
-import AlighJustify from "@lucide/svelte/icons/align-justify";
+import AlignJustify from "@lucide/svelte/icons/align-justify";
 import AlignLeft from "@lucide/svelte/icons/align-left";
 import AlignRight from "@lucide/svelte/icons/align-right";
 import Audio from "@lucide/svelte/icons/audio-lines";
 import Bold from "@lucide/svelte/icons/bold";
 import Code from "@lucide/svelte/icons/code";
 import IFrame from "@lucide/svelte/icons/code-xml";
-import FileCode from "@lucide/svelte/icons/file-code";
 import Heading1 from "@lucide/svelte/icons/heading-1";
 import Heading2 from "@lucide/svelte/icons/heading-2";
 import Heading3 from "@lucide/svelte/icons/heading-3";
@@ -28,8 +27,6 @@ import Table from "@lucide/svelte/icons/table";
 import Underline from "@lucide/svelte/icons/underline";
 import Undo from "@lucide/svelte/icons/undo-2";
 import Video from "@lucide/svelte/icons/video";
-import type { Node } from "@tiptap/pm/model";
-import strings from "../strings";
 import { type Editor } from "../tiptap";
 import { ISMAC } from "../utils";
 
@@ -39,7 +36,6 @@ export interface EdraCommand {
   tooltip: string;
   shortCut?: string;
   onClick?: (editor: Editor) => void;
-  turnInto?: (editor: Editor, node: Node, pos: number) => void;
   isActive?: (editor: Editor) => boolean;
   clickable?: (editor: Editor) => boolean;
 }
@@ -49,7 +45,7 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Undo,
       name: "undo",
-      tooltip: strings.command.undo,
+      tooltip: "Undo",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"}Z`,
       onClick: (editor) => {
         editor.chain().focus().undo().run();
@@ -61,7 +57,7 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Redo,
       name: "redo",
-      tooltip: strings.command.redo,
+      tooltip: "Redo",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"}Y`,
       onClick: (editor) => {
         editor.chain().focus().redo().run();
@@ -71,85 +67,29 @@ export const commands: Record<string, EdraCommand[]> = {
       }
     }
   ],
-  headings: [
-    {
-      icon: Heading1,
-      name: "h1",
-      tooltip: strings.command.h1,
-      shortCut: `${ISMAC ? "⌘⌥" : "Ctrl+Alt+"}1`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleHeading({ level: 1 }).run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setHeading({ level: 1 }).run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleHeading({ level: 1 });
-      },
-      isActive: (editor) => {
-        return editor.isActive("heading", { level: 1 });
-      }
+  headings: (
+    [
+      [1, Heading1],
+      [2, Heading2],
+      [3, Heading3],
+      [4, Heading4]
+    ] as const
+  ).map(([level, icon]) => ({
+    icon,
+    name: `h${level}`,
+    tooltip: `Heading ${level}`,
+    shortCut: `${ISMAC ? "⌘⌥" : "Ctrl+Alt+"}${level}`,
+    onClick: (editor) => {
+      editor.chain().focus().toggleHeading({ level }).run();
     },
-    {
-      icon: Heading2,
-      name: "h2",
-      tooltip: strings.command.h2,
-      shortCut: `${ISMAC ? "⌘⌥" : "Ctrl+Alt+"}2`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleHeading({ level: 2 }).run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setHeading({ level: 2 }).run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleHeading({ level: 2 });
-      },
-      isActive: (editor) => {
-        return editor.isActive("heading", { level: 2 });
-      }
-    },
-    {
-      icon: Heading3,
-      name: "h3",
-      tooltip: strings.command.h3,
-      shortCut: `${ISMAC ? "⌘⌥" : "Ctrl+Alt+"}3`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleHeading({ level: 3 }).run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setHeading({ level: 3 }).run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleHeading({ level: 3 });
-      },
-      isActive: (editor) => {
-        return editor.isActive("heading", { level: 3 });
-      }
-    },
-    {
-      icon: Heading4,
-      name: "h4",
-      tooltip: strings.command.h4,
-      shortCut: `${ISMAC ? "⌘⌥" : "Ctrl+Alt+"}4`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleHeading({ level: 4 }).run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setHeading({ level: 4 }).run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleHeading({ level: 4 });
-      },
-      isActive: (editor) => {
-        return editor.isActive("heading", { level: 4 });
-      }
-    }
-  ],
+    clickable: (editor) => editor.can().toggleHeading({ level }),
+    isActive: (editor) => editor.isActive("heading", { level })
+  })),
   "text-formatting": [
     {
       icon: Link,
       name: "link",
-      tooltip: strings.command.link,
+      tooltip: "Link",
       onClick: (editor) => {
         if (editor.isActive("link")) {
           editor.chain().focus().unsetLink().run();
@@ -172,9 +112,6 @@ export const commands: Record<string, EdraCommand[]> = {
       onClick: (editor) => {
         editor.chain().focus().setParagraph().run();
       },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setParagraph().run();
-      },
       clickable: (editor) => {
         return editor.can().setParagraph();
       },
@@ -185,13 +122,10 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Bold,
       name: "bold",
-      tooltip: strings.command.bold,
+      tooltip: "Bold",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"}B`,
       onClick: (editor) => {
         editor.chain().focus().toggleBold().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setMark("bold").run();
       },
       clickable: (editor) => {
         return editor.can().toggleBold();
@@ -203,13 +137,10 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Italic,
       name: "italic",
-      tooltip: strings.command.italic,
+      tooltip: "Italic",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"}I`,
       onClick: (editor) => {
         editor.chain().focus().toggleItalic().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setMark("italic").run();
       },
       clickable: (editor) => {
         return editor.can().toggleItalic();
@@ -221,13 +152,10 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Underline,
       name: "underline",
-      tooltip: strings.command.underline,
+      tooltip: "Underline",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"}U`,
       onClick: (editor) => {
         editor.chain().focus().toggleUnderline().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setMark("underline").run();
       },
       clickable: (editor) => {
         return editor.can().toggleUnderline();
@@ -239,13 +167,10 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: StrikeThrough,
       name: "strikethrough",
-      tooltip: strings.command.strikethrough,
+      tooltip: "Strikethrough",
       shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}S`,
       onClick: (editor) => {
         editor.chain().focus().toggleStrike().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).setMark("strike").run();
       },
       clickable: (editor) => {
         return editor.can().toggleStrike();
@@ -257,13 +182,10 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Quote,
       name: "blockQuote",
-      tooltip: strings.command.blockQuote,
+      tooltip: "BlockQuote",
       shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}B`,
       onClick: (editor) => {
         editor.chain().focus().toggleBlockquote().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleBlockquote().run();
       },
       clickable: (editor) => {
         return editor.can().toggleBlockquote();
@@ -275,13 +197,10 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Code,
       name: "code",
-      tooltip: strings.command.code,
+      tooltip: "Inline Code",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"}E`,
       onClick: (editor) => {
         editor.chain().focus().toggleCode().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleCodeBlock().run();
       },
       clickable: (editor) => {
         return editor.can().toggleCode();
@@ -291,27 +210,9 @@ export const commands: Record<string, EdraCommand[]> = {
       }
     },
     {
-      icon: FileCode,
-      name: "codeBlock",
-      tooltip: strings.command.codeBlock,
-      shortCut: `${ISMAC ? "⌘⌥" : "Ctrl+Shift+"}C`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleCodeBlock({ language: "plaintext" }).run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleCodeBlock({ language: "plaintext" }).run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleCodeBlock({ language: "plaintext" });
-      },
-      isActive: (editor) => {
-        return editor.isActive("codeBlock");
-      }
-    },
-    {
       icon: Superscript,
       name: "superscript",
-      tooltip: strings.command.superscript,
+      tooltip: "Superscript",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"}.`,
       onClick: (editor) => {
         editor.chain().focus().toggleSuperscript().run();
@@ -326,7 +227,7 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: Subscript,
       name: "subscript",
-      tooltip: strings.command.subscript,
+      tooltip: "Subscript",
       shortCut: `${ISMAC ? "⌘" : "Ctrl+"},`,
       onClick: (editor) => {
         editor.chain().focus().toggleSubscript().run();
@@ -339,96 +240,42 @@ export const commands: Record<string, EdraCommand[]> = {
       }
     }
   ],
-  alignment: [
-    {
-      icon: AlignLeft,
-      name: "align-left",
-      tooltip: strings.command.alignLeft,
-      shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}L`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleTextAlign("left").run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleTextAlign("left").run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleTextAlign("left");
-      },
-      isActive: (editor) => editor.isActive({ textAlign: "left" })
+  alignment: (
+    [
+      ["left", AlignLeft, "Align Left", "L"],
+      ["center", AlignCenter, "Align Center", "E"],
+      ["right", AlignRight, "Align Right", "R"],
+      ["justify", AlignJustify, "Align Justify", "J"]
+    ] as const
+  ).map(([textAlign, icon, tooltip, key]) => ({
+    icon,
+    name: `align-${textAlign}`,
+    tooltip,
+    shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}${key}`,
+    onClick: (editor) => {
+      editor.chain().focus().toggleTextAlign(textAlign).run();
     },
-    {
-      icon: AlignCenter,
-      name: "align-center",
-      tooltip: strings.command.alignCenter,
-      shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}E`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleTextAlign("center").run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleTextAlign("center").run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleTextAlign("center");
-      },
-      isActive: (editor) => editor.isActive({ textAlign: "center" })
-    },
-    {
-      icon: AlignRight,
-      name: "align-right",
-      tooltip: strings.command.alignRight,
-      shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}R`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleTextAlign("right").run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleTextAlign("right").run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleTextAlign("right");
-      },
-      isActive: (editor) => editor.isActive({ textAlign: "right" })
-    },
-    {
-      icon: AlighJustify,
-      name: "align-justify",
-      tooltip: strings.command.alignJustify,
-      shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}J`,
-      onClick: (editor) => {
-        editor.chain().focus().toggleTextAlign("justify").run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleTextAlign("justify").run();
-      },
-      clickable: (editor) => {
-        return editor.can().toggleTextAlign("justify");
-      },
-      isActive: (editor) => editor.isActive({ textAlign: "justify" })
-    }
-  ],
+    clickable: (editor) => editor.can().toggleTextAlign(textAlign),
+    isActive: (editor) => editor.isActive({ textAlign })
+  })),
   lists: [
     {
       icon: List,
       name: "bulletList",
-      tooltip: strings.command.bulletList,
+      tooltip: "Bullet List",
       shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}8`,
       onClick: (editor) => {
         editor.chain().focus().toggleBulletList().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleBulletList().run();
       },
       isActive: (editor) => editor.isActive("bulletList")
     },
     {
       icon: ListOrdered,
       name: "orderedList",
-      tooltip: strings.command.orderedList,
+      tooltip: "Ordered List",
       shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}7`,
       onClick: (editor) => {
         editor.chain().focus().toggleOrderedList().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleOrderedList().run();
       },
       clickable: (editor) => {
         return editor.can().toggleOrderedList();
@@ -440,13 +287,10 @@ export const commands: Record<string, EdraCommand[]> = {
     {
       icon: ListChecks,
       name: "taskList",
-      tooltip: strings.command.taskList,
+      tooltip: "Task List",
       shortCut: `${ISMAC ? "⌘⇧" : "Ctrl+Shift+"}9`,
       onClick: (editor) => {
         editor.chain().focus().toggleTaskList().run();
-      },
-      turnInto: (editor, _node, pos) => {
-        editor.chain().setNodeSelection(pos).toggleTaskList().run();
       },
       clickable: (editor) => {
         return editor.can().toggleTaskList();
@@ -456,49 +300,27 @@ export const commands: Record<string, EdraCommand[]> = {
       }
     }
   ],
-  media: [
-    {
-      icon: Image,
-      name: "image-placeholder",
-      tooltip: strings.command.imagePlaceholder,
-      onClick: (editor) => {
-        editor.chain().focus().insertMediaPlaceholder({ mediaType: "image" }).run();
-      },
-      isActive: (editor) => editor.isActive("mediaPlaceholder", { mediaType: "image" })
+  media: (
+    [
+      ["image", Image, "Image Placeholder"],
+      ["video", Video, "Video Placeholder"],
+      ["audio", Audio, "Audio Placeholder"],
+      ["iframe", IFrame, "Iframe Placeholder"]
+    ] as const
+  ).map(([mediaType, icon, tooltip]) => ({
+    icon,
+    name: `${mediaType}-placeholder`,
+    tooltip,
+    onClick: (editor) => {
+      editor.chain().focus().insertMediaPlaceholder({ mediaType }).run();
     },
-    {
-      icon: Video,
-      name: "video-placeholder",
-      tooltip: strings.command.videoPlaceholder,
-      onClick: (editor) => {
-        editor.chain().focus().insertMediaPlaceholder({ mediaType: "video" }).run();
-      },
-      isActive: (editor) => editor.isActive("mediaPlaceholder", { mediaType: "video" })
-    },
-    {
-      icon: Audio,
-      name: "audio-placeholder",
-      tooltip: strings.command.audioPlaceholder,
-      onClick: (editor) => {
-        editor.chain().focus().insertMediaPlaceholder({ mediaType: "audio" }).run();
-      },
-      isActive: (editor) => editor.isActive("mediaPlaceholder", { mediaType: "audio" })
-    },
-    {
-      icon: IFrame,
-      name: "iframe-placeholder",
-      tooltip: strings.command.iframePlaceholder,
-      onClick: (editor) => {
-        editor.chain().focus().insertMediaPlaceholder({ mediaType: "iframe" }).run();
-      },
-      isActive: (editor) => editor.isActive("mediaPlaceholder", { mediaType: "iframe" })
-    }
-  ],
+    isActive: (editor) => editor.isActive("mediaPlaceholder", { mediaType })
+  })),
   table: [
     {
       icon: Table,
       name: "table",
-      tooltip: strings.command.table,
+      tooltip: "Table",
       onClick: (editor) => {
         if (editor.isActive("table")) {
           const del = confirm("Do you really want to delete this table??");

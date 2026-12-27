@@ -20,7 +20,7 @@ export function createDiscordEmbed(data: EmbedData) {
   const title = rank + data.username + profileName.replace(/[\\[\]*_`<>]/g, "\\$&").replace(/[\r\n]/g, " ");
   const summary = {
     type: 10 as const,
-    content: `### [${title}](${profileUrl})\n${getLongDescription(data).trim()}`
+    content: `### [${title}](${profileUrl})\n${getLongDescription(data)}`
   };
 
   return {
@@ -76,8 +76,4 @@ export function createDiscordEmbed(data: EmbedData) {
       ]
     }
   } satisfies { component: APIContainerComponent };
-}
-
-export function serializeDiscordEmbed(embed: { component: APIContainerComponent }): string {
-  return JSON.stringify(embed).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
 }

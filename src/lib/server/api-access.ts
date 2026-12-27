@@ -33,10 +33,7 @@ export async function reopenKeyRequests(executor: Executor, accessRequestId: str
     .where(and(eq(rateLimitRequest.apiKeyRequestId, accessRequestId), closedByRevoke));
 }
 
-/**
- * Takes all API access from a banned user: disables their keys, revokes an approval that has no key yet and closes
- * their open requests. Returns how many keys were disabled. `staffId` is `null` for automatic bans.
- */
+/** For bans; returns how many keys were disabled. `staffId` is `null` for automatic ones. */
 export async function revokeApiAccess(executor: Executor, userId: string, staffId: string | null) {
   // First, so a key generated at this moment either finds its approval gone or is there to be disabled.
   await executor

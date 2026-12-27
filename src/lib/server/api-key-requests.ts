@@ -2,9 +2,7 @@ import type { ApiKeyRequestStatus, RateLimitRequestStatus } from "#lib/shared/co
 
 export const REAPPLY_COOLDOWN_MS = 1000 * 60 * 60 * 24 * 3; // 3 days
 
-type LatestRequest =
-  | { status: ApiKeyRequestStatus | RateLimitRequestStatus; reviewedAt: Date | null; updatedAt: Date }
-  | undefined;
+type LatestRequest = { status: ApiKeyRequestStatus | RateLimitRequestStatus; reviewedAt: Date | null } | undefined;
 
 /** Staff revoke an approval by disabling its key; the user may then request a new one. */
 export function getEffectiveStatus(status: ApiKeyRequestStatus, keyEnabled: boolean | undefined): ApiKeyRequestStatus {
@@ -12,8 +10,8 @@ export function getEffectiveStatus(status: ApiKeyRequestStatus, keyEnabled: bool
 }
 
 export function getReapplyAt(request: LatestRequest) {
-  if (request?.status !== "denied") return null;
-  return new Date((request.reviewedAt ?? request.updatedAt).getTime() + REAPPLY_COOLDOWN_MS);
+  if (request?.status !== "denied" || !request.reviewedAt) return null;
+  return new Date(request.reviewedAt.getTime() + REAPPLY_COOLDOWN_MS);
 }
 
 /** Why the user can't submit a new API access request, or `null` when they can. */

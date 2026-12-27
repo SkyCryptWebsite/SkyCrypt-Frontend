@@ -1,5 +1,4 @@
-import { error, isHttpError } from "@sveltejs/kit";
-import { log } from "evlog";
+import { error } from "@sveltejs/kit";
 import { auth } from "#lib/server/auth";
 import { getPreviewPost, getPublishedPost } from "#lib/server/newsroom";
 import { can } from "#lib/shared/roles";
@@ -17,13 +16,7 @@ export const load: PageServerLoad = async ({ params, url, request, setHeaders })
   }
 
   setHeaders({ "cache-control": "public, s-maxage=60, stale-while-revalidate=600" });
-  try {
-    const post = await getPublishedPost(params.slug);
-    if (!post) error(404, "Not found");
-    return { post, preview: false };
-  } catch (e) {
-    if (isHttpError(e)) throw e;
-    log.error({ action: "newsroom.fetch_post", slug: params.slug, error: e });
-    error(503, "Newsroom is temporarily unavailable");
-  }
+  const post = await getPublishedPost(params.slug);
+  if (!post) error(404, "Not found");
+  return { post, preview: false };
 };

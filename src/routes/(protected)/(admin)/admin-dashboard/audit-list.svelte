@@ -8,14 +8,12 @@
     entries: AuditEntry[];
     /** Hide the target where every entry is about the page it's on. */
     showTarget?: boolean;
-    empty?: string;
   };
 
-  let { entries, showTarget = false, empty = "No staff actions yet." }: Props = $props();
+  let { entries, showTarget = false }: Props = $props();
   const link = "rounded-sm underline-offset-4 hover:underline";
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Links come resolved from links.ts. -->
 {#if entries.length}
   <ul class="flex flex-col divide-y">
     {#each entries as entry (entry.id)}
@@ -52,5 +50,5 @@
     {/each}
   </ul>
 {:else}
-  <p class="text-sm text-muted-foreground">{empty}</p>
+  <p class="text-sm text-muted-foreground">No staff actions yet.</p>
 {/if}

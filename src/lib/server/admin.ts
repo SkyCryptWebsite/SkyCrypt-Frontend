@@ -8,10 +8,7 @@ import { adminAuditLog, user } from "#lib/server/db/schema";
 import type { AuditAction } from "#lib/shared/admin";
 import { can, outranks, type Permissions } from "#lib/shared/roles";
 
-/**
- * Loads a fresh session (bypassing the 5 minute cookie cache, so demotions apply immediately) and requires dashboard
- * access plus the given permissions.
- */
+/** Bypasses the 5 minute cookie cache, so a demotion applies immediately. */
 export async function requireStaff(permissions?: Permissions) {
   const { request } = getRequestEvent();
   const session = await auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true } });

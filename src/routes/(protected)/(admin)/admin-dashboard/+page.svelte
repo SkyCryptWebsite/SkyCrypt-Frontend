@@ -62,7 +62,6 @@
   });
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Resolved above and in links.ts. -->
 <PageHeader {title}>
   {#snippet description()}
     <dl class="flex flex-wrap gap-x-5 gap-y-1">
@@ -132,7 +131,6 @@
     {/if}
   </section>
 {/if}
-<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 {#if overview.recent}
   <section class="flex flex-col gap-4" aria-labelledby="staff-activity">

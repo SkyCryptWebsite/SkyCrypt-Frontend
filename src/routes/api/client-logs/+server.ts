@@ -1,14 +1,11 @@
 import { error } from "@sveltejs/kit";
-import { allowClientLog, sanitizeClientLog } from "#lib/server/client-logs";
+import { sanitizeClientLog } from "#lib/server/client-logs";
+import { allowAction } from "#lib/server/rate-limit";
 import type { RequestHandler } from "./$types";
 
 const MAX_BODY_BYTES = 8192;
 
-/**
- * Receives browser logs from `evlog/client`. Intentionally unauthenticated (logged-out users hit errors too), so the
- * payload is untrusted: same-origin only, size capped, rate limited per IP, and flattened by `sanitizeClientLog`. The
- * request's own wide event becomes the client log, so it already carries the user, user agent and country.
- */
+/** Unauthenticated, because logged-out visitors hit errors too, so nothing in the payload can be trusted. */
 export const POST: RequestHandler = async ({ request, url, locals, getClientAddress }) => {
   const source = request.headers.get("origin") ?? request.headers.get("referer");
   // url comes from the runtime ORIGIN; Host and X-Forwarded-Host hold the internal Traefik hostname behind nginx.
@@ -20,7 +17,7 @@ export const POST: RequestHandler = async ({ request, url, locals, getClientAddr
   } catch {
     // ADDRESS_HEADER is set but missing on this request; rate limit it with the other unidentified clients.
   }
-  if (!allowClientLog(address)) {
+  if (!allowAction(`log:${address}`, 30, 60_000)) {
     // Looping tabs on old builds send millions of these a day; logging each rejection would flood HyperDX.
     locals.log.discard();
     error(429, "Too many requests");

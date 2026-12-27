@@ -13,8 +13,8 @@ const THIRD_PARTY =
 // The browser delivers the skipped notifications next frame, so nothing breaks; one Edge tab sent 1,800 an hour.
 // Still dropped here because tabs opened before hooks.client.ts filtered it keep sending it.
 const BENIGN = /^ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)/;
-// The connection dropped while the browser refetched the service worker; it retries on the next page. This was 94% of
-// error logs. A broken or blocked worker reports another reason, which is kept.
+// The connection dropped while the browser refetched the service worker; it retries on the next page. A broken or
+// blocked worker reports another reason, which is kept.
 const WORKER_FETCH_FAILED =
   /^Failed to register a ServiceWorker .*: An unknown error occurred when fetching the script\.$/;
 const TRANSIENT =
@@ -24,10 +24,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const clip = (value: unknown, max: number) => (typeof value === "string" ? value.slice(0, max) : undefined);
 
-/**
- * Turns an untrusted browser payload into a flat, size-capped record, or null when it should be dropped (debug/trace or
- * malformed). Everything lands under `client`, so it can never overwrite server-set fields like `level` or `path`.
- */
+/** `null` means drop it. Extra keys stay under `client`, so they can't overwrite fields like `level`. */
 export function sanitizeClientLog(body: unknown): ClientLogEntry | null {
   if (!isRecord(body)) return null;
   const level = body.level === "fatal" ? "error" : body.level;
@@ -68,21 +65,3 @@ export function sanitizeClientLog(body: unknown): ClientLogEntry | null {
 
   return { level: transient && level === "error" ? "warn" : level, client };
 }
-
-/** Fixed-window limiter per key. In-memory, so running multiple replicas needs a shared store such as Redis. */
-export function createRateLimiter(limit: number, windowMs: number, now: () => number = Date.now) {
-  const hits = new Map<string, { count: number; resetAt: number }>();
-  return (key: string): boolean => {
-    const t = now();
-    if (hits.size > 10_000) for (const [k, v] of hits) if (v.resetAt <= t) hits.delete(k);
-    const entry = hits.get(key);
-    if (!entry || entry.resetAt <= t) {
-      hits.set(key, { count: 1, resetAt: t + windowMs });
-      return true;
-    }
-    entry.count++;
-    return entry.count <= limit;
-  };
-}
-
-export const allowClientLog = createRateLimiter(30, 60_000);

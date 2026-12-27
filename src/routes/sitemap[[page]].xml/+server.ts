@@ -56,9 +56,6 @@ export const GET: RequestHandler = async ({ params }) => {
       /^\/dashboard(?:$|\/)/,
       /^\/admin-dashboard(?:$|\/)/
     ],
-    headers: {
-      "cache-control": "max-age=0, s-maxage=3600"
-    },
     page: params.page
   });
 };

@@ -34,9 +34,6 @@ declare global {
     interface Platform {
       context?: { waitUntil?: (promise: Promise<unknown>) => void };
     }
-    namespace Superforms {
-      type Message = { type: "error" | "success"; text: string };
-    }
 
     interface Locals {
       log: RequestLogger;

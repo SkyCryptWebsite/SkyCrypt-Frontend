@@ -31,6 +31,13 @@ describe("renderContent", () => {
     expect(renderContent(doc({ type: "image", attrs: { src: "javascript:alert(1)" } }))).not.toContain("img");
   });
 
+  it("leaves out the styling of pasted table cells", () => {
+    const cell = (type: string) => ({ type, attrs: { style: "position:fixed" }, content: [{ type: "paragraph" }] });
+    const table = { type: "table", content: [{ type: "tableRow", content: [cell("tableHeader"), cell("tableCell")] }] };
+    expect(() => assertValidContent(doc(table))).not.toThrow();
+    expect(renderContent(doc(table))).not.toContain("position");
+  });
+
   it("escapes text", () => {
     expect(renderContent(doc({ type: "paragraph", content: [text("<script>")] }))).toContain("&lt;script&gt;");
   });
@@ -44,13 +51,21 @@ describe("assertValidContent", () => {
     expect(() => assertValidContent(doc({ type: "mediaPlaceholder" }))).toThrow();
   });
 
+  it("still accepts and renders headings with the ids older posts were saved with", () => {
+    const old = doc({ type: "heading", attrs: { level: 2, id: "a", "data-toc-id": "a" }, content: [text("Title")] });
+    expect(() => assertValidContent(old)).not.toThrow();
+    expect(renderContent(old)).toBe("<h2>Title</h2>");
+  });
+
   it("only allows text and links in banners", () => {
     expect(() => assertValidContent(link("/newsroom"), "banner")).not.toThrow();
     expect(() => assertValidContent(doc({ type: "heading", attrs: { level: 1 } }), "banner")).toThrow();
   });
 
   it("allows site paths and anchors but not protocol-relative links", () => {
-    expect(isSafeHref("//evil.example")).toBe(false);
+    expect(isSafeHref("/newsroom")).toBe(true);
+    for (const href of ["//evil.example", "/\\evil.example", "/\t/evil.example"])
+      expect(isSafeHref(href), href).toBe(false);
     expect(isSafeHref("#section")).toBe(true);
     expect(isSafeHref("mailto:team@example.com")).toBe(true);
   });

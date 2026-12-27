@@ -24,9 +24,9 @@
   import { Badge } from "$ui/badge";
   import { cn } from "#lib/shared/utils";
 
-  const { type, class: className }: { type: PostType; class?: string } = $props();
+  const { type }: { type: PostType } = $props();
 </script>
 
-<Badge variant="default" class={cn("text-xs tracking-wide uppercase", TYPE_STYLES[type], className)}>
+<Badge variant="default" class={cn("text-xs tracking-wide uppercase", TYPE_STYLES[type])}>
   {POST_TYPE_LABELS[type]}
 </Badge>

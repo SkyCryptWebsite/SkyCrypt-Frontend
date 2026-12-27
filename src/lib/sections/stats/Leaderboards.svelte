@@ -10,8 +10,6 @@
   import { Section, SectionBoundary, SectionSubtitle } from "#lib/components/sections";
   import { getPlayerLeaderboardRanks, listLeaderboards } from "#lib/shared/api/skycrypt-api.remote";
 
-  let { order }: { order: number } = $props();
-
   const PREVIEW_COUNT = 16;
 
   const profile = $derived(getProfileContext().current);
@@ -35,8 +33,8 @@
   }
 </script>
 
-<Section id="Leaderboards" {order}>
-  {#if profile?.uuid && profile.profile_id}
+<Section id="Leaderboards">
+  {#if profile.uuid && profile.profile_id}
     {const uuid = $derived(profile.uuid)}
     {const profileId = $derived(profile.profile_id)}
     <SectionBoundary query={() => loadRanks(uuid, profileId)}>
@@ -70,7 +68,7 @@
                 </div>
               </dl>
               <Button href={resolve("/leaderboards")} variant="outline" class="font-semibold">
-                <TrophyIcon class="size-4" aria-hidden="true" /> All Leaderboards
+                <TrophyIcon class="size-4" /> All Leaderboards
               </Button>
             </div>
 
@@ -79,7 +77,7 @@
               {const open = $derived(expanded.has(id))}
               <div class="rounded-xl border p-4">
                 <div class="flex items-baseline justify-between gap-4">
-                  <SectionSubtitle class="my-0">{category.name}</SectionSubtitle>
+                  <SectionSubtitle>{category.name}</SectionSubtitle>
                   <span class="font-bold text-muted-foreground tabular-nums">{format(ranks.length)}</span>
                 </div>
                 <ul id="leaderboard-ranks-{id}" class="mt-4 grid grid-cols-1 gap-x-6 gap-y-0.5 @2xl:grid-cols-2">

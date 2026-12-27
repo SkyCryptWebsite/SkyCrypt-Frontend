@@ -37,8 +37,13 @@ export const getSessions = query(async () => {
     .sort((a, b) => Number(b.current) - Number(a.current));
 });
 
-export const revokeSession = command(z.string().min(1), async (id) => {
+/** Signs out one session, or every session except the current one when no id is given. */
+export const revokeSession = command(z.string().min(1).optional(), async (id) => {
   const { session, headers } = await requireSession();
+  if (id === undefined) {
+    await auth.api.revokeOtherSessions({ headers });
+    return;
+  }
   const [target] = await db
     .select({ token: sessionTable.token })
     .from(sessionTable)

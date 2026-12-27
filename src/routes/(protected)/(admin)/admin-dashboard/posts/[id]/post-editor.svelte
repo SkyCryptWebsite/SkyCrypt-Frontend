@@ -144,10 +144,7 @@
         : nested
     );
 
-  /**
-   * Whether the version on the server is one of ours, whose response got lost on the way back. A colleague may also
-   * have published or unpublished the same text, so the status counts too.
-   */
+  /** A save's response can get lost. A colleague may have published the same text, so the status counts too. */
   async function recoverVersion() {
     await getPost(id).refresh();
     const { current } = getPost(id);
@@ -211,7 +208,7 @@
     saving = true;
     try {
       const next: PostData = JSON.parse(json);
-      version = await send({ data: next }, async () => savePost({ id, version, data: next }).updates(getPost(id)));
+      version = await send({ data: next }, () => savePost({ id, version, data: next }));
       savedJson = json;
       saveError = failedJson = null;
     } catch (error) {
@@ -242,7 +239,6 @@
     leave = () => {
       leaving = true;
       if (navigation.type === "popstate") history.go(navigation.delta);
-      // eslint-disable-next-line svelte/no-navigation-without-resolve -- The navigation this one stands in for.
       else void goto(to.url);
     };
     await save();
@@ -538,9 +534,7 @@
         <Edra {editor}>
           <div class="flex items-start border-b p-1">
             <Edra.Toolbar
-              class="h-auto min-w-0 flex-1 flex-wrap gap-1 [&>[data-slot=separator]]:hidden {allTools
-                ? ''
-                : 'max-md:h-9 max-md:overflow-hidden'}" />
+              class="h-auto min-w-0 flex-1 flex-wrap gap-1 {allTools ? '' : 'max-md:h-9 max-md:overflow-hidden'}" />
             <Button
               variant="ghost"
               size="icon"
@@ -563,15 +557,7 @@
     class="flex flex-col gap-4 lg:sticky lg:top-16 lg:-m-1 lg:max-h-[calc(100svh-5rem)] lg:overflow-y-auto lg:mask-b-from-95% lg:p-1 lg:pb-8"
     aria-label="Post settings">
     <Panel title="Publishing">
-      <p class="-mt-3 text-sm text-muted-foreground">
-        {#if isScheduled && post.publishedAt}
-          Goes live {formatLocalDateTime(post.publishedAt)}.
-        {:else if isPublished && post.publishedAt}
-          Live since {formatLocalDateTime(post.publishedAt)}.
-        {:else}
-          Only staff can see drafts.
-        {/if}
-      </p>
+      {#if !isPublished}<p class="-mt-3 text-sm text-muted-foreground">Only staff can see drafts.</p>{/if}
       <Field.Field>
         <Field.FieldLabel for="post-publish-at">Publish date</Field.FieldLabel>
         <DateTimePicker id="post-publish-at" bind:value={publishAt} placeholder="When you publish" />
@@ -785,39 +771,37 @@
       <Sheet.Title>History</Sheet.Title>
       <Sheet.Description>Every publish is kept, and so is the draft you replace by restoring one.</Sheet.Description>
     </Sheet.Header>
-    {#if historyOpen}
-      <svelte:boundary>
-        {#snippet pending()}
-          <div class="flex justify-center p-6"><Spinner /></div>
-        {/snippet}
-        {const revisions = $derived(await listRevisions(id))}
-        <ol class="flex flex-col divide-y sm:px-2">
-          {#each revisions as revision (revision.id)}
-            <li class="flex items-center justify-between gap-3 p-4">
-              <div class="flex min-w-0 flex-col gap-1 text-sm">
-                <span class="flex min-w-0 items-center gap-2">
-                  <span class="truncate font-medium">{revision.data.title || "Untitled post"}</span>
-                  <StatusBadge status={revision.kind} />
-                </span>
-                <span class="text-muted-foreground">{formatLocalDateTime(revision.createdAt)}</span>
-                <Person {...profilePerson(revision.publishedBy)} class="text-muted-foreground" />
-              </div>
-              <ActionButton
-                variant="outline"
-                size="sm"
-                aria-label="Restore {revision.kind === 'draft' ? 'draft of ' : ''}{revision.data.title ||
-                'Untitled post'} from {formatLocalDateTime(revision.createdAt)}"
-                onclick={() => restore(revision.data)}
-                blocked={busy || conflict}>
-                Restore
-              </ActionButton>
-            </li>
-          {:else}
-            <li class="p-4 text-sm text-muted-foreground">No earlier versions.</li>
-          {/each}
-        </ol>
-      </svelte:boundary>
-    {/if}
+    <svelte:boundary>
+      {#snippet pending()}
+        <div class="flex justify-center p-6"><Spinner /></div>
+      {/snippet}
+      {const revisions = $derived(await listRevisions(id))}
+      <ol class="flex flex-col divide-y sm:px-2">
+        {#each revisions as revision (revision.id)}
+          <li class="flex items-center justify-between gap-3 p-4">
+            <div class="flex min-w-0 flex-col gap-1 text-sm">
+              <span class="flex min-w-0 items-center gap-2">
+                <span class="truncate font-medium">{revision.data.title || "Untitled post"}</span>
+                <StatusBadge status={revision.kind} />
+              </span>
+              <span class="text-muted-foreground">{formatLocalDateTime(revision.createdAt)}</span>
+              <Person {...profilePerson(revision.publishedBy)} class="text-muted-foreground" />
+            </div>
+            <ActionButton
+              variant="outline"
+              size="sm"
+              aria-label="Restore {revision.kind === 'draft' ? 'draft of ' : ''}{revision.data.title ||
+              'Untitled post'} from {formatLocalDateTime(revision.createdAt)}"
+              onclick={() => restore(revision.data)}
+              blocked={busy || conflict}>
+              Restore
+            </ActionButton>
+          </li>
+        {:else}
+          <li class="p-4 text-sm text-muted-foreground">No earlier versions.</li>
+        {/each}
+      </ol>
+    </svelte:boundary>
   </Sheet.Content>
 </Sheet.Root>
 

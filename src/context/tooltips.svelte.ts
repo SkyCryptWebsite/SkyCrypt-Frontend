@@ -9,14 +9,11 @@ type ItemTooltipPayload = {
 
 type GenericTooltipPayload = TooltipContentPropsWithoutHTML & {
   class: ClassValue | undefined | null;
-  tooltipContent?: string;
   showTooltip?: boolean;
 };
 
 const itemTooltipTether = Tooltip.createTether<ItemTooltipPayload>();
 
 const genericTooltipTether = Tooltip.createTether<GenericTooltipPayload>();
-
-if (!itemTooltipTether || !genericTooltipTether) throw new Error("Failed to create tooltip tether");
 
 export { genericTooltipTether, itemTooltipTether };
