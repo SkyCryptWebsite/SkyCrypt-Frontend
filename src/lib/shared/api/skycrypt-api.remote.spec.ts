@@ -1,10 +1,17 @@
 import { createRequestLogger, log } from "evlog";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getLeaderboard, getSelectedProfileEmbed, getSelectedProfileStats } from "./skycrypt-api.remote";
+import {
+  getLeaderboard,
+  getProfileStats,
+  getSavedProfileStats,
+  getSelectedProfileEmbed,
+  getSelectedProfileStats
+} from "./skycrypt-api.remote";
 
 const event = vi.hoisted(() => ({ isDataRequest: false, locals: {} as App.Locals }));
 const api = vi.hoisted(() => ({
   getLeaderboard: vi.fn(),
+  getProfileStats: vi.fn(),
   getSelectedProfileEmbed: vi.fn(),
   getSelectedProfileStats: vi.fn()
 }));
@@ -17,6 +24,8 @@ vi.mock("$app/server", () => {
 vi.mock("#lib/shared/api/orval-generated", () => api);
 
 const uuid = "tiltedhoney";
+const fetchedAt = "2026-12-27T15:41:00Z";
+const answer = (headers?: HeadersInit) => ({ status: 200, data: { username: uuid }, headers: new Headers(headers) });
 
 beforeEach(() => {
   event.locals.log = createRequestLogger({ path: "/stats/a" });
@@ -80,4 +89,19 @@ describe("getLeaderboard", () => {
     await expect(batch(boards)).rejects.toMatchObject({ status: 400 });
     expect(api.getLeaderboard).not.toHaveBeenCalled();
   });
+});
+
+it("says how old the stats are when the backend couldn't reach Hypixel", async () => {
+  api.getProfileStats.mockResolvedValue(answer({ "X-SkyCrypt-Stale": fetchedAt }));
+  api.getSelectedProfileStats.mockResolvedValue(answer({ "X-SkyCrypt-Stale": fetchedAt }));
+  expect(await getProfileStats({ uuid, profileId: "Apple" })).toEqual({ username: uuid, staleSince: fetchedAt });
+  expect(await getSelectedProfileStats({ uuid })).toEqual({ username: uuid, staleSince: fetchedAt });
+});
+
+it("says nothing about current stats, or about saved ones the page asked for", async () => {
+  api.getSelectedProfileStats.mockResolvedValue(answer());
+  expect((await getSelectedProfileStats({ uuid })).staleSince).toBeNull();
+
+  api.getSelectedProfileStats.mockResolvedValue(answer({ "X-SkyCrypt-Stale": fetchedAt }));
+  expect(await getSavedProfileStats({ uuid })).not.toHaveProperty("staleSince");
 });
