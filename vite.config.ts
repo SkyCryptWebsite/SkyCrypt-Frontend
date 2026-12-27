@@ -19,7 +19,7 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, root, "");
   // In dev the browser loads item images and data straight from the local backend over plain http, which "https:" in
   // the CSP doesn't cover. Vite loads .env only after this file runs, so NODE_ENV can't tell dev apart here.
-  const localBackend = command === "serve" ? [new URL(env.PUBLIC_API_URL).origin as "http://localhost"] : [];
+  const localBackend = command === "serve" ? [new URL(env.PUBLIC_SERVER_API_URL).origin as "http://localhost"] : [];
 
   return {
     plugins: [
