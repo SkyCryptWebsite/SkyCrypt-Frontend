@@ -19,6 +19,7 @@
   import { toast } from "svelte-sonner";
   import { Username } from "#lib/components/misc";
   import FestiveHat from "#lib/components/misc/FestiveHat.svelte";
+  import PlayerHead from "#lib/components/misc/PlayerHead.svelte";
   import { APINotice } from "#lib/components/notices";
   import { GAME_MODE_EMOJI } from "#lib/shared/constants/game-modes";
   import { isHolidaySeason } from "#lib/shared/holiday";
@@ -126,29 +127,16 @@
                 })}
                 {...props}>
                 <Item.Media>
-                  <Avatar.Root class="size-8 shrink-0 after:border-none">
-                    <Avatar.Image
-                      loading="lazy"
-                      src="https://nmsr.nickac.dev/face/{member.uuid}?width=128"
-                      alt={member.username}
-                      class="aspect-square size-8 rounded-none [image-rendering:pixelated] group-data-[removed=true]:grayscale-100" />
-                    <Avatar.Fallback>
-                      <img
-                        loading="lazy"
-                        src="https://nmsr.nickac.dev/face/bc8ea1f51f253ff5142ca11ae45193a4ad8c3ab5e9c6eec8ba7a4fcb7bac40?width=128"
-                        alt="Steve"
-                        class="aspect-square size-8 rounded-none [image-rendering:pixelated] group-data-[removed=true]:grayscale-100" />
-                    </Avatar.Fallback>
-                  </Avatar.Root>
+                  <PlayerHead uuid={member.uuid} class="size-8 group-data-[removed=true]:grayscale after:border-none" />
                 </Item.Media>
                 <Item.Content>
-                  <Item.Title class="text-3xl font-semibold light:invert">
+                  <Item.Title class="text-3xl font-semibold">
                     <Username username={member.username} uuid={member.uuid} />
                   </Item.Title>
                 </Item.Content>
                 {#if member.removed}
                   <Item.Media>
-                    <Ban class="size-4 shrink-0 text-foreground light:invert" />
+                    <Ban class="size-4 shrink-0 text-foreground" />
                   </Item.Media>
                 {/if}
               </a>
@@ -194,7 +182,7 @@
                   })}
                   {...props}>
                   <Item.Content>
-                    <Item.Title class="text-3xl font-semibold light:invert">
+                    <Item.Title class="text-3xl font-semibold">
                       {otherProfile.cute_name}
                     </Item.Title>
                   </Item.Content>
