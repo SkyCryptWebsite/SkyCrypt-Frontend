@@ -37,8 +37,7 @@ export default defineConfig(({ command, mode }) => {
         output: { linkHeaderPreload: true },
         adapter: adapter(),
         paths: {
-          // Root-relative build paths. With relative paths the service worker registered as `../service-worker.js` from
-          // the URL at window load, which the stats page may already have rewritten (it then resolved under /stats/).
+          // Relative build paths resolve against the current URL, which the stats page rewrites after it loads.
           relative: false,
           origin: env.ORIGIN
         },
@@ -102,11 +101,6 @@ export default defineConfig(({ command, mode }) => {
       expect: { requireAssertions: true },
       // Measured with `vitest doctor`: more workers queue on the single Vite server. Rerun it if the suite grows a lot.
       maxWorkers: 3,
-      coverage: {
-        provider: "v8",
-        reporter: ["text", "html"],
-        reportsDirectory: "./coverage"
-      },
       projects: [
         {
           extends: "./vite.config.ts",

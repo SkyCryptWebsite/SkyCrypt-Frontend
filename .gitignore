@@ -105,7 +105,6 @@ vite.config.ts.timestamp-*
 .env.*
 !.env.example
 # Playwright
-coverage/
 playwright-report/
 test-results/
 
