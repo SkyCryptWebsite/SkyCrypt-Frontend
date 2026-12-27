@@ -64,22 +64,25 @@ async function refreshCreatorAccessToken(campaignId: string, staleAccessToken: s
 
   if (stored.accessToken !== staleAccessToken) return stored.accessToken;
 
-  let response: Response;
-  try {
-    response = await fetch(PATREON_TOKEN_URL, {
+  const refresh = (refreshToken: string) =>
+    fetch(PATREON_TOKEN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "refresh_token",
-        refresh_token: stored.refreshToken,
+        refresh_token: refreshToken,
         client_id: PATREON_CLIENT_ID,
         client_secret: PATREON_CLIENT_SECRET
       }),
       signal: AbortSignal.timeout(PATREON_TIMEOUT_MS)
+    }).catch((cause: unknown) => {
+      throw new PatreonVerificationError("Patreon creator token refresh failed.", "unavailable", { cause });
     });
-  } catch (error) {
-    throw new PatreonVerificationError("Patreon creator token refresh failed.", "unavailable", { cause: error });
-  }
+
+  let response = await refresh(stored.refreshToken);
+  const configured = PATREON_CREATOR_REFRESH_TOKEN.trim();
+  // Once Patreon revokes the stored token, the owner can only bring in a new one through the environment.
+  if ([400, 401].includes(response.status) && configured !== stored.refreshToken) response = await refresh(configured);
 
   if (!response.ok) {
     throw new PatreonVerificationError("Patreon creator token refresh failed.", "not_configured");

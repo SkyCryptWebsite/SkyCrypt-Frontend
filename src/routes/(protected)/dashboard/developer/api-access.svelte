@@ -180,7 +180,7 @@
     <Alert.Root
       role="note"
       variant="destructive"
-      class="*:data-[slot=alert-description]:text-foreground standard:glass standard:bg-transparent">
+      class="*:data-[slot=alert-description]:text-foreground standard:glass">
       <Alert.Title>Your request for “{request.name}” was denied</Alert.Title>
       <Alert.Description>
         {#if request.reviewNote}<p class="wrap-anywhere whitespace-pre-line">{request.reviewNote}</p>{/if}
@@ -193,7 +193,7 @@
     <Alert.Root
       role="note"
       variant="destructive"
-      class="*:data-[slot=alert-description]:text-foreground standard:glass standard:bg-transparent">
+      class="*:data-[slot=alert-description]:text-foreground standard:glass">
       <Alert.Title>
         {#if access.key}
           Your API key <code class="font-mono">{access.key.start}…</code> was disabled
@@ -233,7 +233,7 @@
 {/if}
 
 <AlertDialog.Root bind:open={confirmOpen}>
-  <AlertDialog.Content class="standard:glass standard:bg-transparent">
+  <AlertDialog.Content class="standard:glass">
     <AlertDialog.Header>
       <AlertDialog.Title>{confirmation.title}</AlertDialog.Title>
       <AlertDialog.Description>{confirmation.description}</AlertDialog.Description>
@@ -261,7 +261,7 @@
     restoreFocus();
   }}>
   <Dialog.Content
-    class="standard:glass standard:bg-transparent"
+    class="standard:glass"
     showCloseButton={copied}
     onEscapeKeydown={keepUncopiedKey}
     onInteractOutside={keepUncopiedKey}>

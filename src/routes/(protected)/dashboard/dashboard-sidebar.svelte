@@ -42,9 +42,7 @@
   </Sidebar.MenuItem>
 {/snippet}
 
-<Sidebar.Root
-  collapsible="icon"
-  class="top-12 h-[calc(100svh-3rem)] bg-sidebar p-2 standard:glass standard:bg-transparent">
+<Sidebar.Root collapsible="icon" class="top-12 h-[calc(100svh-3rem)] bg-sidebar p-2 standard:glass">
   <Sidebar.Header class="flex-row items-center justify-between ps-4 group-data-[collapsible=icon]:ps-2">
     <span class="text-xl font-bold group-data-[collapsible=icon]:hidden">Dashboard</span>
     <Sidebar.Trigger

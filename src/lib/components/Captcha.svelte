@@ -24,6 +24,7 @@
     turnstileErrored = true;
   }}
   onSolve={(token) => {
+    turnstileErrored = false;
     turnstileToken = token;
   }} />
 

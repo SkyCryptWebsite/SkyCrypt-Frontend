@@ -1,7 +1,7 @@
 <script lang="ts">
   import { updateEmoji } from "$routes/(protected)/dashboard/donator-perks/perks.remote";
-  import * as EmojiPicker from "$ui/emoji-picker";
   import * as Popover from "$ui/popover";
+  import { Spinner } from "$ui/spinner";
   import * as ToggleGroup from "$ui/toggle-group";
   import { tick } from "svelte";
   import { toast } from "svelte-sonner";
@@ -73,34 +73,44 @@
     </Popover.Trigger>
     <Popover.Content collisionPadding={16} class="bg-transparent p-2 standard:glass">
       {#if anyEmoji}
-        <EmojiPicker.Root
-          disableInitialScroll
-          bind:value={
-            () => selected,
-            (v) => {
-              choose(v);
+        <svelte:boundary>
+          {#snippet pending()}
+            <Spinner class="mx-auto my-8" />
+          {/snippet}
+          {#snippet failed()}
+            <p role="alert" class="p-2 text-sm">The emojis didn’t load. Reload the page and try again.</p>
+          {/snippet}
+          <!-- Its emoji list is over 400 KB. -->
+          {const EmojiPicker = $derived(await import("$ui/emoji-picker"))}
+          <EmojiPicker.Root
+            disableInitialScroll
+            bind:value={
+              () => selected,
+              (v) => {
+                choose(v);
+              }
             }
-          }
-          class="contents">
-          <EmojiPicker.Viewport class="border-0">
-            <div class="flex items-center justify-between gap-2">
-              <EmojiPicker.Search placeholder="Search emojis…" aria-label="Search emojis" />
-              <EmojiPicker.SkinToneSelector previewEmoji="🫶" class="mt-1 h-9 text-xl" />
-            </div>
+            class="contents">
+            <EmojiPicker.Viewport class="border-0">
+              <div class="flex items-center justify-between gap-2">
+                <EmojiPicker.Search autofocus placeholder="Search emojis…" aria-label="Search emojis" />
+                <EmojiPicker.SkinToneSelector previewEmoji="🫶" class="mt-1 h-9 text-xl" />
+              </div>
 
-            <EmojiPicker.List class="h-auto" />
-            <EmojiPicker.Footer class="flex max-w-full place-items-center gap-2 px-2">
-              {#snippet children({ active })}
-                <div class="flex w-[calc(100%-40px)] items-center gap-2">
-                  <span class="text-lg">{active?.emoji}</span>
-                  <span class="truncate text-xs text-muted-foreground">
-                    {active?.data.name}
-                  </span>
-                </div>
-              {/snippet}
-            </EmojiPicker.Footer>
-          </EmojiPicker.Viewport>
-        </EmojiPicker.Root>
+              <EmojiPicker.List class="h-auto" />
+              <EmojiPicker.Footer class="flex max-w-full place-items-center gap-2 px-2">
+                {#snippet children({ active })}
+                  <div class="flex w-[calc(100%-40px)] items-center gap-2">
+                    <span class="text-lg">{active?.emoji}</span>
+                    <span class="truncate text-xs text-muted-foreground">
+                      {active?.data.name}
+                    </span>
+                  </div>
+                {/snippet}
+              </EmojiPicker.Footer>
+            </EmojiPicker.Viewport>
+          </EmojiPicker.Root>
+        </svelte:boundary>
       {:else}
         <ToggleGroup.Root
           type="single"
