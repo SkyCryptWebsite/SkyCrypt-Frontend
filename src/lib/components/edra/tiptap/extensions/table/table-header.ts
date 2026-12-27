@@ -1,14 +1,14 @@
 import { TableHeader as TiptapTableHeader } from "@tiptap/extension-table";
 import { Plugin } from "@tiptap/pm/state";
-import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
-import { cellsAt, isColumnSelected, selectColumn } from "./utils";
+import { type Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
+import { cellsAt, isColumnSelected, selectColumn, tableButton } from "./utils";
 
 /** Shows the grip of the column under the pointer, and the add button on the last one. Rows do this in CSS. */
 function markColumn(_view: EditorView, event: Event) {
   const cell = (event.target as HTMLElement).closest<HTMLTableCellElement>("td, th");
   const table = cell?.closest("table");
   if (!cell || !table) return false;
-  table.querySelectorAll("a.grip-column").forEach((grip, index) => {
+  table.querySelectorAll(".grip-column").forEach((grip, index) => {
     grip.classList.toggle("show-col-grip", index === cell.cellIndex);
   });
   table
@@ -28,45 +28,32 @@ export const TableHeader = TiptapTableHeader.extend({
             const cells = cellsAt("row", 0, selection);
 
             if (cells) {
-              cells.forEach((pos, index) => {
+              cells.forEach((position, index) => {
+                const selected = isColumnSelected(index)(selection);
                 decorations.push(
-                  Decoration.widget(pos + 1, () => {
-                    const grip = document.createElement("a");
-
-                    grip.className = isColumnSelected(index)(selection) ? "grip-column selected" : "grip-column";
-                    grip.setAttribute("role", "button");
-                    grip.setAttribute("aria-label", "Select Column");
-                    grip.setAttribute("tabindex", "0");
-                    grip.addEventListener("mousedown", (event) => {
-                      event.preventDefault();
-                      event.stopImmediatePropagation();
-
+                  tableButton(position, {
+                    key: `column-${index}-${selected}`,
+                    class: selected ? "grip-column selected" : "grip-column",
+                    label: "Select Column",
+                    onclick: () => {
                       this.editor.view.dispatch(selectColumn(index)(this.editor.state.tr));
-                    });
-
-                    return grip;
+                      this.editor.view.focus();
+                    }
                   })
                 );
               });
 
-              // Add-column "+" button — anchored to the last column of the header row
               decorations.push(
-                Decoration.widget(cells[cells.length - 1] + 1, () => {
-                  const btn = document.createElement("button");
-                  btn.className = "add-column-btn";
-                  btn.type = "button";
-                  btn.setAttribute("aria-label", "Add Column");
-                  btn.setAttribute("title", "Add Column After");
-                  btn.textContent = "+";
-                  btn.addEventListener("mousedown", (event) => {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                    // Select last column, then add after
+                tableButton(cells[cells.length - 1], {
+                  key: `add-column-${cells.length}`,
+                  class: "add-column-btn",
+                  label: "Add Column",
+                  title: "Add Column After",
+                  text: "+",
+                  onclick: () => {
                     this.editor.view.dispatch(selectColumn(cells.length - 1)(this.editor.state.tr));
                     this.editor.chain().focus().addColumnAfter().run();
-                  });
-
-                  return btn;
+                  }
                 })
               );
             }
@@ -85,7 +72,7 @@ export const TableHeader = TiptapTableHeader.extend({
             mouseout: (_view, event) => {
               const table = (event.target as HTMLElement).closest("table");
               if (!table || (event.relatedTarget as HTMLElement | null)?.closest("table") === table) return false;
-              table.querySelectorAll("a.grip-column").forEach((grip) => grip.classList.remove("show-col-grip"));
+              table.querySelectorAll(".grip-column").forEach((grip) => grip.classList.remove("show-col-grip"));
               table.closest(".tableWrapper")?.classList.remove("last-column-hover");
               return false;
             }

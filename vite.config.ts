@@ -19,7 +19,7 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, root, "");
   // In dev the browser loads item images and data straight from the local backend over plain http, which "https:" in
   // the CSP doesn't cover. Vite loads .env only after this file runs, so NODE_ENV can't tell dev apart here.
-  const localBackend = command === "serve" ? (["http://localhost:8080"] as const) : [];
+  const localBackend = command === "serve" ? [new URL(env.PUBLIC_API_URL).origin as "http://localhost"] : [];
 
   return {
     plugins: [
@@ -78,7 +78,9 @@ export default defineConfig(({ command, mode }) => {
         $utils: `${root}/src/lib/shared/utils.ts`,
         $hooks: `${root}/src/lib/hooks`,
         $components: `${root}/src/lib/components`,
-        "$utils.js": `${root}/src/lib/shared/utils.ts`
+        "$utils.js": `${root}/src/lib/shared/utils.ts`,
+        "@tiptap/extension-collaboration": `${root}/src/lib/components/edra/no-collaboration.ts`,
+        "@tiptap/y-tiptap": `${root}/src/lib/components/edra/no-collaboration.ts`
       }
     },
     build: {

@@ -86,6 +86,15 @@ const escape = (value: unknown) =>
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char
   );
 
+/** An image, video or embed with the width, side and caption set in the editor. */
+function figure({ width, align, title }: Node["attrs"], media: string) {
+  // The default of 100% keeps the media at its own size, up to the width of the text.
+  const percent = /^\d{1,2}(?:\.\d+)?%$/.exec(String(width))?.[0];
+  const margin = { center: ";margin-inline:auto", right: ";margin-inline-start:auto" }[String(align)] ?? "";
+  const style = percent ? ` style="width:${percent}${margin}"` : "";
+  return `<figure${style}>${media}${title ? `<figcaption>${escape(title)}</figcaption>` : ""}</figure>`;
+}
+
 /** Server-side HTML for stored editor content; public pages never load the editor. */
 export function renderContent(doc: JSONContent) {
   const content = sanitize(doc);
@@ -97,15 +106,25 @@ export function renderContent(doc: JSONContent) {
       options: {
         nodeMapping: {
           image: ({ node }) =>
-            `<figure><img src="${escape(node.attrs.src)}" alt="${escape(node.attrs.alt)}" loading="lazy" />${
-              node.attrs.title ? `<figcaption>${escape(node.attrs.title)}</figcaption>` : ""
-            }</figure>`,
+            figure(
+              node.attrs,
+              `<img src="${escape(node.attrs.src)}" alt="${escape(node.attrs.alt)}" loading="lazy" />`
+            ),
           video: ({ node }) =>
-            `<video src="${escape(node.attrs.src)}" controls preload="metadata" loading="lazy"></video>`,
+            figure(
+              node.attrs,
+              `<video src="${escape(node.attrs.src)}" controls preload="metadata" loading="lazy"></video>`
+            ),
           audio: ({ node }) =>
             `<audio src="${escape(node.attrs.src)}" controls preload="metadata" loading="lazy"></audio>`,
           iframe: ({ node }) =>
-            `<div class="embed"><iframe src="${escape(node.attrs.src)}" title="${escape(node.attrs.title || "Embedded content")}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="${EMBED_SANDBOX}"></iframe></div>`,
+            figure(
+              node.attrs,
+              `<iframe src="${escape(node.attrs.src)}" title="${escape(node.attrs.title || "Embedded content")}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="${EMBED_SANDBOX}"></iframe>`
+            ),
+          taskList: ({ children }) => `<ul class="contains-task-list">${join(children)}</ul>`,
+          taskItem: ({ node, children }) =>
+            `<li class="task-list-item"><input type="checkbox" disabled${node.attrs.checked ? " checked" : ""} aria-label="${escape(node.firstChild?.textContent)}" /><div>${join(children)}</div></li>`,
           callout: ({ node, children }) =>
             `<aside class="callout"><span class="callout-emoji" aria-hidden="true">${escape(node.attrs.emoji)}</span><div>${join(children)}</div></aside>`
         },

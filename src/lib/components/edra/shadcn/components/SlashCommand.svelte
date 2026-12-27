@@ -27,13 +27,13 @@
   // Exported so the Suggestion plugin's onKeyDown can delegate here
   // instead of using a global <svelte:window> listener.
   export function handleKeyDown(e: KeyboardEvent): boolean {
-    if (e.key === "ArrowDown" || ((e.ctrlKey || e.metaKey) && e.key === "j") || e.key === "Tab") {
+    if (e.key === "ArrowDown" || ((e.ctrlKey || e.metaKey) && e.key === "j") || (e.key === "Tab" && !e.shiftKey)) {
       e.preventDefault();
       move(1);
       return true;
     }
 
-    if (e.key === "ArrowUp" || ((e.ctrlKey || e.metaKey) && e.key === "k") || (e.shiftKey && e.key === "Tab")) {
+    if (e.key === "ArrowUp" || ((e.ctrlKey || e.metaKey) && e.key === "k") || e.key === "Tab") {
       e.preventDefault();
       move(-1);
       return true;

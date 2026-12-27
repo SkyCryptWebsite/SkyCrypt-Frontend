@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Button, buttonVariants } from "$ui/button";
   import * as DropdownMenu from "$ui/dropdown-menu";
+  import { Input } from "$ui/input";
+  import * as Popover from "$ui/popover";
   import { bustCache, cn } from "$utils";
   import Captions from "@lucide/svelte/icons/captions";
   import CopyIcon from "@lucide/svelte/icons/copy";
@@ -14,13 +16,12 @@
   import type { NodeViewProps } from "@tiptap/core";
   import type { Snippet } from "svelte";
   import { NodeViewWrapper } from "../../tiptap";
-  import { duplicateContent } from "../../utils";
 
   interface MediaExtendedProps extends NodeViewProps {
     children: Snippet<[]>;
   }
 
-  const { node, editor, selected, deleteNode, updateAttributes, children }: MediaExtendedProps = $props();
+  const { node, editor, selected, getPos, deleteNode, updateAttributes, children }: MediaExtendedProps = $props();
 
   const minWidthPercent = 20;
   const maxWidthPercent = 100;
@@ -31,7 +32,11 @@
 
   let resizing = $state(false);
   let start = { x: 0, width: 0, parentWidth: 0 };
-  let openedMore = $state(false);
+  // Pasted media can bring a width in pixels, which isn't used.
+  const width = $derived(String(node.attrs.width).endsWith("%") ? parseFloat(node.attrs.width) : maxWidthPercent);
+
+  const setWidth = (percent: number) =>
+    updateAttributes({ width: `${Math.max(Math.min(percent, maxWidthPercent), minWidthPercent)}%` });
 
   function startResize(event: PointerEvent & { currentTarget: HTMLElement }) {
     const handle = event.currentTarget;
@@ -44,9 +49,19 @@
 
   function resize(event: PointerEvent, direction: 1 | -1) {
     if (!resizing) return;
-    const width = start.width + (event.clientX - start.x) * direction;
-    const percent = Math.max(Math.min((width / start.parentWidth) * 100, maxWidthPercent), minWidthPercent);
-    updateAttributes({ width: `${percent}%` });
+    setWidth(((start.width + (event.clientX - start.x) * direction) / start.parentWidth) * 100);
+  }
+
+  function resizeWithKeys(event: KeyboardEvent) {
+    const steps: Record<string, number> = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 };
+    if (!(event.key in steps)) return;
+    event.preventDefault();
+    setWidth(width + steps[event.key]);
+  }
+
+  function duplicate() {
+    const pos = getPos();
+    if (pos !== undefined) editor.commands.insertContentAt(pos + node.nodeSize, node.toJSON());
   }
 </script>
 
@@ -66,6 +81,7 @@
       <input
         value={node.attrs.title}
         type="text"
+        aria-label="Caption"
         class="my-1 w-full bg-transparent text-center text-sm text-muted-foreground outline-none"
         onchange={(e) => {
           const target = e.target as HTMLInputElement;
@@ -75,25 +91,30 @@
     {#each handles as [side, direction] (side)}
       <!-- The node is draggable, so a mousedown here would drag the media instead of resizing it. -->
       <div
-        role="button"
+        role="slider"
         tabindex="0"
-        aria-label="Back"
+        aria-label="Media width"
+        aria-valuemin={minWidthPercent}
+        aria-valuemax={maxWidthPercent}
+        aria-valuenow={Math.round(width)}
+        aria-valuetext="{Math.round(width)}%"
         class={[
           "absolute inset-y-0 z-20 flex w-5 cursor-col-resize touch-none items-center p-2",
           side === "left" ? "left-0 justify-start" : "right-0 justify-end"
         ]}
+        onkeydown={resizeWithKeys}
         onpointerdown={startResize}
         onpointermove={(event) => resize(event, direction)}
         onlostpointercapture={() => (resizing = false)}
         onmousedown={(event) => event.preventDefault()}>
-        <div class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"></div>
+        <div
+          class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-focus-within:opacity-100 group-hover:opacity-100"></div>
       </div>
     {/each}
     <div
       class={cn(
-        "absolute -top-2 left-[calc(50%-3rem)] z-50! flex items-center gap-1 rounded-md border bg-background/50 p-1 opacity-0 backdrop-blur-sm transition-opacity",
-        !resizing && "group-hover:opacity-100",
-        openedMore && "opacity-100"
+        "absolute -top-2 left-1/2 z-50! flex -translate-x-1/2 items-center gap-1 rounded-md border bg-background/50 p-1 opacity-0 backdrop-blur-sm transition-opacity has-data-[state=open]:opacity-100",
+        !resizing && "group-focus-within:opacity-100 group-hover:opacity-100"
       )}>
       <Button
         variant="ghost"
@@ -119,7 +140,22 @@
         title="Align Right">
         <AlignRight />
       </Button>
-      <DropdownMenu.Root bind:open={openedMore}>
+      {#if node.type.name === "image"}
+        <Popover.Root>
+          <Popover.Trigger class={buttonVariants({ variant: "ghost", size: "xs" })} aria-label="Alt text">
+            Alt
+          </Popover.Trigger>
+          <Popover.Content align="start">
+            <label class="flex flex-col gap-1.5 text-sm">
+              Alt text
+              <Input
+                bind:value={() => node.attrs.alt ?? "", (alt) => updateAttributes({ alt })}
+                placeholder="What the image shows" />
+            </label>
+          </Popover.Content>
+        </Popover.Root>
+      {/if}
+      <DropdownMenu.Root>
         <DropdownMenu.Trigger class={buttonVariants({ variant: "ghost", size: "icon-xs" })} title="More Options">
           <EllipsisVertical />
         </DropdownMenu.Trigger>
@@ -134,10 +170,7 @@
             <Captions />
             Caption
           </DropdownMenu.Item>
-          <DropdownMenu.Item
-            onclick={() => {
-              duplicateContent(editor, node);
-            }}>
+          <DropdownMenu.Item onclick={duplicate}>
             <CopyIcon />
             Duplicate
           </DropdownMenu.Item>

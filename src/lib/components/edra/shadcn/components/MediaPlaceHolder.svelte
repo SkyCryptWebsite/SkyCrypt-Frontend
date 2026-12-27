@@ -48,6 +48,11 @@
     if (isOpen && pos !== undefined) editor.commands.setNodeSelection(pos);
   }
 
+  function handleLinkSubmit(e: SubmitEvent) {
+    e.preventDefault();
+    media.insert(url);
+  }
+
   async function handleFileSubmit(e: SubmitEvent) {
     e.preventDefault();
     const file = files?.[0];
@@ -84,15 +89,21 @@
           {/if}
         </Tabs.List>
         <Tabs.Content value="link">
-          <form class="flex flex-col gap-2">
-            <Input type="url" bind:value={url} />
-            <Button type="submit" class="capitalize" onclick={() => media.insert(url)}>Insert {mediaType}</Button>
+          <form class="flex flex-col gap-2" onsubmit={handleLinkSubmit}>
+            <Input
+              type="url"
+              bind:value={url}
+              required
+              pattern="https://.*"
+              title="A link that starts with https://"
+              aria-label="Link to the {mediaType}" />
+            <Button type="submit" class="capitalize">Insert {mediaType}</Button>
           </form>
         </Tabs.Content>
         {#if mediaType !== "iframe"}
           <Tabs.Content value="file">
             <form class="flex flex-col gap-2" onsubmit={handleFileSubmit}>
-              <Input type="file" bind:files />
+              <Input type="file" bind:files aria-label="{mediaType} file" />
               <Button type="submit" class="capitalize">Insert {mediaType}</Button>
             </form>
           </Tabs.Content>

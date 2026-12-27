@@ -23,6 +23,41 @@ describe("renderContent", () => {
     expect(html).toMatch(/<aside class="callout">.*🔥.*Note/);
   });
 
+  it("keeps the width, side and caption set in the editor", () => {
+    const media = (type: string, attrs: object) =>
+      renderContent(doc({ type, attrs: { src: "https://www.youtube.com/embed/a", ...attrs } }));
+    for (const type of ["image", "video", "iframe"]) {
+      const centered = media(type, { width: "57.3%", align: "center", title: "A <b>caption</b>" });
+      expect(centered, type).toContain('<figure style="width:57.3%;margin-inline:auto">');
+      expect(centered, type).toContain("<figcaption>A &lt;b&gt;caption&lt;/b&gt;</figcaption></figure>");
+      expect(media(type, { width: "50%", align: "right" }), type).toContain(
+        '<figure style="width:50%;margin-inline-start:auto">'
+      );
+      for (const width of ["100%", "560", '5%;position:fixed"', null])
+        expect(media(type, { width }), type).toContain("<figure>");
+    }
+  });
+
+  it("renders task lists with checkboxes visitors can't change", () => {
+    const item = (checked: boolean, ...content: object[]) => ({ type: "taskItem", attrs: { checked }, content });
+    const nested = { type: "taskList", content: [item(false, { type: "paragraph", content: [text("Inner")] })] };
+    expect(
+      renderContent(
+        doc({
+          type: "taskList",
+          content: [item(true, { type: "paragraph", content: [text('Ship "it"', [{ type: "bold" }])] }, nested)]
+        })
+      )
+    ).toBe(
+      '<ul class="contains-task-list"><li class="task-list-item">' +
+        '<input type="checkbox" disabled checked aria-label="Ship &quot;it&quot;" />' +
+        '<div><p><strong>Ship "it"</strong></p>' +
+        '<ul class="contains-task-list"><li class="task-list-item">' +
+        '<input type="checkbox" disabled aria-label="Inner" /><div><p>Inner</p></div></li></ul>' +
+        "</div></li></ul>"
+    );
+  });
+
   it("drops unsafe links and media", () => {
     expect(renderContent(link("javascript:alert(1)"))).not.toContain("href");
     expect(renderContent(link("/newsroom/post"))).toContain('<a href="/newsroom/post">');

@@ -108,7 +108,7 @@
       transition:slide={{ axis: "x", duration: prefersReducedMotion.current ? 0 : 400 }}
       onsubmit={handleSubmit}
       class="flex w-96 items-center gap-0.5">
-      <Input bind:value={linkInput} required type="url" placeholder="Type or paste a link" />
+      <Input bind:value={linkInput} required type="url" aria-label="Link" placeholder="Type or paste a link" />
       <Tooltip tooltip="Set new link">
         {#snippet children(props)}
           <Button {...props} type="submit" size="icon">

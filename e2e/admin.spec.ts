@@ -622,6 +622,39 @@ test.describe("admin dashboard", () => {
       await expect(versions.nth(1).locator("[data-slot=badge]")).toHaveText("Published");
     });
 
+    test("the history survives a failed request and shows what was published after it was opened", async ({
+      page,
+      context,
+      baseURL
+    }) => {
+      await openEditor(page, context, baseURL!);
+      const title = page.getByLabel("Title", { exact: true }).first();
+      await page.route(/_app\/remote/, (route) => route.abort());
+      await title.fill("Unsaved title");
+      await page.getByRole("button", { name: "History" }).click();
+      await expect(page.getByText("The history couldn’t be loaded.")).toBeVisible();
+      await page.unroute(/_app\/remote/);
+      await page.getByRole("dialog").getByRole("button", { name: "Try again" }).click();
+      await expect(page.getByText("No earlier versions.")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(title).toHaveValue("Unsaved title");
+
+      await page.getByRole("button", { name: "Publish now" }).first().click();
+      await expect(page.getByText("Published.", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "History" }).click();
+      await expect(page.getByRole("button", { name: /^Restore Unsaved title/ })).toBeVisible();
+    });
+
+    test("previews this post when its new slug belongs to another one", async ({ page, context, baseURL }) => {
+      const other = await addPost(await addUser("admin"));
+      const post = await openEditor(page, context, baseURL!);
+      await page.getByLabel("Slug").fill(other);
+      await expect(page.getByText("Another post already uses this slug.").first()).toBeVisible();
+      const opened = context.waitForEvent("page");
+      await page.getByRole("button", { name: "Preview" }).click();
+      await expect(await opened).toHaveURL(new RegExp(`/newsroom/${post}\\?`));
+    });
+
     test("keeps a colleague’s newer draft when discarding from an outdated page", async ({
       page,
       context,

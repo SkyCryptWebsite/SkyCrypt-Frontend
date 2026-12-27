@@ -6,14 +6,14 @@
 
   const { node, updateAttributes }: NodeViewProps = $props();
 
-  let emoji = $derived(node.attrs.emoji ?? "💡");
+  const emoji = $derived(node.attrs.emoji ?? "💡");
 
-  function handleEmojiInput(e: Event) {
-    const target = e.target as HTMLInputElement;
-    if (target.value) {
-      const emojiChar = Array.from(target.value)[0] || "💡";
-      updateAttributes({ emoji: emojiChar });
-    }
+  function handleEmojiInput({ currentTarget: input }: Event & { currentTarget: HTMLInputElement }) {
+    if (!input.value) return;
+    // Flags and families are one character on screen but several code points.
+    const characters = Array.from(new Intl.Segmenter().segment(input.value), ({ segment }) => segment);
+    input.value = characters.find((character) => character !== emoji) ?? emoji;
+    updateAttributes({ emoji: input.value });
   }
 </script>
 
@@ -31,8 +31,7 @@
             value={emoji}
             oninput={handleEmojiInput}
             placeholder="Paste or type an emoji..."
-            class="h-8 text-sm"
-            maxlength={10} />
+            class="h-8 text-sm" />
         </div>
       </Popover.Content>
     </Popover.Root>

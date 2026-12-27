@@ -8,6 +8,7 @@ import {
   selectedRect,
   TableMap
 } from "@tiptap/pm/tables";
+import { Decoration } from "@tiptap/pm/view";
 
 type Axis = "column" | "row";
 
@@ -101,3 +102,33 @@ export const moveColumnLeft = move("column", -1);
 export const moveColumnRight = move("column", 1);
 export const moveRowUp = move("row", -1);
 export const moveRowDown = move("row", 1);
+
+interface TableButton {
+  /** ProseMirror keeps the button, and its focus, for as long as this stays the same. */
+  key: string;
+  class: string;
+  label: string;
+  title?: string;
+  text?: string;
+  onclick: () => void;
+}
+
+/** A button inside the table cell at `position`. */
+export const tableButton = (position: number, { key, class: className, label, title, text, onclick }: TableButton) =>
+  Decoration.widget(
+    position + 1,
+    () => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.ariaLabel = label;
+      button.title = title ?? "";
+      button.textContent = text ?? "";
+      // Keeps the selection in the editor.
+      button.addEventListener("mousedown", (event) => event.preventDefault());
+      button.addEventListener("click", onclick);
+      return button;
+    },
+    // Otherwise Enter and Space on the button also type in the document.
+    { key, stopEvent: (event) => event.type.startsWith("key") }
+  );
