@@ -323,9 +323,10 @@ test.describe("admin dashboard", () => {
     // Deleting leaves no key to copy the scopes from.
     await sql`delete from apikey where id = ${regenerated.id}`;
     await page.reload();
+    const generate = page.getByRole("button", { name: "Generate" });
     await expect(async () => {
-      // Clicks before hydration do nothing.
-      await page.getByRole("button", { name: "Generate" }).click({ timeout: 1000 });
+      // Clicks before hydration do nothing. Once a click worked, the button is gone.
+      if (await generate.isVisible()) await generate.click({ timeout: 1000 });
       await expect(page.getByText("API key generated.")).toBeVisible({ timeout: 2000 });
     }).toPass();
     expect((await current()).permissions).toEqual({ api: [] });
