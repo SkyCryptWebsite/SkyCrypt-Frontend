@@ -20,6 +20,6 @@ Check every visual change with ads showing, whenever you check it in a browser.
 2. Use a normal browser, such as the browser preview. NitroPay skips Playwright and other automated browsers (`reason=bot`), so `check:pages`, e2e tests and headless screenshots show no ads. Never hide automation from NitroPay to get around that: it is their check for invalid traffic.
 3. Run `localStorage.removeItem("skycryptNewsroomNotifications")` and reload, so the newsroom toast shows if there is a post.
 4. Paste [`scripts/ad-overlap.js`](../../scripts/ad-overlap.js) into the browser's evaluate tool. `coveredAds` lists what sits on top of an ad and `hiddenControls` lists links and buttons stuck under one. An ad missing from `filledAds` was not checked. Open the menus, dialogs and toasts you changed and take a screenshot too: the script doesn't open them.
-5. Compare with the unchanged code and fix overlaps your change adds. Overlays the visitor opens, such as dialogs, may cover ads.
+5. Compare with the unchanged code and fix overlaps your change adds. Overlays the visitor opens, such as dialogs, may cover ads, and so may the newsroom toast: visitors dismiss it.
 
 The demo doesn't fill the floating video ad (bottom left, above the anchor), so keep that corner free: 300x169, or 178x100 on mobile. If you can't use a normal browser, report the ad check as not run.
