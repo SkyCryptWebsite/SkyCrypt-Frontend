@@ -5,9 +5,9 @@
   import ScrollAreaItems from "$src/lib/components/ScrollAreaItems.svelte";
   import * as Collapsible from "$ui/collapsible";
   import LockIcon from "@lucide/svelte/icons/lock";
-  import { formatDistanceToNowStrict } from "date-fns";
   import { Chip } from "#lib/components/misc";
   import { AdditionStat } from "#lib/components/stats";
+  import { timeAgo } from "#lib/shared/helper";
 
   const enchanting = $derived(getCombinedContext().current?.skills?.enchanting);
 </script>
@@ -32,14 +32,10 @@
                     <AdditionStat text="Bonus Clicks" data={experiment.stats.bonusClicks} />
                   {/if}
                   {#if experiment.stats.lastAttempt}
-                    <AdditionStat
-                      text="Last Attempt"
-                      data={formatDistanceToNowStrict(experiment.stats.lastAttempt, { addSuffix: true })} />
+                    <AdditionStat text="Last Attempt" data={timeAgo(experiment.stats.lastAttempt)} />
                   {/if}
                   {#if experiment.stats.lastClaimed}
-                    <AdditionStat
-                      text="Last Claimed"
-                      data={formatDistanceToNowStrict(experiment.stats.lastClaimed, { addSuffix: true })} />
+                    <AdditionStat text="Last Claimed" data={timeAgo(experiment.stats.lastClaimed)} />
                   {/if}
                 </div>
                 <div class="w-full space-y-4 px-4 pb-4">

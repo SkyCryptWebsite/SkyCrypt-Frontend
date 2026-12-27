@@ -7,7 +7,6 @@
   import ShieldIcon from "@lucide/svelte/icons/shield";
   import ShirtIcon from "@lucide/svelte/icons/shirt";
   import SparklesIcon from "@lucide/svelte/icons/sparkles";
-  import { formatDate, formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
   import EmptyStat from "#lib/components/EmptyStat.svelte";
   import { Item } from "#lib/components/item";
@@ -15,6 +14,7 @@
   import { Section, SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, Bonus } from "#lib/components/stats";
   import type { ArmorResult } from "#lib/shared/api/orval-generated";
+  import { dateTime, timeAgo } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
   const rift = $derived(getCombinedContext().current?.rift);
@@ -31,15 +31,12 @@
         {#if rift.motes}
           <AdditionStat text="Motes" data={format(rift.motes.purse)}>
             <div class="max-w-xs space-y-2">
-              <div class="space-y-1">
-                <Label class="gap-1">
-                  Lifetime Motes:
-                  <span class="font-bold">
-                    {format(rift.motes.lifetime)}
-                  </span>
-                </Label>
-                <p class="text-xs font-medium text-muted-foreground italic">Total Motes earned in Rift.</p>
-              </div>
+              <Label class="gap-1">
+                Lifetime Motes:
+                <span class="font-bold">
+                  {format(rift.motes.lifetime)}
+                </span>
+              </Label>
               <Separator />
               <div class="space-y-1">
                 <Label class="gap-1">
@@ -60,15 +57,12 @@
             text="Enigma Souls"
             data="{rift.enigma.souls} / {rift.enigma.totalSouls}"
             maxed={rift.enigma.souls === rift.enigma.totalSouls}>
-            <div class="max-w-xs space-y-1">
-              <Label class="gap-1">
-                Progress:
-                <span class="font-bold">
-                  {(((rift.enigma.souls ?? 0) / (rift.enigma.totalSouls ?? 0)) * 100).toFixed(2)}%
-                </span>
-              </Label>
-              <p class="text-xs font-medium text-muted-foreground italic">Percentage of Enigma Souls found.</p>
-            </div>
+            <Label class="gap-1">
+              Progress:
+              <span class="font-bold">
+                {(((rift.enigma.souls ?? 0) / (rift.enigma.totalSouls ?? 0)) * 100).toFixed(2)}%
+              </span>
+            </Label>
           </AdditionStat>
         {/if}
         {#if rift.castle}
@@ -129,7 +123,7 @@
                     {#if hasUnlocked && timecharm.unlockedAt != null}
                       <span class="opacity-60">
                         Obtained
-                        {formatDistanceToNowStrict(timecharm.unlockedAt, { addSuffix: true })}
+                        {timeAgo(timecharm.unlockedAt)}
                       </span>
                     {:else}
                       <span class="opacity-60">Not Obtained</span>
@@ -144,7 +138,7 @@
                     <span class="opacity-85">Obtained:</span>
                     <span class="text-foreground">
                       {#if hasUnlocked && timecharm.unlockedAt != null}
-                        {formatDate(timecharm.unlockedAt, "dd MMMM yyyy 'at' HH:mm")}
+                        {dateTime(timecharm.unlockedAt)}
                       {/if}
                     </span>
                   </div>

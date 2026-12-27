@@ -1,12 +1,11 @@
 <script lang="ts">
   import { getCombinedContext } from "$ctx";
-  import { formatDate } from "date-fns";
   import { format } from "numerable";
   import { Chip, SearchTabs } from "#lib/components/misc";
   import { AdditionStat } from "#lib/components/stats";
   import type { AttributeShard } from "#lib/shared/api/orval-generated";
   import { RARITIES } from "#lib/shared/constants/rarities";
-  import { getRarityClass, renderLore, titleCase } from "#lib/shared/helper";
+  import { dateTime, getRarityClass, renderLore, titleCase } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
 
   const hunting = $derived(getCombinedContext().current?.skills?.hunting);
@@ -65,7 +64,6 @@
           data={`${hunting.syphoned} / ${hunting.maxSyphoned}`}
           maxed={(hunting.syphoned ?? 0) >= (hunting.maxSyphoned ?? 0)} />
         <AdditionStat text="Maxed Shards" data={maxedShards} />
-        <AdditionStat text="Shards Listed" data={allShards.length} />
       </div>
     </div>
 
@@ -110,7 +108,7 @@
                   <div>
                     <span class="opacity-60">Captured:</span>
                     <span>
-                      {formatDate(shard.capturedTimestamp, "dd MMMM yyyy 'at' HH:mm")}
+                      {dateTime(shard.capturedTimestamp)}
                     </span>
                   </div>
                 {/if}

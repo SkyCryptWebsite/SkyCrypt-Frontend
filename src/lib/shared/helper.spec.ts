@@ -5,6 +5,7 @@ import {
   formatRunTime,
   getRarityClass,
   removeFormatting,
+  timeAgo,
   titleCase,
   uniqBy,
   validateURL
@@ -26,6 +27,23 @@ describe.concurrent("formatNumber", () => {
   it("handles zero correctly", ({ expect }) => {
     expect(formatNumber(0)).toBe("0");
     expect(formatNumber(0, 5)).toBe("0");
+  });
+});
+
+describe.concurrent("timeAgo", () => {
+  const MINUTE = 60_000;
+  const DAY = 1440 * MINUTE;
+
+  it.for([
+    [-200, "0 seconds ago"],
+    [-100 * MINUTE, "2 hours ago"],
+    [-29 * DAY, "29 days ago"],
+    [-31 * DAY, "1 month ago"],
+    [-365 * DAY - MINUTE, "1 year ago"],
+    [-1000 * DAY, "3 years ago"],
+    [5 * 60 * MINUTE + MINUTE, "in 5 hours"]
+  ] as const)("%i ms from now is %s", ([offset, expected], { expect }) => {
+    expect(timeAgo(Date.now() + offset)).toBe(expected);
   });
 });
 

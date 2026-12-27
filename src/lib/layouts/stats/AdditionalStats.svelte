@@ -6,11 +6,10 @@
   import { Separator } from "$ui/separator";
   import { Spinner } from "$ui/spinner";
   import CircleX from "@lucide/svelte/icons/circle-x";
-  import { format as dateFormat, formatDistanceToNowStrict } from "date-fns";
   import { format as numberFormat } from "numerable";
   import { AdditionStat, NetworthCard } from "#lib/components/stats";
   import { getProfileNetworth } from "#lib/shared/api/skycrypt-api.remote";
-  import { calculatePercentage, formatNumber } from "#lib/shared/helper";
+  import { calculatePercentage, dateTime, formatNumber, timeAgo } from "#lib/shared/helper";
 
   const profile = $derived(getProfileContext().current);
   const profileUUID = $derived(profile.uuid);
@@ -23,9 +22,9 @@
 <div
   class="flex flex-col gap-2 *:motion-preset-focus *:motion-preset-slide-right *:motion-delay-[calc(sibling-index()*0.1s)] @md:flex-row @md:flex-wrap">
   {#if profile.joined != null}
-    <AdditionStat text="Joined" data={formatDistanceToNowStrict(profile.joined, { addSuffix: true })}>
+    <AdditionStat text="Joined" data={timeAgo(profile.joined)}>
       Joined on
-      {dateFormat(profile.joined, "dd MMMM yyyy 'at' HH:mm")}
+      {dateTime(profile.joined)}
     </AdditionStat>
   {/if}
   {#if profile.purse != null}

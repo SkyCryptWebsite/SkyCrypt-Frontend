@@ -6,11 +6,11 @@
   import AnvilIcon from "@lucide/svelte/icons/anvil";
   import CheckIcon from "@lucide/svelte/icons/check";
   import XIcon from "@lucide/svelte/icons/x";
-  import { formatDate, formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
   import { Chip, ScrollItems } from "#lib/components/misc";
   import { SectionSubtitle } from "#lib/components/sections";
   import { AdditionStat, SkillGear } from "#lib/components/stats";
+  import { dateTime, timeAgo } from "#lib/shared/helper";
   import { cn } from "#lib/shared/utils";
   import SkillTree from "./skill-tree.svelte";
 
@@ -50,10 +50,10 @@
               <Label>
                 Last purchased:
                 {#if passActive}
-                  {formatDistanceToNowStrict(mining.crystalHollows.crystalHollowsLastAccess, { addSuffix: true })}
+                  {timeAgo(mining.crystalHollows.crystalHollowsLastAccess)}
                 {:else}
-                  {formatDate(mining.crystalHollows.crystalHollowsLastAccess, "dd MMMM yyyy 'at' HH:mm")}
-                  ({formatDistanceToNowStrict(mining.crystalHollows.crystalHollowsLastAccess, { addSuffix: true })})
+                  {dateTime(mining.crystalHollows.crystalHollowsLastAccess)}
+                  ({timeAgo(mining.crystalHollows.crystalHollowsLastAccess)})
                 {/if}
               </Label>
             </AdditionStat>
@@ -238,10 +238,8 @@
               {const ended = $derived(item.endingTime < Date.now())}
               <AdditionStat
                 text="Slot {item.slot}"
-                data="{item.name} - {ended
-                  ? 'ended'
-                  : `ends ${formatDistanceToNowStrict(item.endingTime, { addSuffix: true })}`}">
-                {formatDate(item.endingTime, "dd MMMM yyyy 'at' HH:mm")}
+                data="{item.name} - {ended ? 'ended' : `ends ${timeAgo(item.endingTime)}`}">
+                {dateTime(item.endingTime)}
               </AdditionStat>
             {/if}
           {/each}

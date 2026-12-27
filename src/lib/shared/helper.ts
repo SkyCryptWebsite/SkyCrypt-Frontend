@@ -1,5 +1,4 @@
 import { getEnchantmentsContext } from "$ctx";
-import { format } from "date-fns";
 import prettyMilliseconds from "pretty-ms";
 import { RARITY_COLORS } from "#lib/shared/constants/rarities";
 import mcTextToHTML from "#lib/shared/mc-text/parser/mcTextToHTML";
@@ -39,6 +38,36 @@ export function formatRunTime(ms: number, format = runTimeFormat) {
   return hours > 0 ? `${hours}:${mmss}` : mmss;
 }
 
+const relativeFormat = new Intl.RelativeTimeFormat("en");
+const RELATIVE_UNITS = [
+  ["year", 31_536_000],
+  ["month", 2_592_000],
+  ["day", 86_400],
+  ["hour", 3600],
+  ["minute", 60],
+  ["second", 1]
+] as const;
+
+/** "4 years ago" or "in 5 hours" */
+export function timeAgo(date: string | number | Date) {
+  const seconds = (new Date(date).getTime() - Date.now()) / 1000;
+  const [unit, size] = RELATIVE_UNITS.find(([, size]) => Math.abs(seconds) >= size) ?? ["second", 1];
+  return relativeFormat.format(Math.round(seconds / size), unit);
+}
+
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit"
+});
+
+/** "07 December 2026 at 16:05" */
+export const dateTime = (date: string | number | Date) => dateTimeFormat.format(new Date(date));
+
+const loreDateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
+
 export function titleCase(string: string): string {
   return string
     .replaceAll(" ", "_")
@@ -59,7 +88,7 @@ export function renderLore(text: string, index?: number): string {
     mcTextToHTML({ mcString: text, index })
       // Keep numeric ranges like `7-16` on the same line in tooltips.
       .replaceAll(/(\d)-(\d)/g, "$1&#8209;$2")
-      .replaceAll(/{TIMESTAMP:(\d+)}/g, (_, timestamp) => format(Number(timestamp), "MMM dd, yyyy, h:mm a"))
+      .replaceAll(/{TIMESTAMP:(\d+)}/g, (_, timestamp) => loreDateFormat.format(Number(timestamp)))
   );
 }
 

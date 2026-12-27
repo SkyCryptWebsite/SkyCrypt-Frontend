@@ -7,7 +7,6 @@
   import * as Table from "$ui/table";
   import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import TrophyIcon from "@lucide/svelte/icons/trophy";
-  import { formatDistanceToNowStrict } from "date-fns";
   import { format } from "numerable";
   import { FindPlayer, OutdatedMark } from "#lib/components/leaderboards";
   import { JsonLd, PageSeo } from "#lib/components/misc";
@@ -18,6 +17,7 @@
   import type { LeaderboardEntry } from "#lib/shared/api/orval-generated";
   import { getLeaderboard, listLeaderboards } from "#lib/shared/api/skycrypt-api.remote";
   import { GAME_MODE_EMOJI } from "#lib/shared/constants/game-modes";
+  import { timeAgo } from "#lib/shared/helper";
   import {
     entryAnchor,
     formatLeaderboardValue,
@@ -221,11 +221,7 @@
       <EmptyStat
         icon={TrophyIcon}
         title="Nobody on this leaderboard yet"
-        description={
-          mode === "all"
-            ? "SkyCrypt adds profiles as people look them up."
-            : `No ${MODE_LABELS[mode].toLowerCase()} profiles are on this leaderboard yet.`
-        } />
+        description="SkyCrypt adds profiles as people look them up." />
     {:else}
       <div class="@lg:rounded-xl @lg:border">
         <Table.Root class="text-base [&_td]:px-2 @lg:[&_td]:px-3 [&_th]:px-2 @lg:[&_th]:px-3">
@@ -269,7 +265,7 @@
                 <Table.Cell class="hidden py-2 text-right text-sm text-muted-foreground @3xl:table-cell">
                   {#if entry.updated_at}
                     {#snippet updated(at: string)}
-                      <time datetime={at}>{formatDistanceToNowStrict(at, { addSuffix: true })}</time>
+                      <time datetime={at}>{timeAgo(at)}</time>
                     {/snippet}
                     {#if entry.outdated}
                       <OutdatedMark updatedAt={entry.updated_at}>{@render updated(entry.updated_at)}</OutdatedMark>

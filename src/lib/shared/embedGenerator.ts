@@ -1,6 +1,5 @@
-import { formatDistanceToNowStrict } from "date-fns";
 import type { EmbedData } from "#lib/shared/api/orval-generated";
-import { formatNumber } from "#lib/shared/helper";
+import { formatNumber, timeAgo } from "#lib/shared/helper";
 
 const skillEmojis = {
   combat: "<:combat:1558225211923636315>",
@@ -174,7 +173,7 @@ function getGenericDescription(embedData: EmbedData): string {
   }
 
   if (embedData.joined) {
-    return `${name} has been playing SkyBlock for ${formatDistanceToNowStrict(new Date(embedData.joined))} on SkyCrypt.`;
+    return `${name} has been playing SkyBlock for ${timeAgo(embedData.joined).replace(" ago", "")} on SkyCrypt.`;
   }
 
   return `View ${name}'s Hypixel SkyBlock stats, skills, networth, dungeons, and gear on SkyCrypt.`;

@@ -1,9 +1,8 @@
 <script lang="ts">
   import { initInternalState } from "$ctx";
-  import { formatDistanceToNowStrict } from "date-fns";
   import { AdditionStat } from "#lib/components/stats";
   import type { Networth, StatsOutput } from "#lib/shared/api/orval-generated";
-  import { formatNumber } from "#lib/shared/helper";
+  import { formatNumber, timeAgo } from "#lib/shared/helper";
   import type { DefaultCardSettings } from "./schema";
 
   type Props = {
@@ -35,7 +34,7 @@
     <AdditionStat text="Average Skill Level" data={profile.skills.averageSkillLevel.toFixed(2)} />
   {/if}
   {#if profile.joined != null && settings.showJoinedDate}
-    <AdditionStat text="Joined" data={formatDistanceToNowStrict(profile.joined, { addSuffix: true })} />
+    <AdditionStat text="Joined" data={timeAgo(profile.joined)} />
   {/if}
   {#if profile.fairySouls && settings.showFairySouls}
     <AdditionStat

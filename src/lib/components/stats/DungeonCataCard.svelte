@@ -8,10 +8,9 @@
   import CircleQuestionMarkIcon from "@lucide/svelte/icons/circle-question-mark";
   import Image from "@lucide/svelte/icons/image";
   import TrophyIcon from "@lucide/svelte/icons/trophy";
-  import { formatDate, formatDistanceToNowStrict } from "date-fns";
   import { AdditionStat } from "#lib/components/stats";
   import { type FormattedDungeonFloor } from "#lib/shared/api/orval-generated";
-  import { formatNumber, formatRunTime } from "#lib/shared/helper";
+  import { dateTime, formatNumber, formatRunTime, timeAgo } from "#lib/shared/helper";
 
   let { catacombs, master = false }: { catacombs: FormattedDungeonFloor[] | null | undefined; master?: boolean } =
     $props();
@@ -62,11 +61,8 @@
                 <Collapsible.Content class="px-5">
                   {#each Object.entries(catacomb.best_run) as [key, value], index (index)}
                     {#if key === "timestamp"}
-                      <AdditionStat
-                        class="capitalize"
-                        text={key}
-                        data={formatDistanceToNowStrict(value, { addSuffix: true })}>
-                        {formatDate(value, "dd MMMM yyyy 'at' HH:mm")}
+                      <AdditionStat class="capitalize" text={key} data={timeAgo(value)}>
+                        {dateTime(value)}
                       </AdditionStat>
                     {:else}
                       {@render stat(key, value)}
