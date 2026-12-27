@@ -63,7 +63,5 @@
 {/snippet}
 
 {#snippet sectionError(sectionName: SectionName, err: unknown, retry: () => void)}
-  <Notice type="error" title={`Failed to load section ${sectionName}`} error={err} {retry}>
-    <p class="text-foreground/80">This section may not be available or there was an error loading it.</p>
-  </Notice>
+  <Notice type="error" title="Failed to load {titleCase(sectionName)}" error={err} {retry} />
 {/snippet}

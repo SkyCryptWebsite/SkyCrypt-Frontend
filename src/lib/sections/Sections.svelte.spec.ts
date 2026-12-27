@@ -19,7 +19,7 @@ it("downloads a section again on Retry after its first download failed", async (
   await cdp().send("Network.enable");
   await blockDownloads(["*/Slayer.svelte*"]);
   const { getByRole, getByText } = await render(Sections);
-  await expect.element(getByText("Failed to load section Slayer")).toBeVisible();
+  await expect.element(getByText("Failed to load Slayer")).toBeVisible();
 
   await blockDownloads([]);
   await getByRole("button", { name: "Retry" }).click();

@@ -23,8 +23,8 @@
 
 <div
   class={cn(
-    "space-y-5 rounded-xl p-6 data-[type=error]:text-input data-[type=warning]:text-accent-4 @[75rem]/parent:p-8",
-    "performance:data-[type=error]:bg-destructive performance:data-[type=warning]:bg-accent-4 standard:backdrop-blur-lg standard:data-[type=error]:bg-destructive/5 standard:data-[type=warning]:bg-accent-4/5",
+    "space-y-5 rounded-xl p-6 data-[type=error]:text-foreground data-[type=warning]:text-accent-4 @[75rem]/parent:p-8",
+    "performance:bg-popover standard:backdrop-blur-lg standard:data-[type=error]:bg-destructive/5 standard:data-[type=warning]:bg-accent-4/5",
     className
   )}
   data-type={type}>
