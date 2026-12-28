@@ -30,6 +30,7 @@
     "changeset": "changeset",
     "test:e2e": "playwright test",
     "check:pages": "node scripts/check-pages.mjs",
+    "before-after": "node scripts/before-after.mjs",
     "db:start": "docker compose up",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",

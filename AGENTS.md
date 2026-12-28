@@ -71,14 +71,15 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 
 ## Commands and verification
 
-| Command                                                | Use                                                     |
-| ------------------------------------------------------ | ------------------------------------------------------- |
-| `pnpm lint`                                            | oxfmt check, ESLint, `svelte-check`                     |
-| `pnpm exec oxfmt --write <files>`                      | Format only the files you changed                       |
-| `pnpm exec vitest run --project server\|client <file>` | Focused test (client needs Playwright Chromium)         |
-| `pnpm test:e2e [file]`                                 | Playwright tests in `e2e/` (needs the backend)          |
-| `pnpm check:pages [baseUrl] [paths...]`                | Load pages in Chromium, fail on console/CSP/HTTP errors |
-| `pnpm build`                                           | Production build                                        |
+| Command                                                | Use                                                |
+| ------------------------------------------------------ | -------------------------------------------------- |
+| `pnpm lint`                                            | oxfmt check, ESLint, `svelte-check`                |
+| `pnpm exec oxfmt --write <files>`                      | Format only the files you changed                  |
+| `pnpm exec vitest run --project server\|client <file>` | Focused test (client needs Playwright Chromium)    |
+| `pnpm test:e2e [file]`                                 | Playwright tests in `e2e/` (needs the backend)     |
+| `pnpm check:pages [baseUrl] [paths...]`                | Fail on console/CSP/HTTP errors and phone overflow |
+| `pnpm before-after [paths...]`                         | Screenshots of `HEAD` and of your changes          |
+| `pnpm build`                                           | Production build                                   |
 
 - Before calling a visitor-facing change done, go through [`docs/agents/surfaces.md`](docs/agents/surfaces.md) and report any line you left out.
 - Before reporting code changes done, run `pnpm lint`, the relevant tests and `pnpm build`. After changing UI, routes, CSP, headers or third-party scripts, also run `pnpm check:pages` against the dev server with the touched paths.

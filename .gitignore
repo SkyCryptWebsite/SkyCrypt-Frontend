@@ -104,6 +104,9 @@ vite.config.ts.timestamp-*
 playwright-report/
 test-results/
 
+# Screenshots from `pnpm before-after`
+.before-after/
+
 # Eslint cache
 .eslintcache
 .devtools-oxc
