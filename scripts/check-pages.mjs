@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { watchRequests } from "./settled.js";
 
 const DEFAULT_PATHS = [
   "/",
@@ -16,25 +17,38 @@ const paths = args.length > 0 ? args : DEFAULT_PATHS;
 const origin = new URL(base).origin;
 
 const browser = await chromium.launch();
-const context = await browser.newContext();
+const contexts = [
+  await browser.newContext({ viewport: { width: 1280, height: 720 } }),
+  await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
+];
 
 let failures = 0;
 
-async function checkPage(path) {
+// The body clips what sticks out, so the page's own scroll width never shows it.
+function findTooWide(width) {
+  const sticksOut = (element) => element.getBoundingClientRect().right > width + 1;
+  const found = [];
+  const walk = (parent) => {
+    for (const element of parent.children) {
+      // The toast list is an empty box that is wider than its toasts.
+      if (sticksOut(element) && !element.matches("[data-sonner-toaster]")) found.push(element);
+      else if (getComputedStyle(element).overflowX === "visible") walk(element);
+    }
+  };
+  walk(document.body);
+  return found.slice(0, 5).map((element) => {
+    const name = element.tagName.toLowerCase() + (element.id && `#${element.id}`);
+    const text = element.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
+    return `${name} "${text}" ends at ${Math.round(element.getBoundingClientRect().right)}px`;
+  });
+}
+
+async function checkPage({ path, context }) {
   const url = new URL(path, origin).href;
   const page = await context.newPage();
+  const { width } = page.viewportSize();
   const problems = [];
-  const pending = new Set();
-  let lastActivity = Date.now();
-  const settle = (request) => {
-    if (pending.delete(request)) lastActivity = Date.now();
-  };
-
-  page.on("request", (request) => {
-    pending.add(request);
-    lastActivity = Date.now();
-  });
-  page.on("requestfinished", settle);
+  const settled = watchRequests(page);
 
   page.on("console", (message) => {
     const text = message.text().split("\n")[0];
@@ -44,14 +58,11 @@ async function checkPage(path) {
   });
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("requestfailed", (request) => {
-    settle(request);
     if (request.url().startsWith(origin)) {
       problems.push(`request failed: ${request.url()} (${request.failure()?.errorText})`);
     }
   });
   page.on("response", (response) => {
-    // Live queries keep their event stream open, so Playwright's "networkidle" never fires.
-    if (response.headers()["content-type"]?.startsWith("text/event-stream")) settle(response.request());
     if (response.url().startsWith(origin) && response.status() >= 400) {
       problems.push(`${response.status()}: ${response.url()}`);
     }
@@ -60,21 +71,22 @@ async function checkPage(path) {
   try {
     const response = await page.goto(url, { waitUntil: "load", timeout: 30_000 });
     if (!response?.ok()) problems.push(`document ${response?.status() ?? "no response"}`);
-    const deadline = Date.now() + 10_000;
-    while ((pending.size > 0 || Date.now() - lastActivity < 500) && Date.now() < deadline) {
-      await page.waitForTimeout(50);
+    await settled();
+    // The browser shows a bare image, such as the stats card, in a page of its own.
+    if (response?.headers()["content-type"]?.startsWith("text/html")) {
+      for (const element of await page.evaluate(findTooWide, width)) problems.push(`wider than the screen: ${element}`);
     }
   } catch (error) {
     problems.push(`navigation: ${error.message.split("\n")[0]}`);
   }
 
   if (problems.length > 0) failures++;
-  console.info(`${problems.length === 0 ? "ok  " : "FAIL"} ${url}`);
+  console.info(`${problems.length === 0 ? "ok  " : "FAIL"} ${url} (${width}px)`);
   for (const problem of [...new Set(problems)]) console.info(`     ${problem}`);
   await page.close();
 }
 
-const queue = [...paths];
+const queue = paths.flatMap((path) => contexts.map((context) => ({ path, context })));
 async function worker() {
   while (queue.length > 0) await checkPage(queue.shift());
 }
