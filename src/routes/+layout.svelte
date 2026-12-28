@@ -41,6 +41,7 @@
   import { isHolidaySeason } from "#lib/shared/holiday";
   import { getActiveBanners, listLatestPostsForNotifications } from "#lib/shared/newsroom.remote";
   import { isBeta } from "#lib/shared/release-channel";
+  import { reloadWhenUnused } from "#lib/shared/stale-tab";
 
   let { children }: { children: Snippet } = $props();
   const loadThemeEditor = () => import("#lib/components/theme-editor/ThemeEditor.svelte");
@@ -138,17 +139,11 @@
     if (!(shallow && type === "goto")) internalState.openCommand = false;
   });
 
-  // A tab left open never navigates, so it would run an old build forever. Once a new build is out, reload it when
-  // it's hidden or nobody has touched it for a while. Never on signed-in pages: the post editor can hold unsaved work.
-  const STALE_IDLE_MS = 10 * 60_000;
   let lastInput = Date.now();
   const markInput = () => (lastInput = Date.now());
   $effect(() => {
     if (!updated.current || page.route.id?.startsWith("/(protected)")) return;
-    const interval = setInterval(() => {
-      if (document.visibilityState === "hidden" || Date.now() - lastInput > STALE_IDLE_MS) location.reload();
-    }, 60_000);
-    return () => clearInterval(interval);
+    return reloadWhenUnused(() => lastInput);
   });
 
   beforeNavigate(({ willUnload, to, shallow, type }) => {
