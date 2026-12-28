@@ -21,7 +21,7 @@
   import CommentForm from "./CommentForm.svelte";
   import Reactions from "./Reactions.svelte";
   import RemoveCommentDialog from "./RemoveCommentDialog.svelte";
-  import { floating, quietButton } from "./styles";
+  import { quietButton } from "./styles";
   import type { CommentThread } from "./thread.svelte.js";
   import ThreadLine from "./ThreadLine.svelte";
 
@@ -163,7 +163,7 @@
               </Button>
             {/snippet}
           </DropdownMenu.Trigger>
-          <DropdownMenu.Content align="end" class={[floating, "min-w-40"]}>
+          <DropdownMenu.Content align="end" class="min-w-40">
             {#if canEdit}
               <DropdownMenu.Item onSelect={() => (mode = "edit")}><PencilIcon />Edit</DropdownMenu.Item>
             {/if}
@@ -247,7 +247,7 @@
 
 {#if comment.mine}
   <AlertDialog.Root bind:open={deleting}>
-    <AlertDialog.Content class="glass glass-bg-popover">
+    <AlertDialog.Content>
       <AlertDialog.Header>
         <AlertDialog.Title>Delete your comment?</AlertDialog.Title>
         <AlertDialog.Description>This can’t be undone. Replies from other people stay.</AlertDialog.Description>

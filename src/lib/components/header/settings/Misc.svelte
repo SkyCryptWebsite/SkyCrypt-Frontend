@@ -79,8 +79,7 @@
             <CircleQuestionMark class="size-4 h-lh text-muted-foreground" />
           </Popover.Trigger>
 
-          <Popover.Content
-            class="w-fit max-w-xs gap-2 rounded-xl border glass text-foreground shadow-none ring-0 glass-bg-popover">
+          <Popover.Content class="w-fit max-w-xs gap-2 rounded-xl border text-foreground shadow-none ring-0">
             {#if preferences.performanceModeForced}
               <p>Enable {@render graphicsAcceleration()} in your browser settings and reload.</p>
             {:else}

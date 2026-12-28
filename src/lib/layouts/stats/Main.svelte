@@ -90,7 +90,7 @@
 {#if isHover.current}
   <Dialog.Root bind:open={internalState.showItem}>
     <Dialog.Content
-      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col gap-0 overflow-hidden glass p-0 font-skyblock-icons select-text glass-bg-popover data-[mctooltip=true]:rounded-sm data-[mctooltip=true]:ring-0 *:data-[slot='dialog-close']:hidden"
+      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col gap-0 overflow-hidden p-0 font-skyblock-icons select-text data-[mctooltip=true]:rounded-sm data-[mctooltip=true]:ring-0 *:data-[slot='dialog-close']:hidden"
       data-mctooltip={preferences.mctooltip}>
       <Dialog.Title class="sr-only">{itemName(internalState.itemContent)}</Dialog.Title>
       <ItemContent piece={internalState.itemContent!} />
@@ -98,7 +98,7 @@
   </Dialog.Root>
   <Dialog.Root bind:open={() => internalState.itemContentSpecial !== undefined, setContainedItemsOpen}>
     <Dialog.Content
-      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col overflow-hidden glass p-0 font-skyblock-icons select-text glass-bg-popover *:data-[slot='dialog-close']:hidden">
+      class="flex max-h-[calc(96%-3rem)]! w-auto max-w-[calc(100%-2.5rem)]! flex-col overflow-hidden p-0 font-skyblock-icons select-text *:data-[slot='dialog-close']:hidden">
       <Dialog.Title class="sr-only">{itemName(internalState.itemContentSpecial)}</Dialog.Title>
       {#if internalState.itemContentSpecial?.containsItems}
         <ContainedItemsGrid
@@ -109,7 +109,7 @@
   </Dialog.Root>
 {:else}
   <Drawer.Root bind:open={internalState.showItem} setBackgroundColorOnScale={false}>
-    <Drawer.Content class="p-2 before:glass before:p-0 before:glass-bg-popover [&>div:first-child]:hidden!">
+    <Drawer.Content class="p-2 before:p-0 [&>div:first-child]:hidden!">
       <Drawer.Title class="sr-only">{itemName(internalState.itemContent)}</Drawer.Title>
       <ItemContent piece={internalState.itemContent!} isDrawer={true} />
     </Drawer.Content>
@@ -117,7 +117,7 @@
   <Drawer.Root
     bind:open={() => internalState.itemContentSpecial !== undefined, setContainedItemsOpen}
     shouldScaleBackground={false}>
-    <Drawer.Content class="before:glass before:glass-bg-popover [&>div:first-child]:my-4">
+    <Drawer.Content class="[&>div:first-child]:my-4">
       <Drawer.Title class="sr-only">{itemName(internalState.itemContentSpecial)}</Drawer.Title>
       {#if internalState.itemContentSpecial?.containsItems}
         <ContainedItemsGrid

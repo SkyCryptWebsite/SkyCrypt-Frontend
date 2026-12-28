@@ -32,9 +32,7 @@
         </span>
       {/snippet}
     </Popover.Trigger>
-    <Popover.Content
-      class="w-64 gap-1 rounded-xl border glass p-3 text-sm text-pretty shadow-none ring-0 glass-bg-popover"
-      sideOffset={8}>
+    <Popover.Content class="w-64 gap-1 rounded-xl border p-3 text-sm text-pretty shadow-none ring-0" sideOffset={8}>
       <p class="font-semibold text-foreground">{label}</p>
       <p class="text-muted-foreground">
         The player has hidden this from the API or hasn't been looked up since, so this is the last value SkyCrypt saw.

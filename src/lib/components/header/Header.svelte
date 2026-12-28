@@ -108,8 +108,7 @@
             <SunIcon />
           {/if}
         </DropdownMenu.Trigger>
-        <DropdownMenu.Content
-          class="before:backdrop-blur-none performance:bg-popover standard:before:backdrop-blur-2xl">
+        <DropdownMenu.Content>
           <DropdownMenu.Item onclick={() => setMode("dark")}>Dark</DropdownMenu.Item>
           <DropdownMenu.Item onclick={() => setMode("light")}>Light</DropdownMenu.Item>
           <DropdownMenu.Item onclick={() => resetMode()}>System</DropdownMenu.Item>

@@ -233,7 +233,7 @@
 {/if}
 
 <AlertDialog.Root bind:open={confirmOpen}>
-  <AlertDialog.Content class="standard:glass">
+  <AlertDialog.Content>
     <AlertDialog.Header>
       <AlertDialog.Title>{confirmation.title}</AlertDialog.Title>
       <AlertDialog.Description>{confirmation.description}</AlertDialog.Description>
@@ -260,11 +260,7 @@
     revealedKey = null;
     restoreFocus();
   }}>
-  <Dialog.Content
-    class="standard:glass"
-    showCloseButton={copied}
-    onEscapeKeydown={keepUncopiedKey}
-    onInteractOutside={keepUncopiedKey}>
+  <Dialog.Content showCloseButton={copied} onEscapeKeydown={keepUncopiedKey} onInteractOutside={keepUncopiedKey}>
     <Dialog.Header>
       <Dialog.Title>Save your API key</Dialog.Title>
       <Dialog.Description>

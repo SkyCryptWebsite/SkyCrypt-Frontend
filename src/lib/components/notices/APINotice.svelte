@@ -63,7 +63,7 @@
   <Drawer.Root setBackgroundColorOnScale={false}>
     <Drawer.Trigger class="text-primary underline">See here</Drawer.Trigger>
 
-    <Drawer.Content class="before:glass before:glass-bg-popover [&>div:first-child]:mb-4">
+    <Drawer.Content class="[&>div:first-child]:mb-4">
       <Drawer.Title class="sr-only">How to enable full API access</Drawer.Title>
       {@render video()}
     </Drawer.Content>

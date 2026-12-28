@@ -146,7 +146,7 @@
       if (!open) themeToDelete = null;
     }
   }>
-  <AlertDialog.Content class="glass glass-bg-popover">
+  <AlertDialog.Content>
     <AlertDialog.Header>
       <AlertDialog.Title>Delete Theme?</AlertDialog.Title>
       <AlertDialog.Description>This can’t be undone.</AlertDialog.Description>

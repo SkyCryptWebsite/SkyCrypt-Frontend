@@ -10,7 +10,7 @@
   import Comment from "./Comment.svelte";
   import CommentForm from "./CommentForm.svelte";
   import { signInHref } from "./sign-in";
-  import { floating, quietButton } from "./styles";
+  import { quietButton } from "./styles";
   import type { CommentThread } from "./thread.svelte.js";
   import ThreadLine from "./ThreadLine.svelte";
 
@@ -77,7 +77,7 @@
           aria-label="Sort comments by">
           {COMMENT_SORTS[thread.sort]}
         </Select.Trigger>
-        <Select.Content align="end" class={floating}>
+        <Select.Content align="end">
           {#each Object.entries(COMMENT_SORTS) as [value, label] (value)}
             <Select.Item {value} {label} />
           {/each}

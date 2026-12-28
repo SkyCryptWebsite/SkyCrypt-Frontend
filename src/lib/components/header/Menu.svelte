@@ -62,7 +62,7 @@
       <ChevronDownIcon class="size-3 transition-all duration-300 group-data-[state=open]:rotate-180" />
     </Popover.Trigger>
     <Popover.Content
-      class="grid gap-1 glass glass-bg-popover sm:min-w-lg! sm:grid-cols-[16rem_auto]"
+      class="grid gap-1 sm:min-w-lg! sm:grid-cols-[16rem_auto]"
       align="center"
       side="bottom"
       sideOffset={12}
