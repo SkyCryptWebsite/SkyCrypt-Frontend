@@ -48,7 +48,7 @@
     {#if payload?.inViewport}
       <Tooltip.Portal>
         <Tooltip.Content
-          forceMount={payload.inViewport}
+          forceMount
           class="group/itemtooltip z-50 flex max-h-[calc(96dvh-3rem)] flex-col overflow-clip font-skyblock-icons select-text data-[mctooltip=false]:rounded-xl data-[mctooltip=false]:border data-[mctooltip=false]:glass data-[mctooltip=false]:glass-bg-popover data-[mctooltip=true]:rounded-xs data-[mctooltip=true]:bg-transparent"
           side="right"
           align="center"
@@ -59,9 +59,10 @@
             {#if open}
               <div {...wrapperProps}>
                 <div {...props} transition:flyAndScale>
-                  {#if payload?.skyblockItem}
-                    <ItemContent piece={payload.skyblockItem} />
-                  {/if}
+                  <!-- An {#if} would read the payload again after it turned null. -->
+                  {#each payload?.skyblockItem ? [payload.skyblockItem] : [] as piece, index (index)}
+                    <ItemContent {piece} />
+                  {/each}
                 </div>
               </div>
             {/if}
