@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.11.2-beta.0
+
+### Patch Changes
+
+- Switching between profile tabs no longer waits for data: all tabs load together when the profile opens _[`161750e`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/161750e6b25d66af662862422c546bd22629844d) [@DarthGigi](https://github.com/DarthGigi)_
+- Menus, dialogs and button hovers now look the same everywhere, including the dashboards _[`23d0f77`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/23d0f77c0a2a9eaef259f7556136c1381628ebbb) [@DarthGigi](https://github.com/DarthGigi)_
+- Player heads next to names and comments no longer have a border _[`219fc84`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/219fc84560a9d4e8588ca0d172d7b2035d0b19f0) [@DarthGigi](https://github.com/DarthGigi)_
+- The privacy policy now explains which player data SkyCrypt saves and for how long, the monthly snapshots from January 1, 2027, the data exchange with Elite, and how to have your data deleted _[`af2ed82`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/af2ed829f1fbf7676fdfec981dd2d5441bfb8d5e) [@DarthGigi](https://github.com/DarthGigi)_
+- Item tooltips no longer get stuck on screen when their item disappears while the profile is still loading _[`69eddd2`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/69eddd243bab260eceffed815eade48730ddca8a) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.1
 
 ### Patch Changes
