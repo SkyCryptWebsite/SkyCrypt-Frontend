@@ -2,6 +2,7 @@
 # Stop: checks the uncommitted changes this session made against AGENTS.md. Runs pnpm lint and the tests related to changed
 # source files, then asks the agent to review missing specs, added comments and pages. Each set of changes is checked once.
 set -uo pipefail
+hooks=$(cd "$(dirname "$0")" && pwd)
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
 input=$(cat)
@@ -15,16 +16,19 @@ transcript=$(jq -r '.transcript_path // empty' <<<"$input")
 before="$gitdir/claude-sessions/$session"
 [ -n "$session" ] && [ -r "$before" ] || before=/dev/null
 
-mentioned() { [ -z "$transcript" ] || grep -rqF -- "$1" "$transcript" "${transcript%.jsonl}" 2>/dev/null; }
+# Exit code 2 would lose any message that contains "can't open": Claude Code then takes the hook for missing.
+block() { jq -Rs '{decision: "block", reason: .}'; }
+mentioned() { if [ -n "$transcript" ]; then "$hooks/mentioned-files.mjs" "$transcript"; else cat; fi; }
 ran() { [ -n "$transcript" ] && grep -rqE "\"(command|url|code|expression)\":\"([^\"\\\\]|\\\\.)*($1)" "$transcript" "${transcript%.jsonl}" 2>/dev/null; }
+loaded() { [ -n "$transcript" ] && grep -rqE "Base directory for this skill: [^\"]*/$1(\\\\n|\")|/skills/$1/SKILL\.md" "$transcript" "${transcript%.jsonl}" 2>/dev/null; }
 
 # The user and other agents edit this checkout too. Skip files that haven't changed since the session started, and files
 # it never mentioned.
 own=()
-while IFS= read -r line; do
-  file=${line:42}
-  if ! grep -qxF -- "$line" "$before" && mentioned "$(basename "$file")"; then own+=("$file"); fi
-done < <({ git diff HEAD --name-only --diff-filter=d -z; git ls-files -o --exclude-standard -z; } | xargs -0 shasum 2>/dev/null)
+while IFS= read -r file; do own+=("$file"); done < <(
+  { git diff HEAD --name-only --diff-filter=d -z; git ls-files -o --exclude-standard -z; } |
+    xargs -0 shasum 2>/dev/null | grep -vxFf "$before" | cut -c43- | mentioned
+)
 [ ${#own[@]} -eq 0 ] && exit 0
 changed=$(printf '%s\n' "${own[@]}")
 
@@ -36,12 +40,12 @@ report="Then end with your full report to the user: what changed, what you check
 
 if ! output=$(pnpm lint 2>&1); then
   if grep -qF -f <(printf '%s\n' "${own[@]}") <<<"$output"; then
-    echo "pnpm lint failed on your changes. Fix it, or tell the user why it can't pass. $report" >&2
+    message="pnpm lint failed on your changes. Fix it, or tell the user why it can't pass."
   else
-    echo "pnpm lint failed in files you didn't change. Fix it if your changes caused it. If it's someone else's unfinished work, leave it and tell the user. $report" >&2
+    message="pnpm lint failed in files you didn't change. Fix it if your changes caused it. If it's someone else's unfinished work, leave it and tell the user."
   fi
-  echo "$output" | tail -40 >&2
-  exit 2
+  { echo "$message $report"; echo "$output" | tail -40; } | block
+  exit 0
 fi
 
 specs=0
@@ -55,9 +59,8 @@ while IFS= read -r -d '' file; do
 done < <(printf '%s\0' "${own[@]}")
 
 if [ ${#sources[@]} -gt 0 ] && ! output=$(pnpm exec vitest related --run --passWithNoTests "${sources[@]}" 2>&1); then
-  echo "Tests related to your changes failed. Fix the cause, or tell the user why they can't pass. $report" >&2
-  echo "$output" | tail -60 >&2
-  exit 2
+  { echo "Tests related to your changes failed. Fix the cause, or tell the user why they can't pass. $report"; echo "$output" | tail -60; } | block
+  exit 0
 fi
 echo "$hash" >"$state"
 
@@ -97,6 +100,12 @@ if echo "$changed" | grep -qE '^src/.*\.(svelte|css)$' && ! ran 'nitro_demo|cove
   notes+="- These changes touch UI: check the affected pages with sample ads, following 'Ads' in docs/agents/ui.md, or tell the user it wasn't done and why."$'\n'
 fi
 
+skills=""
+if echo "$changed" | grep -qE '^src/.*\.svelte(\.ts)?$' && ! loaded svelte-core-bestpractices; then skills+=" svelte:svelte-core-bestpractices"; fi
+if echo "$changed" | grep -qE '^src/.*\.(svelte|css)$' && ! loaded antislop; then skills+=" antislop:antislop"; fi
+if [ -n "$skills" ]; then
+  notes+="- You changed UI without these skills:$skills. Load the ones you have, check your changes against them and fix what doesn't follow them."$'\n'
+fi
+
 [ -z "$notes" ] && exit 0
-printf 'pnpm lint and related tests passed. Before you finish:\n%s%s\n' "$notes" "$report" >&2
-exit 2
+printf 'pnpm lint and related tests passed. Before you finish:\n%s%s\n' "$notes" "$report" | block

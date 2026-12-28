@@ -27,10 +27,11 @@ SkyCrypt is a Hypixel SkyBlock profile viewer: SvelteKit 3 with async Svelte 5, 
 - "Everything" and "all" mean every one. List the items first (`git ls-files`), go through the whole list, and name anything you left out.
 - If a rule here gets in the way of the task, say so and get the user's approval before breaking it.
 - Never stage (`git add`, `git mv`, `git rm`) unless asked; the user stages after reviewing. Use plain `mv`/`rm`.
-- Commit or push only when asked. If the request names a branch, use it. If it doesn't, ask whether it goes on `dev` or a new branch. When nobody asked for a commit, leave the subject out of your report.
+- Before you remove something (a setting, an option, a feature, a text), find out why it was added (`git log -S '<text>' -- <file>`, then the commit or PR). Give that reason in your report. If it still applies or you can't find one, ask before removing it.
+- Commit or push only when asked. Work and commit on `dev`, unless the request names another branch. Only create a branch when the user asks for one or for a PR into `dev`. Don't ask which branch to use. When nobody asked for a commit, leave the subject out of your report.
 - Commit only the paths your task changed (`git commit <paths>`), never `git add -A`, `-u` or `.`: other uncommitted work is the user's. If a hook rejects a commit, fix that commit before making the next one, or its files end up in the wrong one.
 - The branches are `dev` (beta) and `prod` (stable). There is no `main`: when the user says `main`, ask which one they mean before you open a PR.
-- Never add `Co-Authored-By` or other AI attribution to commits or PRs.
+- Never add `Co-Authored-By` or other AI attribution to commits. A PR description gets it only when the user asks for it.
 - Gather evidence yourself instead of asking the user to paste it: `gh run view <id> --log-failed`, the Dokploy MCP for containers and logs, the HyperDX (clickstack) MCP for errors and traces, the preview tools for browser console. Use `gh`, not the GitHub MCP, which may be signed in to another account.
 
 ## Protect the user's machine
@@ -91,7 +92,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 
 ## Commits and releases
 
-Conventional Commits (commitlint enforces them). Open a PR only when asked. Write titles in plain language about the effect (`fix(leaderboards): keep player names readable on phones`), and start the description with the problem, then the fix, then how you proved it. UI changes need before and after screenshots, attached to the PR and never committed. When handling review comments, check each finding against the code, fix the real ones and give a reason for dismissing the rest. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE` and `REUSE.toml`.
+Conventional Commits (commitlint enforces them). Open a PR only when asked. Write titles in plain language about the effect (`fix(leaderboards): keep player names readable on phones`), and start the description with the problem, then the fix, then how you proved it. UI changes need [before and after screenshots](docs/agents/ui.md#before-and-after-screenshots), attached to the PR and never committed. When handling review comments, check each finding against the code, fix the real ones and give a reason for dismissing the rest. Add a changeset with `pnpm changeset` for user-facing changes, not for agent docs. Run release scripts only for an explicit release task. License rules: `NOTICE` is authoritative; mirror changes in `static/BRAND_ASSETS_LICENSE` and `REUSE.toml`.
 
 ## Maintaining these files
 
