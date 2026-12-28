@@ -13,7 +13,7 @@
 
 # Privacy Policy
 
-Last updated: 24 December 2026
+Last updated: 28 December 2026
 
 This policy explains what data SkyCrypt collects when you use [sky.shiiyu.moe](https://sky.shiiyu.moe), why we collect it, who else receives it, and what you can do about it. You can use most of SkyCrypt without an account, and in that case we collect very little.
 
@@ -27,9 +27,16 @@ To ask a question about your data or to use any of the rights below, email [priv
 
 SkyCrypt shows SkyBlock stats for any Minecraft player whose name someone searches. That data comes from the public Hypixel API and from Minecraft username lookups. It includes the player's username, UUID, profiles, skills, inventories and other SkyBlock progress that Hypixel makes available.
 
-We keep a temporary copy of this data so pages load quickly. Profile data is kept for at most 24 hours, and most of it for 5 minutes. We do not build a history of a player's stats over time.
+We save this data so that pages load quickly, SkyCrypt still works when Hypixel's API doesn't, and we can rank players on our [leaderboards](/leaderboards):
 
-We cannot remove data from Hypixel. In SkyBlock you can turn off API access, and SkyCrypt will stop showing that data once our temporary copy expires.
+- A short-term copy of what Hypixel and the username services send us. We keep profiles for 5 minutes, and nothing for more than 24 hours.
+- The last full copy of each profile, including the inventories, museum and garden of its members. We delete it when nobody has used it for 90 days, or sooner if we need the space.
+- Each player's username, UUID, Hypixel rank and linked social media, the profiles they are on, and numbers such as skill XP, collections, kills and networth. We keep these for as long as the profile exists in SkyBlock.
+- From 1 January 2027, a snapshot of these numbers on the first day of every month, so we can show how a player's stats change over time. Snapshots don't contain inventories, and we keep them without an end date.
+
+We also exchange player data from Hypixel with Elite, another SkyBlock stats site, so the leaderboards on both sites stay in sync. What we exchange is described under Who else receives your data below.
+
+We cannot remove data from Hypixel. In SkyBlock you can turn off API access, and SkyCrypt will stop showing that data on your profile the next time it gets your stats from Hypixel. Leaderboards keep the last value we saw and show when it was last updated. You can ask us to take you off the leaderboards or to delete what we saved, as described under Your rights below.
 
 ## When you visit the site
 
@@ -133,7 +140,7 @@ We use your data for these reasons, which are our legal bases under the GDPR:
 - To provide what you asked for, such as your account, linked accounts, Patreon perks, API keys, comments and reactions. This is necessary to provide the service you signed up for.
 - To keep SkyCrypt secure and working, to check comments, to stop abuse and to fix errors. This is our legitimate interest in running a safe and reliable site.
 - To understand how the site is used, through Google Analytics. Where the law requires it, such as in the European Economic Area, the United Kingdom and Switzerland, this relies on your consent. Elsewhere it is our legitimate interest in improving SkyCrypt.
-- To show public SkyBlock stats from the Hypixel API. This is our legitimate interest in providing a stats viewer, using data players have made public through Hypixel.
+- To show public SkyBlock stats from the Hypixel API, rank players on leaderboards and keep monthly snapshots. This is our legitimate interest in providing a stats viewer, using data players have made public through Hypixel.
 - To show ads that pay for SkyCrypt. Personalised ads and advertising cookies rely on your consent, which you give or refuse in NitroPay's consent prompt. Delivering ads, preventing ad fraud and recording consent rely on our legitimate interest in funding a free site.
 
 We never sell your data for money. Your account data, linked accounts and API details are not given to advertisers.
@@ -145,6 +152,7 @@ We use these services to run SkyCrypt. Each one only receives the data it needs 
 - Hetzner hosts our servers and databases in the EU.
 - Cloudflare protects and speeds up the site, runs Turnstile, and stores newsroom images and our database backups.
 - Hypixel and Minecraft username services receive the names and UUIDs of players people look up, but no information about you.
+- [Elite](https://eliteskyblock.com) receives the player, profile, garden and museum data that Hypixel sends us when someone looks up a player, and sends us the data it gets from Hypixel. We do this so the leaderboards on both sites stay in sync. We only exchange what Hypixel's API already provides, so Elite receives no information about you as a visitor or about your SkyCrypt account.
 - GitHub receives the GitHub link in your API access request, so we can check that it opens.
 - OpenRouter passes the text of API access and rate limit requests to TypeSafe, whose AI model checks it as described under Moderation above. We only use the option where neither keeps the text after the check, unless the law requires it.
 - OpenRouter passes the text of comments to TypeSafe in the same way.
@@ -155,6 +163,8 @@ We use these services to run SkyCrypt. Each one only receives the data it needs 
 Discord, MC-ID and Patreon are separate services that you choose to sign in with or connect. They send us the data described above, and they handle your data under their own privacy policies.
 
 Cloudflare and Google are based in the United States. Our agreements with them cover data they handle for us, and both are certified under the EU-US Data Privacy Framework, which lets EU data be transferred to them. If that certification stops being valid, the European Commission's Standard Contractual Clauses apply instead.
+
+Elite is run by Elite Network Development LLC, a company registered in Ohio, United States, so the player data we send it can leave the European Union. Elite handles that data under its own [privacy policy](https://eliteskyblock.com/privacy).
 
 OpenRouter, TypeSafe and OpenAI are also based in the United States. OpenRouter and OpenAI handle this data for us under their data processing agreements, which include the Standard Contractual Clauses.
 
@@ -167,7 +177,10 @@ NitroPay and some of the ad companies it works with are based outside the Europe
 - Request logs with IP addresses are deleted after 7 days.
 - Error and activity logs are deleted after 30 days.
 - Google Analytics deletes data about individual visits after 14 months. Totals, such as the number of visits per day, are kept.
-- Player data from Hypixel is kept for at most 24 hours.
+- Short-term copies of player data from Hypixel are deleted after at most 24 hours.
+- The last full copy of a SkyBlock profile is deleted when nobody has used it for 90 days.
+- Usernames, UUIDs and the numbers behind our leaderboards stay until we see that the SkyBlock profile was deleted. The numbers are removed about a week later, and the username and UUID after 180 days without a profile.
+- Monthly snapshots of player stats are kept without an end date.
 - We back up our database once a day and keep the 10 most recent backups, so each backup is deleted after about 10 days.
 - The staff action log is kept after you delete your account so we can deal with abuse, but it is no longer linked to your account.
 - Advertising cookies stay in your browser until they expire or you clear them. NitroPay keeps advertising data for at most five years, and each ad company sets its own retention period.
@@ -176,7 +189,7 @@ NitroPay and some of the ad companies it works with are based outside the Europe
 
 You can download a copy of your data, including your linked accounts, sessions, comments and reactions, in Dashboard, Settings. You can delete your account there too. Deleting it removes your account, your linked accounts, sessions, API keys, API requests, profile emojis, comments and reactions right away. Replies other people wrote to your comments stay, without your text or name. It can take up to 10 days before your data is also gone from our backups.
 
-Under the GDPR you also have the right to correct your data, to restrict or object to how we use it, and to receive it in a portable format. To use any of these rights, email us at [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe). We answer within one month.
+Under the GDPR you also have the right to correct or delete your data, to restrict or object to how we use it, and to receive it in a portable format. This includes the SkyBlock stats we saved about you, even if you never made an account. To use any of these rights, email us at [privacy@shiiyu.moe](mailto:privacy@shiiyu.moe). We answer within one month.
 
 To change how ads use your data, use **Update consent preferences** or **Do Not Sell My Personal Information** in the footer. Which one you see depends on where you are. You can also contact NitroPay at [privacy.nitro@overwolf.com](mailto:privacy.nitro@overwolf.com) about data it holds.
 

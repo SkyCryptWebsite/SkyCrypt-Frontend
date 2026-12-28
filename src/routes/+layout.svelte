@@ -329,7 +329,7 @@
     <Sheet.Content
       side="left"
       aria-label="Theme Editor"
-      class="top-12! h-[calc(100%-3rem)]! w-[30%]! max-w-none! overflow-y-auto glass p-4 glass-bg-popover *:data-dialog-close:border *:data-dialog-close:border-border *:data-dialog-close:bg-transparent"
+      class="top-12! h-[calc(100%-3rem)]! w-[30%]! max-w-none! overflow-y-auto p-4 *:data-dialog-close:border *:data-dialog-close:border-border *:data-dialog-close:bg-transparent"
       showOverlay={false}
       escapeKeydownBehavior="ignore"
       interactOutsideBehavior="ignore"
@@ -345,7 +345,7 @@
 
 {#if isMobile.current}
   <Drawer.Root bind:open={internalState.themeEditorOpen}>
-    <Drawer.Content aria-label="Theme Editor" class="before:glass before:glass-bg-popover [&>div:first-child]:my-4">
+    <Drawer.Content aria-label="Theme Editor" class="[&>div:first-child]:my-4">
       <div class="overflow-auto p-4">
         <svelte:boundary onerror={reportBoundaryError}>
           {#snippet pending()}{/snippet}
@@ -364,7 +364,7 @@
     onOpenChange={(open) => {
       if (!open) internalState.content = undefined;
     }}>
-    <Drawer.Content class="before:glass before:glass-bg-popover">
+    <Drawer.Content>
       <div class="mx-auto w-full overflow-auto p-6">
         {@render internalState.content?.()}
       </div>

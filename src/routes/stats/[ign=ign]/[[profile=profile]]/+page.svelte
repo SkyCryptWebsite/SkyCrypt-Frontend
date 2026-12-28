@@ -11,13 +11,12 @@
   import Main from "#lib/layouts/stats/Main.svelte";
   import SkinColumn from "#lib/layouts/stats/SkinColumn.svelte";
   import StatsSkeleton from "#lib/layouts/stats/StatsSkeleton.svelte";
-  import { isDataSection } from "#lib/sections/constants";
   import type { SectionName } from "#lib/sections/types";
   import type { StatsOutput } from "#lib/shared/api/orval-generated";
   import {
     getAllStats,
+    getCombinedProfileStats,
     getProfileNetworth,
-    getProfileSection,
     getProfileStats,
     getSavedProfileStats,
     getSelectedProfileStats,
@@ -52,7 +51,8 @@
         ? current
         : (current?.current ?? getSavedProfileStats({ uuid, profileId: requestedProfileId }));
     // Without a profile in the URL, only the stats say which one is selected.
-    let sections = requestedProfileId ? openSections({ uuid, profileId: requestedProfileId }) : null;
+    let combined =
+      browser && requestedProfileId ? start(getCombinedProfileStats({ uuid, profileId: requestedProfileId })) : null;
     const profile = await stats;
     if (browser && profile.uuid) {
       // A query first read while hydrating is requested several times.
@@ -60,22 +60,11 @@
       if (profile.profile_id) {
         const args = { uuid: profile.uuid, profileId: profile.profile_id };
         start(getProfileNetworth(args));
-        sections ??= openSections(args);
+        combined ??= start(getCombinedProfileStats(args));
       }
     }
 
-    return { profile, sections };
-  }
-
-  function openSections(args: { uuid: string; profileId: string }) {
-    if (!browser) return null;
-    // Kit drops a query nothing holds on to, so a reopened tab would load again.
-    const opened: Partial<Record<SectionName, ReturnType<typeof getProfileSection>>> = {};
-    const sections = (section: SectionName) =>
-      isDataSection(section) ? (opened[section] ??= getProfileSection({ ...args, section })) : null;
-    const open = untrack(() => sections(internalState.tabValue));
-    if (open) start(open);
-    return sections;
+    return { profile, combined };
   }
 
   /** A query only starts once something reads it. */
@@ -183,7 +172,7 @@
           <Main
             data={profileView.profile}
             allStats={allStats?.current ?? []}
-            combined={profileView.sections?.(internalState.tabValue) ?? null}
+            combined={profileView.combined}
             enchantments={enchantments?.current ?? []} />
 
           {#snippet failed(err, reset)}

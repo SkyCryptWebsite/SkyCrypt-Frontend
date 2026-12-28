@@ -13,7 +13,7 @@
 
 # Terms of Service
 
-Last updated: 24 December 2026
+Last updated: 27 December 2026
 
 These terms are the agreement between you and SkyCrypt LLC, registered in Maryland, which runs SkyCrypt at [sky.shiiyu.moe](https://sky.shiiyu.moe). By using SkyCrypt you agree to them. If you don't agree, please don't use the site.
 

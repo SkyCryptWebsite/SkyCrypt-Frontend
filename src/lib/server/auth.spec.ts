@@ -1,3 +1,4 @@
+import { log } from "evlog";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { McIdLink, McIdProfile } from "./minecraft-accounts";
 
@@ -26,6 +27,7 @@ vi.mock("better-auth/plugins", async (original) => ({ ...(await original<object>
 
 await import("./auth");
 const options = betterAuth.mock.calls[0][0] as {
+  logger: { log: (level: "warn" | "error", message: string, ...args: unknown[]) => void };
   plugins: { id: string }[];
   databaseHooks: { account: Record<"create" | "update", { after: (link: McIdLink) => Promise<void> }> };
 };
@@ -42,6 +44,19 @@ async function readProfile(accessToken?: string) {
   const raw = await mcId.getUserInfo({ accessToken });
   return raw && { ...raw, ...mcId.mapProfileToUser?.(raw) };
 }
+
+it("sends Better Auth's own errors through evlog, which hides query values", () => {
+  const output = vi.spyOn(console, "error").mockImplementation(() => {});
+  const logged = vi.spyOn(log, "error").mockImplementation(() => {});
+  const error = new Error("Failed query: select\nparams: token");
+
+  options.logger.log("error", "INTERNAL_SERVER_ERROR", error);
+
+  expect(logged).toHaveBeenCalledWith(
+    expect.objectContaining({ action: "better_auth.log", message: "INTERNAL_SERVER_ERROR", error })
+  );
+  expect(output).not.toHaveBeenCalled();
+});
 
 describe("MC-ID linking", () => {
   beforeEach(() => {

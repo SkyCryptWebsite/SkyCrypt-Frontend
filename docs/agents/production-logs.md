@@ -1,6 +1,6 @@
 # Reading production logs and traces
 
-Server logs are evlog wide events, shown in the Dokploy Logs tab and shipped to HyperDX when `HYPERDX_OTLP_ENDPOINT` is set (dev writes `.evlog/logs`, read with `pnpm exec evlog logs`). Traces come from `src/instrumentation.server.ts`; `traceHandler` in `src/hooks.server.ts` puts the trace id on each wide event.
+Server logs are evlog wide events, shown in the Dokploy Logs tab and shipped to HyperDX when `HYPERDX_OTLP_ENDPOINT` is set (dev writes `.evlog/logs`, read with `pnpm exec evlog logs`). Traces come from `src/instrumentation.server.ts`; `traceHandler` in `src/hooks.server.ts` puts the trace id on each wide event. `OTEL_TRACES_SAMPLER_ARG` sets the share of requests that get a trace, so count requests in the logs, not in the traces.
 
 Check these before reporting a HyperDX finding as a bug:
 

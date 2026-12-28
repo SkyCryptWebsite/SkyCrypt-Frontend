@@ -13,6 +13,13 @@ Failure: what the agent did instead
 Fix: the rule, lint rule, hook or test that now prevents it (link it)
 -->
 
+## 2026-12-27: patterns in the user's corrections
+
+Prompt: "clean up this page", "fix the delete dialog", "commit this", any long session that ends with the Stop hook
+Expected: removals with a known reason, new UI that looks like the rest of the site, commits on `dev`, reviews that arrive
+Failure: cleanups removed settings the user needed; ten prompts in a month corrected dialogs, menus and hovers that kept shadcn's own look; agents asked "`dev` or a new branch?" 48 times; the Stop hook timed out on long sessions, and Claude Code dropped its message whenever a listed comment contained "can't open"
+Fix: the removal and branch rules in [`AGENTS.md`](../../AGENTS.md), shared surface and hover styles in `src/routes/layout.css`, `.claude/hooks/mentioned-files.mjs`, and a Stop hook that answers with JSON and names UI skills that weren't loaded
+
 ## 2026-12-25: habits found across a month of sessions
 
 Prompt: a code search, a read-only question in a checkout with other uncommitted edits, "Open a PR against main for this", "make that an env variable so switching is easier"

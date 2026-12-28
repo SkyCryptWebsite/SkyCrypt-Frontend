@@ -92,27 +92,20 @@ test.describe("Profile Page", { tag: "@live" }, () => {
     await expect(page.getByText("An unexpected error has occurred")).toHaveCount(0);
   });
 
-  test("loads each tab's data once, when the tab is first opened", async ({ page }) => {
+  test("loads the data of all tabs once, so switching tabs needs no request", async ({ page }) => {
     const requests: string[] = [];
     page.on("request", (r) => {
-      if (r.url().includes("/getProfileSection")) requests.push(r.url());
+      if (/\/get(Combined|ProfileSection)/.test(r.url())) requests.push(r.url());
     });
-    const openTab = async (name: string) => {
-      await page.locator(`button[data-id="${name}"]`).click();
-      await expect(page.locator(`section#${name}`)).toBeVisible({ timeout: 30000 });
-    };
 
     await page.goto("/stats/tiltedhoney");
     await expect(page.locator("section#Gear")).toBeVisible({ timeout: 30000 });
+
+    for (const name of ["Pets", "Skills", "Collections", "Gear"]) {
+      await page.locator(`button[data-id="${name}"]`).click();
+      await expect(page.locator(`section#${name}`)).toBeVisible({ timeout: 30000 });
+    }
     expect(requests).toHaveLength(1);
-
-    await openTab("Pets");
-    expect(requests).toHaveLength(2);
-
-    await openTab("Inventory");
-    await openTab("Gear");
-    await openTab("Pets");
-    expect(requests).toHaveLength(2);
   });
 
   test("should switch away from inventory while it is loading", async ({ page }) => {

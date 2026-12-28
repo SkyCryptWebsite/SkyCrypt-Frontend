@@ -7,7 +7,7 @@
   let { uuid, name, class: className }: { uuid?: string; name?: string; class?: ClassValue } = $props();
 </script>
 
-<Avatar.Root class={cn("size-4 shrink-0 rounded-none after:rounded-none", className)} aria-hidden="true">
+<Avatar.Root class={cn("size-4 shrink-0 rounded-none after:rounded-none after:border-0", className)} aria-hidden="true">
   {#if uuid}
     <Avatar.Image
       src="https://nmsr.nickac.dev/face/{uuid}?width=128"

@@ -75,7 +75,7 @@
 </script>
 
 <Command.Dialog
-  class="glass glass-bg-popover *:data-[slot='command']:bg-transparent"
+  class="*:data-[slot='command']:bg-transparent"
   bind:open={() => internalState.openCommand, setCommandOpen}
   bind:value={commandValue}
   filter={customFilter}>

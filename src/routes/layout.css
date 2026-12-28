@@ -343,15 +343,53 @@
     @apply overflow-clip duration-150 ease-out data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down;
   }
 
-  /* The generated menus pair their light grey highlight with the text color meant for the green accent. */
+  /* A new dialog or menu needs no glass classes of its own. */
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"]::before,
+  [data-slot="popover-content"],
+  [data-slot="hover-card-content"],
   [data-slot="dropdown-menu-content"],
   [data-slot="dropdown-menu-sub-content"],
   [data-slot="select-content"] {
+    @apply glass glass-bg-popover;
+  }
+
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"] {
+    /* The generated menus pair their light grey highlight with the text color meant for the green accent. */
     --color-accent-foreground: var(--popover-foreground);
+    --radius-3xl: var(--radius-xl);
+    --radius-2xl: var(--radius-lg);
+    @apply border ring-0! before:hidden;
+
+    [data-slot$="-item"] {
+      @apply cursor-pointer!;
+    }
 
     [data-variant="destructive"] {
       --color-accent-foreground: var(--destructive);
+
+      &:focus {
+        @apply bg-destructive/10! dark:bg-destructive/20!;
+      }
     }
+  }
+
+  /* The generated hovers are opaque grey, which looks like a patch on glass. */
+  [class~="hover:bg-muted"],
+  [class~="[a]:hover:bg-muted"] {
+    --color-muted: --alpha(var(--foreground) / 10%);
+  }
+
+  .dark [class~="dark:hover:bg-muted/50"] {
+    --color-muted: --alpha(var(--foreground) / 20%);
+  }
+
+  .dark [class~="dark:hover:bg-input/30"] {
+    --color-input: --alpha(var(--foreground) / 33%);
   }
 
   [data-slot="dialog-overlay"],
@@ -426,7 +464,7 @@
 }
 
 /* Light mode and Performance Mode have no see-through surfaces. */
-:is(.light, [data-performance="true"]) [class*="glass"] {
+:is(.light, [data-performance="true"]) :is([class*="glass"], [data-slot$="-content"]) {
   &,
   &::before,
   &::after {

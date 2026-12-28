@@ -15,4 +15,4 @@ description: Upgrade every SkyCrypt Frontend dependency and GitHub Actions `uses
    - better, faster or simpler ways to do existing things, each with the file it applies to and the expected gain.
 
    Name the docs you read. Check a suggestion against the code before listing it.
-8. Add a changeset if the upgrade changes runtime behavior. Don't commit: ask whether it goes on `dev` or a new branch.
+8. Add a changeset if the upgrade changes runtime behavior. Don't commit unless the user asked for it.

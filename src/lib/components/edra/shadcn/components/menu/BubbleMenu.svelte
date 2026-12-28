@@ -57,7 +57,7 @@
     strategy: "absolute",
     scrollTarget: editor.view.dom.parentElement ?? window
   }}
-  class={cn("flex w-fit items-center rounded-lg border bg-popover", className)}>
+  class={cn("flex w-fit items-center rounded-xl border glass glass-bg-popover", className)}>
   {#each commandsKeys as key (key)}
     {const group = $derived(commands[key])}
     {#if key === "lists"}

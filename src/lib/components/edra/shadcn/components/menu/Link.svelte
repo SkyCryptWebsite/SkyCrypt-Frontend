@@ -51,7 +51,7 @@
     strategy: "absolute",
     scrollTarget: editor.view.dom.parentElement ?? window
   }}
-  class="flex h-fit w-fit items-center gap-1 rounded-lg border bg-popover p-0!">
+  class="flex h-fit w-fit items-center gap-1 rounded-xl border glass p-0! glass-bg-popover">
   {#if !isEditing}
     <Tooltip tooltip="Open Link">
       {#snippet children(props)}

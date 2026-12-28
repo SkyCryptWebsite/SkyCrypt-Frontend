@@ -1,6 +1,6 @@
 {
   "name": "skycrypt-frontend",
-  "version": "4.11.1",
+  "version": "4.11.2-beta.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "repository": {
@@ -30,6 +30,7 @@
     "changeset": "changeset",
     "test:e2e": "playwright test",
     "check:pages": "node scripts/check-pages.mjs",
+    "before-after": "node scripts/before-after.mjs",
     "db:start": "docker compose up",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",

@@ -73,6 +73,10 @@ export const auth = betterAuth({
   secret: getBetterAuthSecret(),
   database: drizzleAdapter(db, { provider: "pg" }),
   emailAndPassword: { enabled: false },
+  // The default logger prints session tokens when a query fails.
+  logger: {
+    log: (level, message, error) => log[level]({ action: "better_auth.log", message, error })
+  },
   // Its spans only repeat what the request and database spans already say.
   experimental: { instrumentation: { enabled: false } },
   user: {

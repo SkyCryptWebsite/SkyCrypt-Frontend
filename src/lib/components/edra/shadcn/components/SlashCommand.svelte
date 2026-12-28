@@ -52,7 +52,7 @@
 
 <div
   class={[
-    "fixed inset-auto z-50 max-h-72 w-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
+    "fixed inset-auto z-50 max-h-72 w-56 overflow-y-auto rounded-xl border glass p-1 text-popover-foreground shadow-md glass-bg-popover",
     !items.length && "hidden"
   ]}>
   {#each items as group (group.name)}
@@ -66,9 +66,7 @@
       <button
         id={`slash-${index}`}
         class="relative flex w-full cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden transition-colors select-none
-					{selectedIndex === index
-          ? 'bg-accent text-accent-foreground'
-          : 'text-popover-foreground hover:bg-accent hover:text-accent-foreground'}
+					{selectedIndex === index ? 'bg-foreground/10' : 'hover:bg-foreground/10'}
 					[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
         onpointerenter={() => (selectedIndex = index)}
         onclick={() => command(item)}>

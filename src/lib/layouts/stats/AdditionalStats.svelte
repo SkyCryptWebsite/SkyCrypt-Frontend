@@ -112,12 +112,7 @@
         <div class="my-0 flex items-center gap-0.5 font-bold text-muted-foreground">
           <Popover.Root>
             <Popover.Trigger openOnHover openDelay={0}>Networth:</Popover.Trigger>
-            <Popover.Content
-              class="glass glass-bg-popover"
-              sideOffset={8}
-              align="start"
-              collisionPadding={6}
-              strategy="absolute">
+            <Popover.Content sideOffset={8} align="start" collisionPadding={6} strategy="absolute">
               {(err as App.Error).message}
             </Popover.Content>
           </Popover.Root>

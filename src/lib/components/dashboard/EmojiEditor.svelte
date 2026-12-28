@@ -71,7 +71,7 @@
         {/if}
       </span>
     </Popover.Trigger>
-    <Popover.Content collisionPadding={16} class="bg-transparent p-2 standard:glass">
+    <Popover.Content collisionPadding={16} class="p-2">
       {#if anyEmoji}
         <svelte:boundary>
           {#snippet pending()}

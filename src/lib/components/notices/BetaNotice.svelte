@@ -29,7 +29,7 @@
 
 {#snippet desktopNotice()}
   <Dialog.Root bind:open={noticeOpen}>
-    <Dialog.Content class="glass glass-bg-popover">
+    <Dialog.Content>
       <Dialog.Title>Beta Notice</Dialog.Title>
       {@render notice()}
     </Dialog.Content>
@@ -38,7 +38,7 @@
 
 {#snippet mobileNotice()}
   <Drawer.Root bind:open={noticeOpen} shouldScaleBackground={false}>
-    <Drawer.Content class="gap-4 p-6 before:glass before:glass-bg-popover">
+    <Drawer.Content class="gap-4 p-6">
       <Drawer.Title>Beta Notice</Drawer.Title>
       {@render notice?.()}
     </Drawer.Content>

@@ -110,7 +110,7 @@
     </Popover.Trigger>
 
     <Popover.Content
-      class="w-full min-w-64 overflow-hidden glass p-2 ring-0 glass-bg-popover"
+      class="w-full min-w-64 overflow-hidden p-2 ring-0"
       sideOffset={8}
       align="start"
       collisionPadding={6}
@@ -166,7 +166,7 @@
       </Popover.Trigger>
 
       <Popover.Content
-        class="w-full min-w-64 overflow-hidden glass font-semibold ring-0 glass-bg-popover"
+        class="w-full min-w-64 overflow-hidden font-semibold ring-0"
         sideOffset={8}
         align="start"
         collisionPadding={6}
@@ -215,7 +215,7 @@
         </Popover.Trigger>
 
         <Popover.Content
-          class="w-full max-w-sm overflow-hidden glass p-0 ring-0 glass-bg-popover"
+          class="w-full max-w-sm overflow-hidden p-0 ring-0"
           sideOffset={8}
           align="start"
           customAnchor={noticeRef}

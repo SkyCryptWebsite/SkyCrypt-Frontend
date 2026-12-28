@@ -186,7 +186,6 @@
 
 <Dialog.Root bind:open={deleteOpen}>
   <Dialog.Content
-    class="standard:glass"
     onInteractOutside={(event) => {
       if (deleting) event.preventDefault();
     }}

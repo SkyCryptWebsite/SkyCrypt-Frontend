@@ -8,9 +8,23 @@
 - Every button is a `Button` from `$ui/button`, also a small text one (`variant="link"`), never a bare `<button>`. Style it through `variant` and `size`. `class={buttonVariants(...)}` on a `Button` keeps the default variant's text color, which made the header search unreadable in light mode.
 - Use Tailwind utilities, `cn()`, existing theme tokens and the primitives in `src/lib/components/ui/`.
 - Charts use LayerChart through `$ui/chart`. Bars inside a tooltip use `BreakdownChart` (`src/lib/components/stats/`), which is plain HTML so that hovering doesn't download a chart library.
-- Floating surfaces, chart tooltips included, use `rounded-xl border glass glass-bg-popover`, never an opaque `bg-background` box.
+- Dialogs, sheets, drawers, popovers and menus from `$ui` get their glass from the `[data-slot]` rules in `src/routes/layout.css`, and ghost and outline buttons and toggles get their hover there. Don't add classes for either. Change a look for the whole site in that file, not in one component. Its spec fails when `pnpm update:shadcn` brings a surface or hover that the rules miss.
+- Floating surfaces you build yourself, chart tooltips included, use `rounded-xl border glass glass-bg-popover`, never an opaque `bg-background` box. Rows and buttons you build yourself use `hover:bg-foreground/10`, never `bg-muted` or `bg-accent`.
 - Explanations behind an icon or value use `$ui/popover` with `openOnHover` on the trigger. Tooltips never open on touch screens.
 - Encode static and animated images as AVIF, not WebP or GIF, except images in `og:image` and `twitter:image` tags: X doesn't support AVIF there, so those are PNG or JPG, and `static/img/bg.webp`, because the profile card's renderer can't read AVIF.
+
+## Before and after screenshots
+
+`pnpm before-after /leaderboards /stats/tiltedhoney` takes them at 1440 and 390 pixels wide, of `HEAD` in a temporary copy and of your changes on `localhost:5173`. It needs the backend and your own `pnpm dev`. Views without a difference are reported as `same`. Show the others to the user next to each other.
+
+- `--light` adds light mode.
+- `--ref origin/prod` compares with another commit, `--after <url>` with another server.
+- `--as admin` or `--as user` signs in as a temporary user.
+- `--steps <file>` runs `export default async (page, { path, width, theme }) => {}` before each screenshot, to open a dialog or hover something. Keep that file outside the repo.
+
+Launch your own Playwright scripts on a Mac with `args: ["--use-angle=metal"]`, as this one does. Headless Chromium draws in software otherwise, so blur looks different from what visitors see.
+
+Never undo changes in the checkout to get the old look: other agents and the user's server run on the same files.
 
 ## Ads
 
