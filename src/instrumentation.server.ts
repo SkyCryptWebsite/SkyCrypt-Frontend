@@ -15,7 +15,12 @@ import {
   resourceFromAttributes,
   serviceInstanceIdDetector
 } from "@opentelemetry/resources";
-import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
+import {
+  BatchSpanProcessor,
+  ParentBasedSampler,
+  TraceIdRatioBasedSampler,
+  TracerProvider
+} from "@opentelemetry/sdk-trace";
 
 // Loaded before the app, so `$app/env` isn't available yet. Traces go to HyperDX alongside the evlog drain.
 const endpoint = process.env.HYPERDX_OTLP_ENDPOINT;
@@ -42,6 +47,10 @@ if (endpoint) {
     resource: defaultResource()
       .merge(detectResources({ detectors }))
       .merge(resourceFromAttributes({ "service.name": "skycrypt-frontend" })),
+    // TracerProvider ignores this variable.
+    sampler: new ParentBasedSampler({
+      root: new TraceIdRatioBasedSampler(Number(process.env.OTEL_TRACES_SAMPLER_ARG || 1))
+    }),
     spanProcessors: [
       new BatchSpanProcessor({
         exporter: new OTLPTraceExporter({
