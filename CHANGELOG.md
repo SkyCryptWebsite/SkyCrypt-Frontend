@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.11.3-beta.0
+
+### Patch Changes
+
+- Fix: tabs left open no longer reload over and over after an update, which made the site slow for everyone _[`ac1556b`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/ac1556b0eda6c28da2e8f2cf6f00be78883a40be) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.2
 
 ### Patch Changes
