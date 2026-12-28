@@ -1,5 +1,4 @@
 import type { SectionName } from "#lib/sections/types";
-import type { CombinedOutput } from "#lib/shared/api/orval-generated";
 
 export const sections = [
   { id: 0, name: "Gear" },
@@ -19,23 +18,6 @@ export const sections = [
 ] as const satisfies readonly { id: number; name: string }[];
 
 /** Inventory and Leaderboards load their own data. */
-export const SECTION_DATA = {
-  Gear: ["gear", "loadouts"],
-  Accessories: ["accessories"],
-  Pets: ["pets"],
-  Skills: ["skills"],
-  Dungeons: ["dungeons"],
-  Slayer: ["slayers"],
-  Minions: ["minions"],
-  Bestiary: ["bestiary"],
-  Collections: ["collections"],
-  Crimson_Isle: ["crimsonIsle"],
-  Rift: ["rift"],
-  Misc: ["misc"]
-} as const satisfies Record<Exclude<SectionName, "Inventory" | "Leaderboards">, (keyof CombinedOutput)[]>;
-
-export type DataSectionName = keyof typeof SECTION_DATA;
-
-export function isDataSection(name: SectionName): name is DataSectionName {
-  return name in SECTION_DATA;
+export function isDataSection(name: SectionName) {
+  return name !== "Inventory" && name !== "Leaderboards";
 }

@@ -3,7 +3,6 @@ import { APIEndpointName } from "$types";
 import { error, isHttpError } from "@sveltejs/kit";
 import { log } from "evlog";
 import { z } from "zod";
-import { SECTION_DATA, type DataSectionName } from "#lib/sections/constants";
 import { apiErrorMessage } from "#lib/shared/api/error-message";
 import {
   getCombinedProfileStats as getCombinedProfileStatsRequest,
@@ -26,7 +25,6 @@ import {
   searchProfileInventory as searchProfileInventoryRequest,
   getStatsConstants as getStatsConstantsRequest,
   type APIError,
-  type CombinedOutput,
   type getProfileStatsResponse,
   type getSelectedProfileStatsResponse,
   type SourceInfo
@@ -123,14 +121,6 @@ export const getSavedProfileStats = query(
 export const getCombinedProfileStats = query(GetCombinedProfileStatsParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.COMBINED, () => getCombinedProfileStatsRequest(uuid, profileId));
 });
-
-export const getProfileSection = query(
-  GetCombinedProfileStatsParams.extend({ section: z.enum(Object.keys(SECTION_DATA) as DataSectionName[]) }),
-  async ({ uuid, profileId, section }): Promise<CombinedOutput> => {
-    const combined = await getCombinedProfileStats({ uuid, profileId });
-    return Object.fromEntries(SECTION_DATA[section].map((key) => [key, combined[key]]));
-  }
-);
 
 export const getPlayerStats = query(GetPlayerStatsParams, async ({ uuid, profileId }) => {
   return fetchSection(APIEndpointName.STATS, () => getPlayerStatsRequest(uuid, profileId));
