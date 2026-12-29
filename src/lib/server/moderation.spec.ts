@@ -132,6 +132,9 @@ it("withoutLinks removes links and email addresses but keeps the rest", () => {
   expect(withoutLinks("It’s at github.com/johndoe/bot, discord.gg/abc123\nand johndoe.dev for v1.2")).toBe(
     "It’s at [link] [link]\nand [link] for v1.2"
   );
+  expect(withoutLinks("A .NET and Node.js bot on example.club or 203.0.113.7:25565, 1.20.4 only.So good")).toBe(
+    "A .NET and Node.js bot on [link] or [link] 1.20.4 only.So good"
+  );
 });
 
 it("flaggedRules lists likely rules first and leaves out unlikely ones", () => {
