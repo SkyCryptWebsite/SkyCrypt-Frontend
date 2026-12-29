@@ -106,13 +106,6 @@ const traceHandler: Handle = ({ event, resolve }) => {
   return resolve(event);
 };
 
-// A live query logs when its tab closes, so the event only says how long that took.
-const streamHandler: Handle = async ({ event, resolve }) => {
-  const response = await resolve(event);
-  if (response.headers.get("content-type")?.includes("text/event-stream")) event.locals.log.discard();
-  return response;
-};
-
 const betterAuthHandler: Handle = async ({ event, resolve }) => {
   const startedAt = performance.now();
   const session = await auth.api.getSession({ headers: event.request.headers });
@@ -156,7 +149,6 @@ const protectedHandler = (async ({ event, resolve }) => {
 
 export const handle = sequence(
   evlogHandle,
-  streamHandler,
   traceHandler,
   betterAuthHandler,
   protectedHandler,

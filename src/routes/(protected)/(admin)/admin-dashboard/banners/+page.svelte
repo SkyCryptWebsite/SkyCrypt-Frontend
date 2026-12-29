@@ -115,7 +115,9 @@
   }
 </script>
 
-<PageHeader title="Banners" description="Notices at the top of every page. Changes reach open pages right away.">
+<PageHeader
+  title="Banners"
+  description="Notices at the top of every page. Changes reach open pages within a few minutes.">
   {#snippet actions()}
     <Button onclick={() => edit(null, blank())}><PlusIcon data-icon="inline-start" />New banner</Button>
   {/snippet}
@@ -234,7 +236,7 @@
   <AlertDialog.Content onCloseAutoFocus={restoreFocus}>
     <AlertDialog.Header>
       <AlertDialog.Title>Delete this banner?</AlertDialog.Title>
-      <AlertDialog.Description>It disappears from every open page right away.</AlertDialog.Description>
+      <AlertDialog.Description>It disappears from open pages within a few minutes.</AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>

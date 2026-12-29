@@ -68,13 +68,3 @@ describe("route guard", () => {
     expect(await visit(admin, "admin", true)).toBe(200);
   });
 });
-
-it.for([
-  ["text/event-stream", 1],
-  ["text/html", 0]
-] as const)("writes no log event for live queries: %s", async ([contentType, discarded]) => {
-  getSession.mockResolvedValue(null);
-  const event = createEvent("/");
-  await handle({ event, resolve: async () => new Response("", { headers: { "content-type": contentType } }) });
-  expect(event.locals.log.discard).toHaveBeenCalledTimes(discarded);
-});

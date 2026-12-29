@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { log } from "evlog";
 import { z } from "zod";
+import { hasSlur, hasSwearing } from "#lib/server/bad-words";
 import { db } from "#lib/server/db";
 import { moderationCheck, type apiKeyRequest, type comment, type rateLimitRequest } from "#lib/server/db/schema";
 import { MODERATION_POLICIES, type ModeratedContent } from "#lib/server/moderation-policies";
@@ -120,7 +121,14 @@ export async function checkComment(row: typeof comment.$inferSelect) {
   const text = withoutLinks(row.text);
   return checkContent({ type: "comment", id: row.id, userId: row.userId }, { text }, async () => {
     const [scores, selfHarm] = await Promise.all([scoreContent("comment", { text }), scoreSelfHarm(text)]);
-    // Only comments from before links were refused can have one, and the AI can't open it.
-    return { ...scores, self_harm: Math.max(scores.self_harm ?? 0, selfHarm), link: hasLink(row.text) ? 1 : 0 };
+    return {
+      ...scores,
+      // The AI misses disguised and casual slurs.
+      hate: hasSlur(row.text) ? 1 : scores.hate,
+      swearing: hasSwearing(row.text) ? 1 : 0,
+      self_harm: Math.max(scores.self_harm ?? 0, selfHarm),
+      // Only comments from before links were refused can have one, and the AI can't open it.
+      link: hasLink(row.text) ? 1 : 0
+    };
   });
 }

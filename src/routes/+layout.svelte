@@ -40,6 +40,7 @@
   import { listResourcePacks } from "#lib/shared/api/skycrypt-api.remote";
   import { isHolidaySeason } from "#lib/shared/holiday";
   import { getActiveBanners, listLatestPostsForNotifications } from "#lib/shared/newsroom.remote";
+  import { refreshWhenStale } from "#lib/shared/refresh-when-stale";
   import { isBeta } from "#lib/shared/release-channel";
   import { reloadWhenUnused } from "#lib/shared/stale-tab";
 
@@ -137,6 +138,16 @@
   afterNavigate(({ type, shallow }) => {
     // The stats page rewrites its URL this way once the profile has loaded.
     if (!(shallow && type === "goto")) internalState.openCommand = false;
+    if (!shallow && type !== "enter") refreshNewsroom();
+  });
+
+  const refreshNewsroom = refreshWhenStale(() => {
+    if (!isAdminDashboard) void getActiveBanners().refresh();
+    if (showNewsroomToast) void listLatestPostsForNotifications().refresh();
+  });
+  onMount(() => {
+    const interval = setInterval(refreshNewsroom, 5 * 60_000);
+    return () => clearInterval(interval);
   });
 
   let lastInput = Date.now();
@@ -197,7 +208,7 @@
   lightClassNames={["light"]}
   themeColors={{ dark: "#282828", light: "#dbdbdb" }} />
 
-<svelte:document onkeydown={handleKeydown}></svelte:document>
+<svelte:document onkeydown={handleKeydown} onvisibilitychange={refreshNewsroom}></svelte:document>
 
 <svelte:window
   ononline={updateOnlineStatus}
@@ -284,13 +295,14 @@
   <svelte:boundary>
     {#snippet failed()}{/snippet}
     <!-- Caught here: during SSR, an error that reaches a boundary becomes the status of the whole page. -->
-    <SiteBanners banners={await getActiveBanners().catch(() => [])} />
+    <SiteBanners banners={await getActiveBanners().catch(() => getActiveBanners().current ?? [])} />
   </svelte:boundary>
 {/if}
 {#if showNewsroomToast}
   <svelte:boundary>
     {#snippet failed()}{/snippet}
-    <NewPostsNotifier posts={await listLatestPostsForNotifications().catch(() => [])} />
+    <NewPostsNotifier
+      posts={await listLatestPostsForNotifications().catch(() => listLatestPostsForNotifications().current ?? [])} />
   </svelte:boundary>
 {/if}
 

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { audit, contains, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
 import { comment, moderationCheck, post, postRevision } from "#lib/server/db/schema";
-import { publish } from "#lib/server/live";
+import { invalidate } from "#lib/server/newsroom-cache";
 import { getPublicProfiles } from "#lib/server/public-profile";
 import { assertValidContent } from "#lib/server/rich-text";
 import { presignUpload } from "#lib/server/storage";
@@ -187,7 +187,7 @@ export const publishPost = command(
       });
       return date;
     });
-    publish("posts");
+    invalidate("posts");
     await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
     return { publishedAt: date, updatedAt };
   }
@@ -221,7 +221,7 @@ export const unpublishPost = command(postVersion, async ({ id, version }) => {
       .where(eq(post.id, id));
     await audit(tx, { actorId: staff.id, action: "post.unpublish", targetId: id, details: { title: row.title } });
   });
-  publish("posts");
+  invalidate("posts");
   await Promise.all([requested(listPosts, MAX_LISTS).refreshAll(), getPost(id).refresh()]);
   return updatedAt;
 });
@@ -267,7 +267,7 @@ export const deletePost = command(postVersion, async ({ id, version }) => {
     await tx.delete(post).where(eq(post.id, id));
     await audit(tx, { actorId: staff.id, action: "post.delete", targetId: id, details: { title: row.title } });
   });
-  publish("posts");
+  invalidate("posts");
   await requested(listPosts, MAX_LISTS).refreshAll();
 });
 
