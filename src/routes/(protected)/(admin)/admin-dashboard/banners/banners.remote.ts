@@ -6,7 +6,7 @@ import { z } from "zod";
 import { audit, requireStaff } from "#lib/server/admin";
 import { db } from "#lib/server/db";
 import { banner } from "#lib/server/db/schema";
-import { publish } from "#lib/server/live";
+import { invalidate } from "#lib/server/newsroom-cache";
 import { getPublicProfiles } from "#lib/server/public-profile";
 import { assertValidContent, renderContent } from "#lib/server/rich-text";
 import { bannerData, excerpt } from "#lib/shared/newsroom";
@@ -51,7 +51,7 @@ export const saveBanner = command(
         details: { text: excerpt(data.content) }
       });
     });
-    publish("banners");
+    invalidate("banners");
     await listBanners().refresh();
   }
 );
@@ -70,6 +70,6 @@ export const deleteBanner = command(z.object({ id: z.string(), version: z.date()
       details: { text: excerpt(row.content) }
     });
   });
-  publish("banners");
+  invalidate("banners");
   await listBanners().refresh();
 });
