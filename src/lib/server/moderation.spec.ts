@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { commentText } from "#lib/shared/comments";
 import { flaggedRules } from "#lib/shared/moderation";
 import { checkComment, checkContent, withoutLinks } from "./moderation";
 import { MODERATION_POLICIES } from "./moderation-policies";
@@ -109,6 +110,36 @@ describe("checkComment", () => {
       expect(String(init.body)).toContain("See [link]");
       expect(String(init.body)).not.toMatch(/example\.com|"user"/);
     }
+  });
+
+  it.each([
+    ["yo my n1gga, nice stats", "hate"],
+    ["there's a chink in the armor of this build", "hate"],
+    ["this update is fucking great", "swearing"]
+  ])("holds %j for staff even when the AI finds nothing", async (text, rule) => {
+    answers(0);
+    expect(commentText.safeParse(text).success).toBe(true);
+    expect(flaggedRules((await checkComment(row(text)))!)).toEqual([rule]);
+  });
+
+  it.each([
+    "I'm from Niger, any locals playing?",
+    "greetings from Pakistan",
+    "spicy take: the old layout was better",
+    "fire retardant armor when",
+    "I live in Scunthorpe, any locals playing?",
+    "assassin class is so underrated",
+    "I'm black and I love this community",
+    "black dye prices are crazy",
+    "I reported someone for calling me the n-word",
+    "skill issue lol",
+    "Selling my Hyperion for 900m coins, message me in game",
+    "works on 1.20.4",
+    "great update.so good"
+  ])("neither refuses nor holds %j", async (text) => {
+    answers(0);
+    expect(commentText.safeParse(text).success).toBe(true);
+    expect(flaggedRules((await checkComment(row(text)))!)).toEqual([]);
   });
 
   it("counts as unchecked when either service is missing or fails", async () => {

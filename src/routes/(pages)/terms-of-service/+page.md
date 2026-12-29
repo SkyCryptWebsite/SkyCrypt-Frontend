@@ -72,6 +72,7 @@ When you submit something to SkyCrypt, such as a comment, an API access request 
 You need an account to comment or react. Write comments in English, so everyone can follow along and our staff can review them. A comment may not contain:
 
 - insults, threats, harassment, or hate based on things like race, religion, gender, sexuality or disability;
+- swearing or slurs, even as a joke, in a quote or with some letters replaced;
 - sexual content, or anything that encourages people to hurt themselves;
 - private information about someone, such as their real name, address or phone number;
 - scams, or trades of coins, items, accounts or services for anything outside the game, such as real money;

@@ -13,6 +13,7 @@ export const MODERATION_RULES = {
   spam: "Advertising or spam",
   harassment: "Insults or threats",
   hate: "Hate",
+  swearing: "Swearing",
   sexual: "Sexual",
   self_harm: "Self-harm or suicide",
   cheats: "Shares cheats or exploits",
@@ -37,7 +38,7 @@ export const flaggedRules = (scores: ModerationScores) =>
 /** Starting points for the note an author gets when staff deny or remove their comment. */
 export const COMMENT_REMOVAL_REASONS = [
   "Please write in English, so everyone can follow along.",
-  "Keep it friendly. Insults and threats aren’t allowed.",
+  "Keep it friendly. Insults, threats and swearing aren’t allowed.",
   "Advertising and links aren’t allowed.",
   "Trading for real money, scams and cheats aren’t allowed.",
   "Don’t share private information about people."
