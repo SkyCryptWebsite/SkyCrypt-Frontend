@@ -88,7 +88,7 @@ Other agents, dev servers and checkouts of this repo often run at the same time.
 - If a check needs the backend or dev server, start it yourself (`go run main.go` in SkyCrypt-Backend, `pnpm dev` here) and stop it afterwards. Check profile pages with `tiltedhoney` or `Refraction`.
 - Cloudflare blocks headless browsers on the public sites; check those in the browser preview.
 - Report what you ran, the results, and what you couldn't run. A skipped check is never a pass.
-- A Claude Code Stop hook (`.claude/settings.json`) runs `pnpm lint` and the related tests on the uncommitted changes your session made, and lists added comments and missing specs to review. When it stops you, end with the full report again: the user reads only your last message.
+- A Claude Code Stop hook (`.claude/settings.json`) runs `pnpm lint` and the related tests on the uncommitted changes your session made, and lists added comments and missing specs to review. When it stops you, don't repeat your report, because the user sees both messages: add one or two sentences on what changed since, and correct anything in it that is no longer true.
 
 ## Commits and releases
 

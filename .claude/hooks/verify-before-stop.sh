@@ -36,7 +36,7 @@ state="$gitdir/claude-verified"
 hash=$(shasum "${own[@]}" | shasum | cut -d' ' -f1)
 [ "$(cat "$state" 2>/dev/null)" = "$hash" ] && exit 0
 
-report="Then end with your full report to the user: what changed, what you checked and what is left. It replaces your last message, so don't refer to that message or to this check."
+report="The user still sees your last message, so don't repeat it. End with one or two sentences: what you changed since then, and a correction of anything in it that is no longer true."
 
 if ! output=$(pnpm lint 2>&1); then
   if grep -qF -f <(printf '%s\n' "${own[@]}") <<<"$output"; then
