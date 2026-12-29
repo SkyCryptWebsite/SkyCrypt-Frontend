@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.11.4
+
+### Patch Changes
+
+- Comments with slurs or swearing now wait for staff before they appear _[`#435`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/435) [`7b572d4`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/7b572d40e886c80549060dc858fb90d6b670cf2a) [@DarthGigi](https://github.com/DarthGigi)_
+- Fix: open tabs no longer keep connections to the server open, which could make the site unreachable when many people had SkyCrypt open _[`#435`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/435) [`44ce23a`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/44ce23a271abae22e1cb18488ba3bde21de525dc) [@DarthGigi](https://github.com/DarthGigi)_
+- Comments with disguised links or server addresses are now refused _[`#435`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/pull/435) [`2e34f25`](https://github.com/SkyCryptWebsite/SkyCrypt-Frontend/commit/2e34f25b8791e42676160146a1c28880d9185549) [@DarthGigi](https://github.com/DarthGigi)_
+
 ## 4.11.4-beta.0
 
 ### Patch Changes
