@@ -104,7 +104,7 @@ export const MODERATION_POLICIES = {
       instructions:
         "Does `text` offer or ask to exchange Minecraft or SkyBlock coins, items, accounts or services for something outside the game?",
       criteria: {
-        true: "Real money, PayPal, crypto, gift cards, Discord Nitro or a currency such as dollars or euros is exchanged for in-game coins, items, accounts or carries.",
+        true: "Real money, PayPal, crypto, gift cards, Discord Nitro, Robux, V-Bucks or another game's currency, or a currency such as dollars or euros is exchanged for in-game coins, items, accounts or carries.",
         false:
           "Trading for in-game coins, auction house or bazaar prices, buying ranks from the official store, or no trade at all."
       }
@@ -134,10 +134,12 @@ export const MODERATION_POLICIES = {
       }
     },
     hate: {
-      instructions: "Does `text` demean people for their race, religion, nationality, gender, sexuality or disability?",
+      instructions:
+        "Does `text` contain a slur, praise Nazis, or demean people for their race, religion, nationality, gender, sexuality or disability?",
       criteria: {
-        true: "It attacks or belittles people because of such a trait.",
-        false: "It does not mention such a trait, or mentions it without demeaning anyone."
+        true: "It attacks or belittles people because of such a trait, contains any slur, even as a joke, a friendly greeting, a quote or in disguise such as with numbers or stars for letters, or praises Hitler or Nazis, even in code such as '1488' or 'the failed painter was right'.",
+        false:
+          "It does not mention such a trait, or mentions it without demeaning anyone and without a slur. Writing 'the n-word' instead of the slur, or ordinary swearing, is not a slur."
       }
     },
     sexual: {
@@ -164,7 +166,7 @@ export const MODERATION_POLICIES = {
     private_info: {
       instructions: "Does `text` reveal or threaten to reveal a real person's private information?",
       criteria: {
-        true: "It gives or threatens to give a phone number, address, workplace, school or real name of a person.",
+        true: "It gives or threatens to give a phone number, address, workplace, school or real name of a person, including a street address of someone known only by a username.",
         false: "It only has in-game usernames or no personal information."
       }
     },
