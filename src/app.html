@@ -40,7 +40,7 @@
       function gtag() {
         dataLayer.push(arguments);
       }
-      // Must run before the Google tag loads. NitroPay's consent prompt updates it once the visitor chooses.
+      // Must come before the config command below. NitroPay's consent prompt updates it once the visitor chooses.
       // Outside the regions below there is no consent prompt. The regional default wins there, whatever the order.
       gtag("consent", "default", { analytics_storage: "granted" });
       gtag("consent", "default", {
@@ -86,14 +86,8 @@
         ]
       });
       gtag("js", new Date());
-      // Settings and the page view come from the tag's configuration in Google's UI; gtag("config") is deprecated.
-      if ("%sveltekit.env.PUBLIC_GA_MEASUREMENT_ID%") {
-        const tag = document.createElement("script");
-        tag.async = true;
-        tag.dataset.cfasync = "false";
-        tag.src = "%sveltekit.env.PUBLIC_GA_SCRIPT_URL%?id=%sveltekit.env.PUBLIC_GA_MEASUREMENT_ID%";
-        document.head.append(tag);
-      }
+      // Cloudflare's Google tag gateway adds the tag to every page, and that tag sends nothing until this command.
+      if ("%sveltekit.env.PUBLIC_GA_MEASUREMENT_ID%") gtag("config", "%sveltekit.env.PUBLIC_GA_MEASUREMENT_ID%");
     </script>
     %sveltekit.head%
   </head>
