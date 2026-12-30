@@ -33,7 +33,7 @@ export default defineConfig({
       ? `pnpm build && pnpm preview --port ${port} --strictPort`
       : `pnpm dev --port ${port} --strictPort`,
     url: origin,
-    env: { ORIGIN: origin },
+    env: { ORIGIN: origin, PUBLIC_GA_MEASUREMENT_ID: "G-E2E" },
     // A server on a chosen port may belong to another checkout, so only the default one is reused.
     reuseExistingServer: !process.env.CI && !process.env.E2E_PORT,
     timeout: 300_000
